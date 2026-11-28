@@ -1,5 +1,12 @@
 import { celiacTrunk, leftAdrenal, liver } from './abdomen'
-import { stationEight, stationFourL, stationNine, stationSeven, stationTwoL } from './mediastinum'
+import {
+  stationEight,
+  stationFourL,
+  stationFourR,
+  stationNine,
+  stationSeven,
+  stationTwoL,
+} from './mediastinum'
 import { whatEusBAdds } from './orientation'
 import type { Chapter, Lesson, Step } from './types'
 
@@ -12,7 +19,7 @@ export const CHAPTERS: Chapter[] = [
   {
     id: 'mediastinum',
     title: 'The mediastinum on the way out',
-    lessons: [stationEight, stationNine, stationSeven, stationFourL, stationTwoL],
+    lessons: [stationEight, stationNine, stationSeven, stationFourL, stationFourR, stationTwoL],
   },
 ]
 

@@ -22,11 +22,10 @@ const openRows = (container: HTMLElement) =>
   )
 
 describe('the survey on the course page', () => {
-  it('says which stops no lesson teaches yet', () => {
+  it('says nothing about untaught stops once every stop is taught', () => {
     const { container } = render(<CoursePage />)
-    expect(container.querySelector('[data-survey-untaught]')).toHaveTextContent(
-      'Stop 6 is not yet taught in this course.',
-    )
+    expect(container.querySelector('[data-survey-route]')).not.toBeNull()
+    expect(container.querySelector('[data-survey-untaught]')).toBeNull()
   })
 })
 

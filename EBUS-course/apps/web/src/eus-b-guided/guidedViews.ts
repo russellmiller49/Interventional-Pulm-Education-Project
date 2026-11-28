@@ -6,20 +6,16 @@ import type {
 } from '@/features/eus-b-simulator/types';
 import { applyScopeChange } from '@/features/eus-b-simulator/useEusScopeSession';
 import {
+  EUSB_COURSE_VIEWS,
   EUSB_VIEW_OFFSETS,
   type EusbLabSpec,
   type EusbStart,
 } from '../../../../../src/lib/eus-b-guided-contract';
 
 /**
- * Views that exist only for the guided course, by key. The case's own landmark views come first;
- * a key listed here is used when the case has no view of that name.
- */
-export const GUIDED_ONLY_VIEWS: Readonly<Record<string, EusScopeState>> = {};
-
-/**
  * Scope position of a named view, or null when neither the case nor the course has it. A case view
- * the course moves (`EUSB_VIEW_OFFSETS`) is returned moved.
+ * the course moves (`EUSB_VIEW_OFFSETS`) is returned moved; a view the case lacks comes from the
+ * course's own (`EUSB_COURSE_VIEWS`).
  */
 export function viewPose(manifest: EusCaseManifest, key: string): EusScopeState | null {
   const landmark = manifest.landmarks.find((entry) => entry.key === key);
@@ -33,8 +29,8 @@ export function viewPose(manifest: EusCaseManifest, key: string): EusScopeState 
       flexDeg: landmark.flexDeg + (offset.flexDeg ?? 0),
     };
   }
-  return Object.prototype.hasOwnProperty.call(GUIDED_ONLY_VIEWS, key)
-    ? GUIDED_ONLY_VIEWS[key]
+  return Object.prototype.hasOwnProperty.call(EUSB_COURSE_VIEWS, key)
+    ? { ...EUSB_COURSE_VIEWS[key] }
     : null;
 }
 

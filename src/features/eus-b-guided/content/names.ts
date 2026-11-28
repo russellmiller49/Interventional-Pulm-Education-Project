@@ -27,6 +27,7 @@ const STRUCTURE_NAMES: Record<string, string> = {
   station_7: 'station 7',
   station_8: 'station 8',
   station_9: 'station 9',
+  station_10r: 'station 10R',
 }
 
 export function structureName(key: string) {

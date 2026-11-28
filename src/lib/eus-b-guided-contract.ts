@@ -7,7 +7,7 @@
  */
 
 /** Raise when a lab's meaning changes, so a lab build from before the change says so. */
-export const EUSB_CONTRACT_REVISION = 5 as const
+export const EUSB_CONTRACT_REVISION = 6 as const
 
 export const EUSB_CONTROLS = ['advance', 'rotate', 'flex', 'depth', 'gain'] as const
 export type EusbControl = (typeof EUSB_CONTROLS)[number]
@@ -107,6 +107,18 @@ export const EUSB_VIEW_OFFSETS: Readonly<Record<string, Partial<EusbPose>>> = {
   left_adrenal: { rollDeg: 24 },
 }
 
+/**
+ * Views the course adds where the case has none, by structure key. A case view of the same name
+ * comes first; every lab that names one of these views, and every reach for the structure, uses it.
+ *
+ * station_4r: from the level of station 7, withdrawn slightly, turned a little toward the front and
+ * with the tip angled up toward the lower trachea. With the tip neutral the air in the trachea
+ * hides the station (the view the physician chose on 2026-11-19).
+ */
+export const EUSB_COURSE_VIEWS: Readonly<Record<string, EusbPose>> = {
+  station_4r: { sMm: 124, rollDeg: 14, flexDeg: 20 },
+}
+
 /*
  * The landmarks of the two views below the diaphragm after the liver, the structure a task looks
  * for last. Stop 2 reads from the deepest vessel to the nearest: the aorta, the superior mesenteric
@@ -134,6 +146,7 @@ const STATION_2L_LANDMARKS = [
   'station_2l',
 ]
 const STATION_2L_ASKED = ['aorta', 'left_subclavian_artery', 'left_common_carotid_artery']
+const STATION_4R_LANDMARKS = ['pulmonary_artery', 'station_7', 'station_10r', 'station_4r']
 
 export const EUSB_LABS = {
   /** The first image below the diaphragm, as a still. */
@@ -302,6 +315,29 @@ export const EUSB_LABS = {
     start: { view: 'station_6' },
     controls: [],
     landmarks: ['aorta', 'station_6'],
+  },
+
+  /** Station 4R: beside the lower trachea, seen with the tip angled up from the level of station 7. */
+  'station-4r-view': {
+    kind: 'explore',
+    start: { view: 'station_4r' },
+    controls: [],
+    landmarks: STATION_4R_LANDMARKS,
+  },
+  /** From the subcarinal view: withdraw a little, turn and angle the tip. */
+  'station-4r-reach': {
+    kind: 'reach',
+    start: { view: 'station_7' },
+    controls: ['advance', 'rotate', 'flex'],
+    target: 'station_4r',
+    landmarks: STATION_4R_LANDMARKS,
+    help: EUSB_HELP,
+  },
+  'station-4r-landmarks': {
+    kind: 'identify',
+    start: { view: 'station_4r' },
+    controls: [],
+    landmarks: STATION_4R_LANDMARKS,
   },
 
   /** Station 2L: above the arch, beside the left subclavian and left common carotid arteries. */

@@ -384,7 +384,7 @@ export const stationFourL: Lesson = {
       body: [
         'Station 6 lies in front of and beside the aortic arch. Facing the patient’s left at this level, the arch is in the near field and the station is beyond it.',
         'It is recorded when it is seen. It is not routinely sampled along this path, because the aorta lies in between.',
-        'Station 4R is at this level on the other side. The air in the trachea hides most of it; where its posterior part is seen, it lies behind the azygos vein.',
+        'Station 4R lies on the right of the trachea at about this level. The air in the trachea hides most of it; the station 4R lesson finds its lower, posterior part from just above station 7.',
       ],
       view: 'station-6-view',
       station: 'station-6',
@@ -418,6 +418,106 @@ export const stationFourL: Lesson = {
     'Station 4R is at the same level on the right, mostly hidden by the air in the trachea.',
   ],
   sources: ['issa2023', 'bugalho2018', 'nayahangan2022', 'combined2015'],
+}
+
+export const stationFourR: Lesson = {
+  id: 'station-4r',
+  title: 'Landmark 6: station 4R',
+  minutes: 7,
+  stop: 6,
+  objective:
+    'Bring station 4R into the image from the level of station 7, tell it from station 10R, and say what to record when the air of the trachea hides it.',
+  steps: [
+    {
+      kind: 'predict',
+      id: 'four-r-from-seven',
+      title: 'From the subcarinal view',
+      stem: 'Station 7 is in the near field. The CT shows an enlarged right lower paratracheal node.',
+      question: question(
+        'four-r-from-seven',
+        'What is most likely to bring station 4R into the image from here?',
+        [
+          'Withdraw slightly and look forward at the lower trachea',
+          'Station 4R lies beside the lower trachea, above station 7. Withdrawing a little and looking forward at the lower trachea, slightly to the right, finds the posterior part of the station in many patients; in some the tip also has to be angled up.',
+        ],
+        [
+          'Turn the shaft further toward the patient’s right',
+          'Turning keeps the transducer at the level of station 7, below the paratracheal station, with the air of the trachea in the way. The view of station 4R faces almost straight forward.',
+        ],
+        [
+          'Advance into the lower esophagus',
+          'Advancing moves away from it. Station 4R lies above station 7, and the left atrium comes into the image instead.',
+        ],
+      ),
+    },
+    {
+      kind: 'brief',
+      id: 'beside-the-lower-trachea',
+      title: 'Past the air of the trachea',
+      body: [
+        'Station 4R is the right lower paratracheal station. From the esophagus, the trachea and its air lie between the transducer and most of the station. Withdrawing slightly from station 7 and looking forward at the lower trachea, slightly to the right, finds its posterior part in many patients; in this patient the tip also has to be angled up.',
+        'Not every source agrees: one chapter lists station 4R as out of reach of EUS-B. The airway is the usual route.',
+      ],
+      view: 'station-4r-view',
+      station: 'station-4r',
+    },
+    {
+      kind: 'lab',
+      id: 'find-station-4r',
+      title: 'Find station 4R',
+      instruction:
+        'Station 7 is in the near field. Withdraw a little, turn slightly back toward the front and angle the tip up until station 4R is in the image.',
+      lab: 'station-4r-reach',
+    },
+    {
+      kind: 'identify',
+      id: 'mark-station-4r',
+      title: 'Station 4R, with nothing named',
+      instruction:
+        'This is the course’s view of station 4R with nothing named. Click each landmark in the image as it is asked for.',
+      lab: 'station-4r-landmarks',
+    },
+    {
+      kind: 'debrief',
+      id: 'station-4r-labeled',
+      title: 'Your image, labeled',
+      of: 'find-station-4r',
+      body: [
+        'In the course’s view the node lies deep at the handle edge, beside the airway. At the level of station 7 with the tip neutral, the air of the trachea lies between the transducer and the node.',
+        'Telling it from station 10R matters: for a right-sided tumor, station 4R is N2 and station 10R is N1.',
+      ],
+      station: 'station-4r',
+    },
+    {
+      kind: 'check',
+      id: 'four-r-not-seen',
+      title: 'When the air hides the station',
+      stem: 'In another patient the CT shows an enlarged station 4R node. From the esophagus you withdraw from station 7 and angle the tip up, but the air of the trachea fills the far field and no node comes into view.',
+      question: question(
+        'four-r-not-seen',
+        'What do you do?',
+        [
+          'Record station 4R as not examined and sample it from the airway',
+          'A station the image did not show has not been examined. Station 4R lies beside the trachea, and EBUS from the airway is the usual route to it.',
+        ],
+        [
+          'Record station 4R as without enlarged nodes',
+          'This reads as an examined, normal station. The air hid the node, so nothing about it was seen.',
+        ],
+        [
+          'Increase the depth until the node comes into view',
+          'Air reflects the beam. More depth shows more of its shadow, not the node beyond it.',
+        ],
+        true,
+      ),
+    },
+  ],
+  takeaways: [
+    'From the esophagus, the air in the trachea hides most of station 4R.',
+    'Withdrawing slightly from station 7 and looking forward at the lower trachea, slightly to the right, finds its posterior part in many patients.',
+    'Where station 4R is not seen, it has not been examined; the airway is the usual route.',
+  ],
+  sources: ['bugalho2018', 'shweihat2019', 'issa2023'],
 }
 
 export const stationTwoL: Lesson = {
