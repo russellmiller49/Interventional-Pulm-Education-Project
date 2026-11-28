@@ -218,23 +218,35 @@ export const STATIONS: Station[] = [
     id: 'station-4r',
     name: 'Station 4R',
     called: 'Right lower paratracheal',
-    lesson: 'station-4l',
-    scope: 'At the level of station 4L, turned toward the patient’s right.',
+    lesson: 'station-4r',
+    view: 'station-4r-view',
+    scope:
+      'Just above station 7. Facing forward and slightly to the patient’s right, with the tip angled up toward the lower trachea.',
     landmarks: [
       {
-        key: 'azygos_vein',
-        name: 'Azygos vein',
-        where: 'Arching forward on the right, close to the scope.',
+        key: 'pulmonary_artery',
+        name: 'Right pulmonary artery',
+        where: 'Left of the image: round and echo-free.',
+      },
+      {
+        key: 'station_7',
+        name: 'Station 7',
+        where: 'In the near field: the subcarinal level.',
+      },
+      {
+        key: 'station_10r',
+        name: 'Station 10R',
+        where: 'Deep, toward the middle: lower than station 4R.',
       },
       {
         key: 'station_4r',
         name: 'Station 4R',
-        where: 'Its posterior part only, behind the azygos vein, where it is seen at all.',
+        where: 'Deep, at the handle edge of the image, beside the airway.',
       },
     ],
     mistakenFor:
-      'A station that has been examined. In many patients the air in the trachea hides most of it, and what is not seen has not been examined.',
-    sampled: 'Its posterior part, in some patients. The airway is the usual route.',
+      'Station 10R, which lies beside it in the same image, lower and toward the middle. Their border is the lower margin of the azygos vein, which this image does not show; the CT settles it.',
+    sampled: 'Its posterior part, in specific situations. The airway is the usual route.',
   },
   {
     id: 'station-2l',

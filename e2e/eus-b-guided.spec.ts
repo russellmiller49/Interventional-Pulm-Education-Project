@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { LESSONS, lessonById } from '../src/features/eus-b-guided/content/curriculum'
-import { EUSB_VIEW_OFFSETS, eusbLab } from '../src/lib/eus-b-guided-contract'
+import { EUSB_COURSE_VIEWS, EUSB_VIEW_OFFSETS, eusbLab } from '../src/lib/eus-b-guided-contract'
 import { landmarkSetById } from '../src/features/eus-b-guided/content/stations'
 import { goToActivity, lab } from './eus-b-guided-steps'
 
@@ -12,15 +12,19 @@ const manifest = JSON.parse(
     join(process.cwd(), 'EBUS-course/apps/web/public/simulator/eus-b-case-001/case_manifest.json'),
     'utf8',
   ),
-) as { landmarks: { key: string; sMm: number; rollDeg: number }[] }
-/** The course's view of a structure: the case's, moved where the course moves it. */
+) as { landmarks: { key: string; sMm: number; rollDeg: number; flexDeg: number }[] }
+/**
+ * The course's view of a structure: the case's, moved where the course moves it, or the course's
+ * own where the case has none.
+ */
 const viewOf = (key: string) => {
-  const view = manifest.landmarks.find((landmark) => landmark.key === key)!
+  const view = manifest.landmarks.find((landmark) => landmark.key === key)
+  if (!view) return EUSB_COURSE_VIEWS[key]
   const offset = EUSB_VIEW_OFFSETS[key] ?? {}
   return {
-    ...view,
     sMm: view.sMm + (offset.sMm ?? 0),
     rollDeg: view.rollDeg + (offset.rollDeg ?? 0),
+    flexDeg: view.flexDeg + (offset.flexDeg ?? 0),
   }
 }
 
@@ -128,6 +132,8 @@ for (const size of [
       await expect(frame.locator('[data-eusg-view="anatomy"]')).toHaveCount(0)
 
       await frame.getByRole('slider', { name: /Rotate the shaft/ }).fill(String(target.rollDeg))
+      if (offered.includes('flex'))
+        await frame.getByRole('slider', { name: /Angle the tip/ }).fill(String(target.flexDeg))
       if (offered.includes('advance'))
         await frame.getByRole('slider', { name: /Advance or withdraw/ }).fill(String(target.sMm))
       await expect(root).toHaveAttribute('data-found', 'true', { timeout: 15_000 })

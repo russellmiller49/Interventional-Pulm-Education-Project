@@ -237,10 +237,10 @@ describe('the station registry', () => {
     // One lesson teaches several stations: they all open with it.
     expect([...stationsTaught(['station-4l'])].sort()).toEqual([
       'station-4l',
-      'station-4r',
       'station-5',
       'station-6',
     ])
+    expect([...stationsTaught(['station-4r'])]).toEqual(['station-4r'])
     const { container, rerender } = render(<StationTable open={taught} />)
     const row = (id: string) => container.querySelector(`[data-station-row="${id}"]`)!
     expect(container.querySelectorAll('[data-station-row]')).toHaveLength(STATIONS.length)
@@ -334,14 +334,11 @@ describe('the survey route', () => {
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
   })
 
-  it('names the stops no lesson teaches yet, and only where asked to', () => {
-    expect(untaughtStopsNote()).toBe('Stop 6 is not yet taught in this course.')
-    const plain = render(<SurveyRoute current={4} />)
-    expect(plain.container.querySelector('[data-survey-untaught]')).toBeNull()
+  it('names no untaught stop once every stop of the survey has its lesson', () => {
+    for (const { stop } of SURVEY_STOPS) expect(lessonForStop(stop)).toBeDefined()
+    expect(untaughtStopsNote()).toBeNull()
     const noted = render(<SurveyRoute current={4} noteUntaught />)
-    expect(noted.container.querySelector('[data-survey-untaught]')).toHaveTextContent(
-      untaughtStopsNote()!,
-    )
+    expect(noted.container.querySelector('[data-survey-untaught]')).toBeNull()
   })
 })
 
@@ -363,9 +360,7 @@ describe('the survey stops below the diaphragm', () => {
       const lesson = lessonById(view.lesson)
       expect(lesson).toBeDefined()
       expect(`stop-${lesson!.stop}`).toBe(view.id)
-      expect(lesson!.steps.some((step) => 'station' in step && step.station === view.id)).toBe(
-        true,
-      )
+      expect(lesson!.steps.some((step) => 'station' in step && step.station === view.id)).toBe(true)
       expect(stationById(view.id)).toBeUndefined()
       expect(view.landmarks.length).toBeGreaterThan(1)
     }
