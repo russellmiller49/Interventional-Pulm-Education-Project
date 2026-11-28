@@ -63,6 +63,20 @@ export const SOURCES = [
     url: 'https://doi.org/10.1016/j.lungcan.2023.107391',
     type: 'Systematic review and meta-analysis',
   },
+  {
+    id: 'christiansen2020',
+    title:
+      'Christiansen IS, Ahmad K, Bodtger U, et al. EUS-B for suspected left adrenal metastasis in lung cancer. J Thorac Dis 2020',
+    url: 'https://doi.org/10.21037/jtd.2020.01.43',
+    type: 'Retrospective cohort',
+  },
+  {
+    id: 'fassnacht2023',
+    title:
+      'Fassnacht M, et al. European Society of Endocrinology clinical practice guidelines on the management of adrenal incidentalomas, in collaboration with the European Network for the Study of Adrenal Tumors. Eur J Endocrinol 2023',
+    url: 'https://doi.org/10.1093/ejendo/lvad066',
+    type: 'Guideline',
+  },
 ] as const
 
 export type SourceId = (typeof SOURCES)[number]['id']
