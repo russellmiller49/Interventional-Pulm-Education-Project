@@ -85,7 +85,8 @@ finished or reviewed), and **every step done**. Nothing is written into a module
 
 ### Skip a step, or complete every step
 
-The nine self-paced modules let a learner continue past a question or task without doing it. That
+The ten guided modules (the nine of the self-paced contract, and EUS-B Guided) let a learner
+continue past a question or task without doing it. That
 stays the default for everyone. A director may assign a module with **every step required**:
 
 - the module then offers no way past a step that has not been attempted, and no reveal that stands
