@@ -13,6 +13,7 @@ import {
   nextPathwaySection,
 } from '@/features/learning-module/curriculum/types'
 import { cardiohelpEcmoNavBase } from '@/features/learning-module/moduleRoutes'
+import { recordUnitFinished, useStepPolicy } from '@/features/lms/step-policy'
 import { useRouter } from '@/i18n/navigation'
 
 import { orderChoices } from '../../content/choiceOrder'
@@ -123,6 +124,9 @@ const COMBINED_BASELINE_PRESENTATION = {
   surfaces: ['monitor'],
 } as const
 
+/** The one element that carries the step policy's sentence; at most one is on screen. */
+const STEP_POLICY_NOTICE_ID = 'ecmo-step-policy-notice'
+
 const LOOKING_BACK =
   'You are looking back at an earlier step; nothing you have worked through is lost.'
 
@@ -146,6 +150,10 @@ interface Progression {
   readonly surfacesByStepId: Readonly<Record<string, readonly StageSurfaceId[]>>
   /** The step whose teaching column the learner chose to see in full before committing. */
   readonly expandedTeachingStepId: string | null
+  /** Every step that has been on screen in this run. A reading step is done once it is shown. */
+  readonly enteredIds: readonly string[]
+  /** Steps on which the learner ran one of the bounded actions while the step was current. */
+  readonly actedStepIds: readonly string[]
 }
 
 export function FoundationStageHost({
@@ -224,6 +232,8 @@ function FoundationStageSession({
     furthestEntered: mount.index,
     surfacesByStepId: {},
     expandedTeachingStepId: null,
+    enteredIds: lesson.steps[mount.index] ? [lesson.steps[mount.index].id] : [],
+    actedStepIds: [],
   }))
   const walkStops = ecmoCircuitWalkStopsForSection(sectionId)
   const [activeWalkStop, setActiveWalkStop] = useState<EcmoCircuitWalkStop | null>(
@@ -250,6 +260,15 @@ function FoundationStageSession({
 
   const activeIndex = Math.min(progression.index, lesson.steps.length - 1)
   const activeStep = lesson.steps[activeIndex]
+  /*
+   * Whether a program asks for every step of this module (owner decision 2026-11-29). The default
+   * is open, and everything below behaves as it always has. While it is required there is no Skip,
+   * no answer shown before the learner's own, and no way forward past a step whose work is not
+   * done. Done means attempted: nothing here asks for a keyed answer.
+   */
+  const stepPolicy = useStepPolicy('cardiohelp-ecmo')
+  const everyStepRequired = !stepPolicy.allowSkip
+  const finishRecorded = useRef<string | null>(null)
   const mappedPresentation = ecmoTaskPresentation(lesson, activeStep)
   // Kept per step, so a highlight never outlives the text that pointed at it.
   const pointedControl = pointer?.stepId === activeStep.id ? pointer.controlId : null
@@ -363,6 +382,7 @@ function FoundationStageSession({
   }
 
   function runFocusedComparison(plan: EcmoFoundationComparisonPlan) {
+    if (answerBeforeRunning) return
     dispatch({ type: 'RUN_COMPARISON', plan })
     requestAnimationFrame(() => {
       const control = nowFocusRef.current?.querySelector<HTMLElement>('[data-comparison-run]')
@@ -394,9 +414,11 @@ function FoundationStageSession({
         ? ecmoFoundationVariant(runtime, supportMode, guided.variantId)
         : undefined
       if (!variant) return
+      noteActionRun()
       dispatch(ecmoFoundationRestoreAction(variant, guided))
       return
     }
+    noteActionRun()
     if (guided.kind === 'advance') {
       dispatch({ type: 'ADVANCE', seconds: guided.settleSeconds, id: guided.id })
       return
@@ -405,6 +427,16 @@ function FoundationStageSession({
       guided.capturesSnapshot
         ? { type: 'CAPTURE_SNAPSHOT', id: guided.id }
         : { type: 'RECORD_INTERACTION', id: guided.id },
+    )
+  }
+
+  /** An action was run on the current step. Which one, and what it showed, is not kept. */
+  function noteActionRun() {
+    const stepId = activeStep.id
+    setProgression((current) =>
+      current.actedStepIds.includes(stepId)
+        ? current
+        : { ...current, actedStepIds: [...current.actedStepIds, stepId] },
     )
   }
 
@@ -486,6 +518,9 @@ function FoundationStageSession({
       performedIds: performedNow,
       furthestEntered: Math.max(current.furthestEntered, index),
       furthestPerformed: Math.max(current.furthestPerformed, index - 1),
+      enteredIds: current.enteredIds.includes(nextStep.id)
+        ? current.enteredIds
+        : [...current.enteredIds, nextStep.id],
     }))
   }
 
@@ -497,6 +532,64 @@ function FoundationStageSession({
 
   const walkingBloodPath = Boolean(presentation && foundationTask?.block === 'blood-path')
   const walkIndex = walkStops.findIndex((stop) => stop.id === activeWalkStop?.id)
+
+  /** A reading step shown in parts: the signal groups of a normal state, the stops of the walk. */
+  function readInParts(step: (typeof lesson.steps)[number]): boolean {
+    if (
+      (sectionId === 'vv-normal-state' || sectionId === 'va-normal-state') &&
+      step.phase === 'recognize'
+    )
+      return readingGroups.length > 1
+    return (
+      step.foundationTask?.block === 'blood-path' &&
+      Boolean(ecmoTaskPresentation(lesson, step)) &&
+      walkStops.length > 1
+    )
+  }
+
+  /**
+   * Whether a step's own work has been done in this run. Done means attempted, never correct: an
+   * answer or a set of attributions committed, the comparison run (after its question, where it
+   * has one), one of the bounded actions taken, a reading shown and, where it comes in parts, read
+   * through. Nothing about which answer or which action is consulted.
+   */
+  function stepWorkDone(step: (typeof lesson.steps)[number]): boolean {
+    const continued = progression.performedIds.includes(step.id)
+    const shown = progression.enteredIds.includes(step.id)
+    switch (step.interaction.kind) {
+      case 'prediction':
+      case 'transfer-item':
+      case 'attribution':
+        return continued
+      case 'bounded-actions': {
+        const actionId = step.foundationTask?.actionId
+        if (actionId && comparisonPlanFor(step)) {
+          const ran = session.comparisons[step.id]?.actionId === actionId
+          return step.foundationTask?.storyProblemId
+            ? ran && Boolean(progression.storyCommittedByStepId[step.id])
+            : ran
+        }
+        // The shared foundations draw no action buttons on such a step, so there is nothing to run.
+        return focusedFoundation || step.interaction.actions.length === 0
+          ? shown
+          : progression.actedStepIds.includes(step.id)
+      }
+      default:
+        return readInParts(step) ? continued : shown
+    }
+  }
+
+  const undoneSteps = lesson.steps.filter((step) => !stepWorkDone(step)).length
+  const firstUndone = lesson.steps.findIndex((step) => !stepWorkDone(step))
+  const firstUndoneIndex = firstUndone === -1 ? lesson.steps.length : firstUndone
+  /** Required only: the step's Continue waits for one of its actions to be run. */
+  const holdForWork =
+    everyStepRequired &&
+    activeStep.interaction.kind === 'bounded-actions' &&
+    !stepWorkDone(activeStep)
+  /** Required only: a story's comparison is the answer to its question, so the question comes first. */
+  const answerBeforeRunning =
+    everyStepRequired && Boolean(focusedStory) && !storyCommittedId && !savedComparison
 
   function advance() {
     if (normalReading && baselineGroupIndex < readingGroups.length - 1) {
@@ -510,6 +603,7 @@ function FoundationStageSession({
     // Guard the actual Continue handler, not just its button. A reset invalidates this task's
     // comparison, even if its step had previously been marked performed.
     if (!comparisonReady) return
+    if (holdForWork) return
     const performedNow = recordPerformed(activeStep.id)
     const next = activeIndex + 1
     if (next >= lesson.steps.length) {
@@ -524,6 +618,7 @@ function FoundationStageSession({
   }
 
   function skipStep() {
+    if (everyStepRequired) return
     if (isLastStep) setProgression((current) => ({ ...current, sectionReviewed: true }))
     else enterStep(activeIndex + 1, progression.performedIds)
   }
@@ -602,6 +697,8 @@ function FoundationStageSession({
    * Back control, which steps one at a time and says what it is doing.
    */
   function selectStepRow(index: number) {
+    // Required only: back is always open; forward stops at the first step whose work is not done.
+    if (everyStepRequired && index > activeIndex && index > firstUndoneIndex) return
     goToStep(index)
   }
 
@@ -645,6 +742,22 @@ function FoundationStageSession({
     if (firstId === sectionId) onRestart()
     else goToSection(firstId)
   }
+
+  /*
+   * Reaching the end of the section, under either policy: the section's id on this track and how
+   * many of its steps were left undone in this run. Nothing about answers. Recorded again if the
+   * learner goes back and does a step they had left, so the count is the one on screen.
+   */
+  useEffect(() => {
+    if (!finished) {
+      finishRecorded.current = null
+      return
+    }
+    const key = String(undoneSteps)
+    if (finishRecorded.current === key) return
+    finishRecorded.current = key
+    recordUnitFinished('cardiohelp-ecmo', `${supportMode}:${sectionId}`, { undoneSteps })
+  }, [finished, sectionId, supportMode, undoneSteps])
 
   const openSurfaces = useMemo(
     () =>
@@ -744,7 +857,7 @@ function FoundationStageSession({
           onActivate: advance,
         },
       }
-    if (focusedStory && !storyCommittedId && !savedComparison)
+    if (focusedStory && !storyCommittedId && (!savedComparison || everyStepRequired))
       return {
         ...base,
         primary: {
@@ -830,7 +943,16 @@ function FoundationStageSession({
             status: savedComparison ? undefined : 'Run the comparison to continue.',
             primary: savedComparison ? { label: 'Continue', onActivate: advance } : undefined,
           }
-        return { ...base, primary: { label: activeStep.actionLabel, onActivate: advance } }
+        return {
+          ...base,
+          primary: {
+            label: activeStep.actionLabel,
+            onActivate: advance,
+            ...(holdForWork
+              ? { disabled: true, disabledReason: stepPolicy.notice ?? undefined }
+              : {}),
+          },
+        }
       default:
         return stepPerformed && isLastStep
           ? { ...base, status: withLookingBack('Done.') }
@@ -861,6 +983,11 @@ function FoundationStageSession({
   const questionAnswered =
     stepHasQuestion && (focusedStory ? Boolean(storyCommittedId) : stepPerformed)
   const supportOffered = stepHasQuestion || (!completionShown && !nowModel.primary)
+  /** Required only: the policy's sentence stands where Skip would have been offered. */
+  const supportNotice =
+    everyStepRequired && supportOffered && !questionAnswered && !completionShown
+      ? stepPolicy.notice
+      : null
 
   /*
    * The prediction, when it is a question about a place.
@@ -1528,7 +1655,7 @@ function FoundationStageSession({
       data-comparison-block
       data-active-state-variant={activeVariant.id}
     >
-      {foundationTask?.actionId ? (
+      {foundationTask?.actionId && !answerBeforeRunning ? (
         <div className={styles.comparisonControls} data-comparison-controls>
           <button
             type="button"
@@ -1569,13 +1696,16 @@ function FoundationStageSession({
   // In a flowing task the question (for a story step), the action's replay row and the result lead
   // the card; the teaching and the simulator surfaces follow. The fixed fallback keeps its order.
   const comparisonLeads = Boolean(presentation && comparisonBlock)
+  // Required only: no Skip, and the answer is not shown in place of the learner's own.
   const optionalExplanation = supportOffered ? (
     <EcmoOptionalExplanation
       key={activeStep.id}
-      onContinue={questionAnswered || completionShown ? undefined : skipStep}
+      onContinue={questionAnswered || completionShown || everyStepRequired ? undefined : skipStep}
       onRetry={questionAnswered ? retryQuestion : undefined}
+      notice={supportNotice}
+      noticeId={STEP_POLICY_NOTICE_ID}
     >
-      {!stepHasQuestion || questionAnswered ? null : mapAnswerItem ? (
+      {!stepHasQuestion || questionAnswered || everyStepRequired ? null : mapAnswerItem ? (
         <>
           <p>{mapAnswerItem.explanation}</p>
           <ul>
@@ -1687,6 +1817,7 @@ function FoundationStageSession({
           stories={storyProblems}
           state={session.simulation}
           ranActionIds={session.interactionsSinceRestore}
+          answerFirst={everyStepRequired}
           onRun={(guidedActionId) => {
             const guided = runtime.guidedActions.find((action) => action.id === guidedActionId)
             if (guided) runGuidedAction(guided)
@@ -1740,6 +1871,14 @@ function FoundationStageSession({
             return []
           }}
           onSelect={selectStepRow}
+          {...(everyStepRequired
+            ? {
+                lockedAfterIndex: firstUndoneIndex,
+                // Printed under the list only when the task itself is not already showing it.
+                lockedReason: supportNotice || holdForWork ? null : stepPolicy.notice,
+                lockedReasonId: holdForWork && !supportNotice ? undefined : STEP_POLICY_NOTICE_ID,
+              }
+            : {})}
         />
       </details>
       {completionShown ? (

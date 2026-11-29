@@ -18,7 +18,9 @@ import { MATCHED_WORDS, OUTCOME_WORDS } from './verdictWords'
  * that decision; an unsafe one is refused with its reasoning and the frame stays (A13, A32); any
  * other decision shows its reasoning and the frame can be decided again. The learner may open the
  * reasoning for the current frame without deciding (`revealed`), which records nothing and does not
- * move the case, and may leave the scenario at any time from the Now card.
+ * move the case, and may leave the scenario at any time from the Now card. Where the host is not
+ * offering that reasoning yet (`revealOffered` false: a program requires each step, and this
+ * observation has no decision), the prompt does not point to it.
  *
  * In the course (`integrated`) the keyed decision is followed by its feedback, and the case waits
  * there until the learner chooses "Continue to the next observation" — nothing advances on its own
@@ -42,6 +44,7 @@ export function BronchScenarioControl({
   integrated = false,
   baseline,
   revealed = false,
+  revealOffered = true,
   feedbackFrameId: controlledFeedbackFrameId,
   onFeedbackFrameChange,
 }: {
@@ -51,6 +54,7 @@ export function BronchScenarioControl({
   readonly integrated?: boolean
   readonly baseline?: string
   readonly revealed?: boolean
+  readonly revealOffered?: boolean
   readonly feedbackFrameId?: string | null
   readonly onFeedbackFrameChange?: (frameId: string | null) => void
 }) {
@@ -235,7 +239,9 @@ export function BronchScenarioControl({
             </button>
             {!selected ? (
               <p id={reasonId} className={styles.boundaryLine}>
-                Choose an action to enable Decide, or open the reasoning for this observation.
+                {revealOffered
+                  ? 'Choose an action to enable Decide, or open the reasoning for this observation.'
+                  : 'Choose an action to enable Decide.'}
               </p>
             ) : null}
           </div>

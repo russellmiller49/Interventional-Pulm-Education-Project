@@ -6,6 +6,7 @@ import {
   BRONCHOSCOPY_FOUNDATIONS_PRACTICE_HREF,
   BRONCHOSCOPY_FOUNDATIONS_REFERENCE_HREF,
 } from '../content/routes'
+import { BronchHowSectionsWork } from './hub/BronchHowSectionsWork'
 import { BronchContinueCta, BronchStoredPathwayAccordion } from './hub/BronchPathwayAccordion'
 
 /** The registry owns the outline; the self-paced record says where the learner left off. */
@@ -31,11 +32,7 @@ export function BronchoscopyFoundationsHub() {
         <p className="text-sm text-muted-foreground" data-pathway-composition>
           {bronchCompositionLine()}
         </p>
-        <p className="max-w-3xl leading-7">
-          Each section teaches first, then asks. You can skip any question or activity, open its
-          explanation, or try it again. Open the sections in any order. The order here is the order
-          of a procedure.
-        </p>
+        <BronchHowSectionsWork />
         <p className="text-sm leading-6 text-muted-foreground" data-competence-statement>
           An online course cannot show that you can perform a bronchoscopy. You build the hand skill
           on the bench and at the bedside. The faculty who watch you judge when you are ready, and
