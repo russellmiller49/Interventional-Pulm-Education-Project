@@ -11,6 +11,8 @@ import { SiteUsageTracker } from '@/components/analytics/SiteUsageTracker'
 import { CriticalCareAccountSync } from '@/features/critical-care/components/CriticalCareAccountSync'
 import { buildCriticalCarePublicClientCatalog } from '@/features/critical-care/content/publicCatalog.server'
 import { Toaster } from '@/components/ui/toaster'
+import { InterfaceBootScript } from '@/features/site-interface/InterfaceBootScript'
+import { SITE_INTERFACE_STAGE } from '@/features/site-interface/stage'
 import { getLocaleDirection } from '@/i18n/locale'
 import { localeStaticParams } from '@/i18n/path'
 import { routing } from '@/i18n/routing'
@@ -69,9 +71,11 @@ export default async function RootLayout({ children, params }: LocaleLayoutProps
       lang={locale}
       dir={getLocaleDirection(locale)}
       data-scroll-behavior="smooth"
+      data-interface={SITE_INTERFACE_STAGE === 'live' ? 'next' : undefined}
       suppressHydrationWarning
     >
       <body className={cn('min-h-screen bg-background font-sans antialiased', inter.variable)}>
+        <InterfaceBootScript />
         <a href="#main-content" className="skip-link">
           {common('skipToContent')}
         </a>
