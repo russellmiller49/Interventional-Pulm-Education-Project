@@ -84,6 +84,7 @@ describe.each([
   ['rigid-bronchoscopy-indications-technique.mdx', 16],
   ['anesthesia-for-ip.mdx', 14],
   ['bronchoscopy-in-high-risk-patients-and-complications-in-bronchoscopy.mdx', 14],
+  ['peripheral-biopsy-techniques-conventional-sampling-and-transbronchial-cryobiopsy.mdx', 14],
 ])('question bank in %s', (fileName, expectedCount) => {
   const chapter = readFileSync(join(process.cwd(), 'content/modules/board', fileName), 'utf8')
   const start = chapter.indexOf('Question Bank: Clinical Vignettes')

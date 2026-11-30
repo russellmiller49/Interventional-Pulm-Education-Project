@@ -88,7 +88,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Integrates lesion characterization, tool selection, rEBUS/fluoro targeting, cryobiopsy protocols, complication avoidance, and yield optimization pearls.',
     category: 'oncology',
-    estimatedMinutes: 34,
+    estimatedMinutes: 45,
     examDomains: ['Peripheral lesions', 'Cryobiopsy', 'Yield optimization'],
     tags: ['robotic bronchoscopy', 'radial EBUS', 'cryobiopsy'],
     focus: ['Tool sequencing', 'Complication prevention', 'Quality metrics'],
