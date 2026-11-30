@@ -217,7 +217,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Translates bronchoscopy, pleural, and navigation procedure coding into exam-ready tables with modifier guidance, facility vs professional splits, and documentation checklists.',
     category: 'practice-management',
-    estimatedMinutes: 22,
+    estimatedMinutes: 45,
     examDomains: ['CPT coding', 'Modifiers', 'Documentation'],
     tags: ['revenue cycle', 'compliance', 'CPT updates'],
     focus: ['High-yield codes', 'Modifiers', 'Payer language'],
