@@ -56,7 +56,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Exam-focused guide to matching anesthetic depth and airway devices to procedure goals while preventing atelectasis, oxygen toxicity during thermal therapies, and hemodynamic collapse in high-risk physiology.',
     category: 'airway',
-    estimatedMinutes: 28,
+    estimatedMinutes: 50,
     examDomains: ['Sedation strategy', 'Ventilation', 'Crisis response'],
     tags: ['EBUS', 'BLVR', 'airway fire prevention'],
     focus: ['Ventilation bundles', 'Airway device matching', 'Hypoxemia algorithms'],
