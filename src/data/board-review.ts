@@ -271,7 +271,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Highlights modern surgical approaches, stereotactic radiation, bronchoscopic ablative trials, patient selection, and perioperative optimization for early-stage disease.',
     category: 'oncology',
-    estimatedMinutes: 27,
+    estimatedMinutes: 50,
     examDomains: ['Stage I/II therapy', 'SBRT', 'Bronchoscopic ablation'],
     tags: ['SBRT', 'segmentectomy', 'bronchoscopic ablation'],
     focus: ['Shared decision making', 'Ablative pathways', 'Perioperative optimization'],
