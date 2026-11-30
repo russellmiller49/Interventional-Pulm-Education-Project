@@ -287,7 +287,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Covers pre-procedural imaging, airway planning, lesion targeting, navigation platform comparisons, and yield optimization for peripheral pulmonary lesions.',
     category: 'navigation',
-    estimatedMinutes: 36,
+    estimatedMinutes: 50,
     examDomains: ['Radial probe EBUS', 'EM navigation', 'Robotic bronchoscopy'],
     tags: ['peripheral lesions', 'navigation', 'robotics'],
     focus: ['Target planning', 'Navigation workflow', 'Complication mitigation'],
