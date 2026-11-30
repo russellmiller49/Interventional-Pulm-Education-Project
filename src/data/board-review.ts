@@ -169,7 +169,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Explores chest tube selection, suction strategies, blood patching, valves/spigots, fistula closure options, and postoperative/ventilated patient nuances.',
     category: 'pleura',
-    estimatedMinutes: 29,
+    estimatedMinutes: 50,
     examDomains: ['Pneumothorax algorithms', 'PAL management', 'Bronchoscopic closure'],
     tags: ['air leak', 'endobronchial valves', 'thoracic surgery interface'],
     focus: ['Chest tube strategy', 'Valve selection', 'Weaning pathways'],
