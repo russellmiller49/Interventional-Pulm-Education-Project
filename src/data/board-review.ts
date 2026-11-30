@@ -185,7 +185,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Details IPC insertion technique, autopleurodesis acceleration, infection troubleshooting, talc pleurodesis protocols, and multidisciplinary malignant effusion care.',
     category: 'pleura',
-    estimatedMinutes: 25,
+    estimatedMinutes: 45,
     examDomains: ['Malignant effusion', 'IPC management', 'Pleurodesis'],
     tags: ['IPC', 'talc', 'malignant pleural effusion'],
     focus: ['Autopleurodesis', 'Infection management', 'Program logistics'],
