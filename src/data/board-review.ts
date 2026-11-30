@@ -255,7 +255,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Reviews classification, diagnostic imaging, airway stabilization, dilation/incision techniques, adjuvant therapies, and long-term follow-up pathways for benign CAO.',
     category: 'airway',
-    estimatedMinutes: 28,
+    estimatedMinutes: 50,
     examDomains: ['Benign CAO', 'Dilation techniques', 'Adjuvant therapy'],
     tags: ['benign stenosis', 'dilation', 'spray cryotherapy'],
     focus: ['Etiology-specific algorithms', 'Scar modulation', 'Surveillance planning'],
