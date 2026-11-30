@@ -2,414 +2,746 @@ Real-Time Peripheral Imaging Techniques
 
 Exam Mapping & Scope
 
-This chapter covers real-time imaging used to localize and biopsy peripheral pulmonary lesions during bronchoscopy, focusing on digital tomosynthesis (DTS), cone-beam CT (CBCT), and augmented fluoroscopy workflows. It maps to AABIP domains on diagnostic bronchoscopy for peripheral nodules, image-guided navigation, radiation awareness, and intraprocedural troubleshooting.
+Domain: Imaging during peripheral bronchoscopy, covering fluoroscopy and its radiation, radial ultrasound as a confirmation tool, cone-beam CT, digital tomosynthesis, augmented fluoroscopy, and the optical methods.
+
+A navigation system brings a catheter to where a nodule was on a CT taken days earlier, in a patient who was awake and holding a full breath. The nodule is no longer there. Imaging during the procedure shows where the nodule and the tool are now, and the gap between reaching the target and getting a diagnosis is the reason this chapter exists.
+
+Board questions here ask for the next step when the virtual target and the image disagree, or when a good radial view gives cells from normal lung. They ask the reader to classify the relation of a tool to a lesion, to name a pitfall such as a false tool-in-lesion call or a shifted overlay, and to rank technologies by depth, resolution or dose. They also ask for numbers: a dose limit, the size of divergence, the yield with and without three-dimensional imaging.
+
+Radial ultrasound technique and the reading of its views, the navigation and robotic platforms, the trials that compare bronchoscopy with transthoracic biopsy, and the definitions of diagnostic yield are in the advanced peripheral bronchoscopy chapter. Ventilation strategies that prevent atelectasis are in the anesthesia chapter. Sampling tools are in the peripheral biopsy chapter.
 
 Learning Objectives
 
-Explain how DTS and CBCT generate near-real-time 3D information from limited-angle X-ray acquisitions and the practical differences between them.
-Describe CT-to-body divergence, its causes, and how real-time imaging mitigates it.
-Select an imaging platform (DTS vs. CBCT; fixed vs. mobile) based on lesion, patient, and resource factors.
-Implement anesthesia and ventilation strategies that reduce atelectasis and improve image quality.
-Execute step-by-step workflows for DTS-assisted navigation and CBCT-guided navigation bronchoscopy.
-Recognize, prevent, and manage common intraprocedural problems (e.g., atelectasis, motion artifact, tool-to-lesion misalignment).
-Summarize evidence on diagnostic yield, radiation exposure, safety, and emerging therapeutic uses.
+- Explain why reaching a target differs from sampling it.
+- Define CT-to-body divergence, list its causes and state its size.
+- Describe how a nodule moves with breathing in different lobes.
+- Describe the parts of a C-arm and what each control does to image and dose.
+- Explain why one projection gives no depth, and how a second view corrects this.
+- Define air kerma, dose-area product and effective dose, and state which to report.
+- Quote occupational dose limits and apply time, distance and shielding.
+- State what a radial ultrasound view proves and what it cannot prove.
+- Explain how cone-beam CT makes a volume, and compare fixed and mobile systems.
+- Carry out a cone-beam CT workflow and classify the tool as in, touching or outside the lesion.
+- Summarize the evidence for cone-beam CT and for digital tomosynthesis.
+- Recognize atelectasis on radial ultrasound and on cone-beam CT.
+- Describe confocal microscopy, optical coherence tomography, autofluorescence and narrow band imaging.
+- Choose the imaging for a given lesion, and recognize the artifacts of each method.
 
-High-Yield One-Pager (Pearls, Pitfalls, Traps)
+High-Yield One-Pager
 
-Why real-time imaging? The major limiter of peripheral bronchoscopy yield is CT-to-body divergence—the intraprocedural target often isn’t where the pre-op CT predicted. Real-time updates correct the plan before sampling.
+Reach is not diagnosis: Navigation reaches the target in about 9 of 10 cases and yields a diagnosis in about 7 or 8. A tool confirmed in the lesion on the last image is a strong predictor of a diagnostic sample.
 
-DTS vs. CBCT:
+Divergence: The nodule lies a mean of about 15 mm from its position on the planning CT. Breathing moves lower lobe nodules most. Causes are a smaller lung volume, atelectasis, breathing, and the bronchoscope and tools.
 
-DTS: Uses a short fluoroscopic sweep (limited angles) to reconstruct slice stacks with low dose and conventional C-arm compatibility.
-CBCT: Rotates a cone beam around the patient to create a 3D volume that can be overlaid on live fluoro (augmented fluoroscopy).
+One view has no depth: A tool that overlies a nodule in one projection may be centimeters in front of it or behind it. A second view at a wide angle, or a sweep, settles it.
 
-Ventilation matters: Atelectasis shifts or obscures targets. Use general anesthesia with neuromuscular blockade when appropriate, PEEP ≥10 cm H 2 O, high tidal volumes, and inspiratory breath-holds for image acquisition.
+Dose quantities: Report dose-area product and air kerma, with body mass index. Effective dose is a coarse comparison and is not reported for a case. Skin injury begins at a peak skin dose of about 2 Gy.
 
-Timing breath-hold: Start CBCT scanning 5–7 seconds after initiating breath-hold to outlast initial lung motion.
+Limits and protection: The occupational limit is 20 mSv a year under international rules and 50 mSv under United States rules. The lens limit is 20 against 150 mSv. Halve the time, double the distance, stand on the detector side and leave the room for a spin.
 
-Tool-in-lesion confirmation: Combine rEBUS (when available) with the imaging system’s tool/lesion overlay or a quick confirmatory spin/sweep before sampling.
+Radial ultrasound: A concentric view shows that the probe's airway passes through the lesion. It does not show the tool, and atelectasis and blood imitate a lesion.
 
-Platforms in practice:
+Three-dimensional imaging: Cone-beam CT shows the tool and the lesion in three planes. Tomosynthesis updates the target from one sweep at a lower dose and its reading disagrees with cone-beam CT in about 3% to 12%. A robot does not replace either.
 
-Illumisite™ (DTS-assisted ENB): Fluoroscopic sweep ~±25°; updates target registration.
-LungVision™: Multimodal image fusion; “main carina spin” and isocenter spin with overlay; compatible with multiple scopes and robots.
-Galaxy System™: Robotic bronchoscopy with integrated DTS (TiLT+), single-use scope, cross-hair targeting.
+Atelectasis: Dependent lung collapses within minutes of induction in most patients. A tool in collapsed lung reads as in the lesion on cone-beam CT and concentric on radial ultrasound.
 
-Evidence signals: DTS-assisted ENB improves yield vs. ENB alone; CBCT-guided navigation shows high yields and can outperform older techniques; combining CBCT with robotic systems reports yields commonly in the mid-70s to low-90s.
+Why the Tool Must Be Seen
 
-Radiation safety: CBCT-guided navigation typically has a median effective dose of &approx;5–6 mSv, comparable to diagnostic chest CT when optimized.
+Navigation systems guide. They do not confirm where the tool is, and they do not show where the biopsy is taken.
 
-Common Traps
+| Study                                               | Reached the target   | Diagnosis        |
+| --------------------------------------------------- | -------------------- | ---------------- |
+| Navigation with cone-beam CT, crossover trial       | 88% to 90%           | Accuracy 72%     |
+| Robotic bronchoscopy with cone-beam CT, multicenter | Tool in lesion 99.4% | Strict yield 89% |
+| Robotic bronchoscopy with cone-beam CT, one center  | Tool in lesion 99%   | Yield 85%        |
 
-Resorption Atelectasis: Caused by high FiO 2 combined with prolonged ventilation.
-Deformation Errors: Imaging performed before instruments are positioned leads to misleading overlays due to device-induced deformation.
-Positional Neglect: Ignoring lower-lobe/posterior dependence leads to missed targets.
+The gap of 10 points or more has four causes: the nodule moves with breathing, samples are small, a stiff tool pushes the catheter tip away as it leaves the channel, and tumors are not uniform.
 
-Core Concepts
-
-Pathophysiology / Epidemiology
-
-Peripheral pulmonary nodules are frequently identified on CT screening or incidentally. Conventional 2D fluoroscopy is limited for 3D navigation. Real-time limited-angle tomography (DTS) and cone-beam 3D reconstructions (CBCT) bridge this gap by updating target position and tool-to-lesion relationships during the case.
+Seeing the tool in the lesion still predicts success. In a robotic series with repeated cone-beam CT, yield was 72% when the tool was in the lesion on the first and the last spin, 76% when a miss on the first spin was corrected, and 40% when the tool was never shown in the lesion. A tool in the lesion on the last spin raised the odds of a diagnostic sample more than fivefold.
 
 CT-to-Body Divergence
 
-Causes include: lower intraprocedural lung volumes vs. inspiratory CT, atelectasis (airway occlusion, secretions, FiO 2 -related resorption), and instrument-induced deformation. Mitigation requires ventilation protocols, breath-holds, and imaging updates that re-register the target to current anatomy.
+Divergence is the difference between where a lesion is during the procedure and where the planning CT placed it.
 
-Indications
+Causes.
 
-Image-guided bronchoscopy for peripheral nodules, confirmation of tool-in-lesion before sampling, compensation for CT-to-body divergence, planning and verification for fiducial/marker placement, and support of local therapies (CBCT).
+- Lung volume. The CT was taken at full inspiration. The anesthetized patient breathes at a smaller volume.
+- Atelectasis, from low volumes, from absorption of oxygen, and from airways blocked by the bronchoscope, secretions or blood.
+- Breathing and movement of the diaphragm.
+- Paralysis and positive pressure, which change the shape of the chest.
+- Position on the table.
+- The bronchoscope and tools, which bend airways and push tissue by millimeters to centimeters, most in the lower lobes.
 
-Pre-procedure Evaluation
+Two further kinds appear once three-dimensional imaging is used. An overlay made from a breath-hold spin does not move with ventilation, so the image and the patient part again when breathing resumes. And a tool leaves its line after it exits the channel, deflected by the wall and by a firm lesion.
 
-Planning CT
+| Measurement                                                   | Result                                                        |
+| ------------------------------------------------------------- | ------------------------------------------------------------- |
+| Lesion movement from full inspiration to end-expiration on CT | Mean 17.6 mm, more in the lower lobes                         |
+| Planning CT against cone-beam CT during the procedure         | Mean 14.5 mm, range 2.6 to 33                                 |
+| Distance corrected by tomosynthesis                           | Mean 15 mm, median 12 mm                                      |
+| Robot with mobile cone-beam CT, first spin                    | Catheter displaced from the plan in 67%                       |
+| Robot alone, needle in the center of the lesion               | 26.5%                                                         |
+| Electromagnetic navigation with mobile cone-beam CT           | Correction needed in 43%. Tool in lesion rose from 55% to 87% |
 
-For Illumisite-assisted workflows: Obtain CT within 4 weeks, slice thickness 1.0–1.25 mm, 0.8–1.0 mm interval with 20–50% overlap.
-For LungVision workflows: Chest CT slice thickness &lt;1.5 mm.
+How a Nodule Moves With Breathing
 
-Anesthesia & Ventilation
+Tracking of markers implanted in lung tumors for radiotherapy gives the pattern.
 
-Use general anesthesia with neuromuscular blockade when appropriate; PEEP ≥10 cm H 2 O reduces atelectasis; coordinate inspiratory breath-holds for imaging.
+- Lower lobe tumors that are not fixed to the chest wall or the spine move about 12 mm up and down with each breath.
+- Movement from side to side and from front to back is about 2 mm in any lobe.
+- Upper lobe tumors move less.
+- The tumor spends more of each cycle near its expiratory position.
+- Lesions beside the heart also move with the heartbeat, at a higher rate and a smaller distance.
 
-Equipment & Setup
+An overlay or a virtual target is correct for one phase of breathing. Imaging and sampling are done at the same lung volume.
 
-DTS
+The C-Arm
 
-Conventional C-arm performs a limited-angle sweep (e.g., ~±25° for Illumisite; ~±30° DTS spin for Galaxy). Reconstruction yields stacked slices; systems display nodule and catheter tip alignment for re-registration.
+The chain runs from the tube through a filter and a collimator, through the patient and an anti-scatter grid, to the detector. The image is made by the photons that passed through without interacting.
 
-CBCT
+Of the radiation that leaves the tube, about 80% is absorbed in the patient, about 20% is scattered, and about 1% reaches the detector. Scatter degrades the image and is the source of nearly all dose to staff. It is about ten times stronger on the tube side of the patient than on the detector side.
 
-Fixed or mobile 3D-capable C-arm rotates around the patient to reconstruct a 3D volume. Fixed systems support augmented fluoroscopy (overlay of segmented nodules/airways/tools on live fluoro). Mobile systems provide 3D confirmation but typically lack native AF.
+| Control                       | Effect                                                                                                                           |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Tube voltage                  | Sets the energy and penetration of the beam                                                                                      |
+| Tube current and time         | Set the number of photons                                                                                                        |
+| Automatic exposure control    | Raises voltage and current to keep the image constant. A large patient, a steep angle or metal in the field raises the dose rate |
+| Pulsed fluoroscopy            | Fewer pulses a second give less dose. Use the lowest frame rate that works                                                       |
+| Collimation                   | Narrows the beam. Lowers dose and improves contrast by reducing scatter                                                          |
+| Magnification by the detector | Raises the dose rate. Digital zoom does not                                                                                      |
+| Distance                      | Patient close to the detector and far from the tube: lower skin dose and a wider field                                           |
+| Projection                    | The posteroanterior view needs the least dose. Oblique and lateral views need more                                               |
 
-Scopes & Channels
+Flat-panel detectors replaced image intensifiers and made cone-beam CT on a C-arm possible.
 
-Galaxy: Disposable bronchoscope 4.0-mm OD, 2.1-mm working channel.
-Illumisite: Catheter used through a therapeutic scope with 2.8-mm working channel.
-LungVision: Disposable mechanical catheter inserted into the bronchoscope working channel; integrates with most C-arms and navigation platforms.
+Reading a Projection Image
 
-Step-by-Step Technique / Procedural Checklist
+A fluoroscopic image is a shadow. Everything along the path of the beam is laid on one plane, and the image holds no information about depth.
 
-A. DTS-assisted navigation (Illumisite-style)
+The posteroanterior view shows whether the tool is aligned with the nodule from side to side and from head to foot. It cannot show whether the tool is in front of the nodule or behind it. That needs a second view.
 
-Load planning CT and create navigation path.
-Intubate; apply neuromuscular blockade; set PEEP ≥10 cm H 2 O.
-Register airways; advance locatable guide/extended working channel (EWC) toward target—keep the “target marker” in plane.
-Within ~25 mm of target, position C-arm (e.g., LAO 25° start).
-Perform inspiratory breath-hold; execute high-level, continuous fluoroscopy sweep ~LAO 25° → RAO 25° (~8–30 s).
-System reconstructs DTS; mark nodule and catheter tip; update registration.
-Correct alignment; confirm with rEBUS when available; sample.
+| Method        | How                                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------------------- |
+| Two angles    | Align in the posteroanterior view, check a second view as near to perpendicular as possible, and repeat |
+| Slow sweep    | Rotate the C-arm from one view toward the other while watching that the tool stays on the target        |
+| Several tilts | Check the tool against a virtual target in the posteroanterior view and in four views tilted by 30°     |
 
-B. DTS-based augmented fluoroscopy (LungVision-style)
+Parallax is the apparent shift of one object against another when the viewpoint changes. A tool and a nodule that stay together as the C-arm rotates are at the same depth. If they separate, they are not.
 
-Plan with thin-slice CT (&lt;1.5 mm).
-After sedation, perform “main carina spin” (narrow-angle) and register carina on reconstructed imaging and the planning CT.
-Use isocenter spin to update target location; overlay navigation plan.
-Insert mechanical catheter via bronchoscope; steer along system display; confirm tool-lesion relationship on multiplanar/3D views; sample.
+Evidence for more views. In 226 lesions approached with a virtual target, among those with no radial ultrasound signal the yield rose from 0% when the tool lay in the virtual lesion in one plane or none to 42% when it did so in four or more of five planes.
 
-C. Robotic bronchoscopy with integrated DTS (Galaxy-style)
+Nodules that cannot be seen. In two series of lesions with median sizes of 21 and 28 mm, 60% and 45% were invisible on fluoroscopy, and all were seen on cone-beam CT. Small size, ground-glass density and positions at the apex, the hilum, behind the heart and near the diaphragm hide a nodule. For lesions under 20 mm, fluoroscopy used alone had a sensitivity of 14%.
 
-Navigate robotically near lesion (electromagnetic navigation).
-Engage TiLT+ (tool-in-lesion tomosynthesis) and perform a –30° to +30° spin near isocenter.
-Identify target; update target location; use cross-hair view to center lesion relative to the tip; sample with robot’s stable platform.
+Radiation Quantities
 
-D. CBCT-guided navigation bronchoscopy (with augmented fluoroscopy when available)
+| Quantity                 | Unit   | Meaning                                                                           | Use                                               |
+| ------------------------ | ------ | --------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Cumulative air kerma     | Gy     | Energy released in air at a fixed reference point, summed for the case            | Tracks skin dose and the risk of tissue reactions |
+| Dose-area product        | Gy·cm² | Dose multiplied by the area of the beam                                           | Tracks the risk of cancer. The index to report    |
+| Peak skin dose           | Gy     | The highest dose to any area of skin                                              | Calculated by a physicist when needed             |
+| Effective dose           | Sv     | A tissue-weighted estimate of whole-body risk, derived from the dose-area product | Coarse comparison between types of examination    |
+| Personal dose equivalent | Sv     | The reading of a badge                                                            | Estimates the dose to a member of staff           |
 
-Pre-plan airway path; wedge bronchoscope/EWC into target subsegment.
-Breath-hold and first CBCT spin; segment target and (optionally) the distal EWC tip; choose optimal AF angles.
-Use AF to guide EWC/tool to the lesion, correlating overlay with the visible distal tip under live ventilation.
-Confirm position by rEBUS and/or a quick confirmatory CBCT (needle seen within lesion).
-Sample adequately (needle ± forceps; multiple passes/locations), with ROSE if available.
+The WABIP white paper on radiation, published in 2024, advises that each case and each study report fluoroscopy time, dose-area product and air kerma, with the number of three-dimensional scans and the body mass index, and that effective dose not be reported for a case. Conversion factors from dose-area product to effective dose range from 0.16 to 0.45 in published work, which is why effective doses from different papers cannot be compared.
 
-Troubleshooting & Intra-procedure Management
+Two kinds of harm are distinguished. Stochastic effects, cancer above all, have a probability that rises with dose and no threshold. Tissue reactions, once called deterministic effects, appear above a threshold and worsen with dose.
 
-Atelectasis obscuring the target: Increase PEEP, use high tidal volumes, shorten case time to imaging/sampling, limit FiO 2 when feasible, and time spins to inspiratory breath-hold. Posterior and lower-lobe lesions and obesity are higher risk.
-Overlay mismatch (CBCT-to-body divergence): Ensure instruments are already near target before first spin; mark the distal EWC tip on the 3D volume; correlate overlay with the visible tip under live fluoro; repeat spin if uncertainty persists.
-Motion artifact (DTS/CBCT): Minimize sweep/spin time; avoid moving cables/objects in the field; wait 5–7 s after initiating breath-hold before starting CBCT.
-No rEBUS signal: Rely on reconstructed DTS/CBCT with tool visualization; adjust trajectory or consider a trans-parenchymal path if no airway leads to the lesion (CBCT helps define exit/entry points).
+| Threshold                | Effect                                            |
+| ------------------------ | ------------------------------------------------- |
+| Peak skin dose 2 to 5 Gy | Redness within 2 weeks, hair loss at 2 to 8 weeks |
+| Peak skin dose over 5 Gy | Prolonged or permanent skin injury                |
+| Lens 0.5 Gy              | Cataract                                          |
 
-Post-procedure Care & Follow-up
+The highest air kerma in the white paper's table of bronchoscopy series was under 1 Gy, and most were under 0.3 Gy, so skin injury is not expected from a diagnostic bronchoscopy.
 
-Assess for immediate complications; pneumothorax is uncommon with navigational bronchoscopy but should be excluded when indicated.
+Published Doses
 
-Complications (prevention, recognition, management)
+Reference points. Background radiation is about 2.4 mSv a year. A chest radiograph is about 0.1 mSv, a low-dose CT 0.4 to 2.4 mSv, a chest CT 6 to 8 mSv, and a CT-guided needle biopsy 1 to 3.5 mSv.
 
-Navigational bronchoscopy with DTS or CBCT has low pneumothorax rates; chest tube requirement is uncommon.
+| Setting                                       | Dose for the case                                                                                               |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Radial ultrasound with a mobile C-arm         | Effective dose about 0.5 mSv                                                                                    |
+| Robotic bronchoscopy with fluoroscopy alone   | Dose-area product 3 and 27 Gy·cm² in two series                                                                 |
+| Robotic bronchoscopy with mobile cone-beam CT | 10 to 50 Gy·cm² across series. In one center 10.9, and about 10, 15, 20 and 29 with 1, 2, 3 and 4 or more spins |
+| Robotic bronchoscopy with fixed cone-beam CT  | Dose-area product 12 and 23 Gy·cm² in two series                                                                |
+| Cone-beam CT navigation, one center over time | 47.5 falling to 25.4 Gy·cm² with experience                                                                     |
+| Tomosynthesis with image fusion               | Dose-area product 27 Gy·cm², air kerma 42 mGy                                                                   |
+| Range across cone-beam CT studies             | About 10 to 78 Gy·cm²                                                                                           |
 
-In one randomized comparison of navigational bronchoscopy and transthoracic biopsy, pneumothorax occurred less often with bronchoscopy, and chest tube placement was rare.
-In early Galaxy experience, pneumothorax occurred infrequently (occasionally requiring drainage).
+Estimates of effective dose for a whole case with cone-beam CT run from about 3 to 23 mSv, depending on the number of spins and the conversion factor. A single spin in a phantom gave about 1 to 3 mSv by the number of projections. A tomosynthesis sweep is quoted at 0.1 to 0.5 mSv. One textbook chapter gives cone-beam CT as 2 to 2.5 mSv and another as 5.5 mSv, which illustrates the problem with effective dose.
 
-Special Populations
+Dose rises with the number of spins, with obesity, with small lesions and with lesions that have no bronchus leading to them. It falls with experience: in one center the dose halved over 238 cases while accuracy rose.
 
-Obesity and posterior lower-lobe lesions: Higher atelectasis risk—prioritize ventilation strategies and early imaging.
-ICU/limited resources: DTS offers low dose and compatibility with standard C-arm systems.
+Staff. Most series report 0.4 to 12 µSv a case to the bronchoscopist, and projected annual doses far below the limits. One 2026 study with a different method found a median of 0.24 mSv a case when tomosynthesis sweeps on a C-arm were added to a robot, against 0.02 mSv with fluoroscopy alone. Over a busy year that approaches the limits.
 
-Evidence & Outcomes
+Radiation Protection
 
-DTS-assisted ENB: Diagnostic yield improved from ~mid-50s to ~high-70s when tomosynthesis correction was added; typical divergence corrections ~12–15 mm.
-Comparative yield: DTS-corrected ENB and shape-sensing robotic bronchoscopy show similar yields in some cohorts (~77–80%).
-CBCT-guided navigation: Meta-analytic yield approx. ~78% (intermediate definition). CBCT integrated with modern platforms frequently reports yields ~75–93%.
-Randomized comparison to TTNB (initial results): Diagnostic yield similar between navigational bronchoscopy and CT-guided transthoracic biopsy, with fewer complications for bronchoscopy.
-Radiation: Optimized CBCT navigation procedures have median effective doses around ~5.5 mSv, similar to diagnostic chest CT.
+| Limit                          | International (ICRP)                                     | United States regulation |
+| ------------------------------ | -------------------------------------------------------- | ------------------------ |
+| Whole body                     | 20 mSv a year averaged over 5 years, and no year over 50 | 50 mSv a year            |
+| Lens of the eye                | 20 mSv a year averaged over 5 years, and no year over 50 | 150 mSv a year           |
+| Skin, hands and feet           | 500 mSv a year                                           | 500 mSv a year           |
+| Embryo or fetus, once declared | About 1 mSv for the rest of the pregnancy                | 5 mSv over the pregnancy |
+| Member of the public           | 1 mSv a year                                             | 1 mSv a year             |
+
+In the United States these values are those of the Nuclear Regulatory Commission, and X-ray equipment is regulated by the states, which adopt the same limits. Limits apply to workers. They do not apply to patients, for whom the rules are justification of the examination and optimization of the dose.
+
+Time.
+
+- Take the foot off the pedal when not looking at the screen.
+- Use pulsed fluoroscopy at a low frame rate.
+- Use the lowest-dose three-dimensional protocol and the fewest spins.
+
+Distance.
+
+- Dose falls with the square of distance. Twice as far is a quarter of the dose.
+- The patient is the source of scatter. The tube belongs under the table.
+- In a lateral or oblique view, stand on the detector side. The tube side receives about ten times more scatter.
+- Leave the room or stand behind a shield for every spin.
+
+Shielding.
+
+- Aprons of 0.5 mm and 0.35 mm lead equivalent let through about 5% and 10% of scattered radiation.
+- A thyroid collar is worn. Leaded glasses must fit closely and cover the sides, and they work best with a ceiling-mounted shield.
+- Table skirts and mobile screens protect the lower body.
+- A hand in the beam, gloved in lead or not, drives the automatic exposure up.
+
+Dosimeters. One badge is worn outside the apron at the collar, where it estimates the dose to the lens and thyroid. A second under the apron at the waist is recommended for interventional staff. Badges are read monthly.
+
+Pregnancy. The worker declares the pregnancy. A fetal badge is worn at the waist under the apron and read monthly. Work with fluoroscopy can continue. Fetal doses in interventional staff average under 0.3 mSv, and a second or maternity apron lowers the fetal dose a little further at the cost of weight and back strain, and is not needed to stay within the limit.
+
+Many interventional pulmonologists have had no formal training in radiation. A medical physicist is involved in setting up protocols and reviewing doses.
+
+Radial Ultrasound as Confirmation
+
+Technique and the reading of the views are in the advanced peripheral bronchoscopy chapter. As a confirmation tool the probe has defined limits.
+
+| The view   | What it proves                                         | What it does not prove                                                       |
+| ---------- | ------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Concentric | The airway holding the probe passes through the lesion | That the biopsy tool, placed after the probe is removed, takes the same path |
+| Eccentric  | The airway runs beside the lesion                      | On which side the lesion lies in space                                       |
+| No lesion  | The probe is not in or beside a solid lesion           | That the lesion is far away. Ground-glass lesions give little signal         |
+
+Three points follow.
+
+- The probe images, and is then withdrawn. The tool goes in blind and can take another branch or be deflected.
+- The image is a plane around the probe. It gives no depth along the airway and no view of the tool.
+- Collapsed lung and blood are solid to ultrasound. Atelectasis gives a lesion-like image in a dependent segment, and so does bleeding after the first biopsy.
+
+A positive radial view remains useful. In a study of tomosynthesis-guided navigation, a positive radial view and the use of tomosynthesis were each independent predictors of a diagnosis, with odds ratios near 3.6.
+
+Cone-Beam CT: How It Works
+
+A point source emits a cone of radiation onto a flat-panel detector. The source and detector rotate once around a patient who does not move, and the projections are reconstructed into a volume. Conventional CT uses a fan-shaped beam, a row of detectors and a moving table.
+
+| Feature                | Fixed system                                                                      | Mobile system                                                                          |
+| ---------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Rotation and time      | About 200° in 5 to 8 seconds for a typical bronchoscopy protocol                  | 30 to 60 seconds. A ring system that opens over the table takes about 13 to 24 seconds |
+| Projections            | 250 to 400                                                                        | Fewer for each second, with lower power                                                |
+| Field of view          | Large detectors cover most of the chest                                           | Smaller                                                                                |
+| Image                  | Better contrast and less noise                                                    | Lower contrast, more motion in a long spin                                             |
+| Overlay on fluoroscopy | Yes. The system is calibrated to its table and tracks the volume as the arm moves | No native overlay. The volume can be sent to a robot to update its target              |
+| Room and cost          | A hybrid room with shielding and a control room, planned at construction          | Any room large enough. Lower cost, and the unit can be shared                          |
+
+Image limits. Spatial resolution is close to that of CT. Contrast resolution is lower, scatter is greater, and gray values are not calibrated, so there are no Hounsfield units. It is an interventional tool and not a diagnostic scan. Lesions seen on CT, including those under 1 cm and ground-glass lesions, are seen on cone-beam CT.
+
+Requirements.
+
+- A carbon-fiber table. A standard operating table has metal that ruins the image.
+- The lesion placed at the isocenter, which is the center of rotation, checked in two views.
+- The patient's arms out of the field where possible.
+- A test rotation to exclude collision.
+- The bronchoscope held in a fixed arm and the tool taped, so that nothing moves during the spin.
+- Paralysis and a breath-hold.
+- An electromagnetic field generator moved out of the field.
+
+No system gives continuous three-dimensional imaging. Each spin is a still picture.
+
+The Cone-Beam CT Workflow
+
+1. Navigate to the region of the target by whatever method is in use.
+2. Spin with the catheter already near the target, so that the image includes the distortion the catheter causes.
+3. Hold the breath for the spin: inspiratory hold with pressure maintained, and acquisition 5 to 7 seconds after the hold begins.
+4. Outline the nodule on the volume, which is called segmentation, and mark the catheter tip.
+5. Project the outlined nodule on live fluoroscopy as an overlay, where the system allows, and choose the working angles.
+6. Adjust the catheter, and confirm with radial ultrasound.
+7. Place the tool and spin again to see the tool against the lesion.
+8. Sample at the same lung volume as the spin.
+
+Classifying the tool.
+
+| Term                 | Definition                                                                                |
+| -------------------- | ----------------------------------------------------------------------------------------- |
+| Tool in lesion       | The tip is surrounded by the lesion in the axial, sagittal and coronal planes             |
+| Center strike        | The tool lies in the middle third of the lesion in all three planes                       |
+| Tool touching lesion | The tool is in contact with the lesion, and the tip is not surrounded in all three planes |
+| Tool not in lesion   | No contact                                                                                |
+
+No consensus definition exists, and the operator is often the only reader. A tool that looks inside the lesion in two planes and outside in the third is touching, and it is repositioned.
+
+How many spins. Published series report a mean or median of 1.5 to 4 spins a case. The second spin is the valuable one: in a robotic series, among 102 harder lesions that needed two or more spins, the tool was outside the lesion on the first spin in 53%, and 90% of those were corrected.
+
+The overlay and its limits. The overlay was made at one lung volume. When ventilation resumes, the marked catheter tip on the overlay and the real tip on the live image separate, which shows the size of the shift. The tool is advanced during a breath-hold at the volume of the spin, or the spin is repeated. Movement of the patient, the table or the arms invalidates the overlay.
+
+Ventilation for the spin. A technical review suggests a tidal volume of 8 to 10 mL/kg of ideal weight and positive end-expiratory pressure of at least 10 cm H₂O. The ventilation protocol described in the anesthesia chapter uses 10 to 12 mL/kg. Across cone-beam CT studies, the use of positive end-expiratory pressure was associated with a higher yield.
+
+What Cone-Beam CT Adds: The Evidence
+
+| Study                                                           | Design                                                | Result                                                           |
+| --------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------- |
+| Thin bronchoscopes, 20 patients                                 | Before and after cone-beam CT in the same procedure   | Navigation success 50% to 75%. Yield 50% to 70%                  |
+| Electromagnetic navigation, 93 lesions                          | Single arm with overlay                               | Yield 84%, unaffected by size, site or bronchus sign             |
+| Electromagnetic navigation, 62                                  | Before and after                                      | 74% against 52%                                                  |
+| Radial ultrasound, 53 matched pairs                             | With against without cone-beam CT overlay             | 76% against 53%. For lesions of 30 mm or less, 74% against 36%   |
+| Electromagnetic navigation, 49                                  | Randomized: cone-beam CT room against endoscopy suite | Yield 80% against 42%                                            |
+| Robotic, 192 nodules                                            | With against without mobile cone-beam CT              | 84% against 88%, with more subsolid nodules in the imaging group |
+| Robotic against navigation, both with cone-beam CT              | Retrospective                                         | Yield 89% against 66%                                            |
+| Robotic with cone-beam CT against cone-beam CT navigation alone | Matched, 150 lesions                                  | 73% against 70%                                                  |
+| Robotic with mobile cone-beam CT, 2,115 lesions                 | Three sites of one institution over 5 years           | Strict yield 77%. Sensitivity for malignancy 85%                 |
+
+Meta-analyses. Across 23 studies and 1,863 lesions the pooled yield with cone-beam CT was 80%, and 87.5% with a robot. Across 15 studies, navigation success was 97% against 82% and diagnosis 78.5% against 55.7% with and without cone-beam CT. Complications were 2% to 4%.
+
+Quality of the evidence. One small randomized trial compared rooms. The rest are before-and-after or single-arm studies with mixed definitions of yield. A randomized trial of a robot with cone-beam CT against navigation with tomosynthesis has not reported.
+
+A robot does not replace imaging. Without cone-beam CT, a shape-sensing robot placed the needle in the center of the lesion in 26.5% of cases, and the first spin showed displacement in two thirds. Whether a robot adds to expert navigation under cone-beam CT is unsettled, with one comparison at 73% against 70% and another at 89% against 66%.
+
+Learning and cost. Dose and time fall and accuracy rises over the first cases. A hybrid room is expensive and is shared with other services, and a mobile unit costs less. Cone-beam CT is a prerequisite for bronchoscopic ablation, where the position of the applicator in the center of the lesion matters most.
+
+Digital Tomosynthesis
+
+Principle. The C-arm sweeps through a limited arc, typically 20° to 50°, and the projections are shifted and added so that one plane at a time is in focus. Structures above and below that plane blur. One sweep gives many planes.
+
+Against cone-beam CT, tomosynthesis uses a conventional C-arm, a smaller room, less time and less radiation. Its depth resolution is lower, overlying tissue is not fully removed, the target must lie near the center of the sweep, and motion of the heart degrades it.
+
+| Platform                                            | How it uses the sweep                                                                                                                                            |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Electromagnetic navigation with local registration  | Within about 25 mm of the target, a sweep of 50° during a breath-hold. The nodule and catheter tip are marked, and the virtual target moves to the true position |
+| Electromagnetic robot with integrated tomosynthesis | A sweep of about 60° with the tip near the center. The target is updated, with a display of tip to target and an overlay                                         |
+| Image fusion on a C-arm                             | A first sweep at the carina registers the CT to fluoroscopy, and a second at the target gives an overlay and multiplanar images of tool and nodule               |
+
+| Evidence                                                | Result                                                  |
+| ------------------------------------------------------- | ------------------------------------------------------- |
+| Navigation before and after local registration          | Yield 54% against 79%                                   |
+| Navigation with local registration, 363 nodules         | Yield at 6 months 77%                                   |
+| Accuracy against cone-beam CT, 50 patients              | Overlap of virtual and true target rose from 60% to 83% |
+| Robot with integrated tomosynthesis, three early series | Yield 84% to 97% in 19 to 31 nodules each               |
+| Same robot, first year in one center, 94 nodules        | Yield 68%. Pneumothorax 13%                             |
+| Image fusion, three series                              | Yield 72% to 78%. Target localized in 93% to 96%        |
+
+Tool in lesion by tomosynthesis is not the same as tool in lesion by cone-beam CT. In two studies that checked, cone-beam CT confirmed 29 of 30 tomosynthesis tool-in-lesion calls in one, and agreed with the tomosynthesis reading in 88.5% in the other, where 3 of 27 needles were touching the lesion and 2 were outside it.
+
+Augmented fluoroscopy is the projection of a target on the live image. From a cone-beam CT or a tomosynthesis sweep it shows the true target at the moment of the scan. From the planning CT alone it carries the whole divergence.
+
+CT fluoroscopy in the scanner has been tried. In a randomized trial of 50 patients it did not raise sensitivity, the patient's head lies in the gantry, and the dose to the operator is high.
+
+Atelectasis, the Imitator
+
+Prevention is in the anesthesia chapter. Here the concern is what atelectasis does to the images.
+
+How common. In a study that surveyed eight dependent segments with radial ultrasound a median of 33 minutes after induction, atelectasis was found in at least one segment in 89% of patients and in four or more in 72%. The superior, lateral basal and posterior basal segments of both lower lobes were affected in over half. The odds of more atelectatic segments rose by 13% for each unit of body mass index and by 6% for each minute of anesthesia.
+
+| Image             | What atelectasis does                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| Radial ultrasound | Replaces the snowstorm of aerated lung with a solid pattern that is read as a lesion   |
+| Cone-beam CT      | Produces dependent consolidation that hides the nodule within it, or shifts the nodule |
+| Navigation        | Moves the target away from its planned position                                        |
+
+On cone-beam CT the target was hidden by atelectasis in 20% of patients in the first series, in 36% with conventional ventilation against 4% to 8% with a protocol, and, in a randomized trial, in 27% of patients kept supine with a ventilation protocol against none of those placed lateral with the target side up.
+
+The false tool-in-lesion. A tool in collapsed lung is surrounded by density in three planes and gives a concentric radial view. The clues are a dependent segment, a long anesthetic, a high body mass index, density that follows the shape of a segment and not of a nodule, and bronchial cells alone on the on-site read.
+
+The response is to re-expand the lung and image again: a recruitment maneuver with higher end-expiratory pressure, or a change of position. Lateral position with the target side up and prone position for posterior basal nodules have both been used.
+
+Confocal Microscopy and Optical Coherence Tomography
+
+| Method                        | Principle                                                               | Depth       | Resolution          |
+| ----------------------------- | ----------------------------------------------------------------------- | ----------- | ------------------- |
+| Confocal laser endomicroscopy | A 488 nm laser. A pinhole rejects light from outside the focal plane    | 50 to 70 µm | About 3.5 µm        |
+| Optical coherence tomography  | Near-infrared light. Interference measures the depth of each reflection | Up to 3 mm  | Tens of micrometers |
+| Radial ultrasound at 20 MHz   | Sound                                                                   | Centimeters | Under a millimeter  |
+
+From shallow to deep the order is confocal microscopy, optical coherence tomography, radial ultrasound. Resolution runs the other way.
+
+Needle-based confocal microscopy. A probe of 0.85 mm passes through an 18 gauge needle. Fluorescein is given intravenously and stains the matrix between cells, so cells appear dark against a bright background.
+
+| Picture                                                                     | Meaning                                         |
+| --------------------------------------------------------------------------- | ----------------------------------------------- |
+| Enlarged dark cells of varied size, dark clumps, streaming in one direction | Malignancy                                      |
+| Bright elastin fibers in bundles, a still image, alveoli                    | Airway or lung: the needle is not in the lesion |
+| Bright, uniform, well-defined areas                                         | Granuloma                                       |
+
+In 26 patients, raters were 95% accurate for malignancy. With a robot in 20 patients, confocal imaging showed the needle to be out of position in 45%, and it was moved. Against cone-beam CT in 25 patients the two agreed in 77%, and most disagreements were cases that cone-beam CT read as touching and confocal imaging read as outside. A randomized trial of its effect on yield has not reported.
+
+Optical coherence tomography shows alveoli as evenly spaced signal-free spaces, which a nodule lacks. In one study of 135 patients it separated benign from malignant with 94% accuracy. It remains a research tool.
+
+Autofluorescence and Narrow Band Imaging
+
+These methods examine the mucosa of the central airways for early squamous cancer.
+
+Autofluorescence. Under blue light, normal mucosa fluoresces green. Thickened dysplastic or malignant epithelium loses the green and appears red-brown or magenta. Added to white light, it doubles the sensitivity for preinvasive lesions, with a relative sensitivity of 2.0 in a meta-analysis, and it lowers specificity, to about 61% against 80%. Inflammation, mucus and suction trauma give false positives.
+
+Narrow band imaging. Two bands of light at 415 nm and 540 nm, which hemoglobin absorbs, show superficial capillaries in brown and deeper vessels in cyan. Pooled sensitivity is 80% and specificity 84%.
+
+| Vessel pattern                  | Squamous dysplasia | Angiogenic squamous dysplasia | Carcinoma in situ | Microinvasive | Invasive |
+| ------------------------------- | ------------------ | ----------------------------- | ----------------- | ------------- | -------- |
+| Tortuous vessel networks        | Present            | Present                       | Absent            | Absent        | Absent   |
+| Dotted vessels                  | Absent             | Present                       | Present           | More          | Most     |
+| Spiral and screw-shaped vessels | Absent             | Absent                        | Present           | More          | Most     |
+
+The sequence to learn is that tortuous networks mark dysplasia, dotted vessels appear with angiogenic dysplasia, and spiral or screw-shaped vessels mark carcinoma.
+
+Neither method is justified for screening. Their place is mapping the margins of a known early cancer and surveillance of patients with known dysplasia. Radial ultrasound then shows whether the tumor has breached the cartilage, which decides whether endobronchial treatment can cure it.
+
+Choosing and Combining Modalities
+
+| Modality                        | Shows                                          | Misses                                               | Radiation          | Evidence of gain                       |
+| ------------------------------- | ---------------------------------------------- | ---------------------------------------------------- | ------------------ | -------------------------------------- |
+| Fluoroscopy in two dimensions   | The tool. Dense lesions. Pneumothorax          | Depth. Up to half of peripheral lesions              | Lowest             | Sensitivity 14% alone under 20 mm      |
+| Radial ultrasound               | The probe in or beside a solid lesion          | The tool. Depth. Atelectasis and blood imitate       | None               | A concentric view predicts yield       |
+| Overlay from the planning CT    | A virtual target on the live image             | The true target                                      | As fluoroscopy     | Depends on agreement in several planes |
+| Tomosynthesis                   | Lesion and tip near the center. Updated target | Full depth. Disagrees with cone-beam CT in 3% to 12% | Low for each sweep | 54% to 79% before and after            |
+| Mobile cone-beam CT             | Tool and lesion in three planes. Atelectasis   | Native overlay. Motion in a long spin                | Moderate           | First-spin misses corrected in 90%     |
+| Fixed cone-beam CT with overlay | Tool and lesion in three planes, at any angle  | Continuous imaging                                   | Moderate to high   | One small trial, 42% to 80%            |
+| Needle confocal microscopy      | Cells at the tip of the needle                 | Position in space                                    | None               | Repositioning in 45%. Trial pending    |
+
+Matching imaging to the lesion.
+
+- A solid lesion over 20 mm with a bronchus leading into it, visible on fluoroscopy: a thin bronchoscope, radial ultrasound and fluoroscopy are enough. These features raise yield by any method.
+- A lesion of 20 mm or less, with no bronchus sign, subsolid, invisible on fluoroscopy, or with an eccentric or absent radial view: three-dimensional imaging before sampling. These are the lesions that gained from it in the studies.
+- A dependent lower lobe target in a patient with a high body mass index: three-dimensional imaging, as much to exclude atelectasis as to see the tool.
+- A robot: imaging is still needed.
+- No three-dimensional imaging in the room: fluoroscopy in several planes against a virtual target, radial ultrasound, and more than one sampling tool.
+
+Pitfalls and Artifacts
+
+| Modality                   | Pitfall                                        | Cause                                                                                      | Remedy                                                                           |
+| -------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Fluoroscopy                | Tool "on" the lesion in one view               | No depth in a projection                                                                   | A second view at a wide angle, or a sweep                                        |
+| Fluoroscopy                | Rising dose and a poor image                   | Metal, a thick patient, a steep angle, magnification                                       | Clear the field, collimate, return to the posteroanterior view                   |
+| Radial ultrasound          | Concentric view and non-lesional tissue        | Atelectasis, blood, or a tool that left the path                                           | Three-dimensional imaging. Look again after recruitment                          |
+| Cone-beam CT               | Bright and dark streaks around the tool        | Metal, with few projections                                                                | Thicker reformats of 3 to 5 mm, or a thin maximum intensity projection           |
+| Cone-beam CT               | Blur                                           | Breathing during the spin. Motion of the heart                                             | Paralysis and a breath-hold, with a pause before acquisition                     |
+| Cone-beam CT               | Part of the chest cut off, with bright edges   | Lesion away from the center, a small detector, arms or a metal table in the field          | Center in two views, arms up, carbon-fiber table                                 |
+| Cone-beam CT               | Haze                                           | Circuit tubing, connectors and filters near the field                                      | Move them away                                                                   |
+| Overlay                    | Overlay and live image disagree                | Ventilation after a breath-hold spin. Movement. A tool that bent the airway after the spin | Compare the marked catheter tip. Sample at the volume of the spin, or spin again |
+| Tomosynthesis              | "In lesion" that cone-beam CT does not confirm | Shallow depth of focus, a target off center, the heart                                     | Center the target and repeat the sweep in a breath-hold                          |
+| Electromagnetic navigation | Navigation error with the C-arm in place       | The detector distorts the electromagnetic field                                            | Move the C-arm away while navigating                                             |
+
+Documentation and Quality Measures
+
+For radiation, each case records the body mass index, the fluoroscopy time, the number of three-dimensional scans, and the dose-area product and air kerma, with two- and three-dimensional imaging kept apart where the system allows. A unit reviews its median values against published ranges and looks into outliers.
+
+For the procedure, the record states the imaging system, the number of spins or sweeps, the ventilation at the breath-hold, the radial view, the position of the tool by category in three planes with stored images, whether atelectasis was present, and whether the tool was repositioned after imaging.
+
+For a unit, the measures are diagnostic yield by the strict definition with the prevalence of cancer, sensitivity for malignancy, the proportion with the tool in the lesion on the final image, pneumothorax and bleeding that needed treatment, and badge doses against the limits.
+
+Tool in lesion is a surrogate. A paper that reports it without a strict yield, the prevalence of cancer and the length of follow-up has not shown that the method works.
 
 Diagnostic & Therapeutic Algorithms
 
-Algorithm 1 — Selecting Real-Time Imaging for Peripheral Nodule Biopsy
+Confirming the tool before sampling a peripheral lesion.
 
 ```mermaid
-flowchart TD
-        A["Peripheral pulmonary nodule planned for bronchoscopy"] --> B{"Resources available?"}
-        B -->|Fixed CBCT with AF| C["Plan CBCT-AF workflow"]
-        B -->|Mobile CBCT only| D["Use CBCT for 3D confirmation; integrate with navigation/robot"]
-        B -->|No CBCT; C-arm available| E["Use DTS-assisted navigation platform"]
-        B -->|None| F["Reassess: consider non-bronchoscopic pathway"]
-
-        C --> G{"Bronchus sign present?"}
-        D --> G
-        E --> G
-        G -->|Yes| H["Airway-based navigation to lesion"]
-        G -->|No| I["Consider trans-parenchymal path with CBCT planning"]
-
-        H --> J["Optimize ventilation/PEEP; inspiratory breath-hold for imaging"]
-        I --> J
-        J --> K{"Tool-in-lesion confirmed (rEBUS and/or CBCT/DTS)?"}
-        K -->|Yes| L["Biopsy with multiple passes/sites; consider ROSE"]
-        K -->|No| M["Re-register target; correct trajectory; repeat quick spin/sweep"]
-
-        L --> N["Assess for complications; plan follow-up"]
-        M --> K
+graph TD
+    A["Catheter at the planned target"] --> B{"Three-dimensional imaging in the room?"}
+    B -->|No| C["Radial ultrasound, and fluoroscopy in at least two wide angles"]
+    C --> D{"Concentric view, and tool on target in every plane?"}
+    D -->|Yes| S["Sample with more than one tool at the same lung volume"]
+    D -->|No| E["Adjust, try another airway, re-check"]
+    E --> D2{"Confirmed after adjustment?"}
+    D2 -->|Yes| S
+    D2 -->|"No, after two or three attempts"| X["Sample with a fanned needle and several tools, or stop and plan three-dimensional imaging or another route"]
+    B -->|Yes| F["Breath-hold spin or sweep with the catheter in place"]
+    F --> G{"Is the nodule seen apart from dependent consolidation?"}
+    G -->|No| H["Atelectasis: recruit, raise end-expiratory pressure or change position, and image again"]
+    H --> G2{"Nodule seen now?"}
+    G2 -->|Yes| I
+    G2 -->|"No, after recruitment and turning"| X
+    G -->|Yes| I{"Where is the tool?"}
+    I -->|"In the lesion in three planes"| S
+    I -->|"Touching, or outside"| J["Reposition, using the overlay or updated target"]
+    J --> K["Image again with the tool in place"]
+    K --> I
+    S --> L{"On-site read lesional?"}
+    L -->|Yes| M["Complete sampling; record tool position and dose"]
+    L -->|"No, and position not yet confirmed in three dimensions"| N["Do not trust the first image: image again, change tool or angle"]
+    N --> D
+    L -->|"No, with the tool confirmed in the lesion twice"| M2["Complete sampling for histology and culture; follow a nonspecific result"]
 ```
 
-Bulleted Algorithm:
-
-Confirm imaging resources (fixed CBCT with AF &gt; mobile CBCT &gt; DTS &gt; none).
-Determine airway route; if absent, use CBCT to plan a trans-parenchymal path.
-Apply ventilation protocol (PEEP ≥10 cm H 2 O; inspiratory breath-holds).
-Confirm tool-in-lesion (rEBUS ± DTS/CBCT).
-If misaligned, re-register and adjust; repeat brief spin/sweep.
-Sample adequately; monitor for complications.
-
-Algorithm 2 — Managing CT-to-Body Divergence and Atelectasis Intra-procedure
+Keeping radiation low during a case.
 
 ```mermaid
-flowchart TD
-        A["Unexpected miss or poor rEBUS signal"] --> B["Check ventilation: increase PEEP; ensure high tidal volumes"]
-        B --> C["Limit FiO2 when appropriate; suction secretions; minimize occlusion"]
-        C --> D["Instrument position near target? Move EWC/tool close first"]
-        D --> E["Perform inspiratory breath-hold"]
-        E --> F{"Imaging modality"}
-        F -->|CBCT| G["Quick spin; segment lesion + mark tool tip; update AF angles"]
-        F -->|DTS| H["Limited-angle sweep; re-register lesion/tool"]
-        G --> I["Translate overlay to live ventilation; adjust trajectory"]
-        H --> I
-        I --> J{"Tool-in-lesion?"}
-        J -->|Yes| K["Proceed to sampling"]
-        J -->|No| L["Repeat quick imaging; consider trans-parenchymal route if no airway"]
+graph TD
+    A["Before the case"] --> B["Badge at the collar; apron, thyroid collar, glasses; shields in place"]
+    B --> C["Tube under the table; patient close to the detector; field collimated"]
+    C --> D{"Is a three-dimensional scan needed for this lesion?"}
+    D -->|"No: large, visible, bronchus sign"| E["Pulsed fluoroscopy at a low frame rate; pedal off when not looking"]
+    D -->|Yes| F["Lowest-dose protocol; collimate head to foot; staff leave the room or stand behind a shield"]
+    F --> G{"Another spin being considered?"}
+    G -->|"It would change where the tool goes"| F
+    G -->|"It would not change the plan"| E
+    E --> H{"Oblique or lateral view needed?"}
+    H -->|Yes| I["Stand on the detector side and step back"]
+    H -->|No| J["Posteroanterior view"]
+    I --> K["Record body mass index, time, dose-area product, air kerma and number of scans"]
+    J --> K
 ```
 
-Bulleted Algorithm:
+Question Bank: Clinical Vignettes
 
-Elevate PEEP; maintain high tidal volume; time inspiratory breath-holds.
-Reduce sources of atelectasis (FiO 2 if safe, remove occlusions/secretions).
-Move instruments close before imaging (reduces post-spin deformation).
-CBCT: Mark distal EWC tip; choose optimal AF angles; correlate overlay with live fluoro.
-DTS: Perform recalibration sweep and update registration.
-Iterate imaging → adjustment until tool-in-lesion, then biopsy.
+Fifteen original vignettes at examination depth. Commit to an answer before opening the explanation.
 
-Tables & Quick-Reference Boxes
+A 17 mm solid nodule in the left upper lobe is approached with a thin bronchoscope under fluoroscopy. In the posteroanterior view the needle tip lies in the middle of the nodule. Three passes show bronchial cells and macrophages on the on-site read. Which is the best next step?
+A. Three more passes along the same line with more suction
+B. A change from the needle to forceps in the same position
+C. A second view at a wide angle, or a sweep of the C-arm
+D. Magnification of the posteroanterior view to see the tip better
+E. An end to the procedure, with CT in 3 months
+Answer: C. A second view at a wide angle, or a sweep of the C-arm. A fluoroscopic image is a projection, and it holds no information about depth. A needle that overlies a nodule in one view may lie centimeters in front of it or behind it. Rotating the C-arm shows whether the needle and the nodule stay together or separate. Non-lesional cells with apparently perfect alignment are the sign of this error. More passes or a different tool on the same line sample the same normal lung, and magnification raises the dose without adding depth.
 
-Table 1. Typical Radiation Doses Relevant to Peripheral Imaging
+A shape-sensing robotic catheter is navigated to a 12 mm nodule in the right lower lobe. The display shows the tip 2 mm from the virtual target, aligned with it. A cone-beam CT spin with the needle out shows the needle tip 9 mm short of the nodule and below it. Which is the best action?
+A. Redirect the catheter using the scan, and spin again
+B. Sample at this position, on the strength of the virtual distance
+C. Advance the needle a further 9 mm and sample
+D. Withdraw, re-register the robot and navigate again from the trachea
+E. Change to forceps, which sample a wider area
+Answer: A. Redirect the catheter using the scan, and spin again. The virtual target is where the nodule was on the planning CT. The scan shows where it is now. Without cone-beam CT a shape-sensing robot placed the needle in the center of the lesion in about a quarter of cases, and among lesions that needed repeated spins in another series the tool was outside the lesion on the first spin in about half, 90% of which were corrected. The catheter is redirected on the scan and the new position confirmed. Advancing blind assumes the error is along the line of the needle, which here it is not.
 
-| Diagnostic Procedure  | Typical Effective Dose (mSv) | Notes                        |
-| --------------------- | ---------------------------- | ---------------------------- |
-| Chest X-ray (PA)      | 0.02                         | Baseline comparison          |
-| Chest X-ray (lateral) | 0.15                         | —                            |
-| Chest DTS             | 0.1–0.2                      | Limited-angle reconstruction |
-| Low-dose CT chest     | 1.5                          | Screening CT                 |
-| CBCT (bronchoscopy)   | ~2–2.5                       | Typical range                |
-| Diagnostic CT chest   | 4–8                          | —                            |
+A 61-year-old man with a body mass index of 39 has a 13 mm nodule in the posterior basal segment of the right lower lobe. Cone-beam CT 45 minutes after induction shows the needle within a wedge of dense lung that follows the shape of the segment, with no separate nodule. After a recruitment maneuver and positive end-expiratory pressure of 15 cm H₂O, a repeat spin shows the same. Which is the best next step?
+A. A further rise in end-expiratory pressure to 25 cm H₂O
+B. Sampling of the dense segment at the needle's position
+C. An end to the procedure, with referral for transthoracic biopsy
+D. A turn to the left lateral position, and another spin
+E. A change to forceps at the same position
+Answer: D. A turn to the left lateral position, and another spin. The dense wedge is atelectasis: a dependent segment, obesity, a long anesthetic and density shaped like a segment. A tool inside it reads as in the lesion while the nodule lies hidden or displaced, so sampling there returns normal lung. Recruitment has failed with him supine, and the next step is to take the weight off the segment. In a randomized trial, atelectasis hid the target in 27% of patients kept supine on a ventilation protocol and in none of those placed lateral with the target side up. Prone positioning has been used for posterior basal nodules. Very high pressures risk hypotension, and the nodule is still reachable once the lung is aerated.
 
-Table 2. Real-Time Imaging Platforms for Peripheral Bronchoscopy (Selected Features)
+A fixed cone-beam CT system is used with an overlay. After a breath-hold spin the nodule is outlined and the catheter tip is marked on the volume. When ventilation resumes, the live catheter tip lies 1 cm above the marked tip on the overlay. Which is the correct response?
+A. Steer the catheter toward the overlay during tidal breathing
+B. Advance the tool during a breath-hold at the volume of the spin
+C. Move the table until the two tips coincide
+D. Disregard the overlay and use the virtual target of the navigation system
+E. Outline the nodule again on the same volume
+Answer: B. Advance the tool during a breath-hold at the volume of the spin. The overlay is a picture of one lung volume. With ventilation the lung, the nodule and the catheter all move, and the gap between the marked tip and the live tip measures that movement. The overlay is correct again when the lung is returned to the volume at which the spin was taken, so the tool is advanced and the sample taken during a matching breath-hold, or the spin is repeated. Steering to the overlay while the lung is moving aims at a place the nodule has left. Moving the table invalidates the registration.
 
-| Platform        | Imaging Method                   | Key Spin/Sweep                            | Endoscope/Channel                        | Visualization                                               | Typical Use Case                                                   |
-| --------------- | -------------------------------- | ----------------------------------------- | ---------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------ |
-| Illumisite™    | DTS-assisted ENB                 | ~LAO 25° → RAO 25°, breath-hold (~8–30 s) | Through therapeutic scope (2.8-mm WC)    | Updates lesion/tool registration; fluoroscopic augmentation | Re-registration to correct divergence; tool-in-lesion confirmation |
-| LungVision™    | DTS with multimodal fusion       | Main carina spin; isocenter spin          | Disposable mechanical catheter via scope | Augmented fluoroscopy overlay; multimodal alignment         | Broad compatibility (scopes/robots); overlay guidance              |
-| Galaxy System™ | Robotic + integrated DTS (TiLT+) | ~–30° to +30° DTS spin                    | Single-use scope (4.0-mm OD, 2.1-mm WC)  | Cross-hair targeting of lesion relative to tip              | Stable robotic targeting with built-in tool-in-lesion              |
+A needle has been placed in a 9 mm nodule under cone-beam CT. On the axial and coronal images the tip lies at the edge of the nodule. On the sagittal image the tip lies just outside it. How should this be classified, and what follows?
+A. Tool in lesion, and sampling
+B. Center strike, and sampling
+C. Tool in lesion, and a change to forceps
+D. Tool not in lesion, and an end to the procedure
+E. Tool touching lesion, and repositioning
+Answer: E. Tool touching lesion, and repositioning. Tool in lesion requires the tip to be surrounded by the lesion in all three planes. A tip at the edge in two planes and outside in the third is in contact and no more. In a small nodule a needle that slides along the surface often returns normal lung. When cone-beam CT was compared with confocal microscopy at the needle tip, most disagreements were cases read as touching on cone-beam CT and outside the lesion by microscopy. The catheter is adjusted and the position checked again.
 
-Table 3. DTS vs. CBCT: Practical Differences
+During a peripheral bronchoscopy the C-arm is rotated to a lateral view, with the tube on the patient's left. A fellow stands at the patient's left side, wearing a 0.5 mm lead-equivalent apron and a thyroid collar. Which change reduces the fellow's dose most?
+A. A second apron worn over the first
+B. A move to the detector side, and a step back
+C. A change from pulsed to continuous fluoroscopy
+D. Magnification, to shorten the fluoroscopy time
+E. Lead gloves, with the hands kept near the field
+Answer: B. A move to the detector side, and a step back. Staff are exposed to scatter from the patient, and scatter is about ten times stronger on the side where the beam enters, which is the tube side. Dose also falls with the square of distance, and moving away protects the head, eyes and arms, which the apron does not cover. An apron of 0.5 mm already stops about 95% of scatter to the trunk and does nothing for the head and arms. Continuous fluoroscopy and magnification raise the dose rate. Leaded gloves near the field make the automatic exposure rise.
 
-| Attribute          | DTS                                                | CBCT                                                         |
-| ------------------ | -------------------------------------------------- | ------------------------------------------------------------ |
-| Geometry           | Limited-angle sweep; slice stack                   | Full rotational cone-beam; 3D volume                         |
-| Dose               | Lower (typically 0.1–0.2 mSv for chest DTS)        | Typically ~2–2.5 mSv per acquisition (procedure totals vary) |
-| Hardware           | Works with conventional C-arm                      | Fixed or mobile 3D-capable C-arm                             |
-| Augmented Fluoro   | Platform-dependent; re-registers target            | Fixed systems support robust AF overlays                     |
-| Motion/Atelectasis | Moderate sensitivity; shorter sweeps               | Sensitive to motion; optimize breath-hold timing             |
-| Best Fit           | Cost-/dose-sensitive suites; rapid re-registration | Full 3D planning, AF-guided navigation, therapy planning     |
+A bronchoscopist in Europe performs 250 navigation cases a year with tomosynthesis sweeps on a C-arm and stays at the bedside for them. He has a badge worn outside the apron at the collar. After 9 months it reads 14 mSv. He asks what this means for his eyes. Which answer is correct?
+A. The collar badge says nothing about the lens
+B. The lens limit is 500 mSv a year, so there is ample margin
+C. The lens limit is 150 mSv a year under the rules that apply to him
+D. His lens dose is approaching the limit of 20 mSv a year
+E. Lens dose is a concern for patients and not for staff
+Answer: D. His lens dose is approaching the limit of 20 mSv a year. A badge worn outside the apron at the collar estimates the dose to the unshielded head, and so to the lens. The international limit for the lens, adopted in Europe, is 20 mSv a year averaged over 5 years with no year above 50. At 14 mSv in 9 months he will reach about 19 mSv in the year. A single year above 20 is allowed if the average stays at 20, and a collar badge overestimates the dose behind leaded glasses, but his margin is gone. The older figure of 150 mSv remains the regulatory limit in the United States, and 500 mSv is the limit for skin and extremities. The remedy is close-fitting leaded glasses with side protection, a ceiling-mounted shield, more distance and less fluoroscopy.
 
-Cases & Applied Learning
+A nurse who works in the bronchoscopy suite three days a week tells the unit manager that she is 8 weeks pregnant. Her collar badge has read under 0.1 mSv a month. Which plan is correct?
+A. A fetal badge under the apron at the waist, with work continued
+B. Removal from all cases that use fluoroscopy until after the delivery
+C. Two aprons worn together for the rest of the pregnancy
+D. A move of her collar badge to the waist, outside the apron
+E. No change, as limits do not apply in pregnancy
+Answer: A. A fetal badge under the apron at the waist, with work continued. Once a pregnancy is declared, the dose to the embryo or fetus is limited to about 1 mSv for the rest of the pregnancy under international rules and to 5 mSv over the pregnancy under United States regulation. It is measured by a second badge under the apron at the level of the abdomen, read each month. Fetal doses in interventional staff average under 0.3 mSv, well inside either limit, so she can continue to work. A second apron would lower the fetal dose a little further but adds weight and back strain, and is not needed to stay within the limit.
 
-Case 1
+After a robotic bronchoscopy with four cone-beam CT spins in a patient with a body mass index of 41, the system reports a cumulative air kerma of 310 mGy and a dose-area product of 58 Gy·cm². How should this be handled?
+A. Convert it to effective dose and compare it with the worker limit of 20 mSv
+B. Report it to the patient as a radiation injury
+C. Arrange skin review at 2 weeks for expected redness
+D. Leave dose out of the record, as no limit applies to patients
+E. Record both values with the body mass index and the number of spins
+Answer: E. Record both values with the body mass index and the number of spins. Dose-area product and air kerma are the quantities to record for a case, with body mass index, since a large patient raises both. An air kerma of 310 mGy is far below the 2 Gy at which skin reactions begin, so no injury is expected and no skin review is needed. The dose-area product is high for a diagnostic bronchoscopy and within the published range of about 10 to 78 Gy·cm². Effective dose is a coarse comparison between examinations and is not reported for a case, and occupational limits do not apply to patients.
 
-A 2-cm posterior lower-lobe nodule is planned for ENB. After airway registration, you see no rEBUS signal; fluoroscopy suggests under-inflation. The center lacks CBCT but has an Illumisite-enabled C-arm. Next best step?
+A hospital committee must choose between a mobile cone-beam CT unit for the existing bronchoscopy room and a new hybrid room with a fixed system. Which statement is accurate?
+A. Fixed systems have been shown in randomized trials to give a higher yield than mobile ones
+B. A mobile unit provides overlay on live fluoroscopy at any angle
+C. A mobile unit gives three-dimensional confirmation at lower cost, without native overlay
+D. A fixed system removes the need for a breath-hold
+E. A mobile unit gives a lower dose in every published comparison
+Answer: C. A mobile unit gives three-dimensional confirmation at lower cost, without native overlay. A fixed system is calibrated to its table, so it can project the outlined nodule on live fluoroscopy at any angle, and it gives faster spins with better contrast. It needs a shielded room planned at construction. A mobile unit can be brought to an existing room and shared, takes longer for a spin, 30 to 60 seconds for most units, and does not know where the table is, so it has no overlay of its own, though its volume can update a robot's target. No trial compares the two for yield, and published doses show no consistent difference between them.
 
-A. Increase FiO 2 to 100% and proceed without imaging update
-B. Obtain a repeat planning CT
-C. Perform an inspiratory breath-hold limited-angle DTS sweep and re-register target/tool, with higher PEEP
-D. Convert to transthoracic biopsy immediately
-E. Abort and reschedule
+During navigation with tomosynthesis, the sweep shows the catheter tip within a 12 mm nodule and the target is updated. Two sets of needle passes show normal bronchial cells and macrophages on the on-site read. A cone-beam CT is available. Which is the best next step?
+A. A third set of passes at the same position
+B. Confirmation of the tool position by cone-beam CT
+C. An end to the procedure, as the tool was in the lesion
+D. A repeat of the planning CT on another day
+E. A change to brushing at the same position
+Answer: B. Confirmation of the tool position by cone-beam CT. Tomosynthesis reconstructs from a limited arc, with a shallow depth of focus, and its reading of the tool against the lesion is less certain than that of a full rotation. In two studies that checked it against cone-beam CT, the tomosynthesis reading was not confirmed in about 3% and 12% of cases. Two non-lesional reads are the reason to suspect this case is one of them. If no cone-beam CT were available, the target would be centered and the sweep repeated in a breath-hold, with a change of tool and angle.
 
-Answer: C. Atelectasis and low lung volumes are common causes of divergence. A DTS sweep with re-registration plus optimized ventilation improves alignment before sampling.
+A 68-year-old woman has a 34 mm solid nodule in the superior segment of the right lower lobe with a bronchus leading into it, visible on fluoroscopy. In a room with a C-arm and no three-dimensional imaging, a thin bronchoscope reaches the segment and radial ultrasound shows a concentric view. Which is the best course?
+A. Sampling now with needle and forceps under fluoroscopy
+B. Postponement until a cone-beam CT room is free
+C. Referral for robotic bronchoscopy at another center
+D. Sampling with a brush alone, to limit the risk of pneumothorax
+E. A repeat CT to exclude divergence before sampling
+Answer: A. Sampling now with needle and forceps under fluoroscopy. Size over 20 mm, a bronchus sign and solid density each raise the yield of bronchoscopy by any method, and a concentric radial view in a lesion that can be seen on fluoroscopy is as good a confirmation as this lesion needs. Three-dimensional imaging earns its place in small, subsolid or invisible lesions and in those with an eccentric or absent view. Postponing or referring her delays a diagnosis that is available now. More than one tool is used, since each samples differently.
 
-Case 2
+An 11 mm part-solid nodule in the right lower lobe has no bronchus leading to it and cannot be seen on fluoroscopy. After navigation the radial probe shows an eccentric view. Mobile cone-beam CT is in the room. Which is the best next step?
+A. Forceps biopsies under fluoroscopy at this position
+B. Six needle passes fanned through different angles
+C. A brush passed beyond the probe position
+D. Lavage of the segment in place of biopsy
+E. A cone-beam CT spin before any sample is taken
+Answer: E. A cone-beam CT spin before any sample is taken. This lesion has every feature that lowers yield: under 20 mm, part-solid, no bronchus sign, invisible on fluoroscopy and an eccentric view. An eccentric view shows that the airway runs beside the nodule and does not show on which side. The scan shows the nodule and the catheter in three planes, the catheter is redirected, and a second spin confirms the tool. In a randomized trial of nodules averaging 16 mm, navigation in a cone-beam CT room gave a yield of 80% against 42% in an endoscopy suite. A fanned needle is the fallback when no imaging is available. Sampling first risks bleeding that then imitates a lesion on ultrasound.
 
-A thin-slice CT shows no bronchus sign to a 15-mm lateral segment RUL nodule. Fixed CBCT with AF is available. After positioning the EWC near the pleural side, what optimizes success?
+During robotic bronchoscopy for a 14 mm nodule, a confocal probe is passed through the needle after intravenous fluorescein. The image shows bright fibers in parallel bundles and does not change as the needle is held still. Which is the correct reading?
+A. Malignancy, and sampling at this position
+B. Granuloma, and sampling for culture
+C. Airway or lung, and repositioning of the needle
+D. A failed fluorescein injection, and a repeat dose
+E. Necrosis, and a move to the edge of the lesion
+Answer: C. Airway or lung, and repositioning of the needle. Fluorescein stains the matrix between cells. Elastin fibers of the airway wall and the alveolar framework appear as bright bundles in a still image, which means the tip is in normal airway or lung. Tumor appears as enlarged dark cells of varied size, in clumps, that stream across the field in one direction. Granulomas are bright, uniform and well defined. In a robotic series, confocal imaging showed the needle to be out of the lesion in 45% of patients and it was moved before sampling.
 
-A. Spin before instruments are advanced into the subsegment
-B. Mark the distal EWC tip on the CBCT volume and use AF angles to correlate with live fluoro
-C. Avoid breath-hold to simulate normal ventilation
-D. Increase suction to collapse the segment
-E. Proceed without imaging because rEBUS is negative
-
-Answer: B. Marking the tip and using AF views translates breath-hold 3D data to ventilated lungs and guides trans-parenchymal trajectories if needed.
-
-Case 3
-
-A center with shape-sensing robotic bronchoscopy and mobile CBCT plans biopsy of an 18-mm GGO-predominant nodule. rEBUS is equivocal. What is the most appropriate intra-procedural imaging step?
-
-A. Skip imaging and take more forceps bites
-B. Mobile CBCT spin to verify tool-in-lesion and adjust navigation plan
-C. Switch to lateral CXR
-D. Increase FiO 2 and wait
-E. Abort
-
-Answer: B. Mobile CBCT integrates with robotic platforms to verify tool-in-lesion and update guidance in real time when rEBUS is nondiagnostic.
-
-Question Bank (MCQs)
-
-A 20-mm peripheral nodule is targeted with ENB alone. After 30 minutes, rEBUS remains eccentric and sampling is nondiagnostic. The suite has a DTS-assisted platform. Next best step? Answer: B. DTS enables rapid re-registration to correct divergence before further sampling.
-A. Continue sampling blindly
-B. Perform a limited-angle DTS sweep to update target registration
-C. Increase FiO₂ to 100% and repeat rEBUS
-D. Abort and schedule TTNB
-E. Start steroids and observe
-Which statement best distinguishes DTS from CBCT in bronchoscopy? Answer: C. DTS is a limited-angle reconstruction often performed with standard C-arms; CBCT provides full 3D volumes and can be fixed or mobile.
-A. DTS delivers higher dose than CBCT
-B. CBCT cannot display 3D volumes
-C. DTS uses a limited-angle sweep and commonly leverages conventional C-arms
-D. CBCT cannot be integrated with robotic platforms
-E. DTS requires a fixed hybrid suite
-During CBCT-AF navigation, the overlaid nodule appears offset from the visible catheter tip on live fluoro. Most appropriate first action? Answer: B. Marking the tip and selecting optimal AF views help translate breath-hold acquisition to ventilated conditions.
-A. Reduce PEEP to minimize lung overdistension
-B. Mark the distal EWC tip on the CBCT volume and adjust to AF angles
-C. Increase sweep time
-D. Switch to lateral CXR
-E. Proceed with biopsy
-Which ventilation maneuver best reduces atelectasis-related divergence? Answer: B. Higher volumes and adequate PEEP keep lungs open; breath-hold stabilizes the target.
-A. Low tidal volume with zero PEEP
-B. High tidal volume with PEEP ≥10 cm H₂O and inspiratory breath-holds for imaging
-C. Hyperventilation with low FiO₂ only
-D. Apneic oxygenation without breath-hold
-E. Extubation between spins
-Radiation awareness: Approximate typical effective dose for chest DTS? Answer: B. Chest DTS is typically ~0.1–0.2 mSv.
-A. 0.02 mSv
-B. 0.1–0.2 mSv
-C. 1.5 mSv
-D. 2–2.5 mSv
-E. 4–8 mSv
-A center has mobile CBCT and robotic bronchoscopy. Which is true? Answer: B. Mobile systems provide 3D confirmation and increasingly integrate into robotic workflows despite lacking native AF.
-A. Mobile CBCT cannot generate 3D volumes
-B. Mobile CBCT currently lacks native AF but can verify tool-in-lesion and update the navigation plan
-C. Mobile CBCT always has lower motion artifact than fixed CBCT
-D. Mobile CBCT requires 360° spins ≥60 s in all systems
-E. Mobile CBCT precludes integration with rEBUS
-Troubleshooting: rEBUS is absent; target in lower lobe; obesity present. Best integrated action set? Answer: C. Optimize ventilation and re-image to correct divergence; lower lobes and obesity are high-risk for atelectasis.
-A. Increase FiO₂ and wait
-B. Reduce PEEP; use lateral CXR
-C. Raise PEEP, perform inspiratory breath-hold, repeat DTS/CBCT to re-register, and consider quick confirmatory spin
-D. Abort procedure
-E. Proceed with transbronchial cryobiopsy without imaging
-Which feature is characteristic of the Galaxy system’s integrated imaging? Answer: B. Galaxy integrates DTS (TiLT+) to visualize lesion relative to the scope tip.
-A. No real-time imaging capability
-B. Tool-in-Lesion Tomosynthesis (TiLT+) with cross-hair targeting
-C. Requires a 6-mm working channel
-D. Only works with fixed CBCT
-E. Prohibits breath-hold maneuvers
-Evidence signal: In comparative cohorts, yields for DTS-corrected ENB vs. shape-sensing robotic bronchoscopy were approximately: Answer: C. Similar yields (~80% vs ~77%) without statistically significant difference in some cohorts.
-A. 50% vs 55%
-B. 70% vs 55%
-C. 80% vs 77% with no significant difference
-D. 93% vs 70% favoring DTS
-E. 60% vs 90% favoring robotic
-Randomized data comparing navigational bronchoscopy and CT-guided TTNB (initial results) suggest: Answer: C. Early randomized results show comparable yield and lower complication rates with bronchoscopy.
-A. TTNB has higher yield and fewer complications
-B. Navigational bronchoscopy has higher yield but more complications
-C. Similar diagnostic yield, with fewer complications for navigational bronchoscopy
-D. Bronchoscopy is inferior and riskier
-E. No data exist
-Workflow sequencing for CBCT-AF navigation: Answer: B. Position instruments near the target before the first spin; segment lesion and tool; use AF and confirm.
-A. Spin after sampling to confirm yield
-B. Spin first with bronchoscope in or near target subsegment, segment lesion and tool, then use AF to guide positioning and confirm with rEBUS/second spin
-C. Avoid marking tools due to overlay confusion
-D. Prefer exhalation breath-holds
-E. Spin only if rEBUS is central
-Dose comparison pitfall: Which pairing is correct? Answer: B. Typical chest DTS is ~0.1–0.2 mSv; CBCT commonly ~2–2.5 mSv per acquisition.
-A. DTS ≈ 4–8 mSv; CBCT ≈ 0.02 mSv
-B. DTS ≈ 0.1–0.2 mSv; CBCT ≈ 2–2.5 mSv
-C. DTS ≈ 1.5 mSv; CBCT ≈ 0.15 mSv
-D. DTS ≈ 2–2.5 mSv; CBCT ≈ 0.1–0.2 mSv
-E. Both exceed 8 mSv routinely
+A needle has been placed in a 7 mm nodule, and a cone-beam CT spin is taken. On the 0.5 mm slices, bright and dark streaks radiate from the needle and hide both the nodule and the needle tip. The breath-hold was good, and the lesion is at the isocenter. Which is the best next step?
+A. Three further spins with the same settings
+B. Withdrawal of the needle before the next spin
+C. A change to tomosynthesis for this lesion
+D. Review on 3 to 5 mm reformats of the same spin
+E. Sampling at this position without further review
+Answer: D. Review on 3 to 5 mm reformats of the same spin. Metal absorbs so much of the beam that the reconstruction is starved of data along lines through it, and with the few hundred projections of a cone-beam CT the result is streaks. The information is in the volume already. Thicker reformats of 3 to 5 mm, or a thin maximum intensity projection of 2 to 3 mm, average the streaks out and show the needle against the nodule. A protocol with more projections reduces the artifact at a higher dose. Repeating the same spin repeats the artifact, and withdrawing the needle removes the thing the spin was taken to see.
 
 Controversies, Variability, and Evolving Evidence
 
-DTS vs. CBCT: DTS offers speed, low dose, and broad C-arm compatibility but has limited depth resolution and susceptibility to motion; CBCT provides robust 3D and AF (fixed systems) at higher dose and cost. Head-to-head studies and standardized definitions of yield continue to evolve.
-Fixed vs. Mobile CBCT: Fixed systems provide AF and shorter spins; mobile systems increase access and integration with robotics but currently lack native AF and may have longer spin times.
-What counts as “diagnostic yield”? Strict vs. intermediate definitions (e.g., how nonspecific benign results are adjudicated) influence reported yields; interpretation varies across studies.
-Optimal ventilation strategy: Protocols supporting high PEEP/tidal volumes and breath-holds reduce atelectasis; institutional adoption varies but strongly affects image quality and yield.
-Therapies beyond diagnosis: CBCT guidance is essential for precise local treatments; standardized pathways and comparative outcomes are being defined.
+Does three-dimensional imaging raise yield. Before-and-after studies and meta-analyses say so, by about 20 points. The randomized evidence is one trial of 49 patients that compared rooms. Selection, learning and definitions of yield explain part of the difference.
+
+Robot and imaging. Robots are used with cone-beam CT in most reported series, and their separate contributions have not been measured in a trial. A randomized comparison of a robot with cone-beam CT against navigation with tomosynthesis is awaited.
+
+Tomosynthesis or cone-beam CT. Tomosynthesis is cheaper and gives less radiation for each sweep. Whether its small rate of disagreement with cone-beam CT lowers yield is not known.
+
+Tool-in-lesion definitions. Studies use two to four categories, read by the operator.
+
+Effective dose. Textbooks and papers quote effective doses for cone-beam CT from 1 to 23 mSv. The white paper advises against reporting it.
+
+Lens dose limits. The international limit fell to 20 mSv a year in 2011. United States regulation remains at 150 mSv, although the national council on radiation protection recommended 50 mGy a year in 2016.
+
+Confocal microscopy. It shows the needle out of position in many cases. Whether acting on it raises yield awaits a randomized trial.
+
+Autofluorescence and narrow band imaging. They find more preinvasive lesions and have not been shown to improve survival.
 
 Take-Home Checklist
 
-Confirm resource stack (fixed CBCT/AF → mobile CBCT → DTS) before scheduling.
-Acquire thin-slice planning CT (per platform recommendations).
-Use general anesthesia, neuromuscular blockade as needed, PEEP ≥10 cm H 2 O, and plan inspiratory breath-holds for imaging.
-Position instruments near the target before first spin/sweep.
-For CBCT-AF: segment the lesion and mark the tool tip; pick progression/angulation AF views.
-For DTS: perform the limited-angle sweep and re-register the target/tool.
-Always confirm tool-in-lesion (rEBUS ± imaging) before sampling.
-Sample multiple locations within the lesion; use ROSE when available.
-If misaligned: re-image quickly, correct trajectory, and repeat.
-Minimize motion and clutter; remove scattering objects from the field.
-Monitor for complications; pneumothorax is uncommon but must be recognized early.
-Document dose metrics and imaging steps for quality improvement.
+- Treat the virtual target as a starting point.
+- Check a tool in at least two views at a wide angle.
+- Read a concentric radial view as the position of the probe and not of the tool.
+- Use three-dimensional imaging for lesions that are small, subsolid, invisible on fluoroscopy or without a bronchus sign.
+- Spin with the catheter in place, in a breath-hold, with the lesion at the center.
+- Call a tool in the lesion when it is surrounded in three planes.
+- Spin again after repositioning.
+- Sample at the lung volume of the spin.
+- Suspect atelectasis in a dependent segment, and re-expand and re-image.
+- Do not accept a tomosynthesis reading against two non-lesional on-site reads.
+- Use a carbon-fiber table and clear metal and tubing from the field.
+- Collimate, pulse at a low rate and take the foot off the pedal.
+- Stand on the detector side and leave the room for spins.
+- Wear a collar badge, and a second under the apron where advised.
+- Record dose-area product, air kerma, body mass index and the number of scans.
+- Ask for strict yield, prevalence and follow-up in any paper.
 
-AF: Augmented fluoroscopy (3D overlay on live fluoro)
-CBCT: Cone-beam computed tomography (3D imaging from a rotational cone-beam)
-CT-to-body divergence: Mismatch between planning CT target position and intraprocedural anatomy
-DTS: Digital tomosynthesis (limited-angle sweep reconstruction)
-EWC: Extended working channel
-ENB: Electromagnetic navigation bronchoscopy
-rEBUS: Radial endobronchial ultrasound
-ROSE: Rapid on-site evaluation
-TiLT+: Tool-in-Lesion Tomosynthesis (Galaxy system)
-TTNB: Transthoracic needle biopsy
-WC: Working channel (bronchoscope)
+Abbreviations & Glossary
 
-Dobbins JT, Godfrey DJ. Digital x-ray tomosynthesis: current state of the art and clinical potential. Phys Med Biol. 2003;48(19):R65-106.
-Brenner DJ, Hall EJ. Computed tomography—an increasing source of radiation exposure. N Engl J Med. 2007;357(22):2277-2284.
-Dobbins JT, McAdams HP, Godfrey DJ, Li CM. Digital tomosynthesis of the chest. J Thorac Imaging. 2008;23(2):86-92.
-Aboudara M, Roller L, Rickman O, et al. Improved diagnostic yield for lung nodules with digital tomosynthesis-corrected navigational bronchoscopy: initial experience with a novel adjunct. Respirology. 2020;25(2):206-213.
-Avasarala SK, Roller L, Katsis J, et al. Sight unseen: diagnostic yield and safety outcomes of a novel multimodality navigation bronchoscopy platform with real-time target acquisition. Respiration. 2022;101(2):166-173.
-Dunn BK, Blaj M, Stahl J, et al. Evaluation of electromagnetic navigational bronchoscopy using tomosynthesis-assisted visualization, intraprocedural positional correction and continuous guidance for evaluation of peripheral pulmonary nodules. J Bronchol Interv Pulmonol. 2023;30(1):16-23.
-Low SW, Lentz RJ, Chen H, et al. Shape-sensing robotic-assisted bronchoscopy vs digital tomosynthesis-corrected electromagnetic navigation bronchoscopy: a comparative cohort study of diagnostic performance. Chest. 2023;163(4):977-984.
-Lentz RJ, Frederick-Dyer K, Planz VB, et al. Navigational bronchoscopy or transthoracic needle biopsy for lung nodules. N Engl J Med. 2025;392(21):2100-2112.
-Pritchett MA, Schampaert S, de Groot JAH, Schirmer CC, van der Bom I. Cone-beam CT with augmented fluoroscopy combined with electromagnetic navigation bronchoscopy for biopsy of pulmonary nodules. J Bronchol Interv Pulmonol. 2018;25(4):274-282.
-Casal RF, Sarkiss M, Jones AK, et al. Cone-beam computed tomography-guided thin/ultrathin bronchoscopy for diagnosis of peripheral lung nodules: a prospective pilot study. J Thorac Dis. 2018;10(12):6950-6959.
-Verhoeven RLJ, Futterer JJ, Hoefsloot W, van der Heijden E. Cone-beam CT image guidance with and without electromagnetic navigation bronchoscopy for biopsy of peripheral pulmonary lesions. J Bronchol Interv Pulmonol. 2021;28(1):60-69.
-Verhoeven RLJ, van der Sterren W, Kong W, et al. Cone-beam CT and augmented fluoroscopy-guided navigation bronchoscopy: radiation exposure and diagnostic accuracy learning curves. J Bronchol Interv Pulmonol. 2021;28(4):262-271.
-Yu KL, Yang SM, Ko HJ, et al. Efficacy and safety of cone-beam computed tomography-derived augmented fluoroscopy combined with endobronchial ultrasound in peripheral pulmonary lesions. Respiration. 2021;100(6):538-546.
-Lin CK, Fan HJ, Yao ZH, et al. Cone-beam computed tomography-derived augmented fluoroscopy improves the diagnostic yield of endobronchial ultrasound-guided transbronchial biopsy for peripheral pulmonary lesions. Diagnostics. 2021;12(1):41.
-Kops SEP, Heus P, Korevaar DA, et al. Diagnostic yield and safety of navigation bronchoscopy: a systematic review and meta-analysis. Lung Cancer. 2023;180:107196.
-Wijma IN, Casal RF, Cheng GZ, et al. Radiation principles, protection and reporting for interventional pulmonology: a WABIP White Paper. Respiration. 2024;103(11):707-722.
-Bhadra K, Rickman OB, Mahajan AK, Hogarth DK. “Tool-in-lesion” accuracy of Galaxy System—a robotic electromagnetic navigation bronchoscopy with integrated tool-in-lesion tomosynthesis technology: the MATCH study. J Bronchol Interv Pulmonol. 2024;31(1):23-29.
-Saghaie T, Williamson JP, Phillips M, et al. First-in-human use of a new robotic electromagnetic navigation bronchoscopic platform with integrated Tool-in-Lesion Tomosynthesis (TiLT) technology for peripheral pulmonary lesions: the FRONTIER study. Respirology. 2024;29:969-975.
-Salahuddin M, Sarkiss M, Sagar A-ES, et al. Ventilatory strategy to prevent atelectasis during bronchoscopy under general anesthesia: a multicenter randomized controlled trial. Chest. 2022;162(6):1393-1401.
+- Air kerma: the energy released by radiation in a mass of air, in gray.
+- Augmented fluoroscopy: a target or path projected on the live fluoroscopic image.
+- Automatic exposure control: adjustment of tube voltage and current by the machine to keep the image constant.
+- Bronchus sign: a bronchus seen on CT leading into a lesion.
+- Center strike: a tool in the middle third of the lesion in all three planes.
+- Collimation: narrowing of the beam to the area of interest.
+- Cone-beam CT: a volume reconstructed from one rotation of a C-arm with a flat-panel detector.
+- CT-to-body divergence: the difference between the position of a lesion during the procedure and on the planning CT.
+- Dose-area product: dose multiplied by beam area, in Gy·cm².
+- Effective dose: a tissue-weighted estimate of whole-body risk, in sievert.
+- ICRP: the International Commission on Radiological Protection.
+- Isocenter: the point around which the C-arm rotates.
+- Local registration: correction of a virtual target from a tomosynthesis sweep.
+- Maximum intensity projection: a display that shows the brightest point along each line through a slab.
+- Narrow band imaging: endoscopy with two bands of light absorbed by hemoglobin.
+- Overlay: the outlined lesion from a scan, displayed on live fluoroscopy.
+- Parallax: the apparent shift of one object against another when the viewpoint changes.
+- Peak skin dose: the highest dose to any area of the patient's skin.
+- Scatter: radiation deflected by the patient, the source of dose to staff.
+- Segmentation: outlining a structure on a scan.
+- Spin: one rotation of the C-arm for a cone-beam CT.
+- Stochastic effect: a harm, such as cancer, whose probability rises with dose and which has no threshold.
+- Tissue reaction: a harm, such as skin injury, that appears above a threshold dose.
+- Tomosynthesis: reconstruction of planes from a sweep through a limited arc.
+- Tool in lesion: the tool tip surrounded by the lesion in three planes.
+- WABIP: the World Association for Bronchology and Interventional Pulmonology.
+
+References
+
+1. Mehta AC, Avasarala SK. Bronchoscopy unit design for advanced procedures. In: Yarmus L, et al, eds. Principles and Practice of Interventional Pulmonology. Springer; 2026:19-28.
+2. Heussel CP. Innovations in airway visualization for the interventional pulmonologist: advanced airway imaging. In: Yarmus L, et al, eds. Principles and Practice of Interventional Pulmonology. Springer; 2026:69-77.
+3. Herth F. Radial endobronchial ultrasound. In: Yarmus L, et al, eds. Principles and Practice of Interventional Pulmonology. Springer; 2026:79-86.
+4. van der Heijden EHFM, Verhoeven RLJ. Cone beam CT guidance. In: Yarmus L, et al, eds. Principles and Practice of Interventional Pulmonology. Springer; 2026:87-97.
+5. Keyes C, Hariri L, Kheir F. Alternative bronchoscopic diagnostic imaging techniques (autofluorescence, NBI, OCT, confocal). In: Yarmus L, et al, eds. Principles and Practice of Interventional Pulmonology. Springer; 2026:99-126.
+6. Duke JD, Cicenia J, Maldonado F. Digital tomosynthesis in interventional pulmonary medicine. In: Yarmus L, et al, eds. Principles and Practice of Interventional Pulmonology. Springer; 2026:127-136.
+7. Wijma IN, Casal RF, Cheng GZ, et al. Radiation Principles, Protection, and Reporting for Interventional Pulmonology: A World Association of Bronchology and Interventional Pulmonology White Paper. Respiration. 2024;103:707-722.
+8. Miller DL, Vano E, Balter S, et al. Occupational Protection in Interventional Radiology. A Joint Guideline of the Cardiovascular and Interventional Radiological Society of Europe and the Society of Interventional Radiology. Cardiovasc Intervent Radiol. 2026;49:716-733.
+9. Gonzalez AV, Silvestri GA, Korevaar DA, et al. Assessment of Advanced Diagnostic Bronchoscopy Outcomes for Peripheral Lung Lesions: A Delphi Consensus Definition of Diagnostic Yield and Recommendations for Patient-centered Study Designs. An Official American Thoracic Society/American College of Chest Physicians Research Statement. Am J Respir Crit Care Med. 2024;209:634-646.
+10. Authors on behalf of ICRP, Stewart FA, Akleyev AV, et al. ICRP publication 118: ICRP statement on tissue reactions and early and late effects of radiation in normal tissues and organs--threshold doses for tissue reactions in a radiation protection context. Ann ICRP. 2012;41:1-322.
+11. Verhoeven RLJ, Fütterer JJ, Hoefsloot W, et al. Cone-Beam CT Image Guidance With and Without Electromagnetic Navigation Bronchoscopy for Biopsy of Peripheral Pulmonary Lesions. J Bronchology Interv Pulmonol. 2021;28:60-69.
+12. Husta BC, Cheng GZ, Batra H, et al. Shape-sensing robotic-assisted bronchoscopy with integrated mobile cone-beam CT for small nodules: results from the prospective multicentre CONFIRM study. Thorax. 2026;81:267-275.
+13. Chan LT, Lau KKW, Orton CM, et al. Tool in lesion verification of shape-sensing robotic-assisted bronchoscopy with cone beam CT in sampling peripheral pulmonary nodules. Thorax. 2026;81:571-580.
+14. Husta BC, Menon A, Bergemann R, et al. The incremental contribution of mobile cone-beam computed tomography to the tool-lesion relationship during shape-sensing robotic-assisted bronchoscopy. ERJ Open Res. 2024;10.
+15. Chen A, Pastis N, Furukawa B, et al. The effect of respiratory motion on pulmonary nodule location during electromagnetic navigation bronchoscopy. Chest. 2015;147:1275-1281.
+16. Pritchett MA. Prospective Analysis of a Novel Endobronchial Augmented Fluoroscopic Navigation System for Diagnosis of Peripheral Pulmonary Lesions. J Bronchology Interv Pulmonol. 2021;28:107-115.
+17. Dunn BK, Blaj M, Stahl J, et al. Evaluation of Electromagnetic Navigational Bronchoscopy Using Tomosynthesis-Assisted Visualization, Intraprocedural Positional Correction and Continuous Guidance for Evaluation of Peripheral Pulmonary Nodules. J Bronchology Interv Pulmonol. 2023;30:16-23.
+18. Ho ATN, Ma X, Christos PJ, et al. Virtual vs. reality in cone-beam CT-guided robotic-assisted bronchoscopy. J Thorac Dis. 2025;17:9051-9062.
+19. Revelo AE, Peng J, Ma J, et al. The Additional Accuracy Gained by Cone Beam CT in Shape-Sensing Robotic Bronchoscopy. CHEST Pulm. 2025;3:100203.
+20. Ye L, Hong S, Zheng X, et al. Mobile cone-beam computed tomography combined with electromagnetic navigation bronchoscopy for the diagnosis of peripheral pulmonary nodules. Pulmonology. 2026;32:2730871.
+21. Seppenwoolde Y, Shirato H, Kitamura K, et al. Precise and real-time measurement of 3D tumor motion in lung due to breathing and heartbeat, measured during radiotherapy. Int J Radiat Oncol Biol Phys. 2002;53:822-34.
+22. Bhadra K, Patel P, Mahajan AK, et al. Cone-beam computed tomography augmented-fluoroscopy-guided center-strike targeting during peripheral bronchoscopy: robotic vs. manual catheters. J Thorac Dis. 2026;18:1099.
+23. Büscher E, Darwiche K, Opitz M, et al. Diagnostic Value of Multiplane Tool in Virtual Lesion Confirmation in Augmented Fluoroscopy-Guided Navigational Bronchoscopy for Peripheral Pulmonary Lesions. J Bronchology Interv Pulmonol. 2026;33.
+24. Casal RF, Sarkiss M, Jones AK, et al. Cone beam computed tomography-guided thin/ultrathin bronchoscopy for diagnosis of peripheral lung nodules: a prospective pilot study. J Thorac Dis. 2018;10:6950-6959.
+25. Yu KL, Yang SM, Ko HJ, et al. Efficacy and Safety of Cone-Beam Computed Tomography-Derived Augmented Fluoroscopy Combined with Endobronchial Ultrasound in Peripheral Pulmonary Lesions. Respiration. 2021;100:538-546.
+26. Setser R, Chintalapani G, Bhadra K, et al. Cone beam CT imaging for bronchoscopy: a technical review. J Thorac Dis. 2020;12:7416-7428.
+27. Steinfort DP, Einsiedel P, Irving LB. Radiation dose to patients and clinicians during fluoroscopically-guided biopsy of peripheral pulmonary lesions. Respir Care. 2010;55:1469-74.
+28. Katsurada M, Izumo T, Nagai Y, et al. The dose and risk factors for radiation exposure to medical staff during endobronchial ultrasonography with a guide sheath for peripheral pulmonary lesions under X-ray fluoroscopy. Jpn J Clin Oncol. 2014;44:257-62.
+29. Kalchiem-Dekel O, Bergemann R, Ma X, et al. Determinants of radiation exposure during mobile cone-beam CT-guided robotic-assisted bronchoscopy. Respirology. 2024;29:803-814.
+30. Styrvoky K, Schwalk A, Pham D, et al. Radiation dose of cone beam CT combined with shape sensing robotic assisted bronchoscopy for the evaluation of pulmonary lesions: an observational single center study. J Thorac Dis. 2023;15:4836-4848.
+31. Verhoeven RLJ, van der Sterren W, Kong W, et al. Cone-beam CT and Augmented Fluoroscopy-guided Navigation Bronchoscopy: Radiation Exposure and Diagnostic Accuracy Learning Curves. J Bronchology Interv Pulmonol. 2021;28:262-271.
+32. Mathew R, Roy WE, Meena N, et al. Radiation exposure trends with augmented fluoroscopy and C-arm-based tomosynthesis for navigated bronchoscopy. Respir Med. 2025;240:108035.
+33. Hegde V, Odeh T, Windham SL, et al. Occupational Radiation Exposure During Robotic-Assisted Navigational Bronchoscopy: A Prospective Real-Time Dosimetry Study. J Bronchology Interv Pulmonol. 2027;34:e01098.
+34. Brown MV, Badiei A, Arnold M, et al. The Diagnostic Yield of Cone Beam CT Combined With Radial-Endobronchial Ultrasound for the Diagnosis of Peripheral Pulmonary Nodules: Systematic Review and Meta-Analysis. CHEST Pulm. 2024;2:100037.
+35. Aboudara M, Roller L, Rickman O, et al. Improved diagnostic yield for lung nodules with digital tomosynthesis-corrected navigational bronchoscopy: Initial experience with a novel adjunct. Respirology. 2020;25:206-213.
+36. Pritchett MA, Schampaert S, de Groot JAH, et al. Cone-Beam CT With Augmented Fluoroscopy Combined With Electromagnetic Navigation Bronchoscopy for Biopsy of Pulmonary Nodules. J Bronchology Interv Pulmonol. 2018;25:274-282.
+37. Kheir F, Thakore SR, Uribe Becerra JP, et al. Cone-Beam Computed Tomography-Guided Electromagnetic Navigation for Peripheral Lung Nodules. Respiration. 2021;100:44-51.
+38. Bondue B, Taton O, Tannouri F, et al. High diagnostic yield of electromagnetic navigation bronchoscopy performed under cone beam CT guidance: results of a randomized Belgian monocentric study. BMC Pulm Med. 2023;23:185.
+39. Abia-Trujillo D, Folch EE, Yu Lee-Mateus A, et al. Mobile cone-beam computed tomography complementing shape-sensing robotic-assisted bronchoscopy in the small pulmonary nodule sampling: A multicentre experience. Respirology. 2024;29:324-332.
+40. Abdelghani R, Espinoza D, Uribe JP, et al. Cone-beam computed tomography-guided shape-sensing robotic bronchoscopy vs. electromagnetic navigation bronchoscopy for pulmonary nodules. J Thorac Dis. 2024;16:5529-5538.
+41. Bruinen ARC, Verhoeven RLJ, Hannink G, et al. Robotic versus cone-beam computed tomography navigation bronchoscopy: propensity-matched analysis of diagnostic yield. ERJ Open Res. 2026;12.
+42. Fernandez-Bussy S, Yu Lee-Mateus A, Abia-Trujillo D, et al. 2000 Peripheral Pulmonary Lesions Sampled by Shape-Sensing Robotic-Assisted Bronchoscopy and Mobile Cone-Beam Computed Tomography: The Mayo Clinic Experience. Mayo Clin Proc. 2026;101:568-581.
+43. Li Z, Xu S, Zhang Y, et al. Efficacy and safety of cone-beam computed tomography-guided bronchoscopy for peripheral pulmonary lesions: a systematic review and meta-analysis. J Thorac Dis. 2025;17:551-563.
+44. Yang H, Huang J, Zhang Y, et al. The diagnostic performance and optimal strategy of cone beam CT-assisted bronchoscopy for peripheral pulmonary lesions: A systematic review and meta-analysis. Pulmonology. 2025;31:2420562.
+45. Paez R, Ratwani AP, Duke JD, et al. Robotic versus electromagnetic bronchoscopy for pulmonary lesion assessment using integrated intraprocedural imaging: Study protocol for the reliant 2 trial. PLoS One. 2025;20:e0327611.
+46. Katsis J, Roller L, Aboudara M, et al. Diagnostic Yield of Digital Tomosynthesis-assisted Navigational Bronchoscopy for Indeterminate Lung Nodules. J Bronchology Interv Pulmonol. 2021;28:255-261.
+47. Pritchett MA, Bhadra K, Mattingley JS. Electromagnetic Navigation Bronchoscopy With Tomosynthesis-based Visualization and Positional Correction: Three-dimensional Accuracy as Confirmed by Cone-Beam Computed Tomography. J Bronchology Interv Pulmonol. 2021;28:10-20.
+48. Saghaie T, Williamson JP, Phillips M, et al. First-in-human use of a new robotic electromagnetic navigation bronchoscopic platform with integrated Tool-in-Lesion Tomosynthesis (TiLT) technology for peripheral pulmonary lesions: The FRONTIER study. Respirology. 2024;29:969-975.
+49. Mahajan AK, Duong DK, Cortes J, et al. The match 2 study: Robotic assisted bronchoscopy with integrated imaging with assessment of digital tomosynthesis (DT) and augmented fluoroscopy (AF): Three-Dimensional accuracy as confirmed by cone beam computed tomography (CBCT). Respir Med. 2026;253:108693.
+50. Chan JWY, Chang ATC, Chan CHW, et al. Tool-in-lesion confirmation and diagnostic yield of digital tomosynthesis-integrated robotic bronchoscopic biopsy of lung nodules. Transl Lung Cancer Res. 2026;15:234.
+51. Aljundi L, Vartanyan A, Yang T, et al. Learning curve, safety and diagnostic yield of the Galaxy(TM), Noah Medical Group robotic bronchoscopy platform. J Thorac Dis. 2026;18:361.
+52. Cicenia J, Bhadra K, Sethi S, et al. Augmented Fluoroscopy: A New and Novel Navigation Platform for Peripheral Bronchoscopy. J Bronchology Interv Pulmonol. 2021;28:116-123.
+53. Ost D, Shah R, Anasco E, et al. A randomized trial of CT fluoroscopic-guided bronchoscopy vs conventional bronchoscopy in patients with suspected lung cancer. Chest. 2008;134:507-513.
+54. Sagar AS, Sabath BF, Eapen GA, et al. Incidence and Location of Atelectasis Developed During Bronchoscopy Under General Anesthesia: The I-LOCATE Trial. Chest. 2020;158:2658-2666.
+55. Bhadra K, Setser RM, Condra W, et al. Lung Navigation Ventilation Protocol to Optimize Biopsy of Peripheral Lung Lesions. J Bronchology Interv Pulmonol. 2022;29:7-17.
+56. Boster JM, Goertzen M, Sarkiss M, et al. Superiority of Lateral Decubitus Strategy in Preventing Atelectasis From Obscuring Targets During Robotic Bronchoscopy: Lateral Decubitus Strategy vs Ventilatory Strategy to Prevent Atelectasis Trial. Chest. 2026;169:1124-1134.
+57. Alraiyes AH, Johnson C, Madjer N, et al. Prone positioning in cone beam CT-guided robotic bronchoscopy case series: a strategy to minimize atelectasis and improve access to posteromedial lower lobe nodules. J Thorac Dis. 2025;17:9275-9286.
+58. Kramer T, Wijmans L, de Bruin M, et al. Bronchoscopic needle-based confocal laser endomicroscopy (nCLE) as a real-time detection tool for peripheral lung cancer. Thorax. 2022;77:370-377.
+59. Manley CJ, Kramer T, Kumar R, et al. Robotic bronchoscopic needle-based confocal laser endomicroscopy to diagnose peripheral lung nodules. Respirology. 2023;28:475-483.
+60. van Heumen S, Mets OM, de Bruin DM, et al. Needle-based Confocal Laser Endomicroscopy (nCLE) for Tool-in-Lesion Confirmation in Cone-Beam CT-guided Navigation Bronchoscopy: a Prospective Concordance Study. Respiration. 2026.
+61. van Heumen S, Kramer T, Korevaar DA, et al. Bronchoscopy with and without needle-based confocal laser endomicroscopy for peripheral lung nodule diagnosis: protocol for a multicentre randomised controlled trial (CLEVER trial). BMJ Open. 2024;14:e081148.
+62. Sun J, Garfield DH, Lam B, et al. The value of autofluorescence bronchoscopy combined with white light bronchoscopy compared with white light alone in the diagnosis of intraepithelial neoplasia and invasive lung cancer: a meta-analysis. J Thorac Oncol. 2011;6:1336-44.
+63. Iftikhar IH, Musani AI. Narrow-band imaging bronchoscopy in the detection of premalignant airway lesions: a meta-analysis of diagnostic test accuracy. Ther Adv Respir Dis. 2015;9:207-16.
+64. Code of Federal Regulations, Title 10, Part 20: Standards for Protection Against Radiation, sections 20.1201, 20.1208 and 20.1301.
+65. Ravikumar N, Ho E, Ajmani G, et al. A Comparative Study of Radiation Exposure in Conventional and Robotic-Assisted Bronchoscopy. Chest. 2026;170:1639-1649.

@@ -385,7 +385,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Covers workflow integration, radiation safety, lesion visualization strategies, and troubleshooting for real-time guidance systems.',
     category: 'navigation',
-    estimatedMinutes: 30,
+    estimatedMinutes: 50,
     examDomains: ['Cone-beam CT', 'Augmented fluoroscopy', 'Tomosynthesis'],
     tags: ['imaging guidance', 'peripheral lung', 'cone-beam CT'],
     focus: ['Workflow integration', 'Radiation considerations', 'Target visualization'],
