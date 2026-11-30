@@ -337,7 +337,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Highlights multimodality therapy, energy selection, stent decision-making, palliative frameworks, and outcome predictors for malignant airway obstruction.',
     category: 'airway',
-    estimatedMinutes: 34,
+    estimatedMinutes: 50,
     examDomains: ['Malignant CAO', 'Thermal therapy', 'Stenting'],
     tags: ['malignant obstruction', 'stenting', 'debulking'],
     focus: ['Modality selection', 'Team coordination', 'Post-procedure care'],
