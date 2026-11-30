@@ -305,7 +305,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Discusses patient selection, physiologic testing, device selection, staged treatment pathways, and complication management for bronchoscopic lung volume reduction and surgery.',
     category: 'ablation',
-    estimatedMinutes: 32,
+    estimatedMinutes: 50,
     examDomains: ['BLVR', 'COPD interventions', 'Valve therapy'],
     tags: ['COPD', 'lung volume reduction', 'valves'],
     focus: ['Selection criteria', 'Valve deployment', 'Complication rescue'],
