@@ -353,7 +353,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Discusses instrument selection, setup, procedural sequencing, complication avoidance, and combined modality use for mechanical airway restoration.',
     category: 'airway',
-    estimatedMinutes: 26,
+    estimatedMinutes: 50,
     examDomains: ['Mechanical debulking', 'Balloon dilation', 'Airway restoration'],
     tags: ['mechanical debridement', 'balloon dilation', 'benign stenosis'],
     focus: ['Tool selection', 'Technique steps', 'Complication mitigation'],
