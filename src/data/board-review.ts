@@ -417,7 +417,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Details pre-procedure evaluation, scheduling logistics, technique sequencing, complication mitigation, evidence tables, and algorithms that guide selection between PDT, cryoablation/cryoadhesion, and HDR brachytherapy.',
     category: 'ablation',
-    estimatedMinutes: 31,
+    estimatedMinutes: 45,
     examDomains: ['Photodynamic therapy', 'Cryotherapy', 'Endobronchial brachytherapy'],
     tags: ['PDT', 'cryotherapy', 'brachytherapy'],
     focus: ['Modality selection', 'Complication prevention', 'Delayed ablation logistics'],
