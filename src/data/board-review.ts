@@ -40,7 +40,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Aligns modern malignant and benign airway obstruction management with stepwise rigid bronchoscopy technique, including ventilation strategies, debulking workflow, stenting pearls, and crisis algorithms.',
     category: 'airway',
-    estimatedMinutes: 32,
+    estimatedMinutes: 55,
     examDomains: ['Rigid bronchoscopy', 'Bleeding control', 'Airway stents'],
     tags: ['central airway obstruction', 'therapeutic bronchoscopy', 'stents'],
     focus: ['Debulking sequence', 'Foreign body extraction', 'Complication mitigation'],
