@@ -106,6 +106,7 @@ describe.each([
   ['mechanical-debridement-and-balloon-dilitation.mdx', 14],
   ['pathology-histology-cytology-rose-and-molecular-markers.mdx', 15],
   ['real-time-peripheral-imaging-techniques.mdx', 15],
+  ['thermal-ablatitive-therapies.mdx', 15],
 ])('question bank in %s', (fileName, expectedCount) => {
   const chapter = readFileSync(join(process.cwd(), 'content/modules/board', fileName), 'utf8')
   const start = chapter.indexOf('Question Bank: Clinical Vignettes')
