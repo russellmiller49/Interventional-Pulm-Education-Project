@@ -121,7 +121,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Summarizes eligibility requirements, program infrastructure, nodule follow-up algorithms, reimbursement coding, and approach to positive screens and quality metrics.',
     category: 'oncology',
-    estimatedMinutes: 26,
+    estimatedMinutes: 60,
     examDomains: ['Screening guidelines', 'Nodule management', 'Program metrics'],
     tags: ['lung-rads', 'shared decision-making', 'incidental nodules'],
     focus: ['Eligibility pathways', 'Algorithm memorization', 'Quality requirements'],
