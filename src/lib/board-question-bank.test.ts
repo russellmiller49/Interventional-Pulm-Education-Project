@@ -93,6 +93,7 @@ describe.each([
   ['indwelling-pleural-catheters-and-pleurodesis.mdx', 14],
   ['percutaneous-tracheostomy-and-cricothyroidotomy.mdx', 14],
   ['coding-and-billing.mdx', 14],
+  ['airway-stents.mdx', 15],
 ])('question bank in %s', (fileName, expectedCount) => {
   const chapter = readFileSync(join(process.cwd(), 'content/modules/board', fileName), 'utf8')
   const start = chapter.indexOf('Question Bank: Clinical Vignettes')
