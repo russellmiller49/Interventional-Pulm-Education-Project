@@ -105,7 +105,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Emphasizes imaging triage, nodal maps, systematic versus targeted staging, sample adequacy, troubleshooting, and post-test decision making including mediastinoscopy triggers.',
     category: 'oncology',
-    estimatedMinutes: 33,
+    estimatedMinutes: 60,
     examDomains: ['TNM staging', 'EBUS technique', 'Invasive staging'],
     tags: ['mediastinal staging', 'systematic sampling', 'TNM-9'],
     focus: ['Station mapping', 'Sampling order', 'Negative EBUS interpretation'],
