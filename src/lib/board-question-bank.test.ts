@@ -95,6 +95,7 @@ describe.each([
   ['coding-and-billing.mdx', 14],
   ['airway-stents.mdx', 15],
   ['non-malignant-cao.mdx', 14],
+  ['treatment-options-for-early-stage-lung-cancer.mdx', 15],
 ])('question bank in %s', (fileName, expectedCount) => {
   const chapter = readFileSync(join(process.cwd(), 'content/modules/board', fileName), 'utf8')
   const start = chapter.indexOf('Question Bank: Clinical Vignettes')
