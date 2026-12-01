@@ -309,11 +309,6 @@
         "title": "IP Registry",
         "shortTitle": "Registry",
         "description": "Launch the Procedure Suite UI"
-      },
-      "comingSoon": {
-        "title": "Coming Soon",
-        "shortTitle": "Coming Soon",
-        "description": "Upcoming pleural and bronchoscopy learning modules"
       }
     }
   },
@@ -322,16 +317,13 @@
     "motion": "Prefer a low motion experience? Enable it in your operating system preferences and we'll match it.",
     "explore": "Explore",
     "learning": "Learning",
-    "comingSoon": "Coming Soon",
     "home": "Home",
     "privacy": "Privacy",
     "terms": "Terms",
     "codeOfConduct": "Code of Conduct",
     "copyright": "© {year} Interventional Pulmonology Education. Educational use only.",
     "independenceNotice": "Independent, non-commercial open educational project. Content does not represent the official policy or position of the Department of the Navy, the Department of Defense, the U.S. Government, or any affiliated university or medical center.",
-    "introPleuralDisease": "Intro to Pleural Disease",
-    "rigidBronchoscopyFoundations": "Rigid Bronchoscopy Foundations",
-    "introToBronchoscopy": "Intro to Bronchoscopy"
+    "rigidBronchoscopyFoundations": "Rigid Bronchoscopy Foundations"
   },
   "home": {
     "heroEyebrow": "New · IP Board Review, second edition",
@@ -356,10 +348,10 @@
     "participantTitle": "Southern California EBUS Course participants",
     "participantBody": "The full course portal remains available for registered participants who need the lecture pathway, surveys, tests, progress tracking, and course-specific materials. EBUS training assets are also available separately above.",
     "openCoursePortal": "Open Course Portal",
-    "roadmap": "Roadmap",
-    "upcomingModules": "Upcoming modules",
-    "upcomingBody": "The next public releases focus on intro pleural disease and intro bronchoscopy.",
-    "viewComingSoon": "View Coming Soon",
+    "betaBadge": "Beta testing",
+    "betaTitle": "Explore beta modules and share feedback",
+    "betaBody": "Try modules that are still in development, then tell us what worked and what was confusing. Your feedback on these upcoming modules shapes what we release.",
+    "betaCta": "Explore Beta Modules",
     "cards": {
       "podcast": {
         "badge": "New · Audio",
@@ -486,7 +478,7 @@
     "sessionNotDetected": "Session not detected. If this persists, please sign in again.",
     "permissionRequired": "Additional permission is required for {access}. Your free account can still access the standard education modules.",
     "exploreResources": "Explore resources",
-    "seeComingSoon": "See what’s coming",
+    "exploreBetaModules": "Explore beta modules",
     "requiredAccess": {
       "ipRegistry": "IP Registry",
       "pccmIntroCourse": "PCCM Intro Course",

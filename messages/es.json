@@ -309,11 +309,6 @@
         "title": "Registro de IP",
         "shortTitle": "Registro de IP",
         "description": "Abrir la interfaz de Procedure Suite"
-      },
-      "comingSoon": {
-        "title": "Próximamente",
-        "shortTitle": "Próximamente",
-        "description": "Próximos módulos de aprendizaje sobre pleura y broncoscopia"
       }
     }
   },
@@ -322,16 +317,13 @@
     "motion": "¿Prefiere una experiencia con menos movimiento? Actívela en las preferencias de su sistema operativo y la ajustaremos automáticamente.",
     "explore": "Explorar",
     "learning": "Aprendizaje",
-    "comingSoon": "Próximamente",
     "home": "Inicio",
     "privacy": "Privacidad",
     "terms": "Términos",
     "codeOfConduct": "Código de conducta",
     "copyright": "© {year} Educación en Neumología Intervencionista. Solo para uso educativo.",
     "independenceNotice": "Proyecto educativo abierto, independiente y sin fines comerciales. El contenido no representa la política ni la posición oficial del Departamento de la Marina, del Departamento de Defensa, del Gobierno de los Estados Unidos ni de ninguna universidad o centro médico afiliados.",
-    "introPleuralDisease": "Introducción a la Enfermedad Pleural",
-    "rigidBronchoscopyFoundations": "Fundamentos de Broncoscopia Rígida",
-    "introToBronchoscopy": "Introducción a la Broncoscopia"
+    "rigidBronchoscopyFoundations": "Fundamentos de Broncoscopia Rígida"
   },
   "home": {
     "heroEyebrow": "Novedad · Repaso para el examen de IP, segunda edición",
@@ -356,10 +348,10 @@
     "participantTitle": "Participantes del Curso EBUS del Sur de California",
     "participantBody": "El portal completo del curso sigue disponible para los participantes inscritos que necesitan el itinerario de clases, encuestas, exámenes, seguimiento del progreso y materiales específicos del curso. Los recursos de entrenamiento en EBUS también están disponibles por separado arriba.",
     "openCoursePortal": "Abrir Portal del Curso",
-    "roadmap": "HOJA DE RUTA",
-    "upcomingModules": "Próximos módulos",
-    "upcomingBody": "Los próximos lanzamientos públicos se centran en introducción a la enfermedad pleural e introducción a la broncoscopia.",
-    "viewComingSoon": "Ver Próximamente",
+    "betaBadge": "PRUEBAS BETA",
+    "betaTitle": "Explora los módulos beta y comparte tus comentarios",
+    "betaBody": "Prueba módulos que aún están en desarrollo y cuéntanos qué funcionó y qué resultó confuso. Tus comentarios sobre estos próximos módulos orientan lo que publicamos.",
+    "betaCta": "Explorar módulos beta",
     "cards": {
       "podcast": {
         "badge": "NUEVO · AUDIO",
@@ -486,7 +478,7 @@
     "sessionNotDetected": "No se detectó ninguna sesión. Si el problema persiste, vuelve a iniciar sesión.",
     "permissionRequired": "Se requiere un permiso adicional para acceder a {access}. Tu cuenta gratuita puede seguir accediendo a los módulos educativos estándar.",
     "exploreResources": "Explorar recursos",
-    "seeComingSoon": "Ver próximos lanzamientos",
+    "exploreBetaModules": "Explorar módulos beta",
     "requiredAccess": {
       "ipRegistry": "Registro de IP",
       "pccmIntroCourse": "Curso introductorio PCCM",

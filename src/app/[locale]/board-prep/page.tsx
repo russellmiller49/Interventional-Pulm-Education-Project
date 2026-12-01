@@ -37,7 +37,6 @@ export default async function BoardPrepPage({ params }: BoardPrepPageProps) {
   const chapters = listBoardReviewChapters(locale)
   const totalMinutes = chapters.reduce((sum, chapter) => sum + chapter.estimatedMinutes, 0)
   const firstChapterPath = localizePath(`/board-prep/${chapters[0]?.slug ?? ''}`, locale) as Route
-  const roadmapPath = localizePath('/coming-soon', locale) as Route
 
   return (
     <HandoffContent>
@@ -79,9 +78,6 @@ export default async function BoardPrepPage({ params }: BoardPrepPageProps) {
               <div className="flex flex-wrap gap-3">
                 <Button asChild size="lg">
                   <Link href={firstChapterPath}>Start with first chapter</Link>
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <Link href={roadmapPath}>Preview simulation roadmap</Link>
                 </Button>
               </div>
             </div>

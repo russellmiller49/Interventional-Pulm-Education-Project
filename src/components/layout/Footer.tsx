@@ -20,7 +20,6 @@ type InternalFooterHref =
   | '/resources/creative-commons'
   | '/socal-ebus-course'
   | '/tnm-9-staging'
-  | '/coming-soon'
   | '/privacy'
   | '/terms'
   | '/therapeutic-bronchoscopy'
@@ -71,11 +70,6 @@ export async function Footer() {
           href: '/resources',
           route: '/resources',
         },
-        {
-          label: nav('items.comingSoon.title'),
-          href: '/coming-soon',
-          route: '/coming-soon',
-        },
       ],
     },
     {
@@ -125,21 +119,6 @@ export async function Footer() {
           label: nav('items.socalEbusCourse.title'),
           href: '/socal-ebus-course',
           route: '/socal-ebus-course',
-        },
-      ],
-    },
-    {
-      title: footer('comingSoon'),
-      links: [
-        {
-          label: footer('introPleuralDisease'),
-          href: '/coming-soon',
-          route: '/coming-soon',
-        },
-        {
-          label: footer('introToBronchoscopy'),
-          href: '/coming-soon',
-          route: '/coming-soon',
         },
       ],
     },
