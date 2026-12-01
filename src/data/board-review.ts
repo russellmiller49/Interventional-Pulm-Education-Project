@@ -72,7 +72,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Covers pre-procedural optimization, sedative tailoring, bleeding algorithms, hypoxemia rescue, and special considerations for pregnancy and pulmonary hypertension.',
     category: 'airway',
-    estimatedMinutes: 30,
+    estimatedMinutes: 45,
     examDomains: ['Complications', 'Risk mitigation', 'Bleeding algorithms'],
     tags: ['pregnancy', 'pulmonary hypertension', 'antithrombotics'],
     focus: ['Bleeding control', 'Hypoxemia rescue', 'Scenario algorithms'],
