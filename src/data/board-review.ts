@@ -153,7 +153,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Covers imaging and microbiology, RAPID score risk stratification, tube management, intrapleural tPA/DNase protocols, and team-based management of complex infection.',
     category: 'pleura',
-    estimatedMinutes: 24,
+    estimatedMinutes: 50,
     examDomains: ['Empyema staging', 'Drainage algorithms', 'IET protocols'],
     tags: ['intrapleural therapy', 'empyema', 'small-bore drains'],
     focus: ['RAPID score use', 'Drain troubleshooting', 'Escalation criteria'],
