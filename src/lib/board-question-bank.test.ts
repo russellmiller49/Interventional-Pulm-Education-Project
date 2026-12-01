@@ -100,6 +100,7 @@ describe.each([
     'advanced-peripheral-bronchoscopy-radial-probe-electromagnetic-navigation-and-robotic-bronchoscopy.mdx',
     15,
   ],
+  ['bronchoscopic-and-surgical-treatment-for-copd-and-chronic-bronchitis.mdx', 15],
 ])('question bank in %s', (fileName, expectedCount) => {
   const chapter = readFileSync(join(process.cwd(), 'content/modules/board', fileName), 'utf8')
   const start = chapter.indexOf('Question Bank: Clinical Vignettes')
