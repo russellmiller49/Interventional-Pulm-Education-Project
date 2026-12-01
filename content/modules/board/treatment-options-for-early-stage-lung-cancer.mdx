@@ -119,7 +119,7 @@ The 2013 CHEST algorithm is the one most often examined.
 
 1. Assess cardiac risk with the ThRCRI. Measure FEV1 and DLCO. Calculate predicted postoperative FEV1 and DLCO.
 2. Both predicted postoperative values above 60%: low risk. Proceed to resection up to the extent calculated.
-3. Both values 30% or more, and either 60% or less: perform a stair climb or a shuttle walk. A climb above 22 m or a walk above 400 m is low risk.
+3. Both values 30% or more, and either below 60%: perform a stair climb or a shuttle walk. A climb above 22 m or a walk above 400 m is low risk.
 4. Either value below 30%, or a stair climb below 22 m or shuttle walk below 400 m: perform a cardiopulmonary exercise test.
 5. Read the peak oxygen consumption.
 
@@ -137,7 +137,7 @@ The other algorithms.
 | ----------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
 | Entry                   | Predicted postoperative values in everyone     | FEV1 and DLCO both above 80%: resect up to pneumonectomy. Otherwise an exercise test | DLCO in bands of 80% or more, 60% to 79%, 40% to 59%, under 40%                 |
 | Field test              | Stair climb 22 m, shuttle 400 m                | Screening only. Formal exercise testing early                                        | One field test. Walk above 400 m or climb above 10 m suggests lower risk        |
-| Peak oxygen consumption | Above 20 low, 10 to 20 moderate, below 10 high | Same numbers, with predicted postoperative values used to split the middle band      | 15 or more low, 12 to 15 intermediate, below 12 high                            |
+| Peak oxygen consumption | Above 20 low, 10 to 20 moderate, below 10 high | Same numbers, with predicted postoperative values used to split the middle band      | Below 12 is flagged. The guideline declines to set other cutoffs                |
 | Ventilatory efficiency  | Not used                                       | Not used                                                                             | Slope of ventilation against carbon dioxide output: under 35 low, above 40 high |
 | Frailty and nutrition   | Not addressed                                  | Not addressed                                                                        | Assessed in older and underweight patients                                      |
 
@@ -245,7 +245,7 @@ The no-fly zone. In the Indiana phase 2 trial of 60 to 66 Gy in 3 fractions, fre
 
 RTOG 0813 tested 5 fractions for central tumors in 120 patients and found 12 Gy per fraction tolerable, with 2-year local control of about 88% to 89%.
 
-The Nordic HILUS trial tested 56 Gy in 8 fractions for tumors within 1 cm of the proximal bronchial tree. Of 65 patients, 10 died of treatment, 8 of them from bronchopulmonary hemorrhage. In the expanded cohort of 230 patients with tumors within 2 cm, 13% died of treatment, and the risk factors were compression of the tracheobronchial tree by tumor and a high dose to a main bronchus or the bronchus intermedius. A later Canadian trial that excluded tumors invading the bronchus and kept the dose hot spot inside the tumor reported severe toxicity in 6.7%.
+The Nordic HILUS trial tested 56 Gy in 8 fractions for tumors within 1 cm of the proximal bronchial tree. Of 65 patients, 10 died of treatment, 8 of them from bronchopulmonary hemorrhage. In the expanded cohort of 230 patients with tumors within 2 cm, 13% died of treatment, and the risk factors were compression of the tracheobronchial tree by tumor and a high dose to a main bronchus or the bronchus intermedius. A later Canadian trial, SUNSET, which excluded tumors invading the bronchus and kept the dose hot spot inside the tumor, reported grade 3 to 5 toxicity in 6.7% and treatment-related death in 3.3%.
 
 What the bronchoscopist contributes. Whether a tumor compresses or invades a central airway is seen best at bronchoscopy, and it is the finding that most changes the risk. Report it.
 
@@ -353,7 +353,7 @@ Complications.
 | Complication                 | Frequency                                                                                                                   |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Pneumothorax                 | About one in three                                                                                                          |
-| Pneumothorax needing a drain | About one in ten                                                                                                            |
+| Pneumothorax needing a drain | 10.7% of sessions, 24 of 224, in one series of radiofrequency ablation                                                      |
 | Pneumonia or abscess         | 2% to 6%                                                                                                                    |
 | Pleuritis and effusion       | 2% to 4%                                                                                                                    |
 | Bleeding needing transfusion | About 1.6%                                                                                                                  |
@@ -471,7 +471,7 @@ graph TD
     C --> D
     D --> E{"Predicted postoperative FEV1 and DLCO"}
     E -->|"Both above 60%"| F["Low risk: resection up to the planned extent"]
-    E -->|"Both 30% or more, either 60% or less"| G["Stair climb or shuttle walk"]
+    E -->|"Both 30% or more, either below 60%"| G["Stair climb or shuttle walk"]
     E -->|"Either below 30%"| H["Cardiopulmonary exercise test"]
     G -->|"Above 22 m or above 400 m"| F
     G -->|"Below 22 m or below 400 m"| H
@@ -547,7 +547,7 @@ B. Prohibitive risk, and surgery of any extent is contraindicated
 C. Unknown, until a stair climb test has been done
 D. Moderate risk, to be weighed with him against the alternatives
 E. High risk, as any predicted postoperative value below 30% excludes resection
-Answer: D. Moderate risk, to be weighed with him against the alternatives. A predicted postoperative DLCO below 30% sent him directly to cardiopulmonary exercise testing, which is correct, and the exercise test now replaces the lung function numbers as the measure of risk. Peak oxygen consumption above 20 mL/kg/min or 75% of predicted is low risk, below 10 mL/kg/min or 35% is high risk, and between them is moderate. The 2025 European guideline would call 12 to 15 mL/kg/min intermediate. Moderate risk is a matter for discussion: lobectomy at higher risk, a sublobar resection, or stereotactic radiotherapy. A stair climb adds nothing once a formal exercise test has been done.
+Answer: D. Moderate risk, to be weighed with him against the alternatives. A predicted postoperative DLCO below 30% sent him directly to cardiopulmonary exercise testing, which is correct, and the exercise test now replaces the lung function numbers as the measure of risk. Peak oxygen consumption above 20 mL/kg/min or 75% of predicted is low risk, below 10 mL/kg/min or 35% is high risk, and between them is moderate. The 2025 European guideline flags only a value below 12 mL/kg/min and declines to set other cutoffs. Moderate risk is a matter for discussion: lobectomy at higher risk, a sublobar resection, or stereotactic radiotherapy. A stair climb adds nothing once a formal exercise test has been done.
 
 A fit 62-year-old woman has a 1.6 cm solid peripheral adenocarcinoma of the left upper lobe, with negative nodes on PET and at endobronchial ultrasound. Her surgeon offers a segmentectomy and tells her the Japanese randomized trial showed better survival than lobectomy. Which statement describes that trial accurately?
 A. Segmentectomy gave better relapse-free survival and fewer local relapses
@@ -595,7 +595,7 @@ B. PET now, with a biopsy if there is uptake in the consolidation
 C. CT-guided biopsy now
 D. Salvage lobectomy
 E. A further course of stereotactic radiotherapy
-Answer: A. Continued CT surveillance at the planned interval. Consolidation in the high-dose region enlarges during the first year after treatment and then turns to fibrosis. Air bronchograms and straight margins are features of that process. The features that suggest recurrence are enlargement after 12 months or on successive scans beyond that point, a bulging margin, loss of air bronchograms, loss of the linear margin and growth in the cranial-caudal direction. Enlargement in the first year is itself one of the features, but he has no other, and three or more are needed before recurrence becomes likely. Enlargement after 12 months had a sensitivity of 100% for recurrence, and three or more features had a sensitivity and specificity above 90%. PET uptake can persist for 6 to 9 months after treatment and would mislead at this point.
+Answer: A. Continued CT surveillance at the planned interval. Consolidation in the high-dose region enlarges during the first year after treatment and then turns to fibrosis. Air bronchograms and straight margins are features of that process. The features that suggest recurrence are enlargement after 12 months or on successive scans beyond that point, a bulging margin, loss of air bronchograms, loss of the linear margin and growth in the cranial-caudal direction. First-year enlargement is expected; late or sequential enlargement is high-risk. His enlargement falls within the first year, he has none of the other features, and three or more are needed before recurrence becomes likely. Enlargement after 12 months had a sensitivity of 100% for recurrence, and three or more features had a sensitivity and specificity above 90%. PET uptake can persist for 6 to 9 months after treatment and would mislead at this point.
 
 An 80-year-old woman with oxygen-dependent COPD has a 1.7 cm solid nodule in the right middle lobe, new since a CT 2 years ago, with mild PET uptake. Her calculated probability of cancer is about 60%. She cannot have surgery. A navigational bronchoscopy is judged to carry acceptable risk. The radiation oncologist offers treatment without biopsy. What is the best advice?
 A. Stereotactic radiotherapy now, with biopsy judged unable to change her management
@@ -643,7 +643,7 @@ B. Percutaneous ablation, with pneumothorax in about one in three patients
 C. Percutaneous ablation, with local control established by the ECLIPSE and SOLSTICE trials
 D. Bronchoscopic microwave ablation, as an established alternative with 5-year results
 E. Lobectomy, as salvage after radiotherapy carries no added risk
-Answer: B. Percutaneous ablation, with pneumothorax in about one in three patients. Thermal ablation fits where stereotactic radiotherapy is constrained, and a previously irradiated field and very poor lung function are the main examples. A tumor under 2 to 3 cm is the size at which it controls disease best, and lung function does not fall afterwards. Pooled data give pneumothorax in about 34% and intervention for it in 11% to 12%. ECLIPSE and SOLSTICE studied cryoablation of lung metastases and are not evidence for primary lung cancer. Bronchoscopic ablation has shown feasibility with follow-up of a year or less and remains investigational. An FEV1 of 30% and a radiated hilum make lobectomy a high-risk operation.
+Answer: B. Percutaneous ablation, with pneumothorax in about one in three patients. Thermal ablation fits where stereotactic radiotherapy is constrained, and a previously irradiated field and very poor lung function are the main examples. A tumor under 2 to 3 cm is the size at which it controls disease best, and lung function does not fall afterwards. Pooled data give pneumothorax in about 34%, and in one series of radiofrequency ablation a chest drain was needed after 10.7% of sessions. ECLIPSE and SOLSTICE studied cryoablation of lung metastases and are not evidence for primary lung cancer. Bronchoscopic ablation has shown feasibility with follow-up of a year or less and remains investigational. An FEV1 of 30% and a radiated hilum make lobectomy a high-risk operation.
 
 Controversies, Variability, and Evolving Evidence
 
@@ -657,7 +657,7 @@ Fitness thresholds. The CHEST, British and European algorithms use different ent
 
 Treatment without tissue. Rates of empiric stereotactic radiotherapy differ widely between countries. The 85% threshold comes from a decision model and not from a trial.
 
-Ultracentral tumors. Schedules, dose limits and whether some tumors should be treated at all are unsettled. Published treatment-related mortality ranges from under 7% to over 20%.
+Ultracentral tumors. Schedules, dose limits and whether some tumors should be treated at all are unsettled. Published treatment-related mortality ranges from about 2% or 3% to 15% in trials, and up to 22% in single series.
 
 Immunotherapy with radiotherapy. A positive phase 2 trial and two negative phase 3 trials disagree. One further phase 3 trial has not reported.
 
@@ -774,3 +774,9 @@ References
 46. Wu YL, Dziadziuszko R, Ahn JS, et al. Alectinib in Resected ALK-Positive Non-Small-Cell Lung Cancer. N Engl J Med. 2024;390:1265-1276.
 47. Forde PM, Spicer JD, Provencio M, et al. Overall Survival with Neoadjuvant Nivolumab plus Chemotherapy in Lung Cancer. N Engl J Med. 2025;393:741-752.
 48. Wakelee H, Spicer JD, Gao S, et al. Five-year outcomes of perioperative pembrolizumab for early-stage non-small-cell lung cancer from the randomized KEYNOTE-671 study. Ann Oncol. 2026;37:1524-1536.
+49. Giuliani ME, Filion E, Faria S, et al. Stereotactic Radiation for Ultra-Central Non-Small Cell Lung Cancer: A Safety and Efficacy Trial (SUNSET). Int J Radiat Oncol Biol Phys. 2024;120:669-677.
+50. Chen H, Laba JM, Zayed S, et al. Safety and Effectiveness of Stereotactic Ablative Radiotherapy for Ultra-Central Lung Lesions: A Systematic Review. J Thorac Oncol. 2019;14:1332-1342.
+51. Zeng H, Wang X, Bai H, et al. Stereotactic body radiation therapy for ultra-central lung malignancies: an updated systematic review and meta-analysis. Radiat Oncol. 2026;21:89.
+52. Huang K, Senthi S, Palma DA, et al. High-risk CT features for detection of local recurrence after stereotactic ablative radiotherapy for lung cancer. Radiother Oncol. 2013;109:51-7.
+53. Ronden MI, van Sörnsen de Koste JR, Johnson C, et al. Incidence of High-Risk Radiologic Features in Patients Without Local Recurrence After Stereotactic Ablative Radiation Therapy for Early-Stage Non-Small Cell Lung Cancer. Int J Radiat Oncol Biol Phys. 2018;100:115-121.
+54. Hiraki T, Tajiri N, Mimura H, et al. Pneumothorax, pleural effusion, and chest tube placement after radiofrequency ablation of lung tumors: incidence and risk factors. Radiology. 2006;241:275-83.
