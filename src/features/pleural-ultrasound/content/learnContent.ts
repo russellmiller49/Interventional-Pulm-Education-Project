@@ -16,10 +16,9 @@ import { getUltrasoundVideoAsset } from './videoAssets'
 export const ultrasoundBoardSlug = 'pleural-effusions'
 
 export const ultrasoundBoardSectionIds = [
-  'thoracentesis-real-time-ultrasound-guided',
-  'algorithm-1-new-pleural-effusion-diagnostic-initial-therapeutic-pathway',
-  'table-2-thoracentesis-safety-technique-checklist',
-  'equipment-setup',
+  'thoracic-ultrasound-before-the-needle',
+  'thoracentesis-technique',
+  'first-decisions-for-a-new-effusion',
 ] as const
 
 export const ultrasoundObjectives = [
