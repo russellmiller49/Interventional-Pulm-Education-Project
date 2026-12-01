@@ -15,9 +15,9 @@ import { HandoffContent } from '@/i18n/handoff'
 import { localizeHandoffServerValue } from '@/i18n/handoff-server'
 
 const handoffMetadata: Metadata = {
-  title: 'IP Board Prep Modules',
+  title: 'IP Board Review, Second Edition',
   description:
-    'Interactive study modules, exam-aligned checklists, and high-yield notes to help you prepare for the Interventional Pulmonology board exam.',
+    'Second edition: 24 chapters rewritten to exam depth, with board-style vignettes, current guidelines and an audio companion for every chapter.',
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -45,19 +45,28 @@ export default async function BoardPrepPage({ params }: BoardPrepPageProps) {
         <div className="space-y-16 py-16">
           <section className="container grid gap-10 overflow-hidden rounded-3xl border border-border/70 bg-card/70 p-8 md:grid-cols-[1.3fr_0.7fr] md:p-12">
             <div className="space-y-6">
-              <Badge
-                variant="info"
-                className="rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em]"
-              >
-                IP board prep
-              </Badge>
+              <div className="flex flex-wrap gap-2">
+                <Badge
+                  variant="info"
+                  className="rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em]"
+                >
+                  IP board prep
+                </Badge>
+                <Badge
+                  variant="success"
+                  className="rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em]"
+                >
+                  Second edition
+                </Badge>
+              </div>
               <div className="space-y-4">
                 <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
                   Interactive board review for interventional pulmonology
                 </h1>
                 <p className="text-lg text-muted-foreground md:text-xl">
-                  Accelerate exam readiness with modular chapters that blend high-yield pearls, exam
-                  mapping, collapsible study sections, and locally-tracked progress.
+                  Second edition: all 24 chapters are rewritten to exam depth, teaching the next
+                  step, the threshold and the complication through board-style vignettes, with
+                  current guidelines and an audio companion for every chapter.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
@@ -78,11 +87,11 @@ export default async function BoardPrepPage({ params }: BoardPrepPageProps) {
             </div>
             <div className="space-y-4 rounded-3xl border border-border/60 bg-background/70 p-6 text-sm text-muted-foreground">
               <h2 className="text-xs font-semibold uppercase tracking-[0.4em] text-muted-foreground/80">
-                Study system snapshot
+                Second edition at a glance
               </h2>
               <p className="text-xs text-muted-foreground/80">
-                Progress syncs locally for now. Contentlayer integration and analytics arrive with
-                the next milestone, so you can expand this library without migrations.
+                Each chapter opens with exam mapping and a high-yield one-pager and closes with
+                board-style vignettes. Progress is saved in this browser.
               </p>
               <dl className="grid grid-cols-2 gap-3 text-xs">
                 <div className="rounded-2xl border border-border/60 bg-card/70 p-3">
@@ -127,19 +136,35 @@ export default async function BoardPrepPage({ params }: BoardPrepPageProps) {
             <Card className="border-border/60 bg-card/80">
               <CardContent className="grid gap-6 p-6 text-sm text-muted-foreground md:grid-cols-2">
                 <div className="space-y-2">
-                  <h3 className="text-base font-semibold text-foreground">What’s bundled today</h3>
+                  <h3 className="text-base font-semibold text-foreground">
+                    New in the second edition
+                  </h3>
                   <ul className="space-y-1">
-                    <li>• Collapsible chapter sections with instant search</li>
-                    <li>• High-yield pearls surfaced separately for rapid review</li>
-                    <li>• Local progress tracking and estimated reading time</li>
+                    <li>
+                      • All 24 chapters rewritten to exam depth, around the decisions the exam tests
+                    </li>
+                    <li>
+                      • 350 board-style vignettes with explanations, answered inside each chapter
+                    </li>
+                    <li>
+                      • Current guidance: TNM ninth edition, Lung-RADS v2026, BTS 2023 pleural and
+                      CHEST 2025 central airway obstruction guidelines
+                    </li>
+                    <li>• A new two-voice audio companion for every chapter</li>
                   </ul>
                 </div>
                 <div className="space-y-2">
-                  <h3 className="text-base font-semibold text-foreground">Coming next</h3>
+                  <h3 className="text-base font-semibold text-foreground">
+                    How each chapter works
+                  </h3>
                   <ul className="space-y-1">
-                    <li>• Contentlayer-powered MDX workflow with shared components</li>
-                    <li>• Integrated quizzes and adaptive question banks</li>
-                    <li>• Study analytics and cohort dashboards</li>
+                    <li>• Exam mapping and a high-yield one-pager up front</li>
+                    <li>
+                      • Collapsible study sections with instant search, tables and decision
+                      flowcharts
+                    </li>
+                    <li>• An interactive question bank with an explanation for every answer</li>
+                    <li>• Local progress tracking and estimated reading time</li>
                   </ul>
                 </div>
               </CardContent>
