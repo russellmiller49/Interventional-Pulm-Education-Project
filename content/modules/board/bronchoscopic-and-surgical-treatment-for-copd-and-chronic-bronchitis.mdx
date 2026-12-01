@@ -219,7 +219,7 @@ The Valve Trials
 | IMPACT    | 93. Homogeneous. No collateral ventilation                      | 3 months  | FEV1 +17.0%. Walk +40 m. SGRQ minus 9.6 points                                | 25.6%                    |
 | TRANSFORM | 97. Heterogeneous. No collateral ventilation                    | 6 months  | FEV1 +29.3%. Walk +79 m. Residual volume minus 700 mL                         | 29.2%                    |
 | LIBERATE  | 190. Heterogeneous. No collateral ventilation                   | 12 months | FEV1 +106 mL. Walk +39 m. SGRQ minus 7.1 points. Residual volume minus 522 mL | 26.6% serious, to day 45 |
-| EMPROVE   | 172. Heterogeneous. Fissure 90% or more by eye. Spiration valve | 6 months  | FEV1 +101 mL. SGRQ minus 13.0 points. Walk +7 m, not significant              | 14.2% serious            |
+| EMPROVE   | 172. Heterogeneous. Fissure 90% or more by eye. Spiration valve | 6 months  | FEV1 +101 mL. SGRQ minus 13.0 points. Walk +7 m, not significant              | 14.2%. Serious 12.4%     |
 
 LIBERATE is the pivotal trial for the United States. Its responders, with an FEV1 gain of 15% or more, were 47.7% of the valve arm against 16.8% of controls, and four patients in the valve arm, 3.1%, died within 45 days.
 
@@ -256,7 +256,7 @@ Pneumothorax After Valves
 
 Pneumothorax is the expected complication of a treatment that works. A lobe that collapses quickly pulls on everything around it.
 
-Frequency and timing. In trials that selected patients without collateral ventilation, pneumothorax followed 18% to 34% of treatments, against 0% to 4% of controls. Between two thirds and four fifths occur within 3 days, with a median onset on day 2. A few occur weeks to months later. Six of 799 treated patients in nine randomized trials died of pneumothorax, 0.75%.
+Frequency and timing. In the Zephyr trials that selected patients without collateral ventilation, pneumothorax followed 18% to 34% of treatments, against 0% to 4% of controls. In EMPROVE, which used the Spiration valve, serious pneumothorax followed 12.4%, and pneumothorax of any grade 14.2%. Between two thirds and four fifths occur within 3 days, with a median onset on day 2. A few occur weeks to months later. Six of 799 treated patients in nine randomized trials died of pneumothorax, 0.75%.
 
 Mechanisms.
 
@@ -282,15 +282,15 @@ Management, after the expert statements of 2014 and 2020.
 7. Leak continues: remove all valves.
 8. Leak for a week or more after valve removal: an ambulatory one-way drain valve, pleurodesis, or surgery.
 9. Remove the drain after 24 hours without a leak and with a stable radiograph.
-10. Replace valves no sooner than 5 weeks after the pneumothorax has resolved. The 2014 statement said 6 to 8 weeks after removal of the drain.
+10. Replace valves after about 2 months, once the pneumothorax has resolved. This is the interval used in STELVIO.
 
 Three teaching points.
 
 - A pneumothorax ex vacuo, in a patient without symptoms and with complete collapse of the target lobe, is watched. A drain cannot expand a lobe that is meant to be collapsed.
 - Removing all the valves on day 2 gives up the treatment when a drain alone would usually have been enough.
-- Benefit is often kept. Patients whose pneumothorax resolves with the valves in place still gain on average, although in one series of 70 only a fifth kept the lobe collapsed. In five patients in EMPROVE whose valves were replaced, the volume reduction returned.
+- Benefit is often kept. Patients whose pneumothorax resolves with the valves in place still gain on average, although in a series of 70 pneumothoraces among 381 treated patients only a fifth kept the lobe collapsed. In five patients in EMPROVE whose valves were replaced, the volume reduction returned.
 
-In one series of 70 pneumothoraces, 87% needed a drain, 44% had valves removed and 19% went to surgery.
+In that same series of 70 pneumothoraces among 381 treated patients, 87% needed a drain, 44% had valves removed and 19% went to surgery.
 
 Other Complications and Loss of Benefit
 
@@ -486,11 +486,13 @@ graph TD
     C --> G{"Air leak"}
     F --> G
     G -->|"Stops, lung stable"| H["Remove drain after 24 hours without leak; valves stay"]
-    G -->|"Very large, with no expansion"| G2["Suction, a larger or second drain, and CT"]
-    G2 --> I["Bronchoscopy: remove one or two valves"]
-    G -->|"Persists about 3 days, or patient deteriorates"| I
+    G -->|"Deterioration, increasing subcutaneous emphysema, or very large leak with no expansion"| G2["Suction, a larger or second drain, and CT"]
+    G -->|"Persists"| G3{"Leak beyond about 3 days, or patient deteriorates?"}
+    G2 --> G3
+    G3 -->|"No: leak stops, lung stable"| H
+    G3 -->|Yes| I["Bronchoscopy: remove one or two valves"]
     I --> J{"Leak stops?"}
-    J -->|Yes| K["Remove drain; replace valves 5 to 6 weeks after resolution"]
+    J -->|Yes| K["Remove drain; replace valves after about 2 months"]
     J -->|No| L["Remove all valves"]
     L --> M{"Leak beyond a week?"}
     M -->|No| K
@@ -744,3 +746,5 @@ References
 48. Chupp G, Kline JN, Khatri SB, et al. Bronchial Thermoplasty in Patients With Severe Asthma at 5 Years: The Post-FDA Approval Clinical Trial Evaluating Bronchial Thermoplasty in Severe Persistent Asthma Study. Chest. 2022;161:614-628.
 49. Chaudhuri R, Rubin A, Sumino K, et al. Safety and effectiveness of bronchial thermoplasty after 10 years in patients with persistent asthma (BT10+): a follow-up of three randomised controlled trials. Lancet Respir Med. 2021;9:457-466.
 50. Rayner DG, Chu AWL, Cox G, et al. Bronchial thermoplasty for severe asthma: Systematic review and meta-analysis of benefits and harms. J Allergy Clin Immunol Glob. 2026;5:100678.
+51. Dittrich AS, De Pace CC, Brock JM, et al. Outcome and safety 90 days after combined airway valve treatment of the right upper and middle lobes in patients with severe pulmonary emphysema. Respir Res. 2025;26:4.
+52. Gompelmann D, Benjamin N, Kontogianni K, et al. Clinical and radiological outcome following pneumothorax after endoscopic lung volume reduction with valves. Int J Chron Obstruct Pulmon Dis. 2016;11:3093-3099.
