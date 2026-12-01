@@ -369,7 +369,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Reviews sample preparation, cell block optimization, reflex testing, and communication with pathology to maximize diagnostic yield.',
     category: 'oncology',
-    estimatedMinutes: 28,
+    estimatedMinutes: 50,
     examDomains: ['ROSE', 'Molecular testing', 'Specimen handling'],
     tags: ['pathology', 'ROSE', 'molecular markers'],
     focus: ['Specimen triage', 'Testing pathways', 'Communication with pathology'],

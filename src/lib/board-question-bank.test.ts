@@ -104,6 +104,7 @@ describe.each([
   ['diagnostic-approach-to-pulmonary-nodules.mdx', 14],
   ['management-of-malignant-central-airway-obstruction.mdx', 15],
   ['mechanical-debridement-and-balloon-dilitation.mdx', 14],
+  ['pathology-histology-cytology-rose-and-molecular-markers.mdx', 15],
 ])('question bank in %s', (fileName, expectedCount) => {
   const chapter = readFileSync(join(process.cwd(), 'content/modules/board', fileName), 'utf8')
   const start = chapter.indexOf('Question Bank: Clinical Vignettes')
