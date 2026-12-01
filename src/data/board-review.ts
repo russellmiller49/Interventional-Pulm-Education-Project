@@ -233,7 +233,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Covers sizing strategies, deployment workflows, complication prevention, emergent rescue tactics, and post-placement surveillance algorithms for airway stents.',
     category: 'airway',
-    estimatedMinutes: 30,
+    estimatedMinutes: 55,
     examDomains: ['Stent selection', 'Deployment technique', 'Complication management'],
     tags: ['silicone stents', 'metallic stents', 'granulation tissue'],
     focus: ['Sizing pearls', 'Deployment pitfalls', 'Rescue algorithms'],
