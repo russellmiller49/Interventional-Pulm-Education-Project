@@ -12,11 +12,12 @@ import type { LearnBlock } from '@/features/learning-module/types'
 export const pneumothoraxBoardSlug = 'pneumothorax-and-pal'
 
 export const pneumothoraxBoardSectionIds = [
-  'algorithm-1-adult-spontaneous-pneumothorax-initial-management',
-  'algorithm-2-persistent-air-leak-apf-bpf-localization-and-closure',
-  'table-1-lung-ultrasound-signs-for-pneumothorax',
-  'table-2-distinguishing-apf-vs-bpf-and-implications',
-  'table-3-bronchoscopic-options-for-pal-bpf',
+  'diagnosis-and-size',
+  'first-episode-of-primary-spontaneous-pneumothorax',
+  'secondary-spontaneous-pneumothorax',
+  'prolonged-air-leak',
+  'bronchoscopic-treatment-of-an-air-leak',
+  'bronchopleural-fistula-after-lung-resection',
 ] as const
 
 export const pneumothoraxObjectives = [
