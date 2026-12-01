@@ -80,11 +80,11 @@ describe('parseQuestionBank', () => {
   })
 })
 
-describe('rigid bronchoscopy chapter question bank', () => {
-  const chapter = readFileSync(
-    join(process.cwd(), 'content/modules/board/rigid-bronchoscopy-indications-technique.mdx'),
-    'utf8',
-  )
+describe.each([
+  ['rigid-bronchoscopy-indications-technique.mdx', 16],
+  ['anesthesia-for-ip.mdx', 14],
+])('question bank in %s', (fileName, expectedCount) => {
+  const chapter = readFileSync(join(process.cwd(), 'content/modules/board', fileName), 'utf8')
   const start = chapter.indexOf('Question Bank: Clinical Vignettes')
   const end = chapter.indexOf('Controversies, Variability, and Evolving Evidence')
   const { questions } = parseQuestionBank(
@@ -94,7 +94,7 @@ describe('rigid bronchoscopy chapter question bank', () => {
   it('parses every vignette into a question with a keyed option and an explanation', () => {
     expect(start).toBeGreaterThan(-1)
     expect(end).toBeGreaterThan(start)
-    expect(questions).toHaveLength(16)
+    expect(questions).toHaveLength(expectedCount)
 
     for (const question of questions) {
       expect(question.options.length).toBeGreaterThanOrEqual(4)
