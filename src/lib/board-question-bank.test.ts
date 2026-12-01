@@ -89,6 +89,7 @@ describe.each([
   ['lung-cancer-screening.mdx', 15],
   ['pleural-effusions-and-pleural-interventions.mdx', 15],
   ['pleural-infections.mdx', 14],
+  ['pneumothorax-prolonged-air-leaks-and-bronchopleural-fistula.mdx', 14],
 ])('question bank in %s', (fileName, expectedCount) => {
   const chapter = readFileSync(join(process.cwd(), 'content/modules/board', fileName), 'utf8')
   const start = chapter.indexOf('Question Bank: Clinical Vignettes')
