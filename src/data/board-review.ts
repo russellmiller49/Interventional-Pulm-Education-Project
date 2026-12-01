@@ -401,7 +401,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Highlights device physics, energy delivery parameters, patient selection, and combination approaches for malignant and benign airway pathology.',
     category: 'ablation',
-    estimatedMinutes: 29,
+    estimatedMinutes: 50,
     examDomains: ['Laser therapy', 'APC', 'Cryotherapy'],
     tags: ['thermal ablation', 'APC', 'laser'],
     focus: ['Energy selection', 'Safety protocols', 'Technique pearls'],
