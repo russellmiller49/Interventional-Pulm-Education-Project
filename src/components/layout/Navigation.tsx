@@ -180,12 +180,6 @@ export function Navigation() {
         href: '/ip-registry' as Route,
         description: nav('items.ipRegistry.description'),
       },
-      {
-        title: nav('items.comingSoon.title'),
-        shortTitle: nav('items.comingSoon.shortTitle'),
-        href: '/coming-soon' as Route,
-        description: nav('items.comingSoon.description'),
-      },
     ],
     [nav],
   )

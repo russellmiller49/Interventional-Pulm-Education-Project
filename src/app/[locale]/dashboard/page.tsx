@@ -101,10 +101,10 @@ export default async function DashboardPage({ params, searchParams }: DashboardP
                 {t('exploreResources')}
               </Link>
               <Link
-                href={'/coming-soon' as Route}
+                href={'/development-beta' as Route}
                 className="inline-flex items-center rounded-lg border px-4 py-2 text-sm font-medium transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                {t('seeComingSoon')}
+                {t('exploreBetaModules')}
               </Link>
             </div>
           </div>

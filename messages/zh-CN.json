@@ -309,11 +309,6 @@
         "title": "IP 登记系统",
         "shortTitle": "IP 登记",
         "description": "启动 Procedure Suite 界面"
-      },
-      "comingSoon": {
-        "title": "即将推出",
-        "shortTitle": "即将推出",
-        "description": "即将推出的胸膜与支气管镜学习模块"
       }
     }
   },
@@ -322,16 +317,13 @@
     "motion": "偏好减少动态效果的体验？请在操作系统偏好设置中启用，我们会自动匹配。",
     "explore": "探索",
     "learning": "学习",
-    "comingSoon": "即将推出",
     "home": "首页",
     "privacy": "隐私",
     "terms": "条款",
     "codeOfConduct": "行为准则",
     "copyright": "© {year} 介入呼吸病学教育。仅供教学使用。",
     "independenceNotice": "独立的非商业开放教育项目。本站内容不代表美国海军部、美国国防部、美国政府或任何关联大学或医疗中心的官方政策或立场。",
-    "introPleuralDisease": "胸膜疾病入门",
-    "rigidBronchoscopyFoundations": "硬质支气管镜基础",
-    "introToBronchoscopy": "支气管镜入门"
+    "rigidBronchoscopyFoundations": "硬质支气管镜基础"
   },
   "home": {
     "heroEyebrow": "全新 · 介入肺脏病考试复习第二版",
@@ -356,10 +348,10 @@
     "participantTitle": "南加州 EBUS 课程学员",
     "participantBody": "完整课程门户仍向已注册学员开放，供其访问课程路径、问卷、测试、进度追踪和课程专属资料。EBUS 培训资源也可在上方单独访问。",
     "openCoursePortal": "打开课程门户",
-    "roadmap": "路线图",
-    "upcomingModules": "即将推出的模块",
-    "upcomingBody": "下一批公开发布内容将重点介绍胸膜疾病入门和支气管镜入门。",
-    "viewComingSoon": "查看即将推出",
+    "betaBadge": "测试版",
+    "betaTitle": "探索测试版模块并分享反馈",
+    "betaBody": "试用仍在开发中的模块，并告诉我们哪些部分有效、哪些令人困惑。你对这些即将推出的模块的反馈将决定我们发布的内容。",
+    "betaCta": "探索测试版模块",
     "cards": {
       "podcast": {
         "badge": "新内容 · 音频",
@@ -486,7 +478,7 @@
     "sessionNotDetected": "未检测到会话。如问题持续，请重新登录。",
     "permissionRequired": "访问 {access} 需要额外权限。你的免费账户仍可访问标准教学模块。",
     "exploreResources": "浏览资源",
-    "seeComingSoon": "查看即将推出",
+    "exploreBetaModules": "探索测试版模块",
     "requiredAccess": {
       "ipRegistry": "IP 登记系统",
       "pccmIntroCourse": "PCCM 入门课程",
