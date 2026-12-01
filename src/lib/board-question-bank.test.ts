@@ -101,6 +101,7 @@ describe.each([
     15,
   ],
   ['bronchoscopic-and-surgical-treatment-for-copd-and-chronic-bronchitis.mdx', 15],
+  ['diagnostic-approach-to-pulmonary-nodules.mdx', 14],
 ])('question bank in %s', (fileName, expectedCount) => {
   const chapter = readFileSync(join(process.cwd(), 'content/modules/board', fileName), 'utf8')
   const start = chapter.indexOf('Question Bank: Clinical Vignettes')

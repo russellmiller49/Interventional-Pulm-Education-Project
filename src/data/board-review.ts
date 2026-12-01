@@ -321,7 +321,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Integrates guideline pathways, probability calculators, and multidisciplinary decision making to plan diagnostics and surveillance.',
     category: 'oncology',
-    estimatedMinutes: 24,
+    estimatedMinutes: 50,
     examDomains: ['Pulmonary nodules', 'Risk models', 'Diagnostic algorithms'],
     tags: ['nodule', 'risk assessment', 'imaging follow-up'],
     focus: ['Risk calculators', 'Follow-up intervals', 'Biopsy decisions'],
