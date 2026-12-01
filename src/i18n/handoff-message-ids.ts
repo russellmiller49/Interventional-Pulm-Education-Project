@@ -5594,4 +5594,25 @@ export const handoffMessageIds: Readonly<Record<string, string>> = {
   'Macrophages may support pulmonary or alveolar sampling and can carry pigment or debris, but they do not by themselves establish lesion representation.':
     'h_fb0d5a2892b7',
   'One-look clue': 'h_fe6add79dadd',
+  'IP Board Review, Second Edition': 'h_c028de05fc15',
+  'Second edition: 24 chapters rewritten to exam depth, with board-style vignettes, current guidelines and an audio companion for every chapter.':
+    'h_d6da23f52577',
+  'Second edition': 'h_942dc1e1d6ff',
+  'Second edition: all 24 chapters are rewritten to exam depth, teaching the next step, the threshold and the complication through board-style vignettes, with current guidelines and an audio companion for every chapter.':
+    'h_5a7f31193c0f',
+  'Second edition at a glance': 'h_527f49840400',
+  'Each chapter opens with exam mapping and a high-yield one-pager and closes with board-style vignettes. Progress is saved in this browser.':
+    'h_0031ac3719a4',
+  'New in the second edition': 'h_876c4f7de77a',
+  '• All 24 chapters rewritten to exam depth, around the decisions the exam tests':
+    'h_cb91a8a5536d',
+  '• 350 board-style vignettes with explanations, answered inside each chapter': 'h_34c1744ff698',
+  '• Current guidance: TNM ninth edition, Lung-RADS v2026, BTS 2023 pleural and CHEST 2025 central airway obstruction guidelines':
+    'h_177fd1b54fa8',
+  '• A new two-voice audio companion for every chapter': 'h_eb13187348da',
+  'How each chapter works': 'h_9460435324e8',
+  '• Exam mapping and a high-yield one-pager up front': 'h_7569b1673ad4',
+  '• Collapsible study sections with instant search, tables and decision flowcharts':
+    'h_b4f97f7904ae',
+  '• An interactive question bank with an explanation for every answer': 'h_657aa5c764e7',
 } as const

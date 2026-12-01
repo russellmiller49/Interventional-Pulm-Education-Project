@@ -49,7 +49,7 @@ describe('static translation bundles', () => {
 
   it('keeps curated homepage and chrome copy localized for Spanish and Mandarin', () => {
     expect(esMessages.home.heroTitle).toBe(
-      'Descubra las novedades del laboratorio de aprendizaje de IP',
+      'El repaso para el examen de IP, reescrito a la profundidad del examen',
     )
     expect(esMessages.home.launchCatalog).toBe('Catálogo de lanzamiento')
     expect(esMessages.home.participantCourse).toBe('CURSO PARA PARTICIPANTES')
@@ -61,7 +61,7 @@ describe('static translation bundles', () => {
       'Explorador de mecánica y fallos de stents de la vía aérea',
     )
 
-    expect(zhCnMessages.home.heroTitle).toBe('探索介入呼吸学习实验室的新内容')
+    expect(zhCnMessages.home.heroTitle).toBe('介入肺脏病考试复习：按考试深度全面重写')
     expect(zhCnMessages.home.launchCatalog).toBe('启动目录')
     expect(zhCnMessages.home.participantCourse).toBe('学员课程')
     expect(zhCnMessages.home.viewComingSoon).toBe('查看即将推出')
