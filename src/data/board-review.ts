@@ -201,7 +201,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Includes pre-procedure assessment, bronchoscopic guidance, stepwise dilation, troubleshooting, post-procedure care, and when to favor surgical approaches.',
     category: 'procedures',
-    estimatedMinutes: 27,
+    estimatedMinutes: 45,
     examDomains: ['Tracheostomy', 'Emergency airway', 'Complications'],
     tags: ['percutaneous trach', 'cricothyroidotomy', 'critical care'],
     focus: ['Patient selection', 'Bleeding control', 'Emergency rescue'],
