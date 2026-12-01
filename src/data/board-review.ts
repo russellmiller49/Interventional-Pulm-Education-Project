@@ -137,7 +137,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Highlights ultrasound-first evaluation, manometry use, tube size selection, IPC versus pleurodesis decisions, complication management, and trapped lung considerations.',
     category: 'pleura',
-    estimatedMinutes: 32,
+    estimatedMinutes: 80,
     examDomains: ['Thoracentesis', 'Malignant effusions', 'Pleural ultrasound'],
     tags: ['thoracentesis', 'IPC', 'pleurodesis'],
     focus: ['Safety thresholds', 'Algorithmic management', 'Complication rescue'],
