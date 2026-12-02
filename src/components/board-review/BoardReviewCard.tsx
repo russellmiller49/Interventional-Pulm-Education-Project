@@ -44,7 +44,7 @@ export function BoardReviewCard({ chapter }: BoardReviewCardProps) {
           <span className="text-xs text-muted-foreground">
             Exam domains: {chapter.examDomains.length}
           </span>
-          <AudioCompanionActions chapter={chapter} />
+          {chapter.audioFile ? <AudioCompanionActions chapter={chapter} /> : null}
         </div>
       </CardFooter>
     </Card>
