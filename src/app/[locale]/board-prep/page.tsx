@@ -17,7 +17,7 @@ import { localizeHandoffServerValue } from '@/i18n/handoff-server'
 const handoffMetadata: Metadata = {
   title: 'IP Board Review, Second Edition',
   description:
-    'Second edition: 24 chapters rewritten to exam depth, each with an audio companion, and a rapid review of the landmark trials, with board-style vignettes and current guidelines.',
+    'Second edition: 24 chapters rewritten to exam depth, each with an audio companion, and a rapid review of the landmark trials, with current guidelines.',
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -63,10 +63,9 @@ export default async function BoardPrepPage({ params }: BoardPrepPageProps) {
                   Interactive board review for interventional pulmonology
                 </h1>
                 <p className="text-lg text-muted-foreground md:text-xl">
-                  Second edition: all 24 chapters are rewritten to exam depth, teaching the next
-                  step, the threshold and the complication through board-style vignettes, with
-                  current guidelines and an audio companion for each. A 25th chapter gives a rapid
-                  review of the landmark trials.
+                  Second edition: all 24 chapters are rewritten to exam depth around the next step,
+                  the threshold and the complication, with current guidelines and an audio companion
+                  for each. A 25th chapter gives a rapid review of the landmark trials.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
@@ -87,8 +86,8 @@ export default async function BoardPrepPage({ params }: BoardPrepPageProps) {
                 Second edition at a glance
               </h2>
               <p className="text-xs text-muted-foreground/80">
-                Each chapter opens with exam mapping and a high-yield one-pager and closes with
-                board-style vignettes. Progress is saved in this browser.
+                Each chapter opens with exam mapping and a high-yield one-pager. Progress is saved
+                in this browser.
               </p>
               <dl className="grid grid-cols-2 gap-3 text-xs">
                 <div className="rounded-2xl border border-border/60 bg-card/70 p-3">
@@ -145,13 +144,13 @@ export default async function BoardPrepPage({ params }: BoardPrepPageProps) {
                       the studies to know
                     </li>
                     <li>
-                      • 362 board-style vignettes with explanations, answered inside each chapter
-                    </li>
-                    <li>
                       • Current guidance: TNM ninth edition, Lung-RADS v2026, BTS 2023 pleural and
                       CHEST 2025 central airway obstruction guidelines
                     </li>
                     <li>• A new two-voice audio companion for each of the 24 rewritten chapters</li>
+                    <li>
+                      • 362 board-style vignettes with explanations, answered inside each chapter
+                    </li>
                   </ul>
                 </div>
                 <div className="space-y-2">
