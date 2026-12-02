@@ -745,6 +745,14 @@
   flex-wrap: wrap;
   gap: 2px 14px;
 }
+/* Shown in place of the way on without finishing, when a program asks for every step. */
+.stepNotice {
+  margin: 0;
+  max-width: 38ch;
+  color: var(--stage-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
 
 /* The course outline, in the shared dialog */
 .outline {

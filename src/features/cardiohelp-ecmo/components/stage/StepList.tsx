@@ -15,6 +15,9 @@ export function StepList({
   reviewIndex,
   recapFor,
   onSelect,
+  lockedAfterIndex,
+  lockedReason,
+  lockedReasonId,
 }: {
   readonly lesson: StageLesson
   readonly currentIndex: number
@@ -24,13 +27,32 @@ export function StepList({
   readonly reviewIndex: number | null
   readonly recapFor: (stepIndex: number) => readonly string[]
   readonly onSelect: (stepIndex: number) => void
+  /**
+   * Set only while a program asks for every step (`useStepPolicy`): rows ahead of the current one
+   * and past this index cannot be entered yet. Rows behind the current step always can.
+   */
+  readonly lockedAfterIndex?: number
+  /** The policy's own sentence, printed once under the list when nothing else on screen shows it. */
+  readonly lockedReason?: string | null
+  /** The element that carries that sentence, here or elsewhere on the stage. */
+  readonly lockedReasonId?: string
 }) {
-  return (
+  const isLocked = (index: number) =>
+    lockedAfterIndex !== undefined && index > currentIndex && index > lockedAfterIndex
+  const anyLocked = lesson.steps.some((_, index) => isLocked(index))
+  const list = (
     <ol className={styles.stepList} aria-label="Lesson steps" data-step-list>
       {lesson.steps.map((step, index) => {
         const performed = performedStepIds.has(step.id)
         const current = index === currentIndex
-        const rowState: StepRowState = performed ? 'done' : current ? 'current' : 'next'
+        const locked = isLocked(index)
+        const rowState: StepRowState = performed
+          ? 'done'
+          : current
+            ? 'current'
+            : locked
+              ? 'locked'
+              : 'next'
         const reviewing = reviewIndex === index && performed
         const recap = reviewing ? recapFor(index) : []
         return (
@@ -45,6 +67,8 @@ export function StepList({
               className={styles.stepButton}
               aria-current={current ? 'step' : undefined}
               aria-expanded={performed ? reviewing : undefined}
+              disabled={locked || undefined}
+              aria-describedby={locked ? lockedReasonId : undefined}
               onClick={() => onSelect(index)}
             >
               <span className={styles.stepOrdinal} aria-hidden="true">
@@ -79,5 +103,14 @@ export function StepList({
         )
       })}
     </ol>
+  )
+  if (!anyLocked || !lockedReason) return list
+  return (
+    <>
+      {list}
+      <p id={lockedReasonId} className="mt-2 text-sm" data-step-policy-notice>
+        {lockedReason}
+      </p>
+    </>
   )
 }

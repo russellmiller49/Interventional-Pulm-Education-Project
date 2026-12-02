@@ -4,6 +4,7 @@ import { GraduationCap } from 'lucide-react'
 import { useEffect, useReducer, useState } from 'react'
 
 import { baxterCrrtNavBase } from '@/features/learning-module/moduleRoutes'
+import { useStepPolicy } from '@/features/lms/step-policy'
 import { Link, useRouter } from '@/i18n/navigation'
 
 import { getBaxterCrrtCase } from '../content/completeCases'
@@ -20,6 +21,7 @@ const capstoneCase = getBaxterCrrtCase('CRRT-16')
 
 export function BaxterCrrtAssess({ locale = 'en' }: { readonly locale?: string }) {
   const router = useRouter()
+  const stepPolicy = useStepPolicy('baxter-crrt')
   const [roleLens, setRoleLens] = useState<CrrtRoleLens>('integrated')
   const [session, dispatch] = useReducer(
     crrtLearningSessionReducer,
@@ -56,7 +58,11 @@ export function BaxterCrrtAssess({ locale = 'en' }: { readonly locale?: string }
       <ul>
         <li>Open Explain this case for a worked plan at any time.</li>
         <li>Use patient, prescription, circuit, pressure, and alert cues together.</li>
-        <li>Use hints, explore the simulation, or continue without answering.</li>
+        <li>
+          {stepPolicy.allowSkip
+            ? 'Use hints, explore the simulation, or continue without answering.'
+            : 'Use hints, or explore the simulation.'}
+        </li>
       </ul>
     </div>
   )

@@ -600,3 +600,63 @@ body:has([data-learning-module-v2-theme-root][data-theme='dark']) {
     overflow: hidden;
   }
 }
+
+/*
+ * The rebuilt interface (`src/features/site-interface`). A document showing it carries
+ * `data-interface="next"` on <html>: set by the server at launch, and during the preview by an
+ * inline script for a browser that has the preview switched on.
+ *
+ * The new header is one 3.5rem row. `SiteHeaderHeight` publishes the measured height once mounted;
+ * these declarations cover the first paint, and reserve the row while the new header loads so the
+ * page does not jump. The lesson-mode rule above still wins and removes the header altogether.
+ */
+html[data-interface='next'] {
+  --site-header-height: calc(3.5rem + 1px);
+}
+
+html[data-interface='next'] #site-header {
+  min-height: calc(3.5rem + 1px);
+}
+
+/* The current header and footer stay in the server markup during the preview; never show both. */
+html[data-interface='next'] #site-header > [data-shell='legacy'],
+html[data-interface='next'] #main-content + footer:not([data-shell='next']) {
+  display: none;
+}
+
+/*
+ * In the new interface the beta-hub modules are listed as available modules, so a module frame's
+ * "in development" badge is not shown there. Each module's own release stage is unchanged.
+ */
+html[data-interface='next'] [data-release-badge] {
+  display: none;
+}
+
+/*
+ * Surfaces of the new interface: the shell and the learner pages. Inter is loaded by the root
+ * layout as `--font-sans` and is applied here only, so the modules keep the type they were laid
+ * out in.
+ */
+.lms-surface {
+  font-family:
+    var(--font-sans),
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+}
+
+.lms-surface .lms-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A printed learner page (the completion record) carries no site chrome. */
+@media print {
+  html[data-interface='next'] #site-header,
+  html[data-interface='next'] #main-content + footer {
+    display: none !important;
+  }
+}

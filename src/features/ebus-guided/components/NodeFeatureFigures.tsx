@@ -210,9 +210,11 @@ function exampleName(tab: FeatureTab, index: number) {
 /**
  * The image-reading task: eight real nodes, one question each about the feature the image was
  * chosen to show. Outlines appear once the learner checks an answer or opens the explanation.
- * Nothing here is recorded or required; the lesson's own Continue stays available throughout.
+ * Nothing here is recorded or required; the lesson's own Continue stays available throughout,
+ * unless the learner's program asks for every step: the lesson then waits for a response to each
+ * image, which `onAttempt` reports by question id, never by what was chosen.
  */
-export function NodeFeatureReading() {
+export function NodeFeatureReading({ onAttempt }: { onAttempt?: (questionId: string) => void }) {
   const [index, setIndex] = useState(0)
   const [selected, setSelected] = useState<Record<string, string>>({})
   const [committed, setCommitted] = useState<Record<string, string | undefined>>({})
@@ -276,7 +278,10 @@ export function NodeFeatureReading() {
             selected={selected[id] ?? ''}
             committed={committed[id]}
             onSelect={(choice) => setSelected((all) => ({ ...all, [id]: choice }))}
-            onCheck={() => setCommitted((all) => ({ ...all, [id]: selected[id] }))}
+            onCheck={() => {
+              setCommitted((all) => ({ ...all, [id]: selected[id] }))
+              onAttempt?.(id)
+            }}
             onRetry={() => {
               setCommitted((all) => ({ ...all, [id]: undefined }))
               setSelected((all) => ({ ...all, [id]: '' }))

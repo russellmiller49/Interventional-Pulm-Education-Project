@@ -11,6 +11,7 @@ import {
   NowCard,
   type NowCardModel,
 } from '@/features/learning-module/stage'
+import type { StepPolicyView } from '@/features/lms/step-policy'
 import type { CtMark, CtNoduleTarget, CtTrace } from '../content/ct-types'
 import { PRIMER, PRIMER_TITLE, openingNumber, packetProse } from '../content/bench-copy'
 import { junctionFeedbackPacket } from '../content/junction-feedback'
@@ -63,6 +64,7 @@ import {
   type PlanSession,
   type PlanSpec,
 } from '../engine/plan-session'
+import { planStepAttempted } from '../engine/step-outcomes'
 import { lobeOf } from '../content/targets'
 import { lpsToVoxel } from '../geometry/native-ct'
 import { STANDARD_ORIENTATION, turnCt, type CtOrientation } from '../geometry/orientation'
@@ -152,6 +154,12 @@ export interface PlanBenchProps {
    * worked, and the header offers only the way out.
    */
   narration?: ReactNode
+  /**
+   * The module's step policy (`@/features/lms/step-policy`). Where a program requires each step,
+   * "Show me" is offered for a step only after the learner's own attempt at it, and the program's
+   * notice stands where it was until then. A plan the bench demonstrates is left as it is.
+   */
+  stepPolicy?: StepPolicyView
 }
 
 type SideTab = 'map' | 'scope' | ReferencePlane
@@ -177,11 +185,15 @@ export function PlanBench({
   exit,
   onRestart,
   narration,
+  stepPolicy,
 }: PlanBenchProps) {
   const forks = useMemo(() => mappedForks(trace, target), [trace, target])
   const frame = planFrame(trace, target)!
   const stage = plan.stage
   const worked = Boolean(spec.worked)
+  // Where each step is required: this step is not shown before the learner has tried it.
+  const showHeld =
+    Boolean(stepPolicy && !stepPolicy.allowSkip) && !worked && !planStepAttempted(plan)
   const arcsAsked = spec.parts.includes('arcs')
   // The map on the bench is the bench's own: there is nothing of the learner's to set beside it.
   const prefilled = planPrefilled(spec, plan)
@@ -471,9 +483,10 @@ export function PlanBench({
       primary: worked
         ? { label: 'Show the airway', onActivate: show({ type: 'show-lesion' }) }
         : undefined,
-      secondary: worked
-        ? undefined
-        : { label: 'Show me', onActivate: show({ type: 'show-lesion' }) },
+      secondary:
+        worked || showHeld
+          ? undefined
+          : { label: 'Show me', onActivate: show({ type: 'show-lesion' }) },
     }
   else if (stage === 'segment')
     now = {
@@ -485,9 +498,10 @@ export function PlanBench({
       primary: worked
         ? { label: 'Show the segment', onActivate: show({ type: 'show-segment' }) }
         : undefined,
-      secondary: worked
-        ? undefined
-        : { label: 'Show me', onActivate: show({ type: 'show-segment' }) },
+      secondary:
+        worked || showHeld
+          ? undefined
+          : { label: 'Show me', onActivate: show({ type: 'show-segment' }) },
     }
   else if (stage === 'views')
     now = {
@@ -517,7 +531,9 @@ export function PlanBench({
           },
       secondary: worked
         ? { label: 'Check my own', onActivate: show({ type: 'check-frame' }) }
-        : { label: 'Show me', onActivate: show({ type: 'show-frame' }) },
+        : showHeld
+          ? undefined
+          : { label: 'Show me', onActivate: show({ type: 'show-frame' }) },
     }
   else if (stage === 'arcs')
     now = {
@@ -544,7 +560,9 @@ export function PlanBench({
           },
       secondary: worked
         ? { label: 'Check my own', onActivate: show({ type: 'check-arcs' }) }
-        : { label: 'Show me', onActivate: show({ type: 'show-arcs' }) },
+        : showHeld
+          ? undefined
+          : { label: 'Show me', onActivate: show({ type: 'show-arcs' }) },
     }
   else
     now = {
@@ -762,6 +780,17 @@ export function PlanBench({
                 </p>
               </>
             )}
+            {showHeld &&
+              !done &&
+              stepPolicy?.notice &&
+              (stage === 'lesion' ||
+                stage === 'segment' ||
+                stage === 'frame' ||
+                stage === 'arcs') && (
+                <p className={styles.note} data-step-policy-notice>
+                  {stepPolicy.notice}
+                </p>
+              )}
             {done && (
               <div className={styles.closing} data-bench-closing>
                 {closing.body.map((line) => (

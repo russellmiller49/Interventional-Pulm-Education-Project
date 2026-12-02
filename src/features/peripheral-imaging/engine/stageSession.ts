@@ -121,6 +121,23 @@ export function stepWorkDone(
   }
 }
 
+/**
+ * How many of a section's steps the learner did not do, counted when the section ends.
+ *
+ * A reading step is done when it is shown, which at the end of a section every one has been. Any
+ * other step is done when its work was: an answer checked or a set placed, right or not, or the
+ * checklist met as the learner continued (`performedIds`). A step that was skipped is not. Only
+ * the count leaves this function: nothing about an answer.
+ */
+export function undoneStepCount(lesson: ImagingStageLesson, session: ImagingStageSession): number {
+  return lesson.steps.filter(
+    (step) =>
+      step.interaction.kind !== 'read' &&
+      step.interaction.kind !== 'explain' &&
+      !session.commitments.performedIds.includes(step.id),
+  ).length
+}
+
 function withPerformed(commitments: StageCommitments, stepId: string): StageCommitments {
   if (commitments.performedIds.includes(stepId)) return commitments
   return { ...commitments, performedIds: [...commitments.performedIds, stepId] }

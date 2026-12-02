@@ -7,6 +7,10 @@ import styles from './eus-b-guided.module.css'
  * The one instruction of a scope task, in a single row above the lab: what to do, the list of what
  * is still asked for, and the way on. The list is the gate, so the button never waits for anything
  * the list does not say.
+ *
+ * `canSkip` is false only while the learner's program asks for every step and this task has not
+ * been done in this run: the way on without finishing is then not offered, and `notice`, the
+ * program's own sentence, stands where it was.
  */
 export function ConsoleStrip({
   kicker,
@@ -17,6 +21,8 @@ export function ConsoleStrip({
   primaryLabel,
   onContinue,
   onSkip,
+  canSkip = true,
+  notice,
   onRestart,
   headingRef,
 }: {
@@ -28,11 +34,16 @@ export function ConsoleStrip({
   primaryLabel: string
   onContinue: () => void
   onSkip: () => void
+  canSkip?: boolean
+  notice?: string | null
   onRestart: () => void
   headingRef?: RefObject<HTMLHeadingElement | null>
 }) {
   const headingId = useId()
   const reasonId = useId()
+  // Derived, not a third generated id: the ids the page already had stay as they were.
+  const noticeId = reasonId + '-policy'
+  const withheld = !canSkip && notice ? notice : null
   const outstanding = requirements.filter((item) => !item.met)
   return (
     <section className={styles.strip} data-now-card data-console-strip aria-labelledby={headingId}>
@@ -60,7 +71,7 @@ export function ConsoleStrip({
           className={styles.button}
           data-now-primary
           disabled={!met}
-          aria-describedby={met ? undefined : reasonId}
+          aria-describedby={met ? undefined : withheld ? `${reasonId} ${noticeId}` : reasonId}
           onClick={onContinue}
         >
           {primaryLabel}
@@ -70,10 +81,17 @@ export function ConsoleStrip({
             To turn this on: {outstanding.map((item) => item.text).join(' ')}
           </p>
         )}
+        {withheld && (
+          <p id={noticeId} className={styles.stepNotice} data-step-policy-notice>
+            {withheld}
+          </p>
+        )}
         <div className={styles.stripLinks}>
-          <button type="button" className={styles.skipLink} data-skip-lab onClick={onSkip}>
-            Continue without finishing
-          </button>
+          {canSkip && (
+            <button type="button" className={styles.skipLink} data-skip-lab onClick={onSkip}>
+              Continue without finishing
+            </button>
+          )}
           <button type="button" className={styles.skipLink} data-restart-task onClick={onRestart}>
             Start this task again
           </button>

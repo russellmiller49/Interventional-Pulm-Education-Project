@@ -19,6 +19,7 @@ import {
   NowCard,
   type NowCardModel,
 } from '@/features/learning-module/stage'
+import type { StepPolicyView } from '@/features/lms/step-policy'
 import type { CtMark, CtTrace } from '../content/ct-types'
 import {
   PRIMER,
@@ -64,6 +65,7 @@ import {
   type NavSession,
 } from '../engine/nav-session'
 import { replayMarks, replayRows } from '../engine/route-replay'
+import { navStepAttempted } from '../engine/step-outcomes'
 import {
   mapTurnToScope,
   type Anatomical,
@@ -191,6 +193,12 @@ export interface BenchProps {
    * worked, and the header offers only the way out.
    */
   narration?: ReactNode
+  /**
+   * The module's step policy (`@/features/lms/step-policy`). Where a program requires each step,
+   * "Show me" is offered for a step only after the learner's own attempt at it, and the program's
+   * notice stands where it was until then. A fork the bench demonstrates is left as it is.
+   */
+  stepPolicy?: StepPolicyView
 }
 export interface TripMap {
   rim: Record<Rim, Anatomical | null>
@@ -219,6 +227,7 @@ export function NavigationBench({
   map = null,
   onRestart,
   narration,
+  stepPolicy,
 }: BenchProps) {
   const target = targetForTrace(trace)
   const planned = plan.stations[session.station]
@@ -232,6 +241,9 @@ export function NavigationBench({
   const phase = session.phase
   const over = phase === 'arrived' || phase === 'done'
   const worked = Boolean(planned.worked)
+  // Where each step is required: this step is not shown before the learner has tried it.
+  const showHeld =
+    Boolean(stepPolicy && !stepPolicy.allowSkip) && !worked && !navStepAttempted(session)
   const asksIdentify = planned.steps.includes('identify')
   const stationKey = `${trace.id}:${session.station}`
   // A trip that neither chooses toward the lesion nor reaches it has no use for the lesion.
@@ -714,7 +726,9 @@ export function NavigationBench({
         : { label: 'Check the match', onActivate: () => dispatch({ type: 'check-match' }) },
       secondary: worked
         ? { label: 'Check my own', onActivate: () => dispatch({ type: 'check-match' }) }
-        : { label: 'Show me', onActivate: showMatch },
+        : showHeld
+          ? undefined
+          : { label: 'Show me', onActivate: showMatch },
     }
   else if (phase === 'identify' && identifying) {
     const onSlice = slice === identifying.slice
@@ -731,7 +745,7 @@ export function NavigationBench({
               label: `Go to slice ${identifying.slice}`,
               onActivate: () => setSlice(identifying.slice),
             },
-      secondary: worked ? undefined : { label: 'Show me', onActivate: showMark },
+      secondary: worked || showHeld ? undefined : { label: 'Show me', onActivate: showMark },
     }
   } else if (phase === 'choose')
     now = {
@@ -748,9 +762,10 @@ export function NavigationBench({
       primary: worked
         ? { label: 'Show the choice', onActivate: () => dispatch({ type: 'show-choice' }) }
         : undefined,
-      secondary: worked
-        ? undefined
-        : { label: 'Show me', onActivate: () => dispatch({ type: 'show-choice' }) },
+      secondary:
+        worked || showHeld
+          ? undefined
+          : { label: 'Show me', onActivate: () => dispatch({ type: 'show-choice' }) },
     }
   else if (phase === 'ready')
     now = {
@@ -976,6 +991,13 @@ export function NavigationBench({
                 })}
               </div>
             )}
+            {showHeld &&
+              stepPolicy?.notice &&
+              (phase === 'match' || phase === 'identify' || phase === 'choose') && (
+                <p className={styles.note} data-step-policy-notice>
+                  {stepPolicy.notice}
+                </p>
+              )}
             {over && (
               <div className={styles.closing} data-bench-closing>
                 {phase === 'arrived' && <p>{arrivalSentence(target, gapMm)}</p>}

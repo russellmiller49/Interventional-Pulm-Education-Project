@@ -13,15 +13,23 @@ import styles from './course.module.css'
  * (L2-4); the instruction now says what the interaction is and the running order is labelled.
  * Feedback on a wrong order names the first position that differs from the authored order,
  * which is read from the existing key: which sequences are accepted is unchanged.
+ *
+ * `onAttempt` tells the caller that an order was checked, whatever the result. `revealWithheld` is
+ * set only while the learner's program asks for every step and this task has not been checked yet:
+ * "Show the sequence" would then stand in for the learner's own try, so it waits for one.
  */
 export function SequenceActivity({
   sequence,
   onComplete,
   onReveal,
+  onAttempt,
+  revealWithheld = false,
 }: {
   sequence: Sequence
   onComplete: () => void
   onReveal?: () => void
+  onAttempt?: () => void
+  revealWithheld?: boolean
 }) {
   const [selected, setSelected] = useState<string[]>([])
   const [checked, setChecked] = useState(false)
@@ -95,13 +103,14 @@ export function SequenceActivity({
             className={styles.button}
             onClick={() => {
               setChecked(true)
+              onAttempt?.()
               if (correct) onComplete()
             }}
           >
             Check sequence
           </button>
         )}
-        {!settled && (
+        {!settled && !revealWithheld && (
           <button
             type="button"
             onClick={() => {
