@@ -108,6 +108,7 @@ describe.each([
   ['real-time-peripheral-imaging-techniques.mdx', 15],
   ['thermal-ablatitive-therapies.mdx', 15],
   ['delayed-ablative-therapies.mdx', 15],
+  ['landmark-trials-rapid-review.mdx', 12],
 ])('question bank in %s', (fileName, expectedCount) => {
   const chapter = readFileSync(join(process.cwd(), 'content/modules/board', fileName), 'utf8')
   const start = chapter.indexOf('Question Bank: Clinical Vignettes')
