@@ -5609,7 +5609,7 @@ export const handoffMessageIds: Readonly<Record<string, string>> = {
   '• 362 board-style vignettes with explanations, answered inside each chapter': 'h_84be05f614d2',
   '• Current guidance: TNM ninth edition, Lung-RADS v2026, BTS 2023 pleural and CHEST 2025 central airway obstruction guidelines':
     'h_177fd1b54fa8',
-  '• A new two-voice audio companion for each of the 24 rewritten chapters': 'h_6a093a8582d4',
+  '• A new two-voice audio companion for every chapter': 'h_eb13187348da',
   'How each chapter works': 'h_9460435324e8',
   '• Exam mapping and a high-yield one-pager up front': 'h_7569b1673ad4',
   '• Collapsible study sections with instant search, tables and decision flowcharts':

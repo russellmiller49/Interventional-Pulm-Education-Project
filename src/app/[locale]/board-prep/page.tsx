@@ -147,7 +147,7 @@ export default async function BoardPrepPage({ params }: BoardPrepPageProps) {
                       • Current guidance: TNM ninth edition, Lung-RADS v2026, BTS 2023 pleural and
                       CHEST 2025 central airway obstruction guidelines
                     </li>
-                    <li>• A new two-voice audio companion for each of the 24 rewritten chapters</li>
+                    <li>• A new two-voice audio companion for every chapter</li>
                     <li>
                       • 362 board-style vignettes with explanations, answered inside each chapter
                     </li>

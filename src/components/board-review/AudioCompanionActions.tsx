@@ -61,6 +61,9 @@ export function AudioCompanionActions({ chapter }: AudioCompanionActionsProps) {
   const [currentTime, setCurrentTime] = useState(0)
   const [playbackRate, setPlaybackRate] = useState(1)
 
+  // A chapter with no recording still needs its link into the module.
+  const hasAudio = Boolean(chapter.audioFile?.trim())
+
   const audioObjectPath = useMemo(() => {
     const fromMeta = chapter.audioFile?.trim()
     const normalized = fromMeta && fromMeta.length > 0 ? fromMeta : `${chapter.slug}.mp3`
@@ -397,16 +400,18 @@ URL: ${audioElement?.src?.substring(0, 120)}...`
       {
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:max-w-sm">
           <div className="flex flex-wrap items-center justify-end gap-3">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="gap-2 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]"
-              onClick={handleTogglePanel}
-            >
-              <Headphones className="h-4 w-4" aria-hidden="true" />
-              {panelOpen ? 'Hide audio companion' : 'Listen to audio companion'}
-            </Button>
+            {hasAudio && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="gap-2 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]"
+                onClick={handleTogglePanel}
+              >
+                <Headphones className="h-4 w-4" aria-hidden="true" />
+                {panelOpen ? 'Hide audio companion' : 'Listen to audio companion'}
+              </Button>
+            )}
             <Link
               href={`/board-prep/${chapter.slug}`}
               className="text-sm font-semibold text-primary transition hover:text-primary/80"
@@ -414,7 +419,7 @@ URL: ${audioElement?.src?.substring(0, 120)}...`
               Enter module →
             </Link>
           </div>
-          {panelOpen && (
+          {hasAudio && panelOpen && (
             <div className="w-full rounded-2xl border border-border/60 bg-background/80 p-3 text-left shadow-sm">
               {renderStatus()}
               {signedUrl && (

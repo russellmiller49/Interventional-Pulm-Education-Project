@@ -439,6 +439,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     tags: ['landmark trials', 'evidence', 'rapid review', 'number sheet'],
     focus: ['Trial results by domain', 'Negative trials', 'Numbers to recall'],
     sourceFile: 'landmark-trials-rapid-review.mdx',
+    audioFile: 'Landmark Trials Rapid Review_complete.mp3',
     order: 25,
   },
 ]
