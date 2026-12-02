@@ -115,7 +115,7 @@ export const introPleuralModules: readonly PleuralModule[] = [
   {
     id: 'outpatient-pleural',
     title: 'Outpatient Pleural Clinic',
-    route: '/coming-soon',
+    route: '/pleural-procedures',
     section: 'outpatient',
     minutes: 20,
     status: 'planned',

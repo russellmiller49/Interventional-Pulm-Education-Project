@@ -8,6 +8,7 @@ import {
   stationTwoL,
 } from './mediastinum'
 import { whatEusBAdds } from './orientation'
+import { adrenalSampling } from './sampling'
 import type { Chapter, Lesson, Step } from './types'
 
 export const BASE = '/eus-b-guided'
@@ -21,6 +22,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'The mediastinum on the way out',
     lessons: [stationEight, stationNine, stationSeven, stationFourL, stationFourR, stationTwoL],
   },
+  { id: 'sampling', title: 'Sampling', lessons: [adrenalSampling] },
 ]
 
 export const LESSONS: Lesson[] = CHAPTERS.flatMap((chapter) => chapter.lessons)
@@ -87,4 +89,5 @@ export const COURSE_OBJECTIVES = [
   'Find the left lobe of the liver, the celiac trunk, the left adrenal gland, station 7 and station 4L on ultrasound and confirm each by its neighbors.',
   'Name each nodal station seen from the esophagus by the landmarks around it.',
   'Use rotation to move around the scope at one level, and advancing or withdrawing to change level.',
+  'Sample the left adrenal gland in the right order, and read what its sample can and cannot tell you.',
 ]

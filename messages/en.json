@@ -309,11 +309,6 @@
         "title": "IP Registry",
         "shortTitle": "Registry",
         "description": "Launch the Procedure Suite UI"
-      },
-      "comingSoon": {
-        "title": "Coming Soon",
-        "shortTitle": "Coming Soon",
-        "description": "Upcoming pleural and bronchoscopy learning modules"
       }
     }
   },
@@ -322,30 +317,27 @@
     "motion": "Prefer a low motion experience? Enable it in your operating system preferences and we'll match it.",
     "explore": "Explore",
     "learning": "Learning",
-    "comingSoon": "Coming Soon",
     "home": "Home",
     "privacy": "Privacy",
     "terms": "Terms",
     "codeOfConduct": "Code of Conduct",
     "copyright": "© {year} Interventional Pulmonology Education. Educational use only.",
     "independenceNotice": "Independent, non-commercial open educational project. Content does not represent the official policy or position of the Department of the Navy, the Department of Defense, the U.S. Government, or any affiliated university or medical center.",
-    "introPleuralDisease": "Intro to Pleural Disease",
-    "rigidBronchoscopyFoundations": "Rigid Bronchoscopy Foundations",
-    "introToBronchoscopy": "Intro to Bronchoscopy"
+    "rigidBronchoscopyFoundations": "Rigid Bronchoscopy Foundations"
   },
   "home": {
-    "heroEyebrow": "New modules & recent updates",
-    "heroTitle": "Explore what is new in the IP learning lab",
-    "heroBody": "Now live: the Tracheostomy Knowledge Lab and a new Therapeutic Bronchoscopy collection with Rigid Bronchoscopy, Thermal Ablation, Peripheral Ablation, and Airway Stents. The EBUS Simulator now includes synchronized virtual bronchoscopy, and the Podcast Library is newly expanded.",
+    "heroEyebrow": "New · IP Board Review, second edition",
+    "heroTitle": "The IP Board Review, rewritten to exam depth",
+    "heroBody": "The second edition of the IP Board Review is now live. All 24 chapters are rewritten around the decisions the exam tests, with 350 board-style vignettes and explanations, updated guidance (TNM ninth edition, Lung-RADS v2026, the 2023 BTS pleural guideline, the 2025 CHEST central airway obstruction guideline) and a new two-voice audio companion for every chapter.",
     "openEbus": "Open EBUS Training",
     "browsePodcasts": "Browse Podcast Library",
-    "exploreTherapeuticBronchoscopy": "Explore Therapeutic Bronchoscopy",
-    "openUpdatedEbus": "Open Updated EBUS Simulator",
+    "openBoardReview": "Open the Board Review",
+    "startFirstBoardChapter": "Start with Chapter 1",
     "heroHighlights": {
-      "ebusSimulator": "Updated EBUS Simulator",
-      "therapeuticBronchoscopy": "Therapeutic Bronchoscopy · 4 modules",
-      "tracheostomy": "New Tracheostomy Lab",
-      "podcastLibrary": "Podcast Library"
+      "chapters": "24 chapters, second edition",
+      "staging": "Lung cancer staging · TNM 9",
+      "screening": "Screening · Lung-RADS v2026",
+      "pleural": "Pleural disease · 4 chapters"
     },
     "launchCatalog": "Launch catalog",
     "coreModules": "Core learning modules",
@@ -356,10 +348,10 @@
     "participantTitle": "Southern California EBUS Course participants",
     "participantBody": "The full course portal remains available for registered participants who need the lecture pathway, surveys, tests, progress tracking, and course-specific materials. EBUS training assets are also available separately above.",
     "openCoursePortal": "Open Course Portal",
-    "roadmap": "Roadmap",
-    "upcomingModules": "Upcoming modules",
-    "upcomingBody": "The next public releases focus on intro pleural disease and intro bronchoscopy.",
-    "viewComingSoon": "View Coming Soon",
+    "betaBadge": "Beta testing",
+    "betaTitle": "Explore beta modules and share feedback",
+    "betaBody": "Try modules that are still in development, then tell us what worked and what was confusing. Your feedback on these upcoming modules shapes what we release.",
+    "betaCta": "Explore Beta Modules",
     "cards": {
       "podcast": {
         "badge": "New · Audio",
@@ -392,9 +384,9 @@
         "cta": "Browse Anatomy"
       },
       "board": {
-        "badge": "Board Review",
-        "title": "IP Board Prep Chapters",
-        "description": "Case-based coverage of malignant, benign, and procedural domains mapped to interventional pulmonology review.",
+        "badge": "Second edition",
+        "title": "IP Board Review",
+        "description": "All 24 chapters rewritten to exam depth, with 350 board-style vignettes and an audio companion for every chapter.",
         "cta": "Start Board Prep"
       },
       "fluoro": {
@@ -486,7 +478,7 @@
     "sessionNotDetected": "Session not detected. If this persists, please sign in again.",
     "permissionRequired": "Additional permission is required for {access}. Your free account can still access the standard education modules.",
     "exploreResources": "Explore resources",
-    "seeComingSoon": "See what’s coming",
+    "exploreBetaModules": "Explore beta modules",
     "requiredAccess": {
       "ipRegistry": "IP Registry",
       "pccmIntroCourse": "PCCM Intro Course",
@@ -7265,7 +7257,22 @@
     "h_fa6829855866": "Cell ID lab",
     "h_fabbfd7dcca5": "These cells show airway sampling or contamination. They do not prove that a peripheral nodule or other intended lesion was sampled.",
     "h_fb0d5a2892b7": "Macrophages may support pulmonary or alveolar sampling and can carry pigment or debris, but they do not by themselves establish lesion representation.",
-    "h_fe6add79dadd": "One-look clue"
+    "h_fe6add79dadd": "One-look clue",
+    "h_c028de05fc15": "IP Board Review, Second Edition",
+    "h_d6da23f52577": "Second edition: 24 chapters rewritten to exam depth, with board-style vignettes, current guidelines and an audio companion for every chapter.",
+    "h_942dc1e1d6ff": "Second edition",
+    "h_5a7f31193c0f": "Second edition: all 24 chapters are rewritten to exam depth, teaching the next step, the threshold and the complication through board-style vignettes, with current guidelines and an audio companion for every chapter.",
+    "h_527f49840400": "Second edition at a glance",
+    "h_0031ac3719a4": "Each chapter opens with exam mapping and a high-yield one-pager and closes with board-style vignettes. Progress is saved in this browser.",
+    "h_876c4f7de77a": "New in the second edition",
+    "h_cb91a8a5536d": "• All 24 chapters rewritten to exam depth, around the decisions the exam tests",
+    "h_34c1744ff698": "• 350 board-style vignettes with explanations, answered inside each chapter",
+    "h_177fd1b54fa8": "• Current guidance: TNM ninth edition, Lung-RADS v2026, BTS 2023 pleural and CHEST 2025 central airway obstruction guidelines",
+    "h_eb13187348da": "• A new two-voice audio companion for every chapter",
+    "h_9460435324e8": "How each chapter works",
+    "h_7569b1673ad4": "• Exam mapping and a high-yield one-pager up front",
+    "h_b4f97f7904ae": "• Collapsible study sections with instant search, tables and decision flowcharts",
+    "h_657aa5c764e7": "• An interactive question bank with an explanation for every answer"
   },
   "preferenceCards": {
     "metadataTitle": "IP Preference Card Builder",

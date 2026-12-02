@@ -49,24 +49,24 @@ describe('static translation bundles', () => {
 
   it('keeps curated homepage and chrome copy localized for Spanish and Mandarin', () => {
     expect(esMessages.home.heroTitle).toBe(
-      'Descubra las novedades del laboratorio de aprendizaje de IP',
+      'El repaso para el examen de IP, reescrito a la profundidad del examen',
     )
     expect(esMessages.home.launchCatalog).toBe('Catálogo de lanzamiento')
     expect(esMessages.home.participantCourse).toBe('CURSO PARA PARTICIPANTES')
-    expect(esMessages.home.viewComingSoon).toBe('Ver Próximamente')
+    expect(esMessages.home.betaCta).toBe('Explorar módulos beta')
     expect(esMessages.home.cards.therapeuticBronchoscopy.title).toBe('Broncoscopia terapéutica')
-    expect(esMessages.footer.introPleuralDisease).toBe('Introducción a la Enfermedad Pleural')
+    expect(esMessages.footer.learning).toBe('Aprendizaje')
     expect(esMessages.common.darkMode).toBe('Modo oscuro')
     expect(esMessages.navigation.items.airwayStentMechanics.title).toBe(
       'Explorador de mecánica y fallos de stents de la vía aérea',
     )
 
-    expect(zhCnMessages.home.heroTitle).toBe('探索介入呼吸学习实验室的新内容')
+    expect(zhCnMessages.home.heroTitle).toBe('介入肺脏病考试复习：按考试深度全面重写')
     expect(zhCnMessages.home.launchCatalog).toBe('启动目录')
     expect(zhCnMessages.home.participantCourse).toBe('学员课程')
-    expect(zhCnMessages.home.viewComingSoon).toBe('查看即将推出')
+    expect(zhCnMessages.home.betaCta).toBe('探索测试版模块')
     expect(zhCnMessages.home.cards.therapeuticBronchoscopy.title).toBe('治疗性支气管镜')
-    expect(zhCnMessages.footer.introPleuralDisease).toBe('胸膜疾病入门')
+    expect(zhCnMessages.footer.learning).toBe('学习')
     expect(zhCnMessages.common.darkMode).toBe('深色模式')
     expect(zhCnMessages.navigation.items.airwayStentMechanics.title).toBe(
       '气道支架力学与失效探索器',

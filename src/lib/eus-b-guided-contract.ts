@@ -7,7 +7,7 @@
  */
 
 /** Raise when a lab's meaning changes, so a lab build from before the change says so. */
-export const EUSB_CONTRACT_REVISION = 6 as const
+export const EUSB_CONTRACT_REVISION = 7 as const
 
 export const EUSB_CONTROLS = ['advance', 'rotate', 'flex', 'depth', 'gain'] as const
 export type EusbControl = (typeof EUSB_CONTROLS)[number]
@@ -204,6 +204,18 @@ export const EUSB_LABS = {
     start: { view: 'left_adrenal' },
     controls: [],
     landmarks: STOP_3_LANDMARKS,
+  },
+  /**
+   * Before sampling the gland: from the left lobe of the liver, turned clockwise past the aorta
+   * and a little further in, as the survey reaches it.
+   */
+  'adrenal-sample-reach': {
+    kind: 'reach',
+    start: { view: 'liver' },
+    controls: ['advance', 'rotate'],
+    target: 'left_adrenal',
+    landmarks: STOP_3_LANDMARKS,
+    help: EUSB_HELP,
   },
 
   /** Station 8: beside the lower esophagus, between the left atrium and the right atrium. */

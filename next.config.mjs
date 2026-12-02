@@ -452,6 +452,18 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        // The old roadmap page. Beta modules replaced it, and old links and bookmarks still
+        // arrive here. Temporary, because the beta hub needs a signed-in account.
+        source: '/:locale(en|es|zh-CN)/coming-soon',
+        destination: '/:locale/development-beta',
+        permanent: false,
+      },
+      {
+        source: '/coming-soon',
+        destination: '/development-beta',
+        permanent: false,
+      },
+      {
         source: '/:locale(en|es|zh-CN)/hamilton-c6-ventilation',
         destination: '/:locale/mechanical-ventilation',
         permanent: true,

@@ -21,7 +21,7 @@ const formatter = Intl.NumberFormat('en', {
 })
 
 export function ProjectCard({ project, stats, href, className }: ProjectCardProps) {
-  const projectHref = href ?? ('/coming-soon' as Route)
+  const projectHref = href ?? ('/' as Route)
   const hasStats = Boolean(stats)
 
   return (

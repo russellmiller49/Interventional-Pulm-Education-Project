@@ -309,11 +309,6 @@
         "title": "IP 登记系统",
         "shortTitle": "IP 登记",
         "description": "启动 Procedure Suite 界面"
-      },
-      "comingSoon": {
-        "title": "即将推出",
-        "shortTitle": "即将推出",
-        "description": "即将推出的胸膜与支气管镜学习模块"
       }
     }
   },
@@ -322,30 +317,27 @@
     "motion": "偏好减少动态效果的体验？请在操作系统偏好设置中启用，我们会自动匹配。",
     "explore": "探索",
     "learning": "学习",
-    "comingSoon": "即将推出",
     "home": "首页",
     "privacy": "隐私",
     "terms": "条款",
     "codeOfConduct": "行为准则",
     "copyright": "© {year} 介入呼吸病学教育。仅供教学使用。",
     "independenceNotice": "独立的非商业开放教育项目。本站内容不代表美国海军部、美国国防部、美国政府或任何关联大学或医疗中心的官方政策或立场。",
-    "introPleuralDisease": "胸膜疾病入门",
-    "rigidBronchoscopyFoundations": "硬质支气管镜基础",
-    "introToBronchoscopy": "支气管镜入门"
+    "rigidBronchoscopyFoundations": "硬质支气管镜基础"
   },
   "home": {
-    "heroEyebrow": "新模块与近期更新",
-    "heroTitle": "探索介入呼吸学习实验室的新内容",
-    "heroBody": "现已上线气管切开知识实验室，以及包含硬质支气管镜、热消融、外周消融和气道支架的全新治疗性支气管镜课程集。EBUS 模拟器现已加入同步虚拟支气管镜视图，播客库也已扩充。",
+    "heroEyebrow": "全新 · 介入肺脏病考试复习第二版",
+    "heroTitle": "介入肺脏病考试复习：按考试深度全面重写",
+    "heroBody": "介入肺脏病考试复习第二版现已上线。全部 24 章均围绕考试考查的临床决策重写，收录 350 道考试风格病例题及解析，并更新至最新指南（TNM 第九版、Lung-RADS v2026、2023 年 BTS 胸膜疾病指南、2025 年 CHEST 中央气道阻塞指南），每章均配有全新的双人对话音频。",
     "openEbus": "打开 EBUS 培训",
     "browsePodcasts": "浏览播客库",
-    "exploreTherapeuticBronchoscopy": "探索治疗性支气管镜",
-    "openUpdatedEbus": "打开更新版 EBUS 模拟器",
+    "openBoardReview": "打开考试复习",
+    "startFirstBoardChapter": "从第 1 章开始",
     "heroHighlights": {
-      "ebusSimulator": "更新版 EBUS 模拟器",
-      "therapeuticBronchoscopy": "治疗性支气管镜 · 4 个模块",
-      "tracheostomy": "全新气管切开实验室",
-      "podcastLibrary": "播客库"
+      "chapters": "24 章 · 第二版",
+      "staging": "肺癌分期 · TNM 第九版",
+      "screening": "筛查 · Lung-RADS v2026",
+      "pleural": "胸膜疾病 · 4 章"
     },
     "launchCatalog": "启动目录",
     "coreModules": "核心学习模块",
@@ -356,10 +348,10 @@
     "participantTitle": "南加州 EBUS 课程学员",
     "participantBody": "完整课程门户仍向已注册学员开放，供其访问课程路径、问卷、测试、进度追踪和课程专属资料。EBUS 培训资源也可在上方单独访问。",
     "openCoursePortal": "打开课程门户",
-    "roadmap": "路线图",
-    "upcomingModules": "即将推出的模块",
-    "upcomingBody": "下一批公开发布内容将重点介绍胸膜疾病入门和支气管镜入门。",
-    "viewComingSoon": "查看即将推出",
+    "betaBadge": "测试版",
+    "betaTitle": "探索测试版模块并分享反馈",
+    "betaBody": "试用仍在开发中的模块，并告诉我们哪些部分有效、哪些令人困惑。你对这些即将推出的模块的反馈将决定我们发布的内容。",
+    "betaCta": "探索测试版模块",
     "cards": {
       "podcast": {
         "badge": "新内容 · 音频",
@@ -392,9 +384,9 @@
         "cta": "浏览解剖"
       },
       "board": {
-        "badge": "委员会考试复习",
-        "title": "介入肺脏病考试复习章节",
-        "description": "以病例为基础，涵盖恶性、良性和操作相关领域，并对应介入肺脏病复习内容。",
+        "badge": "第二版",
+        "title": "介入肺脏病考试复习",
+        "description": "全部 24 章按考试深度重写，收录 350 道考试风格病例题，并为每章配有音频讲解。",
         "cta": "开始考试复习"
       },
       "fluoro": {
@@ -486,7 +478,7 @@
     "sessionNotDetected": "未检测到会话。如问题持续，请重新登录。",
     "permissionRequired": "访问 {access} 需要额外权限。你的免费账户仍可访问标准教学模块。",
     "exploreResources": "浏览资源",
-    "seeComingSoon": "查看即将推出",
+    "exploreBetaModules": "探索测试版模块",
     "requiredAccess": {
       "ipRegistry": "IP 登记系统",
       "pccmIntroCourse": "PCCM 入门课程",
@@ -7265,7 +7257,22 @@
     "h_fa6829855866": "细胞识别实验室",
     "h_fabbfd7dcca5": "这些细胞提示取到气道上皮或存在污染，但不能证明已取到外周结节或其他预定病变。",
     "h_fb0d5a2892b7": "巨噬细胞可支持取到肺或肺泡成分，也可携带色素或碎屑，但其本身不能确定病变代表性。",
-    "h_fe6add79dadd": "一眼识别线索"
+    "h_fe6add79dadd": "一眼识别线索",
+    "h_c028de05fc15": "介入肺脏病考试复习（第二版）",
+    "h_d6da23f52577": "第二版：24 章按考试深度全面重写，配有考试风格病例题、最新指南，并为每章提供音频讲解。",
+    "h_942dc1e1d6ff": "第二版",
+    "h_5a7f31193c0f": "第二版：全部 24 章按考试深度重写，通过考试风格病例题讲授下一步处理、关键阈值与并发症，并更新至最新指南，每章均配有音频讲解。",
+    "h_527f49840400": "第二版概览",
+    "h_0031ac3719a4": "每章以考试范围说明和高频要点速览开篇，以考试风格病例题收尾。学习进度保存在本浏览器中。",
+    "h_876c4f7de77a": "第二版新内容",
+    "h_cb91a8a5536d": "• 全部 24 章按考试深度重写，围绕考试考查的临床决策展开",
+    "h_34c1744ff698": "• 350 道考试风格病例题及解析，在各章内作答",
+    "h_177fd1b54fa8": "• 最新指南：TNM 第九版、Lung-RADS v2026、2023 年 BTS 胸膜疾病指南、2025 年 CHEST 中央气道阻塞指南",
+    "h_eb13187348da": "• 每章均配有全新的双人对话音频",
+    "h_9460435324e8": "每章的学习方式",
+    "h_7569b1673ad4": "• 开篇即为考试范围说明与高频要点速览",
+    "h_b4f97f7904ae": "• 可折叠的学习章节，支持即时搜索，并配有表格与决策流程图",
+    "h_657aa5c764e7": "• 互动题库，每道题均附解析"
   },
   "preferenceCards": {
     "metadataTitle": "IP Preference Card Builder",

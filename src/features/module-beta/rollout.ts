@@ -63,14 +63,15 @@ export const betaRollout: BetaRollout = {
       summary:
         'One systematic survey with the EBUS scope in the esophagus and stomach, taught landmark by landmark: predict, find the view yourself on a simulated image, mark the landmarks that identify it, then read it labeled.',
       estimate: {
-        minutes: 76,
-        basis: "10 lessons, by the course's own count; 5 more are being built",
+        minutes: 83,
+        basis: "11 lessons, by the course's own count; 5 more are being built",
       },
       lookFor: [
         'Whether the survey order, and the neighbors used to confirm each landmark, are the ones you teach.',
         'The find-the-view tasks: whether the scope and the image respond the way your EUS-B images do, and whether the task says clearly what it is waiting for.',
         'Whether the first lesson gives an EBUS operator the right picture of what the esophagus adds and what it does not.',
         'The station lessons and the station table: whether the landmarks listed for each nodal station are the ones you use to identify it.',
+        'The adrenal sampling lesson: whether the order, the checks before the needle and the reading of the sample are the ones you use.',
       ],
     },
   },
