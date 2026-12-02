@@ -328,13 +328,13 @@
   "home": {
     "heroEyebrow": "Novedad · Repaso para el examen de IP, segunda edición",
     "heroTitle": "El repaso para el examen de IP, reescrito a la profundidad del examen",
-    "heroBody": "Ya está disponible la segunda edición del repaso para el examen de neumología intervencionista. Los 24 capítulos se han reescrito en torno a las decisiones que evalúa el examen, con 350 viñetas clínicas tipo examen con explicaciones, guías actualizadas (TNM novena edición, Lung-RADS v2026, la guía pleural de la BTS de 2023 y la guía CHEST de 2025 sobre obstrucción central de la vía aérea) y un nuevo audio complementario a dos voces para cada capítulo.",
+    "heroBody": "Ya está disponible la segunda edición del repaso para el examen de neumología intervencionista. Los 24 capítulos se han reescrito en torno a las decisiones que evalúa el examen, cada uno con un nuevo audio complementario a dos voces, y un nuevo capítulo 25 repasa los ensayos clínicos de referencia. La edición incluye 362 viñetas clínicas tipo examen con explicaciones y guías actualizadas (TNM novena edición, Lung-RADS v2026, la guía pleural de la BTS de 2023 y la guía CHEST de 2025 sobre obstrucción central de la vía aérea).",
     "openEbus": "Abrir Entrenamiento en EBUS",
     "browsePodcasts": "Explorar la biblioteca de pódcasts",
     "openBoardReview": "Abrir el repaso para el examen",
     "startFirstBoardChapter": "Comenzar por el capítulo 1",
     "heroHighlights": {
-      "chapters": "24 capítulos, segunda edición",
+      "chapters": "25 capítulos, segunda edición",
       "staging": "Estadificación del cáncer de pulmón · TNM 9",
       "screening": "Cribado · Lung-RADS v2026",
       "pleural": "Enfermedad pleural · 4 capítulos"
@@ -386,7 +386,7 @@
       "board": {
         "badge": "SEGUNDA EDICIÓN",
         "title": "Repaso para el examen de IP",
-        "description": "Los 24 capítulos reescritos a la profundidad del examen, con 350 viñetas clínicas tipo examen y un audio complementario para cada capítulo.",
+        "description": "24 capítulos reescritos a la profundidad del examen y un repaso rápido de los ensayos clínicos de referencia, con 362 viñetas clínicas tipo examen y un audio complementario para cada capítulo reescrito.",
         "cta": "Iniciar Preparación para el Examen"
       },
       "fluoro": {
@@ -7259,19 +7259,27 @@
     "h_fb0d5a2892b7": "Los macrófagos pueden apoyar el muestreo pulmonar o alveolar y pueden contener pigmento o detritos, pero por sí solos no establecen la representación de la lesión.",
     "h_fe6add79dadd": "Pista de un vistazo",
     "h_c028de05fc15": "Repaso para el examen de IP, segunda edición",
-    "h_d6da23f52577": "Segunda edición: 24 capítulos reescritos a la profundidad del examen, con viñetas clínicas tipo examen, guías actualizadas y un audio complementario para cada capítulo.",
+    "h_549d187ce35b": "Segunda edición: 24 capítulos reescritos a la profundidad del examen, cada uno con un audio complementario, y un repaso rápido de los ensayos clínicos de referencia, con viñetas clínicas tipo examen y guías actualizadas.",
     "h_942dc1e1d6ff": "Segunda edición",
-    "h_5a7f31193c0f": "Segunda edición: los 24 capítulos se han reescrito a la profundidad del examen y enseñan el siguiente paso, el umbral y la complicación mediante viñetas clínicas tipo examen, con guías actualizadas y un audio complementario para cada capítulo.",
+    "h_5ac300ab5226": "Segunda edición: los 24 capítulos se han reescrito a la profundidad del examen y enseñan el siguiente paso, el umbral y la complicación mediante viñetas clínicas tipo examen, con guías actualizadas y un audio complementario para cada uno. Un capítulo 25 ofrece un repaso rápido de los ensayos clínicos de referencia.",
     "h_527f49840400": "La segunda edición de un vistazo",
     "h_0031ac3719a4": "Cada capítulo comienza con el mapa del examen y un resumen de alto rendimiento y termina con viñetas clínicas tipo examen. El progreso se guarda en este navegador.",
     "h_876c4f7de77a": "Novedades de la segunda edición",
     "h_cb91a8a5536d": "• Los 24 capítulos reescritos a la profundidad del examen, en torno a las decisiones que evalúa",
-    "h_34c1744ff698": "• 350 viñetas clínicas tipo examen con explicaciones, resueltas dentro de cada capítulo",
+    "h_84be05f614d2": "• 362 viñetas clínicas tipo examen con explicaciones, resueltas dentro de cada capítulo",
     "h_177fd1b54fa8": "• Guías actuales: TNM novena edición, Lung-RADS v2026, guía pleural de la BTS de 2023 y guía CHEST de 2025 sobre obstrucción central de la vía aérea",
-    "h_eb13187348da": "• Un nuevo audio complementario a dos voces para cada capítulo",
+    "h_6a093a8582d4": "• Un nuevo audio complementario a dos voces para cada uno de los 24 capítulos reescritos",
     "h_9460435324e8": "Cómo funciona cada capítulo",
     "h_7569b1673ad4": "• Mapa del examen y resumen de alto rendimiento al inicio",
     "h_b4f97f7904ae": "• Secciones de estudio desplegables con búsqueda instantánea, tablas y diagramas de decisión",
+    "h_24bd602d98d4": "• Un nuevo capítulo 25, «Ensayos de referencia: repaso rápido», para repasar a última hora los estudios que hay que conocer",
+    "h_1516c3cadbf4": "Ensayos de referencia: repaso rápido",
+    "h_b55d87cacb3a": "Los estudios que un neumólogo intervencionista debe conocer, con una tabla por dominio del examen que recoge el diseño, el resultado y el punto por el que se pregunta cada uno.",
+    "h_301fdf407391": "Repaso de última hora de los ensayos de referencia, los registros y las escalas en cribado, estadificación, broncoscopia periférica, obstrucción de la vía aérea, enfermedad pleural, enfisema y oncología torácica, con una hoja de cifras para memorizar.",
+    "h_0f71941cae33": "Resultados de los ensayos por dominio",
+    "h_fd4d4ac62cf8": "Ensayos negativos",
+    "h_777af95fea64": "Cifras para recordar",
+    "h_b2621cc52921": "Revisión de la evidencia",
     "h_657aa5c764e7": "• Banco de preguntas interactivo con una explicación para cada respuesta"
   },
   "preferenceCards": {

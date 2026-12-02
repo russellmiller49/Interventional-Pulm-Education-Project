@@ -328,13 +328,13 @@
   "home": {
     "heroEyebrow": "New · IP Board Review, second edition",
     "heroTitle": "The IP Board Review, rewritten to exam depth",
-    "heroBody": "The second edition of the IP Board Review is now live. All 24 chapters are rewritten around the decisions the exam tests, with 350 board-style vignettes and explanations, updated guidance (TNM ninth edition, Lung-RADS v2026, the 2023 BTS pleural guideline, the 2025 CHEST central airway obstruction guideline) and a new two-voice audio companion for every chapter.",
+    "heroBody": "The second edition of the IP Board Review is now live. All 24 chapters are rewritten around the decisions the exam tests, each with a new two-voice audio companion, and a new 25th chapter reviews the landmark trials. The edition has 362 board-style vignettes with explanations and updated guidance (TNM ninth edition, Lung-RADS v2026, the 2023 BTS pleural guideline, the 2025 CHEST central airway obstruction guideline).",
     "openEbus": "Open EBUS Training",
     "browsePodcasts": "Browse Podcast Library",
     "openBoardReview": "Open the Board Review",
     "startFirstBoardChapter": "Start with Chapter 1",
     "heroHighlights": {
-      "chapters": "24 chapters, second edition",
+      "chapters": "25 chapters, second edition",
       "staging": "Lung cancer staging · TNM 9",
       "screening": "Screening · Lung-RADS v2026",
       "pleural": "Pleural disease · 4 chapters"
@@ -386,7 +386,7 @@
       "board": {
         "badge": "Second edition",
         "title": "IP Board Review",
-        "description": "All 24 chapters rewritten to exam depth, with 350 board-style vignettes and an audio companion for every chapter.",
+        "description": "24 chapters rewritten to exam depth and a rapid review of the landmark trials, with 362 board-style vignettes and an audio companion for each rewritten chapter.",
         "cta": "Start Board Prep"
       },
       "fluoro": {
@@ -7259,19 +7259,27 @@
     "h_fb0d5a2892b7": "Macrophages may support pulmonary or alveolar sampling and can carry pigment or debris, but they do not by themselves establish lesion representation.",
     "h_fe6add79dadd": "One-look clue",
     "h_c028de05fc15": "IP Board Review, Second Edition",
-    "h_d6da23f52577": "Second edition: 24 chapters rewritten to exam depth, with board-style vignettes, current guidelines and an audio companion for every chapter.",
+    "h_549d187ce35b": "Second edition: 24 chapters rewritten to exam depth, each with an audio companion, and a rapid review of the landmark trials, with board-style vignettes and current guidelines.",
     "h_942dc1e1d6ff": "Second edition",
-    "h_5a7f31193c0f": "Second edition: all 24 chapters are rewritten to exam depth, teaching the next step, the threshold and the complication through board-style vignettes, with current guidelines and an audio companion for every chapter.",
+    "h_5ac300ab5226": "Second edition: all 24 chapters are rewritten to exam depth, teaching the next step, the threshold and the complication through board-style vignettes, with current guidelines and an audio companion for each. A 25th chapter gives a rapid review of the landmark trials.",
     "h_527f49840400": "Second edition at a glance",
     "h_0031ac3719a4": "Each chapter opens with exam mapping and a high-yield one-pager and closes with board-style vignettes. Progress is saved in this browser.",
     "h_876c4f7de77a": "New in the second edition",
     "h_cb91a8a5536d": "• All 24 chapters rewritten to exam depth, around the decisions the exam tests",
-    "h_34c1744ff698": "• 350 board-style vignettes with explanations, answered inside each chapter",
+    "h_84be05f614d2": "• 362 board-style vignettes with explanations, answered inside each chapter",
     "h_177fd1b54fa8": "• Current guidance: TNM ninth edition, Lung-RADS v2026, BTS 2023 pleural and CHEST 2025 central airway obstruction guidelines",
-    "h_eb13187348da": "• A new two-voice audio companion for every chapter",
+    "h_6a093a8582d4": "• A new two-voice audio companion for each of the 24 rewritten chapters",
     "h_9460435324e8": "How each chapter works",
     "h_7569b1673ad4": "• Exam mapping and a high-yield one-pager up front",
     "h_b4f97f7904ae": "• Collapsible study sections with instant search, tables and decision flowcharts",
+    "h_24bd602d98d4": "• A new chapter 25, Landmark Trials: Rapid Review, for last-minute review of the studies to know",
+    "h_1516c3cadbf4": "Landmark Trials: Rapid Review",
+    "h_b55d87cacb3a": "The studies an interventional pulmonologist is expected to know, one table per exam domain, with the design, the result and the point each one is tested for.",
+    "h_301fdf407391": "Last-minute review of the landmark trials, registries and scores across screening, staging, peripheral bronchoscopy, airway obstruction, pleural disease, emphysema and thoracic oncology, with a number sheet for recall.",
+    "h_0f71941cae33": "Trial results by domain",
+    "h_fd4d4ac62cf8": "Negative trials",
+    "h_777af95fea64": "Numbers to recall",
+    "h_b2621cc52921": "Evidence Review",
     "h_657aa5c764e7": "• An interactive question bank with an explanation for every answer"
   },
   "preferenceCards": {

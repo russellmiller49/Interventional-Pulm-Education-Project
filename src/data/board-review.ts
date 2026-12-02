@@ -7,6 +7,7 @@ export type BoardReviewCategory =
   | 'practice-management'
   | 'navigation'
   | 'ablation'
+  | 'evidence'
 
 export interface BoardReviewInteractiveModule {
   href: string
@@ -425,6 +426,21 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     audioFile: 'Delayed Ablative Therapies_complete.mp3',
     order: 24,
   },
+  {
+    slug: 'landmark-trials-rapid-review',
+    title: 'Landmark Trials: Rapid Review',
+    description:
+      'The studies an interventional pulmonologist is expected to know, one table per exam domain, with the design, the result and the point each one is tested for.',
+    summary:
+      'Last-minute review of the landmark trials, registries and scores across screening, staging, peripheral bronchoscopy, airway obstruction, pleural disease, emphysema and thoracic oncology, with a number sheet for recall.',
+    category: 'evidence',
+    estimatedMinutes: 40,
+    examDomains: ['Landmark trials', 'Evidence review', 'All domains'],
+    tags: ['landmark trials', 'evidence', 'rapid review', 'number sheet'],
+    focus: ['Trial results by domain', 'Negative trials', 'Numbers to recall'],
+    sourceFile: 'landmark-trials-rapid-review.mdx',
+    order: 25,
+  },
 ]
 
 export const boardReviewCategoryLabels: Record<BoardReviewCategory, string> = {
@@ -435,6 +451,7 @@ export const boardReviewCategoryLabels: Record<BoardReviewCategory, string> = {
   quality: 'Quality & Safety',
   navigation: 'Navigation & Imaging',
   ablation: 'Therapeutic Ablation',
+  evidence: 'Evidence Review',
   'practice-management': 'Practice Management',
 }
 
