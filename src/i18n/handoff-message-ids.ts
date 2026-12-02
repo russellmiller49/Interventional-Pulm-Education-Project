@@ -5595,14 +5595,14 @@ export const handoffMessageIds: Readonly<Record<string, string>> = {
     'h_fb0d5a2892b7',
   'One-look clue': 'h_fe6add79dadd',
   'IP Board Review, Second Edition': 'h_c028de05fc15',
-  'Second edition: 24 chapters rewritten to exam depth and a rapid review of the landmark trials, with board-style vignettes, current guidelines and an audio companion for every chapter.':
-    'h_130a2600cea4',
+  'Second edition: 24 chapters rewritten to exam depth, each with an audio companion, and a rapid review of the landmark trials, with current guidelines.':
+    'h_37a365c9f168',
   'Second edition': 'h_942dc1e1d6ff',
-  'Second edition: all 24 chapters are rewritten to exam depth, teaching the next step, the threshold and the complication through board-style vignettes, with current guidelines. A 25th chapter gives a rapid review of the landmark trials, and every chapter has an audio companion.':
-    'h_5c58d2fbb373',
+  'Second edition: all 24 chapters are rewritten to exam depth around the next step, the threshold and the complication, with current guidelines and an audio companion for each. A 25th chapter gives a rapid review of the landmark trials.':
+    'h_5b2fab805934',
   'Second edition at a glance': 'h_527f49840400',
-  'Each chapter opens with exam mapping and a high-yield one-pager and closes with board-style vignettes. Progress is saved in this browser.':
-    'h_0031ac3719a4',
+  'Each chapter opens with exam mapping and a high-yield one-pager. Progress is saved in this browser.':
+    'h_822abaeea706',
   'New in the second edition': 'h_876c4f7de77a',
   '• All 24 chapters rewritten to exam depth, around the decisions the exam tests':
     'h_cb91a8a5536d',
