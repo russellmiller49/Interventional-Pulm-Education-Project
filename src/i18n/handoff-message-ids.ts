@@ -5595,11 +5595,11 @@ export const handoffMessageIds: Readonly<Record<string, string>> = {
     'h_fb0d5a2892b7',
   'One-look clue': 'h_fe6add79dadd',
   'IP Board Review, Second Edition': 'h_c028de05fc15',
-  'Second edition: 24 chapters rewritten to exam depth, each with an audio companion, and a rapid review of the landmark trials, with board-style vignettes and current guidelines.':
-    'h_549d187ce35b',
+  'Second edition: 24 chapters rewritten to exam depth and a rapid review of the landmark trials, with board-style vignettes, current guidelines and an audio companion for every chapter.':
+    'h_130a2600cea4',
   'Second edition': 'h_942dc1e1d6ff',
-  'Second edition: all 24 chapters are rewritten to exam depth, teaching the next step, the threshold and the complication through board-style vignettes, with current guidelines and an audio companion for each. A 25th chapter gives a rapid review of the landmark trials.':
-    'h_5ac300ab5226',
+  'Second edition: all 24 chapters are rewritten to exam depth, teaching the next step, the threshold and the complication through board-style vignettes, with current guidelines. A 25th chapter gives a rapid review of the landmark trials, and every chapter has an audio companion.':
+    'h_5c58d2fbb373',
   'Second edition at a glance': 'h_527f49840400',
   'Each chapter opens with exam mapping and a high-yield one-pager and closes with board-style vignettes. Progress is saved in this browser.':
     'h_0031ac3719a4',
@@ -5609,7 +5609,7 @@ export const handoffMessageIds: Readonly<Record<string, string>> = {
   '• 362 board-style vignettes with explanations, answered inside each chapter': 'h_84be05f614d2',
   '• Current guidance: TNM ninth edition, Lung-RADS v2026, BTS 2023 pleural and CHEST 2025 central airway obstruction guidelines':
     'h_177fd1b54fa8',
-  '• A new two-voice audio companion for each of the 24 rewritten chapters': 'h_6a093a8582d4',
+  '• A new two-voice audio companion for every chapter': 'h_eb13187348da',
   'How each chapter works': 'h_9460435324e8',
   '• Exam mapping and a high-yield one-pager up front': 'h_7569b1673ad4',
   '• Collapsible study sections with instant search, tables and decision flowcharts':

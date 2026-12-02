@@ -17,7 +17,7 @@ import { localizeHandoffServerValue } from '@/i18n/handoff-server'
 const handoffMetadata: Metadata = {
   title: 'IP Board Review, Second Edition',
   description:
-    'Second edition: 24 chapters rewritten to exam depth, each with an audio companion, and a rapid review of the landmark trials, with board-style vignettes and current guidelines.',
+    'Second edition: 24 chapters rewritten to exam depth and a rapid review of the landmark trials, with board-style vignettes, current guidelines and an audio companion for every chapter.',
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -65,8 +65,8 @@ export default async function BoardPrepPage({ params }: BoardPrepPageProps) {
                 <p className="text-lg text-muted-foreground md:text-xl">
                   Second edition: all 24 chapters are rewritten to exam depth, teaching the next
                   step, the threshold and the complication through board-style vignettes, with
-                  current guidelines and an audio companion for each. A 25th chapter gives a rapid
-                  review of the landmark trials.
+                  current guidelines. A 25th chapter gives a rapid review of the landmark trials,
+                  and every chapter has an audio companion.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
@@ -151,7 +151,7 @@ export default async function BoardPrepPage({ params }: BoardPrepPageProps) {
                       • Current guidance: TNM ninth edition, Lung-RADS v2026, BTS 2023 pleural and
                       CHEST 2025 central airway obstruction guidelines
                     </li>
-                    <li>• A new two-voice audio companion for each of the 24 rewritten chapters</li>
+                    <li>• A new two-voice audio companion for every chapter</li>
                   </ul>
                 </div>
                 <div className="space-y-2">
