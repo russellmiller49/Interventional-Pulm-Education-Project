@@ -93,6 +93,33 @@ export default async function HomePage({ params }: HomePageProps) {
             <Hero />
           </div>
 
+          <section aria-labelledby="beta-modules" className="container">
+            <div className="grid gap-8 rounded-3xl border border-border/70 bg-primary/10 p-8 md:grid-cols-[1.2fr_0.8fr] md:p-10">
+              <div className="space-y-4">
+                <Badge
+                  variant="info"
+                  className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary-foreground"
+                >
+                  {t('betaBadge')}
+                </Badge>
+                <h2
+                  id="beta-modules"
+                  className="text-3xl font-semibold tracking-tight text-primary-foreground md:text-4xl"
+                >
+                  {t('betaTitle')}
+                </h2>
+                <p className="text-base leading-7 text-primary-foreground/80 md:text-lg">
+                  {t('betaBody')}
+                </p>
+              </div>
+              <div className="flex items-center md:justify-end">
+                <Button asChild elevated>
+                  <Link href={'/development-beta' as Route}>{t('betaCta')}</Link>
+                </Button>
+              </div>
+            </div>
+          </section>
+
           <section aria-labelledby="launch-catalog" className="container space-y-6">
             <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
               <div className="max-w-3xl space-y-3">
@@ -192,33 +219,6 @@ export default async function HomePage({ params }: HomePageProps) {
               </div>
             </section>
           ) : null}
-
-          <section aria-labelledby="beta-modules" className="container">
-            <div className="grid gap-8 rounded-3xl border border-border/70 bg-primary/10 p-8 md:grid-cols-[1.2fr_0.8fr] md:p-10">
-              <div className="space-y-4">
-                <Badge
-                  variant="info"
-                  className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary-foreground"
-                >
-                  {t('betaBadge')}
-                </Badge>
-                <h2
-                  id="beta-modules"
-                  className="text-3xl font-semibold tracking-tight text-primary-foreground md:text-4xl"
-                >
-                  {t('betaTitle')}
-                </h2>
-                <p className="text-base leading-7 text-primary-foreground/80 md:text-lg">
-                  {t('betaBody')}
-                </p>
-              </div>
-              <div className="flex items-center md:justify-end">
-                <Button asChild elevated>
-                  <Link href={'/development-beta' as Route}>{t('betaCta')}</Link>
-                </Button>
-              </div>
-            </div>
-          </section>
         </div>
       }
     </HandoffContent>
