@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { Link } from '@/i18n/navigation'
 import { NowCard } from '@/features/learning-module/stage/NowCard'
+import { useStepPolicy } from '@/features/lms/step-policy'
 import { BASE, CHAPTERS, lessonById, lessonHref, lessonLabel } from '../content/curriculum'
 import { chapterReview } from '../content/chapter-reviews'
 import { EbusModuleFrame } from './ModuleFrame'
@@ -15,6 +16,9 @@ import styles from './chapter-review.module.css'
  * lessons finished so far. Each image is read before anything on it is named: its labels open
  * when the learner checks a response or opens the explanation. Like every check in the course it
  * can be answered, explained first, retried or passed over, and nothing here is stored.
+ *
+ * Where the learner's program asks for every step (owner decision of 2026-11-29), the way on from
+ * an image waits until a response to it has been checked in this session, whichever it was.
  */
 export function ChapterReviewPage({
   chapterId,
@@ -32,10 +36,14 @@ export function ChapterReviewPage({
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [explained, setExplained] = useState<Record<string, boolean>>({})
   const [debrief, setDebrief] = useState(false)
+  const stepPolicy = useStepPolicy('ebus-guided')
+  /** The images a response was checked for in this session: that it happened, never which. */
+  const [attempted, setAttempted] = useState<Record<string, true>>({})
   const item = review.items[index]
   const q = item.question
   const committed = answers[q.id]
   const last = index === review.items.length - 1
+  const moveOn = () => (last ? setDebrief(true) : setIndex((value) => value + 1))
   const revealed = !!committed || !!explained[q.id]
   const source = lessonById(item.lessonId)!
   return (
@@ -62,18 +70,27 @@ export function ChapterReviewPage({
               model={{
                 kicker: 'Check ' + (index + 1) + ' of ' + review.items.length,
                 heading: 'Read the image',
-                body: 'Select a response and check it, open the explanation first, or continue.',
+                body: stepPolicy.allowSkip
+                  ? 'Select a response and check it, open the explanation first, or continue.'
+                  : 'Select a response and check it, or open the explanation first.',
                 tone: 'neutral',
-                primary: {
-                  label: committed
-                    ? last
-                      ? 'Open the summary'
-                      : 'Next image'
-                    : last
-                      ? 'Open the summary without answering'
-                      : 'Continue without answering',
-                  onActivate: () => (last ? setDebrief(true) : setIndex((value) => value + 1)),
-                },
+                primary: stepPolicy.allowSkip
+                  ? {
+                      label: committed
+                        ? last
+                          ? 'Open the summary'
+                          : 'Next image'
+                        : last
+                          ? 'Open the summary without answering'
+                          : 'Continue without answering',
+                      onActivate: moveOn,
+                    }
+                  : {
+                      label: last ? 'Open the summary' : 'Next image',
+                      onActivate: moveOn,
+                      disabled: !attempted[q.id],
+                      disabledReason: stepPolicy.notice ?? undefined,
+                    },
               }}
             >
               <QuestionBody
@@ -90,8 +107,9 @@ export function ChapterReviewPage({
                 onSelect={(id) => setSelected((value) => ({ ...value, [q.id]: id }))}
                 onCheck={() => {
                   const id = selected[q.id]
-                  if (q.choices.some((choice) => choice.id === id))
-                    setAnswers((value) => ({ ...value, [q.id]: id }))
+                  if (!q.choices.some((choice) => choice.id === id)) return
+                  setAnswers((value) => ({ ...value, [q.id]: id }))
+                  setAttempted((value) => ({ ...value, [q.id]: true }))
                 }}
                 onRetry={() => {
                   setAnswers((value) => {

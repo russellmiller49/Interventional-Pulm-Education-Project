@@ -25,7 +25,17 @@ import styles from './mcs-stage.module.css'
  * separate copy of the circulation, built from the story's own starting point, so the section's
  * live patient is not disturbed and the readings are the same every time the story is run.
  */
-export function McsStoryProblems({ stories }: { readonly stories: readonly McsStoryProblem[] }) {
+export function McsStoryProblems({
+  stories,
+  answerFirst = false,
+}: {
+  readonly stories: readonly McsStoryProblem[]
+  /**
+   * Set while a program asks for every step (`useStepPolicy`): the worked example and the run that
+   * shows the answer follow the learner's own compared prediction. Off by default.
+   */
+  readonly answerFirst?: boolean
+}) {
   const [selected, setSelected] = useState<Record<string, string>>({})
   const [committed, setCommitted] = useState<Record<string, string>>({})
   const [ran, setRan] = useState<Record<string, boolean>>({})
@@ -38,8 +48,11 @@ export function McsStoryProblems({ stories }: { readonly stories: readonly McsSt
     >
       <h3 id="story-problems-heading">Story problems</h3>
       <p className={styles.storyIntro}>
-        Two short problems. In each, a colleague makes one sensible-sounding change. Predict what
-        happens or open the worked example, then run it on a copy of this circulation and compare.
+        {`Two short problems. In each, a colleague makes one sensible-sounding change. ${
+          answerFirst
+            ? 'Predict what happens, then run it on a copy of this circulation and compare.'
+            : 'Predict what happens or open the worked example, then run it on a copy of this circulation and compare.'
+        }`}
       </p>
       {stories.map((story, index) => (
         <StoryCard
@@ -48,6 +61,7 @@ export function McsStoryProblems({ stories }: { readonly stories: readonly McsSt
           sharesStartWithPrevious={index > 0 && stories[index - 1].baselineId === story.baselineId}
           selectedId={selected[story.id] ?? null}
           committedId={committed[story.id] ?? null}
+          answerFirst={answerFirst}
           ran={ran[story.id] ?? false}
           onSelect={(choiceId) => setSelected((current) => ({ ...current, [story.id]: choiceId }))}
           onCommit={() =>
@@ -72,6 +86,7 @@ function StoryCard({
   sharesStartWithPrevious,
   selectedId,
   committedId,
+  answerFirst,
   ran,
   onSelect,
   onCommit,
@@ -79,6 +94,8 @@ function StoryCard({
   onRetry,
 }: {
   readonly story: McsStoryProblem
+  /** Required only: the worked example and the run wait for the learner's own prediction. */
+  readonly answerFirst: boolean
   /**
    * The problem above starts from this same constructed state. Its values are then printed once,
    * above; here one sentence says it is the same illustration (and not the patient on the
@@ -237,9 +254,11 @@ function StoryCard({
           Hint
         </button>
         {hintVisible ? <p>{story.axisVerdict}</p> : null}
-        <button type="button" onClick={onRun}>
-          Show explanation and worked example
-        </button>
+        {answerFirst && !committedId ? null : (
+          <button type="button" onClick={onRun}>
+            Show explanation and worked example
+          </button>
+        )}
         {/* Offered once there is something to clear: a choice, a comparison, a run or the hint. */}
         {selectedId || committedId || ran || hintVisible ? (
           <button
@@ -282,7 +301,7 @@ function StoryCard({
             {story.axisVerdict}
           </p>
         </div>
-      ) : (
+      ) : answerFirst && !committedId ? null : (
         <button
           type="button"
           className={shellStyles.nowSecondary}

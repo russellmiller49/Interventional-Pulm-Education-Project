@@ -2,12 +2,17 @@
 
 import { ArrowRight, Check } from 'lucide-react'
 
+import { useStepPolicy } from '@/features/lms/step-policy'
 import { Link } from '@/i18n/navigation'
 
 import { AIRWAY_DRILL, airwayDrillLinkTarget } from '../content/airwayDrill'
 import { imagingCases } from '../content/cases'
 import { imagingMicroCasesInPathwayOrder, microCasesForSection } from '../content/microCases'
-import { imagingLesson, peripheralImagingSectionIds } from '../content/pathway'
+import {
+  PERIPHERAL_IMAGING_MODULE_ID,
+  imagingLesson,
+  peripheralImagingSectionIds,
+} from '../content/pathway'
 import { imagingSectionLinkTarget } from '../content/pathwayResolver'
 import { imagingCaseLinkTarget, PERIPHERAL_IMAGING_INTEGRATED_CASES_HREF } from '../content/routes'
 import { AIRWAY_DRILL_CASES } from '../lib/airwayDrill'
@@ -23,6 +28,9 @@ import { useImagingProgress } from './useImagingProgress'
  */
 export function PeripheralImagingPracticeLanding() {
   const { progress, hydrated } = useImagingProgress()
+  // Where a program requires each step (`@/features/lms/step-policy`) a case's explanation follows
+  // the learner's own answer, so this page does not offer it first.
+  const stepPolicy = useStepPolicy(PERIPHERAL_IMAGING_MODULE_ID)
   const cases = imagingMicroCasesInPathwayOrder()
   const opened = new Set(progress.openedPracticeCaseIds)
   const openedCount = cases.filter((entry) => opened.has(entry.id)).length
@@ -60,9 +68,11 @@ export function PeripheralImagingPracticeLanding() {
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Practice</p>
         <h1 className="text-3xl font-bold tracking-tight">Short cases, one decision each</h1>
         <p className="max-w-2xl text-base leading-7 text-muted-foreground">
-          A procedural situation, one decision, and the reasoning behind it. Each case is paired to
-          the section whose principle it uses. Check an answer, show the explanation first, try
-          again or move on — answers are not saved.
+          {`A procedural situation, one decision, and the reasoning behind it. Each case is paired to the section whose principle it uses. ${
+            stepPolicy.allowSkip
+              ? 'Check an answer, show the explanation first, try again or move on'
+              : 'Check an answer, try again or move on'
+          } — answers are not saved.`}
         </p>
         <div className="flex flex-wrap items-center gap-3">
           {next ? (

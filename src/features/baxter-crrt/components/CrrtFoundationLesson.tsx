@@ -14,6 +14,7 @@ import { FlowContent, LessonShell, NowCard, SectionHeader } from '@/features/lea
 import { SectionsDrawer } from '@/features/learning-module/stage/SectionsDrawer'
 import type { LearningPathway } from '@/features/learning-module/curriculum/types'
 import { baxterCrrtNavBase } from '@/features/learning-module/moduleRoutes'
+import { recordUnitFinished, useStepPolicy } from '@/features/lms/step-policy'
 import { useRouter } from '@/i18n/navigation'
 import type { CrrtFoundationTask } from '../content/foundationLessons'
 import { crrtLearnTasks } from '../content/learnTasks'
@@ -86,6 +87,9 @@ const crrtLessonPathway: LearningPathway = {
   }),
 }
 
+/** This module in the catalog: the step policy and the unit outcomes are kept under it. */
+const CATALOG_ID = 'baxter-crrt'
+
 /**
  * Whether the lesson is laid out as two panes right now.
  *
@@ -151,6 +155,14 @@ export function CrrtFoundationLesson({
     identity: ReturnType<typeof crrtCurrentTaskIdentity>
     progress: CrrtToolProgress
   } | null>(null)
+  /*
+   * Whether a program asks this learner for every step (owner decision of 2026-11-29), and the
+   * tasks whose work was done in this attempt: a reading task shown, an exercise's requested
+   * selections or actions made, or an answer, entry, prediction or comparison checked, whatever
+   * the result. It says that a task was done, never how; it lasts for the attempt only.
+   */
+  const stepPolicy = useStepPolicy(CATALOG_ID)
+  const [workedTaskIds, setWorkedTaskIds] = useState<readonly string[]>([])
   const activeIdentity = crrtCurrentTaskIdentity(attempt)
   const guidedResponse =
     guidedResult && sameCrrtLearnIdentity(guidedResult.identity, activeIdentity)
@@ -220,9 +232,25 @@ export function CrrtFoundationLesson({
       : guidedResponse
   const lesson = baxterCrrtLearnLessonById.get(lessonId)!
   const evidence = attempt.evidence.find((e) => sameCrrtLearnIdentity(e, activeIdentity))
+  const guidedPrimary = task.kind === 'guided' && task.tool !== 'known-pressure'
+  // Noted while rendering, so the task's own controls and the note agree in the same paint.
+  const workedNow =
+    !attempt.finished &&
+    (task.kind === 'read' || (guidedPrimary ? Boolean(readyResponse) : Boolean(evidence)))
+  if (workedNow && !workedTaskIds.includes(task.id)) setWorkedTaskIds([...workedTaskIds, task.id])
+  const taskDone = (id: string) =>
+    workedTaskIds.includes(id) || attempt.completedTaskIds.includes(id)
+  const undoneSteps = tasks.filter((item) => !taskDone(item.id)).length
+  const firstUndone = tasks.findIndex((item) => !taskDone(item.id))
+  /** The way past this task without doing it: open by default, or once it was done in this attempt. */
+  const skipOpen = stepPolicy.allowSkip || taskDone(task.id)
   useEffect(() => {
     recordCrrtVisit({ section: 'learn', id: lessonId, taskId: task.id })
   }, [lessonId, task.id])
+  useEffect(() => {
+    // The end of the lesson was reached, and how many tasks were left undone. Nothing about answers.
+    if (attempt.finished) recordUnitFinished(CATALOG_ID, lessonId, { undoneSteps })
+  }, [attempt.finished, lessonId, undoneSteps])
 
   function continueTopic() {
     dispatch({ type: 'continue', identity: activeIdentity })
@@ -328,7 +356,6 @@ export function CrrtFoundationLesson({
     toolProgress && sameCrrtLearnIdentity(toolProgress.identity, activeIdentity)
       ? toolProgress.progress
       : null
-  const guidedPrimary = task.kind === 'guided' && task.tool !== 'known-pressure'
   const disabledReason = task.operation
     ? 'Complete the requested actions and read their recorded observations.'
     : currentToolProgress && currentToolProgress.remaining.length > 0
@@ -361,6 +388,15 @@ export function CrrtFoundationLesson({
                   <button
                     type="button"
                     aria-current={index === attempt.taskIndex ? 'step' : undefined}
+                    // A program that asks for every step: back to any task, and ahead only as far
+                    // as the first one not yet done.
+                    disabled={
+                      (!stepPolicy.allowSkip &&
+                        index > attempt.taskIndex &&
+                        firstUndone >= 0 &&
+                        index > firstUndone) ||
+                      undefined
+                    }
                     onClick={() => {
                       taskMapSelection.current = true
                       dispatch({ type: 'navigate', taskIndex: index })
@@ -405,7 +441,7 @@ export function CrrtFoundationLesson({
     >
       <NowCard
         model={{
-          kicker: `Task ${attempt.taskIndex + 1} of ${tasks.length} · ${task.kind === 'question' || task.kind === 'numeric' ? 'Apply · optional try' : task.kind === 'read' ? 'Worked explanation' : 'Guided exercise'}`,
+          kicker: `Task ${attempt.taskIndex + 1} of ${tasks.length} · ${task.kind === 'question' || task.kind === 'numeric' ? (stepPolicy.allowSkip ? 'Apply · optional try' : 'Apply') : task.kind === 'read' ? 'Worked explanation' : 'Guided exercise'}`,
           heading: task.title,
           // The instruction says what to do and the exercise follows it directly, so there
           // is no separate "Where to look" line or jump button competing with the
@@ -456,6 +492,7 @@ export function CrrtFoundationLesson({
           <CrrtRecordedBalanceQuestion
             onRetry={() => dispatch({ type: 'retry', identity: activeIdentity })}
             run={attempt.run}
+            everyStepAsked={!stepPolicy.allowSkip}
             evidence={evidence}
             onSubmit={(response, correct, inputs) =>
               acceptEvidence({
@@ -500,6 +537,9 @@ export function CrrtFoundationLesson({
               evidence && finish({ ...evidence, feedbackDisplayed: true, reviewed: true })
             }
             onSkip={continueTopic}
+            everyStepAsked={!stepPolicy.allowSkip}
+            canSkip={skipOpen}
+            notice={stepPolicy.notice}
           />
         ) : null}
         {task.tool === 'known-pressure' ? (
@@ -508,6 +548,7 @@ export function CrrtFoundationLesson({
               onRetry={() => dispatch({ type: 'retry', identity: activeIdentity })}
               initialSite="return-line"
               lockedPlacement
+              predictionAsked={!stepPolicy.allowSkip}
               onPredictionCommitted={(prediction) => {
                 acceptEvidence(pressureEvidence(prediction, false))
               }}
@@ -563,6 +604,8 @@ export function CrrtFoundationLesson({
             }
             skippable={guidedPrimary ? !readyResponse : !evidence?.feedbackDisplayed}
             onSkip={continueTopic}
+            skipWithheld={!skipOpen}
+            notice={stepPolicy.notice}
           />
         ) : null}
         {/* A circuit exercise's controls follow the drawing directly; its summary prose
@@ -747,11 +790,17 @@ function SkipButton({ onSkip }: { readonly onSkip: () => void }) {
  * beside it until the completion button is available, then leaves, so the row never offers two
  * ways forward at once. An exercise with its own check and continue (a lab, the builder, a
  * calculation) gets only the Skip here, and only until its own continue appears.
+ *
+ * `skipWithheld` is set only while the learner's program asks for every step and this task has not
+ * been done in this attempt: Skip is then not offered, and `notice`, the program's own sentence,
+ * stands in its place.
  */
 function CrrtTaskActions({
   primary,
   skippable,
   onSkip,
+  skipWithheld = false,
+  notice,
 }: {
   readonly primary?: {
     readonly label: string
@@ -761,9 +810,15 @@ function CrrtTaskActions({
   }
   readonly skippable: boolean
   readonly onSkip: () => void
+  readonly skipWithheld?: boolean
+  readonly notice?: string | null
 }) {
   const reasonId = useId()
-  if (!primary && !skippable) return null
+  // Derived, not a second generated id: the ids the page already had stay as they were.
+  const noticeId = `${reasonId}-policy`
+  const offerSkip = skippable && !skipWithheld
+  const withheldNotice = skippable && skipWithheld && notice ? notice : null
+  if (!primary && !offerSkip && !withheldNotice) return null
   return (
     <div
       className={styles.taskActions}
@@ -777,17 +832,24 @@ function CrrtTaskActions({
             type="button"
             className={styles.taskPrimary}
             disabled={primary.disabled}
-            aria-describedby={primary.disabled ? reasonId : undefined}
+            aria-describedby={
+              primary.disabled ? (withheldNotice ? `${reasonId} ${noticeId}` : reasonId) : undefined
+            }
             onClick={primary.onActivate}
           >
             {primary.label}
           </button>
         ) : null}
-        {skippable ? <SkipButton onSkip={onSkip} /> : null}
+        {offerSkip ? <SkipButton onSkip={onSkip} /> : null}
       </div>
       {primary?.disabled ? (
         <p id={reasonId} className={styles.taskReason} data-crrt-disabled-reason>
           {primary.disabledReason}
+        </p>
+      ) : null}
+      {withheldNotice ? (
+        <p id={noticeId} className={styles.taskReason} data-step-policy-notice>
+          {withheldNotice}
         </p>
       ) : null}
     </div>
@@ -803,6 +865,9 @@ function QuestionTask({
   onContinue,
   onRetry,
   onSkip,
+  everyStepAsked = false,
+  canSkip = true,
+  notice,
 }: {
   task: CrrtFoundationTask
   ready?: boolean
@@ -812,6 +877,11 @@ function QuestionTask({
   onContinue: () => void
   onRetry: () => void
   onSkip: () => void
+  /** The learner's program asks for every step: the check is not described as optional. */
+  everyStepAsked?: boolean
+  /** False only while every step is asked for and this check has not been tried in this attempt. */
+  canSkip?: boolean
+  notice?: string | null
 }) {
   const [choiceId, setChoiceId] = useState<string | null>(null)
   const [explanationVisible, setExplanationVisible] = useState(false)
@@ -824,11 +894,24 @@ function QuestionTask({
   }, [choice, evidence, onFeedbackDisplayed])
   return (
     <section className={styles.question} aria-label="Application check">
-      <h3>Optional application check</h3>
-      <p className={styles.questionMode}>
-        Optional try: choose an answer and check it, or open the worked explanation first — it shows
-        the accepted answer. Nothing here is saved or counted, and you can try again or skip.
-      </p>
+      {everyStepAsked ? (
+        <>
+          <h3>Application check</h3>
+          <p className={styles.questionMode}>
+            Choose an answer and check it, or open the worked explanation first — it shows the
+            accepted answer. Nothing here is saved or counted, and you can try again.
+          </p>
+        </>
+      ) : (
+        <>
+          <h3>Optional application check</h3>
+          <p className={styles.questionMode}>
+            Optional try: choose an answer and check it, or open the worked explanation first — it
+            shows the accepted answer. Nothing here is saved or counted, and you can try again or
+            skip.
+          </p>
+        </>
+      )}
       <fieldset disabled={Boolean(evidence)}>
         <legend>{task.question}</legend>
         {choices.map((option) => (
@@ -912,14 +995,27 @@ function QuestionTask({
           >
             Check reasoning
           </button>
-          <SkipButton onSkip={onSkip} />
+          {canSkip ? (
+            <SkipButton onSkip={onSkip} />
+          ) : notice ? (
+            <p className={styles.taskReason} data-step-policy-notice>
+              {notice}
+            </p>
+          ) : null}
         </>
       )}
       {!ready ? (
-        <p>
-          This run has no recorded observations for this question yet. Review the explanation, skip,
-          or perform the preceding simulation actions.
-        </p>
+        canSkip ? (
+          <p>
+            This run has no recorded observations for this question yet. Review the explanation,
+            skip, or perform the preceding simulation actions.
+          </p>
+        ) : (
+          <p>
+            This run has no recorded observations for this question yet. Review the explanation, or
+            perform the preceding simulation actions.
+          </p>
+        )
       ) : null}
     </section>
   )

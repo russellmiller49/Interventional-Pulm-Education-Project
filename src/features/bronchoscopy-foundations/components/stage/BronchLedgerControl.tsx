@@ -24,6 +24,8 @@ const TOLERANCE_MG = 0.5
  * unsafe answer is refused with its reasoning and the table stays open; any other answer shows its
  * reasoning and the question stays open (A10, A27). The learner may open the worked arithmetic and
  * the reasoning for every answer without entering anything (`revealed`); that records nothing.
+ * Where the host is not offering the worked arithmetic yet (`revealOffered` false: a program
+ * requires each step, and the learner has not answered), the prompt does not point to it.
  *
  * The statement is submitted with the course's primary action, "Check this answer" — the words
  * every other check uses — not a control that looked like a caption (fellow walkthrough A12). While
@@ -34,12 +36,14 @@ export function BronchLedgerControl({
   ledger,
   commitment,
   revealed = false,
+  revealOffered = true,
   onEntry,
   onTotal,
 }: {
   readonly ledger: BronchLedger
   readonly commitment: LedgerCommitment
   readonly revealed?: boolean
+  readonly revealOffered?: boolean
   readonly onEntry: (rowId: string, mg: number) => void
   readonly onTotal: (choiceId: string, plausibility: Plausibility) => void
 }) {
@@ -148,7 +152,9 @@ export function BronchLedgerControl({
         <legend>{ledger.totalPrompt}</legend>
         {!entered ? (
           <p className={styles.verdict} role="status" id={`${base}-check-reason`}>
-            Enter the milligrams for every measured line to answer, or open the worked arithmetic.
+            {revealOffered
+              ? 'Enter the milligrams for every measured line to answer, or open the worked arithmetic.'
+              : 'Enter the milligrams for every measured line to answer.'}
           </p>
         ) : null}
         {orderChoices(ledger.id, ledger.totalChoices).map((choice) => (

@@ -31,6 +31,7 @@ import { PostActionCoachingPanel } from './PostActionCoachingPanel'
 import { VentilationReinforcement } from './VentilationReinforcement'
 import type { VentilationLocation } from '../engine/selfPacedProgress'
 import { useVentilationSelfPacedProgress } from './useVentilationSelfPacedProgress'
+import { useVentilationStepWork } from './stage/stepWork'
 import styles from './case-flow.module.css'
 import task from './stage/task-flow.module.css'
 
@@ -52,7 +53,18 @@ export interface VentilationCaseEmbedding {
   readonly returnLocation: VentilationLocation
   /** Leaves the case and finishes the section. */
   readonly onLeave: () => void
+  /** "Finish the case", where the section tells it apart from leaving early. Defaults to `onLeave`. */
+  readonly onFinish?: () => void
+  /**
+   * The step policy's own sentence, printed as the reason Finish is waiting while a program asks
+   * for every step (`useStepPolicy`) and the case's question has not been compared. Absent
+   * otherwise.
+   */
+  readonly finishHeldReason?: string | null
 }
+
+/** The element the embedded case prints that sentence in. */
+const CASE_STEP_POLICY_NOTICE_ID = 'mv-case-step-policy-notice'
 interface CaseSession {
   state: VentilationSimulationState
   baseline: PostActionBaseline | null
@@ -184,6 +196,14 @@ export function VentilationCaseWorkspace({
   const [hint, setHint] = useState(false)
   const [repeat, setRepeat] = useState(0)
   const [variation, setVariation] = useState(1)
+  /*
+   * Required only, and only inside a Learn section: the case's explanation and its end wait for the
+   * learner's own compared choice on its one question. Which choice is never consulted, and no
+   * control on the console reads this.
+   */
+  const { answerFirst } = useVentilationStepWork()
+  const [questionCompared, setQuestionCompared] = useState(false)
+  const answerOutstanding = Boolean(embedded) && answerFirst && !questionCompared
   const { visit, storageAvailable } = useVentilationSelfPacedProgress()
   const validity = plateauReadingValidity(state)
   const resolution = branchResolution(caseId, state.branch)
@@ -219,6 +239,7 @@ export function VentilationCaseWorkspace({
     })
     setExplanation(false)
     setHint(false)
+    setQuestionCompared(false)
     setRepeat((current) => current + 1)
     if (anotherVariation) setVariation((current) => current + 1)
   }
@@ -245,13 +266,16 @@ export function VentilationCaseWorkspace({
               </p>
             ) : null}
             <p>
-              Inspect, experiment, and reassess. Optional questions and explanations are available
-              throughout.
+              {embedded && answerFirst
+                ? 'Inspect, experiment, and reassess.'
+                : 'Inspect, experiment, and reassess. Optional questions and explanations are available throughout.'}
             </p>
             <nav className={task.tools} aria-label="Case navigation">
-              <button type="button" onClick={() => setExplanation((open) => !open)}>
-                {explanation ? 'Return to the case' : 'Show explanation'}
-              </button>
+              {answerOutstanding && !explanation ? null : (
+                <button type="button" onClick={() => setExplanation((open) => !open)}>
+                  {explanation ? 'Return to the case' : 'Show explanation'}
+                </button>
+              )}
               <button type="button" onClick={() => setHint((open) => !open)}>
                 Hint
               </button>
@@ -450,13 +474,29 @@ export function VentilationCaseWorkspace({
             bestChoiceId={definition.correctMechanismId}
             hint={ventilationCaseMechanismHint(caseId)}
             explanation={ventilationCaseExplanation(caseId)}
+            onChoose={() => setQuestionCompared(true)}
           />
           <SourcesPanel deviceId={deviceId} />
           {embedded ? (
             <div className={task.tools}>
-              <button type="button" data-finish-case onClick={embedded.onLeave}>
+              <button
+                type="button"
+                data-finish-case
+                disabled={answerOutstanding || undefined}
+                aria-describedby={
+                  answerOutstanding && embedded.finishHeldReason
+                    ? CASE_STEP_POLICY_NOTICE_ID
+                    : undefined
+                }
+                onClick={embedded.onFinish ?? embedded.onLeave}
+              >
                 Finish the case · back to Section {embedded.sectionNumber}
               </button>
+              {answerOutstanding && embedded.finishHeldReason ? (
+                <p id={CASE_STEP_POLICY_NOTICE_ID} className={task.note} data-step-policy-notice>
+                  {embedded.finishHeldReason}
+                </p>
+              ) : null}
             </div>
           ) : (
             <Link href="/mechanical-ventilation/practice">Continue to another case</Link>
