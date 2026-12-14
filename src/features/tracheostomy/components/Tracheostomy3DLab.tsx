@@ -104,7 +104,9 @@ export function Tracheostomy3DLab() {
       <div className="grid items-start lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
         <div className="relative flex h-[570px] flex-col overflow-hidden rounded-t-3xl border-b border-slate-700/70 lg:sticky lg:top-24 lg:h-[calc(100vh-7rem)] lg:max-h-[760px] lg:min-h-[630px] lg:rounded-l-3xl lg:rounded-tr-none lg:border-b-0 lg:border-r">
           <p className="sr-only" role="status" aria-live="polite">
-            Interactive segmented tracheostomy model. Current setup:{' '}
+            Interactive segmented tracheostomy model.{' '}
+            {showAnatomy && 'The tube enters between intact tracheal rings 2 and 3. '}
+            Current setup:{' '}
             {setupMode === 'insertion'
               ? 'insertion setup, not ventilatable, obturator installed'
               : 'in-use setup, inner cannula installed'}

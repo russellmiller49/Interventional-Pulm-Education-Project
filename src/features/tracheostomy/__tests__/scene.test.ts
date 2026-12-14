@@ -12,6 +12,7 @@ import {
   tip,
 } from '../scene/geometry'
 import { routes, type AirflowMode } from '../scene/routes'
+import { cartilage, ringCount, tracheaTop, wallAngle } from '../scene/trachea'
 
 describe('Tracheostomy cutaway', () => {
   test.each([
@@ -77,5 +78,39 @@ describe('Tracheostomy cutaway', () => {
     expect(Math.min(...x)).toBeCloseTo(-0.205)
     expect(Array.from(model.getIndex()!.array).every((i) => i < position.count)).toBe(true)
     expect(Array.from(position.array).every(Number.isFinite)).toBe(true)
+  })
+})
+
+describe('Tracheostomy stoma and cartilage', () => {
+  test.each([false, true])('the whole tract lies in the second interspace (cut=%s)', (cut) => {
+    const shaft = Array.from({ length: 241 }, (_, i) => cannulaPoint(hub + ((end - hub) * i) / 240))
+    let previous = tracheaTop
+    for (let ring = 1; ring <= ringCount; ring++) {
+      const band = cartilage(ring, cut)
+      const position = band.attributes.position
+      const anterior: number[] = []
+      let minimumDistanceSq = Infinity
+      for (let i = 0; i < position.count; i++) {
+        const x = position.getX(i),
+          y = position.getY(i),
+          z = position.getZ(i)
+        if (Math.abs(x) < 0.01 && z > 0) anterior.push(y)
+        if (Math.abs(x) > shaftRadius + 0.05) continue
+        for (const p of shaft) {
+          minimumDistanceSq = Math.min(minimumDistanceSq, x * x + (y - p.y) ** 2 + (z - p.z) ** 2)
+        }
+      }
+      // Exclude a missing or pinched midline, even if the tube clears it.
+      const bottom = Math.min(...anterior),
+        top = Math.max(...anterior)
+      expect(top - bottom).toBeGreaterThan(0.16)
+      expect(top).toBeLessThan(previous)
+      previous = bottom
+      if (ring <= 2) expect(bottom).toBeGreaterThan(axisHeight + shaftRadius)
+      else expect(top).toBeLessThan(axisHeight - shaftRadius)
+      expect(Math.sqrt(minimumDistanceSq)).toBeGreaterThan(shaftRadius + 0.015)
+      expect(anterior.every((y) => wallAngle(y, 0, true) === 0)).toBe(true)
+    }
+    expect(wallAngle(axisHeight, 0, true)).toBeGreaterThan(0)
   })
 })

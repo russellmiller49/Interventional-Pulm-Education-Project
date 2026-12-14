@@ -5,6 +5,7 @@ import { Vector3 } from 'three'
 
 import type { AirflowMode } from './routes'
 import { axisHeight, cuffCenter } from './geometry'
+import { ringHeight } from './trachea'
 
 interface Label {
   text: string
@@ -31,13 +32,16 @@ export function Labels({
   const mobile = size.width < 550
   const labels: Label[] = mode
     ? [
-        { text: 'Upper airway', anchor: [0, 2.2, 0.21], row: 0.14 },
-        { text: 'Trachea', anchor: [0, 1.28, 0.57], row: 0.3 },
+        { text: 'Upper airway', anchor: [0, 2.2, 0.21], row: 0.105 },
+        { text: 'Cricoid', anchor: [0, 1.81, 0.7], row: 0.185 },
+        { text: 'Ring 1', anchor: [0, ringHeight(1, 0), 0.7], row: 0.265 },
+        { text: 'Ring 2', anchor: [0, ringHeight(2, 0), 0.7], row: 0.345 },
+        { text: 'Ring 3', anchor: [0, ringHeight(3, 0), 0.7], row: 0.71 },
         {
           text:
             mode === 'speaking-valve' ? 'Speaking valve' : mode === 'capped' ? 'Cap' : 'Connector',
           anchor: [0, 0.2, mode === 'speaking-valve' || mode === 'capped' ? 2.98 : 2.43],
-          row: 0.66,
+          row: 0.609,
         },
         {
           text: inflated ? 'Inflated cuff' : 'Deflated cuff',

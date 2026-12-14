@@ -226,7 +226,7 @@ export function AirflowAndCuffLab() {
           <div
             className="relative min-h-[395px] flex-1 sm:min-h-[500px]"
             role="img"
-            aria-label={phase + ' through the ' + via + '. ' + mode.description}
+            aria-label={`The tube enters between intact tracheal rings 2 and 3. ${phase} through the ${via}. ${mode.description}`}
           >
             <div className="absolute inset-0">
               <AirflowScene

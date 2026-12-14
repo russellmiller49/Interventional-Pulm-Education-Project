@@ -1,24 +1,16 @@
 import { useMemo } from 'react'
 import { Color, DoubleSide, Vector3 } from 'three'
 
-import { airwayRadius, axisHeight, surface } from './geometry'
-
-const top = 1.72
-const base = -2.52
-const pitch = 0.32
-
-// Leave the anterior stoma open, including the cartilages on its two sides.
-// The near half is omitted in longitudinal section.
-function sectionAngle(y: number, v: number, near: boolean) {
-  const gap = Math.sqrt(Math.max(0, 0.35 ** 2 - (y - axisHeight) ** 2)) / airwayRadius
-  const a = gap + (Math.PI - gap) * v
-  return near ? a : -a
-}
-
-function point(a: number, y: number, radius: number) {
-  const r = radius + 0.009 * Math.cos(3 * a + y) + 0.006 * Math.sin(5 * a + 3 * y)
-  return new Vector3(Math.sin(a) * r, y, Math.cos(a) * r)
-}
+import { airwayRadius, surface } from './geometry'
+import {
+  cartilage,
+  ringCount,
+  ringRelief,
+  tracheaBase as base,
+  tracheaTop as top,
+  wallAngle,
+  wallPoint as point,
+} from './trachea'
 
 function wall(near: boolean, outside: boolean) {
   return surface(
@@ -26,17 +18,13 @@ function wall(near: boolean, outside: boolean) {
     96,
     (u, v) => {
       const y = base + u * (top - base)
-      const a = sectionAngle(y, v, near)
-      const wave = Math.cos(
-        ((y - axisHeight) * Math.PI * 2) / pitch + 0.37 * Math.sin(a * 3 + y * 2),
-      )
+      const a = wallAngle(y, v, near)
+      const wave = ringRelief(y, a)
       return point(a, y, airwayRadius + (outside ? 0.08 : 0.009 * (1 - wave)))
     },
     (u, v) => {
       const y = base + u * (top - base)
-      const bands = Math.cos(
-        ((y - axisHeight) * Math.PI * 2) / pitch + 0.37 * Math.sin(-v * Math.PI * 3 + y * 2),
-      )
+      const bands = ringRelief(y, wallAngle(y, v, near))
       const grain = Math.sin(93 * v + 3 * Math.sin(28 * u)) * Math.sin(77 * u + 17 * v)
       const shade =
         0.35 +
@@ -47,17 +35,6 @@ function wall(near: boolean, outside: boolean) {
       return new Color(outside ? '#aa5e55' : '#813840').lerp(new Color('#ee937a'), shade)
     },
   )
-}
-
-function cartilage(y: number, near: boolean) {
-  return surface(32, 20, (u, v) => {
-    const a = sectionAngle(y, u, near) * 0.81
-    const round = Math.PI * 2 * v
-    const height = 0.098 + 0.015 * Math.sin(3 * a + y * 5)
-    const bevel = Math.sqrt(Math.max(0, 1 - u ** 16 - (1 - u) ** 64))
-    const radius = 0.686 + 0.06 * bevel * Math.cos(round)
-    return point(a, y + 0.018 * Math.sin(a * 4 + y) + height * bevel * Math.sin(round), radius)
-  })
 }
 
 // Build the shield from flared laminae meeting at a shallow anterior notch.
@@ -73,10 +50,6 @@ function shield(near: boolean) {
 
 function TrachealWall({ near }: { near: boolean }) {
   const layers = useMemo(() => [wall(near, true), wall(near, false)], [near])
-  const bands = useMemo(
-    () => Array.from({ length: 13 }, (_, i) => cartilage(axisHeight + (i - 9) * pitch, near)),
-    [near],
-  )
   const thyroid = useMemo(() => shield(near), [near])
   const cricoid = useMemo(
     () =>
@@ -84,7 +57,7 @@ function TrachealWall({ near }: { near: boolean }) {
         const a = (near ? 1 : -1) * Math.PI * u
         const t = v * Math.PI * 2
         const h = 0.127 + 0.135 * u ** 2
-        const bevel = Math.sqrt(Math.max(0, 1 - u ** 64 - (1 - u) ** 64))
+        const bevel = Math.sqrt(Math.max(0, 1 - u ** 64))
         return point(a, 1.69 + h * (1 + bevel * Math.sin(t)), 0.677 + 0.078 * bevel * Math.cos(t))
       }),
     [near],
@@ -107,13 +80,13 @@ function TrachealWall({ near }: { near: boolean }) {
           />
         </mesh>
       ))}
-      {bands.map((geometry, i) => (
-        <mesh key={i} geometry={geometry} receiveShadow>
-          <meshStandardMaterial {...context} color="#dcac8b" roughness={0.57} />
-        </mesh>
-      ))}
       <mesh geometry={cricoid} receiveShadow>
-        <meshStandardMaterial {...context} color="#f0c29f" roughness={0.52} />
+        <meshStandardMaterial
+          {...context}
+          color="#f0c29f"
+          roughness={0.52}
+          opacity={near ? 0.65 : 1}
+        />
       </mesh>
       <mesh geometry={thyroid} receiveShadow>
         <meshStandardMaterial
@@ -128,6 +101,10 @@ function TrachealWall({ near }: { near: boolean }) {
 }
 
 export function Airway({ cut }: { cut: boolean }) {
+  const bands = useMemo(
+    () => Array.from({ length: ringCount }, (_, i) => cartilage(i + 1, cut)),
+    [cut],
+  )
   const epiglottis = useMemo(
     () =>
       surface(32, 24, (u, v) => {
@@ -186,13 +163,34 @@ export function Airway({ cut }: { cut: boolean }) {
       [0, 1].map((v) =>
         surface(160, 4, (u, t) => {
           const y = base + u * (top - base)
-          return point(sectionAngle(y, v, false), y, airwayRadius + t * 0.09)
+          return point(wallAngle(y, v, false), y, airwayRadius + t * 0.09)
         }),
       ),
     [],
   )
   return (
     <group>
+      {bands.map((geometry, i) => (
+        <mesh key={i} geometry={geometry} receiveShadow>
+          <meshStandardMaterial
+            attach={cut ? 'material' : 'material-0'}
+            side={DoubleSide}
+            color="#e4b994"
+            roughness={0.57}
+          />
+          {!cut && (
+            <meshStandardMaterial
+              attach="material-1"
+              side={DoubleSide}
+              color="#e4b994"
+              roughness={0.57}
+              transparent
+              vertexColors
+              depthWrite={false}
+            />
+          )}
+        </mesh>
+      ))}
       <TrachealWall near={false} />
       {!cut && <TrachealWall near />}
       {[...rims, ...larynxEdges].map((geometry, i) => (
