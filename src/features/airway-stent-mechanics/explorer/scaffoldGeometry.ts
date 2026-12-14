@@ -20,6 +20,12 @@ export function deploymentScale(pose: StentExplorerPose) {
   return 0.3 + clamp01(pose.deployment) * 0.7
 }
 
+// A moving release front, in normalized axial coordinates. A partial cover
+// samples this same field over its actual span, never over a second full length.
+export function releaseAt(pose: StentExplorerPose, t: number) {
+  return THREE.MathUtils.smoothstep(pose.deployment * 1.24 - (t + 0.5), 0, 0.24)
+}
+
 export function deformStentPoint({
   length,
   pose,
@@ -34,7 +40,7 @@ export function deformStentPoint({
   theta: number
 }) {
   const axialScale = Math.max(0.55, pose.axialScale)
-  const deployed = deploymentScale(pose)
+  const deployed = 0.3 + 0.7 * releaseAt(pose, t)
   const bendOffset = pose.bend * 1.38 * (1 - 4 * t * t)
   const kinkWindow = gaussian(t, 0.16)
   const innerCurveWindow = ((Math.cos(theta) + 1) / 2) ** 3
@@ -42,9 +48,13 @@ export function deformStentPoint({
   const radialX = radius * deployed * (1 - pose.radialCompression * 0.32)
   const radialZ = radius * deployed * (1 - pose.airwayCompression * 0.18)
 
+  // Transport the section perpendicular to the bent centerline. Shearing
+  // successive horizontal rings flattens the near and far openings.
+  const slope = (-8 * t * pose.bend * 1.38) / (length * axialScale)
+  const x = (Math.cos(theta) * radialX - involution) / Math.hypot(1, slope)
   return new THREE.Vector3(
-    bendOffset + Math.cos(theta) * radialX - involution,
-    t * length * axialScale,
+    bendOffset + x,
+    t * length * axialScale - x * slope,
     Math.sin(theta) * radialZ,
   )
 }
@@ -54,6 +64,7 @@ export interface ExplorerScaffoldPath {
   points: THREE.Vector3[]
   radius: number
   role: ScaffoldPathRole
+  closed?: boolean
 }
 
 function densifyPath(points: readonly THREE.Vector3[]): THREE.Vector3[] {
@@ -78,12 +89,42 @@ function getBaselinePaths(architectureId: StentExplorerArchitectureId): Explorer
 
   const profile = getStentExplorerArchitectureProfile(architectureId)
   if (!profile.geometryBuilder) return []
-  const paths = buildScaffoldPaths(profile.geometryBuilder).map((path) => ({
-    id: path.id,
-    points: densifyPath(path.points),
-    radius: path.radius,
-    role: path.role,
-  }))
+  const source = buildScaffoldPaths(profile.geometryBuilder)
+  const rings = source.filter((path) => path.closed)
+  const paths = source.map((path) => {
+    let points = path.points
+    if (path.role === 'connector') {
+      // Attach each bridge to two real crowns. The old centerlines ended
+      // between struts, which left a visible gap once rendered as solids.
+      const [, , row, column] = path.id.split('-').map(Number)
+      const lower = rings[row].points[column * 4 + 1]
+      const upper = rings[row + 1].points[column * 4]
+      const middle = lower.clone().lerp(upper, 0.5)
+      middle.multiplyScalar(SOURCE_STENT_RADIUS / Math.hypot(middle.x, middle.z))
+      middle.y = (lower.y + upper.y) / 2
+      points = [lower, middle, upper]
+    }
+    if (path.closed) {
+      // Round each crown, retaining samples between crowns so a partially
+      // released ring follows the same surface as its covering.
+      const vertices = points
+      points = vertices.flatMap((point, index) => {
+        const prev = vertices[(index + vertices.length - 1) % vertices.length]
+        const next = vertices[(index + 1) % vertices.length]
+        const crown = new THREE.QuadraticBezierCurve3(
+          point.clone().lerp(prev, 0.12),
+          point,
+          point.clone().lerp(next, 0.12),
+        )
+        return [
+          ...crown.getPoints(4),
+          point.clone().lerp(next, 0.38),
+          point.clone().lerp(next, 0.62),
+        ]
+      })
+    }
+    return { ...path, points: densifyPath(points) }
+  })
   baselinePathCache.set(architectureId, paths)
   return paths
 }
@@ -134,9 +175,12 @@ function localWireGeometry({
   const wireDirection = path.role === 'wire-a' ? 1 : path.role === 'wire-b' ? -1 : 0
 
   if (architectureId === 'free-crossing-braid') {
+    // Offset the two families in opposite directions at successive crossings.
+    const shift = load * deformationWindow * 0.14
+    const weave = Math.cos(8 * (3.35 * Math.PI * 2 * pathProgress + shift))
     return {
-      radius,
-      theta: theta + wireDirection * load * deformationWindow * 0.14,
+      radius: 1 + wireDirection * weave * 0.033,
+      theta: theta + wireDirection * shift,
     }
   }
 
@@ -172,7 +216,29 @@ export function buildExplorerScaffoldPaths(
 
   const baselinePaths = getBaselinePaths(architectureId)
   const fractureRole = fractureRoleFor(architectureId)
-  let fractureApplied = false
+  // Select a visible junction on the loaded segment, not the first path
+  // in generation order (which can be at the far end or behind the device).
+  let breakPath: ExplorerScaffoldPath | undefined
+  let breakIndex = 0
+  let nearest = Infinity
+  if (pose.fracture > 0.02) {
+    for (const path of baselinePaths) {
+      if (path.role !== fractureRole) continue
+      for (let i = 5; i < path.points.length - 5; i++) {
+        const { x, y, z } = path.points[i]
+        const distance =
+          (x - 0.27) ** 2 +
+          y ** 2 +
+          (z - 1.05) ** 2 +
+          (path.role === 'connector' ? (i - 8) ** 2 : 0)
+        if (distance < nearest) {
+          nearest = distance
+          breakPath = path
+          breakIndex = i
+        }
+      }
+    }
+  }
 
   return baselinePaths.flatMap((path) => {
     const points = path.points.map((point, pointIndex) => {
@@ -201,35 +267,39 @@ export function buildExplorerScaffoldPaths(
       ) {
         const hingeWindow = Math.sin(Math.PI * pathProgress)
         const direction = path.id.length % 2 === 0 ? 1 : -1
-        transformedPoint.z += topologyLoad(pose) * hingeWindow * direction * 0.12
+        const lift = topologyLoad(pose) * hingeWindow * 0.1
+        transformedPoint.x += Math.cos(theta) * lift
+        transformedPoint.z += Math.sin(theta) * lift + direction * hingeWindow * 0.025
       }
 
       return transformedPoint
     })
     const transformed = {
+      closed: path.closed,
       id: path.id,
       points,
       radius: path.radius,
       role: path.role,
     }
 
-    if (
-      fractureApplied ||
-      pose.fracture <= 0.02 ||
-      path.role !== fractureRole ||
-      points.length < 12
-    ) {
-      return [transformed]
-    }
+    if (path !== breakPath) return [transformed]
 
-    fractureApplied = true
-    const midpoint = Math.floor(points.length / 2)
+    const midpoint = breakIndex
     const requestedGap = Math.max(1, Math.round(1 + pose.fracture * 3))
     const maximumGap = Math.max(1, Math.min(midpoint - 3, points.length - midpoint - 3))
     const gap = Math.min(requestedGap, maximumGap)
+    const before = points.slice(0, midpoint - gap)
+    const after = points.slice(midpoint + gap)
+    for (const [side, tip] of [before.slice(-4).reverse(), after.slice(0, 4)].entries()) {
+      tip.forEach((point, i) => {
+        const lift = pose.fracture * (1 - i / 4) ** 2
+        point.z += lift * 0.17
+        point.x += lift * (side === 0 ? -0.11 : 0.11)
+      })
+    }
     return [
-      { ...transformed, id: `${path.id}-proximal`, points: points.slice(0, midpoint - gap) },
-      { ...transformed, id: `${path.id}-distal`, points: points.slice(midpoint + gap) },
+      { ...transformed, id: `${path.id}-proximal`, points: before },
+      { ...transformed, id: `${path.id}-distal`, points: after },
     ]
   })
 }
