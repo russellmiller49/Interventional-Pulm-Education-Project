@@ -38,11 +38,11 @@ export default async function TracheostomyLearnPage({ params }: PageProps) {
           />
           <TracheostomyNav activeHref={`${tracheostomyNavBase}/learn`} />
 
-          <section className="container">
+          <section id="tube-anatomy" className="container scroll-mt-24">
             <Tracheostomy3DLabDynamic />
           </section>
 
-          <section className="container">
+          <section id="airflow" className="container scroll-mt-24">
             <AirflowAndCuffLab />
           </section>
 
