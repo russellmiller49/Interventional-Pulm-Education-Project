@@ -81,7 +81,16 @@ test('without WebGL the component descriptions and both phases remain usable', a
   )
   await page.goto('/en/tracheostomy/learn')
   await expect(page.getByText(/interactive 3D view is unavailable/)).toBeVisible()
-  await expect(page.getByTestId('trach-airflow').locator('svg polyline')).toHaveCount(1)
+  const diagram = page
+    .getByTestId('trach-airflow')
+    .locator('svg')
+    .filter({ has: page.locator('polyline') })
+  await expect(diagram.locator('polyline')).toHaveCount(1)
+  await expect(diagram.locator('text').filter({ hasText: /^Ring / })).toHaveText([
+    'Ring 1',
+    'Ring 2',
+    'Ring 3',
+  ])
   await page.getByRole('button', { name: 'Pilot system' }).click()
   await expect(page.getByRole('heading', { name: /Inflation lumen/ })).toBeVisible()
   await page.getByRole('radio', { name: /Capped/ }).click()
