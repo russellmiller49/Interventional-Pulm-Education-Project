@@ -27,6 +27,7 @@ import { Input } from '@/components/ui/input'
 import { betaModuleForPath } from '@/features/module-beta/catalog'
 import { professionalRoleOptions } from '@/lib/site-auth/profile-options'
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import { BoardReviewAudioUsage } from '@/components/admin/BoardReviewAudioUsage'
 import { supabaseServer } from '@/lib/supabase/server'
 import { HandoffContent } from '@/i18n/handoff'
 import { localizeHandoffServerValue } from '@/i18n/handoff-server'
@@ -1772,6 +1773,8 @@ export default async function AdminDashboardPage({ searchParams }: AdminDashboar
                 </table>
               </div>
             </div>
+
+            <BoardReviewAudioUsage />
 
             <div className="space-y-4 rounded-lg border bg-card p-4">
               <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
