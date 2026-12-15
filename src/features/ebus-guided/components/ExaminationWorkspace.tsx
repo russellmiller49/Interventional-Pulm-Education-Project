@@ -24,12 +24,15 @@ export function ExaminationWorkspace({
   source,
   readOnly = false,
   onComplete,
+  onAttempt,
 }: {
   caseData: ExaminationCase
   task: RecordTask
   source?: LinkedFrameSource
   readOnly?: boolean
   onComplete: () => void
+  /** The record's check ran on the entries, whether or not it accepted them. */
+  onAttempt?: () => void
 }) {
   const [draft, setDraft] = useState(() => newExamination(caseData))
   const [loadState, setLoadState] = useState('loading')
@@ -102,6 +105,7 @@ export function ExaminationWorkspace({
     setErrors(checked.errors)
     setAccepted(checked.accepted)
     setSaveFailed(!saveExamination(caseData, checked.draft))
+    onAttempt?.()
     if (checked.accepted) onComplete()
   }
   return (

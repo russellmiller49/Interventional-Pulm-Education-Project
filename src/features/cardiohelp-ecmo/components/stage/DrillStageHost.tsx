@@ -10,6 +10,7 @@ import {
   nextPathwaySection,
 } from '@/features/learning-module/curriculum/types'
 import { cardiohelpEcmoNavBase } from '@/features/learning-module/moduleRoutes'
+import { recordUnitFinished, useStepPolicy } from '@/features/lms/step-policy'
 import { useRouter } from '@/i18n/navigation'
 
 import { orderChoices } from '../../content/choiceOrder'
@@ -89,7 +90,12 @@ interface Progression {
     readonly controlId: GuidedControlId
     readonly count: number
   } | null
+  /** Every step that has been entered or left in this run; the current one is on screen besides. */
+  readonly enteredIds: readonly string[]
 }
+
+/** The one element that carries the step policy's sentence; at most one is on screen. */
+const STEP_POLICY_NOTICE_ID = 'ecmo-step-policy-notice'
 
 const INITIAL_PROGRESSION: Progression = {
   sectionReviewed: false,
@@ -102,6 +108,7 @@ const INITIAL_PROGRESSION: Progression = {
   furthestEntered: 0,
   surfacesByStepId: {},
   help: null,
+  enteredIds: [],
 }
 
 function parsePhase(value: string | null): StagePhase {
@@ -152,6 +159,16 @@ export function DrillStageHost({
   const helpButtonRef = useRef<HTMLButtonElement>(null)
   const nowHeadingRef = useRef<HTMLDivElement>(null)
   const completionRecorded = useRef<string | null>(null)
+  const finishRecorded = useRef<string | null>(null)
+  /*
+   * Whether a program asks for every step of this module (owner decision 2026-11-29). The default
+   * is open, and everything below behaves as it always has. While it is required there is no Skip,
+   * no answer shown before the learner's own prediction, and no way forward past a step whose work
+   * is not done. Done means attempted: nothing here asks for a keyed answer, and no console
+   * control, clamp or interlock reads the policy.
+   */
+  const stepPolicy = useStepPolicy('cardiohelp-ecmo')
+  const everyStepRequired = !stepPolicy.allowSkip
 
   const onLearnLessonLoaded = useCallback(
     (
@@ -167,6 +184,7 @@ export function DrillStageHost({
         clampedFrom: requested === 'recognize' ? null : requested,
       })
       completionRecorded.current = null
+      finishRecorded.current = null
       setHelpOpen(false)
     },
     [],
@@ -217,6 +235,19 @@ export function DrillStageHost({
     : progression.furthestPerformed
   const predictionCommitted = predictionPerformed(lesson, [...performedIds])
   const finished = (isLastStep && stepPerformed) || progression.sectionReviewed
+
+  /**
+   * Whether a step's own work has been done in this run: a reading shown, a prediction committed,
+   * the simulator brought to the state the task asks for, the model advanced. Attempted, never
+   * correct; which answer or which control is not consulted.
+   */
+  const stepWorkDone = (step: (typeof lesson.steps)[number]) =>
+    step.interaction.kind === 'read'
+      ? step.id === activeStep.id || progression.enteredIds.includes(step.id)
+      : performedIds.has(step.id)
+  const undoneSteps = lesson.steps.filter((step) => !stepWorkDone(step)).length
+  const firstUndone = lesson.steps.findIndex((step) => !stepWorkDone(step))
+  const firstUndoneIndex = firstUndone === -1 ? lesson.steps.length : firstUndone
 
   const helpControlId: GuidedControlId | null =
     simulatorTask?.controlId ??
@@ -272,6 +303,13 @@ export function DrillStageHost({
           current.furthestPerformed,
           performedNow.includes(lesson.steps[current.index]?.id ?? '') ? current.index : -1,
         ),
+        enteredIds: [
+          ...new Set([
+            ...current.enteredIds,
+            ...(lesson.steps[current.index] ? [lesson.steps[current.index].id] : []),
+            nextStep.id,
+          ]),
+        ],
       }))
     },
     [dispatch, lesson, setSemanticPhase],
@@ -288,6 +326,7 @@ export function DrillStageHost({
   }
 
   function skipStep() {
+    if (everyStepRequired) return
     if (isLastStep) setProgression((current) => ({ ...current, sectionReviewed: true }))
     else enterStep(activeIndex + 1, progression.performedIds)
   }
@@ -372,6 +411,24 @@ export function DrillStageHost({
     core.completeLearnLesson(lesson.scenarioId)
   }, [core, finished, lesson.scenarioId])
 
+  /*
+   * Reaching the end of the section, under either policy: the section's id on its track and how
+   * many of its steps were left undone in this run. Nothing about answers. Recorded again if the
+   * learner goes back and does a step they had left, so the count is the one on screen.
+   */
+  const unitId = `${lesson.supportMode}:${lesson.sectionId}`
+  useEffect(() => {
+    if (!hydrated) return
+    if (!finished) {
+      finishRecorded.current = null
+      return
+    }
+    const key = `${unitId}:${undoneSteps}`
+    if (finishRecorded.current === key) return
+    finishRecorded.current = key
+    recordUnitFinished('cardiohelp-ecmo', unitId, { undoneSteps })
+  }, [finished, hydrated, undoneSteps, unitId])
+
   /* ---------------------------------------------------------------- *
    * Step entry: focus, the URL phase, and the spotlight
    * ---------------------------------------------------------------- */
@@ -452,6 +509,8 @@ export function DrillStageHost({
 
   /** Selecting a row reviews it in place. See the foundation host's note on why this is not navigation. */
   function selectStepRow(index: number) {
+    // Required only: back is always open; forward stops at the first step whose work is not done.
+    if (everyStepRequired && index > activeIndex && index > firstUndoneIndex) return
     goToStep(index)
   }
 
@@ -465,7 +524,14 @@ export function DrillStageHost({
   function goToStep(index: number) {
     const target = lesson.steps[index]
     if (!target || index === activeIndex) return
-    enterStep(index, progression.performedIds)
+    // Required only: a console task the simulator has already satisfied stays done when the
+    // learner looks back, so returning does not ask for it a second time.
+    enterStep(
+      index,
+      everyStepRequired && stepPerformed
+        ? recordPerformed(activeStep.id)
+        : progression.performedIds,
+    )
   }
 
   /* ---------------------------------------------------------------- *
@@ -752,13 +818,21 @@ export function DrillStageHost({
   const questionAnswered = isQuestion && stepPerformed
   const offerSupport =
     isQuestion || (!finished && !stepPerformed && activeStep.interaction.kind !== 'read')
+  /** Required only: the policy's sentence stands where Skip would have been offered. */
+  const supportNotice =
+    everyStepRequired && offerSupport && !questionAnswered ? stepPolicy.notice : null
+  // Required only: no Skip, and a prediction's answer is not shown in place of the learner's own.
+  // What a console task should show stays: it is help with the task, and the task is still to do.
   const explanation = offerSupport ? (
     <EcmoOptionalExplanation
       key={activeStep.id}
-      onContinue={questionAnswered ? undefined : skipStep}
+      onContinue={questionAnswered || everyStepRequired ? undefined : skipStep}
       onRetry={questionAnswered ? retryPrediction : undefined}
+      notice={supportNotice}
+      noticeId={STEP_POLICY_NOTICE_ID}
     >
-      {questionAnswered ? null : activeStep.interaction.kind === 'prediction' ? (
+      {questionAnswered || (everyStepRequired && isQuestion) ? null : activeStep.interaction
+          .kind === 'prediction' ? (
         <>
           <p>{activeStep.interaction.item.explanation}</p>
           <ul>
@@ -846,6 +920,14 @@ export function DrillStageHost({
             return step.expectedResponse ?? []
           }}
           onSelect={selectStepRow}
+          {...(everyStepRequired
+            ? {
+                lockedAfterIndex: firstUndoneIndex,
+                // Printed under the list only when the task itself is not already showing it.
+                lockedReason: supportNotice ? null : stepPolicy.notice,
+                lockedReasonId: STEP_POLICY_NOTICE_ID,
+              }
+            : {})}
         />
       </details>
       {finished ? (

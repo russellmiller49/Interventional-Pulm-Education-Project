@@ -4,6 +4,12 @@ Owner decision: September 14, 2026. Established in the repository by **G00**.
 
 The nine modules below are self-paced educational resources. Examination intent is settled: no passing standard, exam-security decision, or fellowship-course architecture is required. This is the active policy for their conversions. It is a policy change and an implementation plan; **G00 does not claim that the current applications already comply**.
 
+> **2026-11-29.** The owner asked for learner progress across modules and for program directors to
+> be able to require every step of an assigned module. That request, and exactly which lines below
+> it changes, is recorded in [`docs/site-rebuild.md`](../../site-rebuild.md#decisions-this-changes).
+> Everything else here stands, including for the new pages: no scores, and a wrong answer or the
+> use of help never blocks.
+
 ## Scope and authority
 
 Applies to EBUS Guided, Bronchial Branch Tracing, Peripheral Bronchoscopy Imaging, Bronchoscopy Foundations, Cardiohelp ECMO, Baxter CRRT, ICU Hemodynamics, Mechanical Ventilation, and Mechanical Circulatory Support.

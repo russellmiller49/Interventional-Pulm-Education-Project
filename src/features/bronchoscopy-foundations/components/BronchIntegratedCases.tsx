@@ -7,11 +7,12 @@ import { AnswerVerdict } from '@/features/learning-module/components/AnswerVerdi
 import { orderChoices } from '@/features/learning-module/stage/choiceOrder'
 import stageStyles from '@/features/learning-module/stage/lesson-stage.module.css'
 import shellStyles from '@/features/learning-module/stage/lesson-shell.module.css'
+import { useStepPolicy } from '@/features/lms/step-policy'
 import { Link } from '@/i18n/navigation'
 
 import { CAPSTONE_CASES } from '../content/capstone'
 import { configuredLocalPolicies } from '../content/localPolicies'
-import { bronchSection } from '../content/pathway'
+import { BRONCH_MODULE_ID, bronchSection } from '../content/pathway'
 import { bronchSectionLinkTarget } from '../content/pathwayResolver'
 import { capstoneStageItem } from '../content/stageItems'
 import type { AuthoredCapstoneCase } from '../content/types'
@@ -28,6 +29,9 @@ import { BronchExplanation } from './stage/BronchExplanation'
  * safety feedback. There is no lock behind the Learn sections, no once-only decision, no standard
  * and no verdict on the set, and nothing is written to storage. Case ids and the activity id are
  * unchanged, so earlier records keep their meaning.
+ *
+ * Where a program requires each step (`@/features/lms/step-policy`) a case's explanation, which
+ * names the best-supported option, is not offered ahead of the learner's own answer.
  */
 export function BronchIntegratedCases() {
   return (
@@ -57,7 +61,9 @@ function IntegratedCase({
   const { item } = stage
   const [selected, setSelected] = useState<string | null>(null)
   const [checked, setChecked] = useState<string | null>(null)
-  const [explanationOpen, setExplanationOpen] = useState(false)
+  const [explanationShown, setExplanationOpen] = useState(false)
+  const stepPolicy = useStepPolicy(BRONCH_MODULE_ID)
+  const explanationOpen = explanationShown && stepPolicy.allowSkip
   const section = bronchSection(entry.pairedSectionId)
   const policies = configuredLocalPolicies(stage.localPolicyIds)
   return (
@@ -131,15 +137,17 @@ function IntegratedCase({
             >
               Check my answer
             </button>
-            <button
-              type="button"
-              className={shellStyles.nowSecondary}
-              data-show-explanation
-              aria-expanded={explanationOpen}
-              onClick={() => setExplanationOpen((open) => !open)}
-            >
-              {explanationOpen ? 'Hide the explanation' : 'Show the explanation'}
-            </button>
+            {stepPolicy.allowSkip ? (
+              <button
+                type="button"
+                className={shellStyles.nowSecondary}
+                data-show-explanation
+                aria-expanded={explanationOpen}
+                onClick={() => setExplanationOpen((open) => !open)}
+              >
+                {explanationOpen ? 'Hide the explanation' : 'Show the explanation'}
+              </button>
+            ) : null}
           </div>
           {explanationOpen ? (
             <BronchExplanation

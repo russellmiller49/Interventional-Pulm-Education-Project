@@ -4,6 +4,7 @@ import { ClipboardCheck, ShieldAlert } from 'lucide-react'
 import { useEffect, useReducer, useState } from 'react'
 
 import { baxterCrrtNavBase } from '@/features/learning-module/moduleRoutes'
+import { useStepPolicy } from '@/features/lms/step-policy'
 import { Link, useRouter } from '@/i18n/navigation'
 
 import { getBaxterCrrtCase } from '../content/completeCases'
@@ -46,6 +47,7 @@ export function BaxterCrrtPractice({
   readonly initialCaseId?: string
 }) {
   const router = useRouter()
+  const stepPolicy = useStepPolicy('baxter-crrt')
   const routeCaseId = resolvePracticeCaseId(initialCaseId)
   const requestedCaseUnavailable =
     initialCaseId !== undefined && !validPracticeCaseId(initialCaseId)
@@ -201,7 +203,9 @@ export function BaxterCrrtPractice({
           <div className={styles.sectionHeading}>
             <div>
               <span className={styles.kicker}>
-                Five worked safety examples · optional try first
+                {stepPolicy.allowSkip
+                  ? 'Five worked safety examples · optional try first'
+                  : 'Five worked safety examples · try first'}
               </span>
               <h2 id="safety-drills-heading">Safety drills</h2>
             </div>

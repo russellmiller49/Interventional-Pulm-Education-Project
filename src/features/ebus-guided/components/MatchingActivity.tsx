@@ -11,15 +11,23 @@ import styles from './course.module.css'
  * mapping already says which row is which. Only the rows the learner filled in are judged, the
  * selections stay editable so the check can be repeated, and there is no count, no score and no
  * requirement to get there before "Show the matches" is available.
+ *
+ * `onAttempt` tells the caller that the matches were checked, whatever the result. `revealWithheld`
+ * is set only while the learner's program asks for every step and this task has not been checked
+ * yet: "Show the matches" would then stand in for the learner's own try, so it waits for one.
  */
 export function MatchingActivity({
   activity,
   onComplete,
   onReveal,
+  onAttempt,
+  revealWithheld = false,
 }: {
   activity: Matching
   onComplete: () => void
   onReveal?: () => void
+  onAttempt?: () => void
+  revealWithheld?: boolean
 }) {
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [checked, setChecked] = useState(false)
@@ -70,12 +78,13 @@ export function MatchingActivity({
           disabled={Object.keys(answers).length < activity.pairs.length || settled}
           onClick={() => {
             setChecked(true)
+            onAttempt?.()
             if (correct) onComplete()
           }}
         >
           Check matches
         </button>
-        {!settled && (
+        {!settled && !revealWithheld && (
           <button
             type="button"
             onClick={() => {

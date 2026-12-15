@@ -30,9 +30,11 @@ export default async function EusBSimulatorPage({
           <section className={simulatorPage.stage}>
             <div className={simulatorPage.header}>
               <div className={simulatorPage.identity}>
+                {/* `data-release-badge`: hidden where the module is listed as available. */}
                 <Badge
                   variant="info"
                   className="rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide"
+                  data-release-badge
                 >
                   Development preview
                 </Badge>

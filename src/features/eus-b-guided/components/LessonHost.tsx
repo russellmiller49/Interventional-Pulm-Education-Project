@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Link } from '@/i18n/navigation'
 import { HelpDialog } from '@/features/learning-module/stage/HelpDialog'
 import { NowCard, type NowCardAction } from '@/features/learning-module/stage/NowCard'
+import { recordUnitFinished, useStepPolicy } from '@/features/lms/step-policy'
 import type { EusbHeld, EusbObservation } from '@/lib/eus-b-guided-bridge'
 import {
   BASE,
@@ -38,6 +39,9 @@ export const STEP_KIND_LABEL: Record<StepKind, string> = {
   debrief: 'Explanation',
   check: 'Check',
 }
+
+/** This course in the module catalog: the step policy and the unit outcomes are kept under it. */
+const CATALOG_ID = 'eus-b-guided'
 
 type Arrange = 'hidden' | 'beside' | 'console'
 type Answers = Record<string, { selected: string; committed?: string }>
@@ -143,6 +147,12 @@ function LessonRun({
   const [held, setHeld] = useState<Record<string, EusbHeld>>({})
   const [labRun, setLabRun] = useState(0)
   const [observation, setObservation] = useState<EusbObservation | null>(null)
+  /*
+   * The tasks whose work was done in this run: a response checked, whichever it was, or a scope
+   * task's list met. It says that a task was done and nothing about how; it lasts for the run only.
+   */
+  const [worked, setWorked] = useState<Record<string, true>>({})
+  const stepPolicy = useStepPolicy(CATALOG_ID)
   const [outlineOpen, setOutlineOpen] = useState(false)
   const [routeOpen, setRouteOpen] = useState(false)
   const [stationsOpen, setStationsOpen] = useState(false)
@@ -158,12 +168,31 @@ function LessonRun({
   const step: Step | undefined = steps[index]
   const usesLab = lessonUsesLab(lesson)
 
+  /*
+   * A reading task is done once it has been shown; a question once a response has been checked; a
+   * scope task once its list has been met. Every task up to `furthest` has been shown.
+   */
+  const taskDone = (task: Step, at: number) =>
+    task.kind === 'brief' || task.kind === 'debrief' ? at <= furthest : !!worked[task.id]
+  const undoneSteps = steps.filter((task, at) => !taskDone(task, at)).length
+  const firstUndone = steps.findIndex((task, at) => !taskDone(task, at))
+  /*
+   * How far the outline reaches inside this lesson. A program that asks for every step stops it at
+   * the first task not yet done; going back is always open.
+   */
+  const reachable = stepPolicy.allowSkip
+    ? furthest
+    : Math.min(furthest, firstUndone < 0 ? steps.length - 1 : firstUndone)
+
   useEffect(() => {
     recordLocation(lesson.id)
   }, [lesson.id])
   useEffect(() => {
-    if (finished) setLessonReviewed(lesson.id)
-  }, [finished, lesson.id])
+    if (!finished) return
+    setLessonReviewed(lesson.id)
+    // The end was reached, and how many tasks were left undone on the way. Nothing about answers.
+    recordUnitFinished(CATALOG_ID, lesson.id, { undoneSteps })
+  }, [finished, lesson.id, undoneSteps])
 
   // A new task takes focus, so a keyboard or screen-reader user starts at its instruction.
   const entered = useRef(false)
@@ -196,7 +225,19 @@ function LessonRun({
     [steps],
   )
   const moveOn = useCallback(() => goTo(index + 1), [goTo, index])
-  const onObservation = useCallback((next: EusbObservation) => setObservation(next), [])
+  const markWorked = useCallback(
+    (id: string) => setWorked((all) => (all[id] ? all : { ...all, [id]: true })),
+    [],
+  )
+  const onObservation = useCallback(
+    (next: EusbObservation) => {
+      setObservation(next)
+      // A scope task whose list is met has been done in this run, however the learner moves on.
+      if ((step?.kind === 'lab' || step?.kind === 'identify') && eusbTaskMet(step.lab, next))
+        markWorked(step.id)
+    },
+    [step, markWorked],
+  )
 
   /*
    * The stage shows the current task's image. While the task has none, the lab is already told
@@ -292,7 +333,14 @@ function LessonRun({
           body: step.stem,
           back,
           pinActions: true,
-          primary: forward(answer.committed ? 'Continue' : 'Continue without answering'),
+          primary: stepPolicy.allowSkip
+            ? forward(answer.committed ? 'Continue' : 'Continue without answering')
+            : // Every step is asked for: the way on opens once a response has been checked.
+              {
+                ...forward('Continue'),
+                disabled: !worked[step.id],
+                disabledReason: stepPolicy.notice ?? undefined,
+              },
         }}
       >
         <QuestionBody
@@ -302,12 +350,13 @@ function LessonRun({
           onSelect={(selected) =>
             setAnswers((all) => ({ ...all, [question.id]: { ...all[question.id], selected } }))
           }
-          onCheck={() =>
+          onCheck={() => {
             setAnswers((all) => ({
               ...all,
               [question.id]: { selected: answer.selected, committed: answer.selected },
             }))
-          }
+            markWorked(step.id)
+          }}
           onRetry={() => setAnswers((all) => ({ ...all, [question.id]: { selected: '' } }))}
           onExplanationChange={(open) =>
             setExplained((all) => ({ ...all, [question.id]: all[question.id] || open }))
@@ -365,6 +414,8 @@ function LessonRun({
           moveOn()
         }}
         onSkip={moveOn}
+        canSkip={stepPolicy.allowSkip || !!worked[step.id]}
+        notice={stepPolicy.notice}
         onRestart={() => {
           setObservation(null)
           setLabRun((value) => value + 1)
@@ -383,6 +434,8 @@ function LessonRun({
         primaryLabel="Continue"
         onContinue={moveOn}
         onSkip={moveOn}
+        canSkip={stepPolicy.allowSkip || !!worked[step.id]}
+        notice={stepPolicy.notice}
         onRestart={() => {
           setObservation(null)
           setLabRun((value) => value + 1)
@@ -561,7 +614,7 @@ function LessonRun({
                           <ol className={styles.outlineTasks}>
                             {steps.map((task, at) => (
                               <li key={task.id} aria-current={at === index ? 'step' : undefined}>
-                                {at <= furthest ? (
+                                {at <= reachable ? (
                                   <button
                                     type="button"
                                     className={styles.inlineLink}

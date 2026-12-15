@@ -85,16 +85,21 @@ export function transferOrigin(sectionId: ImagingSectionId): TransferOrigin | nu
   return cache.get(sectionId) ?? null
 }
 
-/** The heading for a reused closing question. Step titles carry no digits; the short title names the section. */
-export function transferReviewTitle(origin: TransferOrigin): string {
-  return `Optional review · ${origin.origin.shortTitle}`
+/**
+ * The heading for a reused closing question. Step titles carry no digits; the short title names the section.
+ *
+ * `optional` is false only where a program requires each step (`@/features/lms/step-policy`): the
+ * question is still a review of an earlier section, and is no longer one the learner may leave.
+ */
+export function transferReviewTitle(origin: TransferOrigin, optional = true): string {
+  return `${optional ? 'Optional review' : 'Review'} · ${origin.origin.shortTitle}`
 }
 
 /**
  * The instruction under that heading: which section the question belongs to, where the course
  * presents it, and that it is optional — answer, show the explanation, or continue.
  */
-export function transferReviewInstruction(origin: TransferOrigin): string {
+export function transferReviewInstruction(origin: TransferOrigin, optional = true): string {
   const belongs = `Section ${origin.origin.number} (${origin.origin.title})`
   const first = origin.seenIn[0]
   const met =
@@ -103,7 +108,9 @@ export function transferReviewInstruction(origin: TransferOrigin): string {
       : first.sectionId === origin.origin.sectionId
         ? `This is the check question from ${belongs}, asked again.`
         : `This question reviews ${belongs}; it first appears at the end of Section ${first.number} (${first.title}).`
-  return `${met} It is optional review: answer it, show the explanation, or continue without answering.`
+  return optional
+    ? `${met} It is optional review: answer it, show the explanation, or continue without answering.`
+    : met
 }
 
 export function validateImagingTransferOrigins(): readonly string[] {

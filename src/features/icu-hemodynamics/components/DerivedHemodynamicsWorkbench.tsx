@@ -29,6 +29,7 @@ import {
   type HemodynamicAction,
 } from '../engine'
 import styles from './icu-hemodynamics.module.css'
+import { PRACTICE_PART, useStepWork } from './stage/stepWork'
 
 /**
  * The hands-on surfaces of the derived-hemodynamics station.
@@ -125,6 +126,8 @@ export function DerivedProvenanceDrill({
   const allAnswered = PROVENANCE_DRILL_ROWS.every((row) => answers[row.id])
   const allCorrect = PROVENANCE_DRILL_ROWS.every((row) => answers[row.id] === row.correct)
   const [shown, setShown] = useHemodynamicsTaskDraft('DerivedProvenanceDrill:shown', false)
+  // While a program asks for every step, a reveal follows the learner's own check (`stepWork`).
+  const { answerFirst, noteAnswered } = useStepWork()
 
   return (
     <section className={styles.measurementTeachingPanel} aria-labelledby={headingId}>
@@ -196,19 +199,22 @@ export function DerivedProvenanceDrill({
           disabled={!allAnswered || committed}
           onClick={() => {
             setCommitted(true)
+            noteAnswered(PRACTICE_PART)
             if (allCorrect) onSeparated()
           }}
         >
           Check these classifications
         </button>
-        <button
-          type="button"
-          className={styles.derivedCommitButton}
-          aria-expanded={shown}
-          onClick={() => setShown((current) => !current)}
-        >
-          {shown ? 'Hide the classifications' : 'Show the classifications'}
-        </button>
+        {answerFirst && !committed ? null : (
+          <button
+            type="button"
+            className={styles.derivedCommitButton}
+            aria-expanded={shown}
+            onClick={() => setShown((current) => !current)}
+          >
+            {shown ? 'Hide the classifications' : 'Show the classifications'}
+          </button>
+        )}
         {separated ? (
           <p className={styles.methodVerdict} role="status">
             Measured and calculated are separated in these classifications. The workbench episodes
@@ -376,6 +382,7 @@ function DecisionFieldset({
   )
   const committed = committedOptionId !== null
   const [shown, setShown] = useHemodynamicsTaskDraft(`DecisionFieldset:${prompt}:shown`, false)
+  const { answerFirst, noteAnswered } = useStepWork()
   const chosen = options.find((option) => option.id === (committedOptionId ?? choiceId))
   const recoverable = committed && chosen !== undefined && chosen.verdict !== 'defensible'
 
@@ -416,12 +423,14 @@ function DecisionFieldset({
         disabled={choiceId === null || committed || disabled}
         onClick={() => {
           const option = options.find((candidate) => candidate.id === choiceId)
-          if (option) onCommit(option)
+          if (!option) return
+          noteAnswered(PRACTICE_PART)
+          onCommit(option)
         }}
       >
         Check this position
       </button>
-      {!committed ? (
+      {!committed && !answerFirst ? (
         <button
           type="button"
           aria-expanded={shown}
@@ -593,6 +602,7 @@ function DependencyChainChallenge({
   const correct =
     selected.size === requiredIds.size && [...requiredIds].every((id) => selected.has(id))
   const [shown, setShown] = useHemodynamicsTaskDraft('DependencyChainChallenge:shown', false)
+  const { answerFirst, noteAnswered } = useStepWork()
 
   return (
     <fieldset className={styles.methodCommitment}>
@@ -627,12 +637,13 @@ function DependencyChainChallenge({
         disabled={selected.size === 0 || earned || committed}
         onClick={() => {
           setCommitted(true)
+          noteAnswered(PRACTICE_PART)
           if (correct) onEarned()
         }}
       >
         Check the dependency chain
       </button>
-      {!committed && !earned ? (
+      {!committed && !earned && !answerFirst ? (
         <button type="button" aria-expanded={shown} onClick={() => setShown(!shown)}>
           {shown ? 'Hide the chain' : 'Show the chain'}
         </button>
@@ -689,6 +700,7 @@ function FlowMethodChallenge({
   ]
   const correct = choiceId === correctId
   const [shown, setShown] = useHemodynamicsTaskDraft('FlowMethodChallenge:shown', false)
+  const { answerFirst, noteAnswered } = useStepWork()
 
   return (
     <fieldset className={styles.methodCommitment}>
@@ -713,12 +725,13 @@ function FlowMethodChallenge({
         disabled={choiceId === null || earned || committed}
         onClick={() => {
           setCommitted(true)
+          noteAnswered(PRACTICE_PART)
           if (correct) onEarned()
         }}
       >
         Check the method
       </button>
-      {!committed && !earned ? (
+      {!committed && !earned && !answerFirst ? (
         <button type="button" aria-expanded={shown} onClick={() => setShown(!shown)}>
           {shown ? 'Hide the method' : 'Show the method'}
         </button>
@@ -791,6 +804,7 @@ function SelectiveInvalidationChallenge({
   )
   const alreadyEarned = withheldEarned && preservedEarned
   const [shown, setShown] = useHemodynamicsTaskDraft('SelectiveInvalidationChallenge:shown', false)
+  const { answerFirst, noteAnswered } = useStepWork()
 
   const evaluations = useMemo(
     () =>
@@ -909,6 +923,7 @@ function SelectiveInvalidationChallenge({
         disabled={!allDecided || committed || alreadyEarned}
         onClick={() => {
           setCommitted(true)
+          noteAnswered(PRACTICE_PART)
           onCommitted()
           const withheldCorrect = derivedSelectiveDecision.metricIds
             .filter((metricId) => evaluations.get(metricId)!.status === 'withheld')
@@ -922,7 +937,7 @@ function SelectiveInvalidationChallenge({
       >
         Check these decisions
       </button>
-      {!committed && !alreadyEarned ? (
+      {!committed && !alreadyEarned && !answerFirst ? (
         <button
           type="button"
           aria-expanded={shown}
@@ -964,6 +979,8 @@ export function DerivedEpisodeWorkbench({
     derivedWorkbenchEpisodes[0]?.id ?? '',
   )
   const episode = requireDerivedMeasurementEpisode(episodeId)
+  // Required only: the evaluated results are offered once something on this step was checked.
+  const stepWork = useStepWork()
   const [revealCommitted, setRevealCommitted] = useHemodynamicsTaskDraft<Record<string, boolean>>(
     'DerivedEpisodeWorkbench:revealCommitted',
     {},
@@ -1052,7 +1069,7 @@ export function DerivedEpisodeWorkbench({
                 dispatch({ type: 'VALIDATE_SIGNAL', check: DERIVED_SECTION_CHECKS.methodTraced })
               }
             />
-            {!revealed ? (
+            {!revealed && (!stepWork.answerFirst || stepWork.attempted) ? (
               <button
                 type="button"
                 className={styles.derivedCommitButton}
