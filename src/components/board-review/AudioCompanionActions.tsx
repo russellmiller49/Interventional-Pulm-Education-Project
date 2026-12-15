@@ -8,6 +8,7 @@ import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/cn'
 import type { BoardReviewChapterMeta } from '@/data/board-review'
 import { HandoffContent } from '@/i18n/handoff'
+import { useBoardAudioAnalytics } from './useBoardAudioAnalytics'
 
 interface AudioCompanionActionsProps {
   chapter: BoardReviewChapterMeta
@@ -60,6 +61,8 @@ export function AudioCompanionActions({ chapter }: AudioCompanionActionsProps) {
   const [duration, setDuration] = useState(0)
   const [currentTime, setCurrentTime] = useState(0)
   const [playbackRate, setPlaybackRate] = useState(1)
+
+  useBoardAudioAnalytics(audioRef, chapter.slug, panelOpen && !!signedUrl && !loading && !error)
 
   // A chapter with no recording still needs its link into the module.
   const hasAudio = Boolean(chapter.audioFile?.trim())
