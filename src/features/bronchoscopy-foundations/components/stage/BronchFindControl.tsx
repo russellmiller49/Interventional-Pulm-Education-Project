@@ -29,11 +29,14 @@ export function BronchFindControl({
   find,
   answers,
   revealed = false,
+  letterKey = false,
   onAnswer,
 }: {
   readonly find: BronchFind
   readonly answers: Readonly<Record<string, string>>
   readonly revealed?: boolean
+  /** Narrow views use the accessible opening letters with a separate name key. */
+  readonly letterKey?: boolean
   readonly onAnswer: (rowId: string, markerId: string) => void
 }) {
   const firstOpen = find.rows.findIndex((row) => answers[row.id] === undefined)
@@ -60,6 +63,7 @@ export function BronchFindControl({
         row={row}
         answer={answer}
         revealed={revealed}
+        letterKey={letterKey}
         feedbackRef={feedbackRef}
         onAnswer={(markerId) => {
           focusFeedback.current = true
@@ -100,12 +104,14 @@ function FindRow({
   row,
   answer,
   revealed,
+  letterKey,
   feedbackRef,
   onAnswer,
 }: {
   readonly row: BronchFindRow
   readonly answer: string | undefined
   readonly revealed: boolean
+  readonly letterKey: boolean
   readonly feedbackRef: React.RefObject<HTMLParagraphElement | null>
   readonly onAnswer: (markerId: string) => void
 }) {
@@ -118,6 +124,7 @@ function FindRow({
     rotation,
     plural === 'structures' ? 'Structure' : plural === 'tools' ? 'Tool' : 'Opening',
   )
+  const letters = new Map([...names.keys()].map((id, i) => [id, String.fromCharCode(65 + i)]))
   const target = frame.markers.find((marker) => marker.id === row.targetId)
   const chosen = frame.markers.find((marker) => marker.id === answer)
   const open = answer === undefined && !revealed
@@ -196,6 +203,7 @@ function FindRow({
                       x={centre.x}
                       y={centre.y}
                       className={styles.findLabel}
+                      style={letterKey ? { fontSize: '76px' } : undefined}
                       // Names stay upright when the frame is turned.
                       transform={
                         rotation ? `rotate(${-rotation} ${centre.x} ${centre.y})` : undefined
@@ -203,13 +211,24 @@ function FindRow({
                       aria-hidden="true"
                       data-find-label={marker.id}
                     >
-                      {marker.short ?? shortName(marker.name)}
+                      {letterKey
+                        ? letters.get(marker.id)
+                        : (marker.short ?? shortName(marker.name))}
                     </text>
                   )
                 })}
           </svg>
         </div>
       </div>
+      {letterKey && !open && (
+        <ul className="space-y-1 py-1 text-sm">
+          {[...letters].map(([id, letter]) => (
+            <li key={id}>
+              <strong>{letter}</strong> · {frame.markers.find((marker) => marker.id === id)?.name}
+            </li>
+          ))}
+        </ul>
+      )}
       {open ? (
         <p className={styles.boundaryLine}>Click or tap an outlined {singular}.</p>
       ) : (

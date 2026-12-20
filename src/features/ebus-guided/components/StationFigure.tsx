@@ -43,16 +43,18 @@ export const STILL_COLOURS = { node: '#78e68c', vessel: '#7dc3ff', lung: '#ffcd7
 export function StationFigure({
   station,
   allowSelect = false,
+  initiallyMarked = false,
 }: {
   station: string
   allowSelect?: boolean
+  initiallyMarked?: boolean
 }) {
   const [selected, setSelected] = useState(station)
   const [view, setView] = useState<'ctVariants' | 'bronchoscopyVariants' | 'ebusVariants'>(
     'ctVariants',
   )
   const [plane, setPlane] = useState(0)
-  const [marked, setMarked] = useState(false)
+  const [marked, setMarked] = useState(initiallyMarked)
   const id = selected in media ? (selected as keyof typeof media) : '7'
   const variants = media[id][view]
   const asset = variants[Math.min(plane, variants.length - 1)]

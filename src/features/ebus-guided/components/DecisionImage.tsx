@@ -12,8 +12,19 @@ import styles from './course.module.css'
  * an object URL: the library files its images by station, so their addresses would name it. The
  * labelled views open in the debrief (`StationFigure`).
  */
-function Picture({ path, alt, label }: { path: string; alt: string; label: string }) {
+function Picture({
+  path,
+  alt,
+  label,
+  requireImage,
+}: {
+  path: string
+  alt: string
+  label: string
+  requireImage?: boolean
+}) {
   const { url, failed } = useHiddenImage(path)
+  if (requireImage && failed) throw new Error('Reference image unavailable')
   return (
     <div className={styles.casePicture} data-case-picture={label}>
       {url ? (
@@ -30,7 +41,13 @@ function Picture({ path, alt, label }: { path: string; alt: string; label: strin
     </div>
   )
 }
-export function DecisionImage({ station }: { station: string }) {
+export function DecisionImage({
+  station,
+  requireImage,
+}: {
+  station: string
+  requireImage?: boolean
+}) {
   const entry = media[station as keyof typeof media]
   if (!entry) return null
   const base = '/socal-ebus-course/app'
@@ -39,12 +56,14 @@ export function DecisionImage({ station }: { station: string }) {
     <figure className={styles.figure} data-case-images>
       <div className={styles.casePictures}>
         <Picture
+          requireImage={requireImage}
           label="CT"
           path={base + entry.ctVariants[0].image}
           alt="Axial thoracic CT reference. Use the target location and boundaries stated in the clinical situation."
         />
         {ultrasound && (
           <Picture
+            requireImage={requireImage}
             label="Ultrasound"
             path={base + ultrasound.image}
             alt="EBUS ultrasound reference for the region the clinical situation describes."

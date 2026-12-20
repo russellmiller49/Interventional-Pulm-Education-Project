@@ -283,5 +283,25 @@ it('lets a page frame the lesson only at its review address, and never the hub o
   const frameList = /const betaFramePaths = \[([\s\S]*?)\]/.exec(config)?.[1] ?? ''
   expect(frameList).toContain("'/development-beta/live-anatomy/lesson/:path*'")
   expect(frameList).not.toContain('/intro-bronchoscopy')
-  expect(frameList.match(/development-beta/g)).toHaveLength(1)
+  expect(frameList.match(/'\/development-beta[^']*'/g)?.sort()).toEqual([
+    "'/development-beta/challenges/:slug/panel'",
+    "'/development-beta/live-anatomy/lesson/:path*'",
+  ])
 })
+
+it.each(['signedOut', 'unverified', 'unregistered'] as const)(
+  'keeps the selected challenge through the %s gate',
+  async (account) => {
+    const path = '/es/development-beta/challenges/name-the-tracing'
+    mockCreateServerClient.mockReturnValue(fakeSupabase(accounts[account]))
+    const { NextRequest } = await import('next/server')
+    const { proxy } = await import('@/proxy')
+    const response = await proxy(new NextRequest(new URL(path, 'https://interventionalpulm.org')))
+    const to = new URL(response.headers.get('location')!)
+    expect(to.pathname).toBe(
+      '/es/' + { signedOut: 'login', unverified: 'verify-email', unregistered: 'signup' }[account],
+    )
+    expect(to.searchParams.get('next')).toBe(path)
+    if (account === 'unregistered') expect(to.searchParams.get('mode')).toBe('complete')
+  },
+)

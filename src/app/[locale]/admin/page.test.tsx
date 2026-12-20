@@ -28,6 +28,9 @@ jest.mock('@/lib/supabase/server', () => ({
     },
   }),
 }))
+// This async server sibling has its own audio query. Render the dashboard under
+// jsdom without asking React DOM to execute a server component.
+jest.mock('@/components/admin/BoardReviewAudioUsage', () => ({ BoardReviewAudioUsage: () => null }))
 jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }))
 jest.mock('@/lib/supabase/admin', () => ({
   supabaseAdmin: {
@@ -36,6 +39,12 @@ jest.mock('@/lib/supabase/admin', () => ({
       select: () => ({
         data: mockRows.get(table) ?? [],
         error: null,
+        gte() {
+          return this
+        },
+        lt() {
+          return this
+        },
         order() {
           return this
         },
@@ -130,4 +139,47 @@ it('shows beta sessions from later database pages and keeps all module history a
   expect(allModules).not.toHaveAttribute('open')
   allModules.setAttribute('open', '')
   expect(within(allModules).getAllByRole('listitem')).toHaveLength(10)
+})
+
+test('reports challenge participation across both formats and waits for coverage before comparing', async () => {
+  jest.replaceProperty(process, 'env', {
+    ...process.env,
+    QUICK_CHALLENGES_START: '2026-01-01',
+    QUICK_CHALLENGES_COVERAGE_CONFIRMED: '',
+    QUICK_CHALLENGES_EXCLUDED_IDS: 'excluded',
+  })
+  try {
+    mockRows.set('site_entitlements', [
+      { user_id: mockAdmin.id, entitlement: 'site_admin', status: 'active' },
+    ])
+    mockRows.set(
+      'site_module_sessions',
+      ['a', 'b'].map((user_id, i) => ({
+        user_id,
+        module_id: 'ebus-guided',
+        route_path: '/en/ebus-guided/learn',
+        started_at: '2026-01-0' + (i + 1) + 'T00:00:00Z',
+        duration_seconds: 30,
+      })),
+    )
+    mockRows.set(
+      'site_challenge_activity',
+      ['b', 'c', 'd', mockAdmin.id, 'excluded'].map((user_id) => ({
+        user_id,
+        challenge: 'name-the-tracing',
+        action: 'explanation',
+        activity_date: '2026-01-08',
+      })),
+    )
+    render(await AdminDashboardPage({ searchParams: Promise.resolve({}) }))
+    const report = within(
+      screen.getByRole('heading', { name: 'Quick challenge pilot' }).closest('section')!,
+    )
+    expect(report.getByText('4')).toBeVisible()
+    expect(report.getByText('Both formats').nextElementSibling).toHaveTextContent('1')
+    expect(report.getByText(/Comparison pending/)).toBeVisible()
+    expect(report.queryByText(/Previous 28 days/)).toBeNull()
+  } finally {
+    jest.restoreAllMocks()
+  }
 })
