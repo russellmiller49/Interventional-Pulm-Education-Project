@@ -1,0 +1,94 @@
+/*
+ * The ECMO console and circuit panel, mounted outside the ECMO module's own shell.
+ *
+ * The module's stylesheet reads a few palette names the shared `.dark` surface does not supply
+ * (`--panel-3`, `--cyan`, `--navy`); they are given here with the module shell's values. The rest
+ * of this file trims the module's panels to the one screen this challenge has, and withholds the
+ * one line that names the answer (the circuit's pattern callout) until the debrief. Everything is
+ * selected by attribute, which CSS modules leave alone, so no module class name is relied on.
+ */
+.root {
+  --panel-3: #1f4249;
+  --cyan: #36c3ca;
+  --navy: #07191d;
+}
+
+.columns {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  align-items: start;
+}
+
+@media (min-width: 1200px) {
+  .columns {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+}
+
+.column {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.patient {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: rgba(16, 46, 52, 0.35);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.patient strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sweep {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.sweep strong {
+  min-width: 5.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.place {
+  margin-top: 0.5rem;
+}
+
+/* The console's title row and three of its four usage notes: the rotary note stays. */
+.root [id='cardiohelp-console'] > div:has([id='console-heading']),
+.root [data-console-notes] > p:not([id='cardiohelp-rotary-hold-hint']),
+.root [data-console-reading-only] {
+  display: none;
+}
+
+/*
+ * The circuit panel: its heading, the 3D/map tabs (this challenge reads the map), the full-width
+ * toggle (no layout here for it to change), the colour legend, the inspection status the bedside
+ * button already reports, and the chatter sentence, which talks about the software; the map's own
+ * chatter badge and the bedside line beside the monitor say the same thing.
+ */
+.root [id='cardiohelp-circuit-panel'] > div:has([id='circuit-heading']),
+.root [id='cardiohelp-circuit-panel'] > [role='tablist'],
+.root [id='cardiohelp-circuit-panel'] > [data-circuit-enlarge],
+.root [id='cardiohelp-circuit-panel'] ul[aria-label='Circuit schematic legend'],
+.root [id='cardiohelp-circuit-panel'] > div[role='status'],
+.root [id='cardiohelp-circuit-panel'] > p[role='status'][data-alert='true'] {
+  display: none;
+}
+
+/* The pattern callout names the answer ("Return-side resistance pattern"): debrief only. */
+.root[data-finished='false'] [id='cardiohelp-circuit-panel'] > div[data-alert] {
+  display: none;
+}

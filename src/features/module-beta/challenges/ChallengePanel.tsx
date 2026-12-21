@@ -2,22 +2,71 @@
 
 import dynamic from 'next/dynamic'
 import { useSearchParams } from 'next/navigation'
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Clock3 } from 'lucide-react'
-import { type Challenge } from './catalog'
-import { Retry } from './Exercise'
+import {
+  Component,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from 'react'
+import { Clock3, Monitor, Smartphone } from 'lucide-react'
+import { type Challenge, challengeVariant } from './catalog'
 import { trackChallenge, type Action } from './activity'
 import { ShareChallenge } from './ShareChallenge'
+import { ScreenGate } from './kit/ChallengeShell'
+import { screenWords } from './kit/screen'
+import type { ChallengeProps } from './kit/types'
 
-// Mount the interactive controls together with their load handlers even for cached images.
-const loading = () => <p role="status">Loading example…</p>
-const exercises = {
-  'icu-hemodynamics': dynamic(() => import('./Tracing'), { ssr: false, loading }),
-  'bronchoscopy-foundations': dynamic(() => import('./Opening'), { ssr: false, loading }),
-  'ebus-guided': dynamic(() => import('./Station'), { ssr: false, loading }),
-  'mechanical-ventilation': dynamic(() => import('./Breath'), { ssr: false, loading }),
+// Each challenge loads only its own simulator.
+const loading = () => <p role="status">Loading the challenge…</p>
+const library: Record<Challenge['slug'], ComponentType<ChallengeProps>> = {
+  'float-and-wedge': dynamic(() => import('./library/float-and-wedge'), { ssr: false, loading }),
+  'stage-the-mediastinum': dynamic(() => import('./library/stage-the-mediastinum'), {
+    ssr: false,
+    loading,
+  }),
+  'peak-pressure-alarm': dynamic(() => import('./library/peak-pressure-alarm'), {
+    ssr: false,
+    loading,
+  }),
+  'drive-without-labels': dynamic(() => import('./library/drive-without-labels'), {
+    ssr: false,
+    loading,
+  }),
+  'read-the-circuit': dynamic(() => import('./library/read-the-circuit'), { ssr: false, loading }),
+  'nodule-from-the-tip': dynamic(() => import('./library/nodule-from-the-tip'), {
+    ssr: false,
+    loading,
+  }),
+  'breath-out-of-step': dynamic(() => import('./library/breath-out-of-step'), {
+    ssr: false,
+    loading,
+  }),
+  'left-paratracheal': dynamic(() => import('./library/left-paratracheal'), {
+    ssr: false,
+    loading,
+  }),
+  'time-the-balloon': dynamic(() => import('./library/time-the-balloon'), { ssr: false, loading }),
 }
-class ExampleBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+
+export function Retry({ retry }: { retry: () => void }) {
+  return (
+    <div role="alert" className="space-y-3 rounded-xl border p-4">
+      <p>The challenge could not load. Please try again.</p>
+      <button
+        type="button"
+        className="min-h-11 rounded-lg border px-4 font-semibold"
+        onClick={retry}
+      >
+        Retry
+      </button>
+    </div>
+  )
+}
+
+class ChallengeBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() {
     return { failed: true }
@@ -30,7 +79,7 @@ class ExampleBoundary extends Component<{ children: ReactNode }, { failed: boole
 
 export function ChallengePanel({ item, locale }: { item: Challenge; locale: string }) {
   const search = useSearchParams()
-  const [index, setIndex] = useState<0 | 1>(search.get('case') === 'second' ? 1 : 0)
+  const [variant, setVariant] = useState<string>(() => challengeVariant(item, search.get('case')))
   const heading = useRef<HTMLHeadingElement>(null)
   const sent = useRef(new Set<Action>())
   const track = useCallback(
@@ -44,48 +93,62 @@ export function ChallengePanel({ item, locale }: { item: Challenge; locale: stri
   useEffect(() => {
     track('open')
   }, [track])
+  // The patient on screen rides in the address, so feedback records which one it was about.
   useEffect(() => {
-    if (index === 1) {
-      heading.current?.focus({ preventScroll: true })
-      heading.current?.scrollIntoView({ block: 'start' })
-      const url = new URL(window.location.href)
-      url.searchParams.set('case', 'second')
-      window.history.replaceState(window.history.state, '', url)
-    }
-  }, [index])
-  const Example = exercises[item.moduleId]
+    const url = new URL(window.location.href)
+    if (variant === item.variants[0]) url.searchParams.delete('case')
+    else url.searchParams.set('case', variant)
+    window.history.replaceState(window.history.state, '', url)
+  }, [variant, item.variants])
+  const nextVariant =
+    item.variants.length > 1
+      ? () => {
+          track('another')
+          const variants: readonly string[] = item.variants
+          setVariant(variants[(variants.indexOf(variant) + 1) % variants.length])
+          heading.current?.focus({ preventScroll: true })
+          heading.current?.scrollIntoView({ block: 'start' })
+        }
+      : undefined
+  const Run = library[item.slug]
+  const ScreenIcon = item.screen === 'phone' ? Smartphone : Monitor
   return (
     <div className="fixed inset-0 z-50 overflow-auto bg-slate-100 text-slate-950 [color-scheme:light] [overflow-wrap:anywhere]">
-      <div className="mx-auto max-w-3xl sm:py-6">
-        <section className="space-y-5 border-t-4 border-teal-600 bg-white p-4 shadow-sm sm:rounded-2xl sm:p-7">
-          <header className="space-y-2 border-b border-slate-200 pb-4">
-            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm font-semibold text-teal-800">
-              <span>{item.topic}</span>
+      <div className="mx-auto max-w-[1680px] sm:px-3 sm:py-3">
+        <section className="space-y-4 border-t-4 border-teal-600 bg-white p-4 shadow-sm sm:rounded-2xl sm:p-5">
+          <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 border-b border-slate-200 pb-3">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-teal-800">{item.topic} · Quick challenge</p>
+              <h1
+                ref={heading}
+                tabIndex={-1}
+                className="scroll-mt-16 text-2xl font-bold tracking-tight outline-none sm:text-3xl"
+              >
+                {item.title}
+              </h1>
+            </div>
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium text-slate-600">
               <span className="inline-flex items-center gap-1">
                 <Clock3 size={16} aria-hidden />
-                {index ? 'Second example' : '2–3 min'}
+                {item.minutes}
               </span>
-            </div>
-            <h1
-              ref={heading}
-              tabIndex={-1}
-              className="scroll-mt-16 text-2xl font-bold tracking-tight outline-none sm:text-3xl"
-            >
-              {item.title}
-            </h1>
+              <span className="inline-flex items-center gap-1">
+                <ScreenIcon size={16} aria-hidden />
+                {screenWords[item.screen]}
+              </span>
+            </p>
           </header>
-          <ExampleBoundary key={index}>
-            <Example
-              item={item}
-              locale={locale}
-              index={index}
-              track={track}
-              another={() => {
-                track('another')
-                setIndex(1)
-              }}
-            />
-          </ExampleBoundary>
+          <ScreenGate need={item.screen}>
+            <ChallengeBoundary key={variant}>
+              <Run
+                item={item}
+                locale={locale}
+                variant={variant}
+                track={track}
+                nextVariant={nextVariant}
+              />
+            </ChallengeBoundary>
+          </ScreenGate>
           <footer className="border-t border-slate-200 pt-2 text-slate-700">
             <ShareChallenge item={item} locale={locale} />
             <p className="mt-2 text-sm">For supervised learning only.</p>

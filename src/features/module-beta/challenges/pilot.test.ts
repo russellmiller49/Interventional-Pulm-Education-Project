@@ -15,11 +15,12 @@ it('starts only with a real date, keeps links stable and never substitutes a wit
     expect(pilot(start + 7 * i * dayMs, start, '')?.featured).toBe(item)
     expect(pilot(start + 7 * (i + 1) * dayMs - 1, start, '')?.featured).toBe(item)
   })
-  expect(pilot(start + 28 * dayMs, start, '')?.featured).toBeUndefined()
-  expect(pilot(start + 28 * dayMs, start, '')?.available).toEqual(challenges)
+  const afterRotation = start + 7 * challenges.length * dayMs
+  expect(pilot(afterRotation, start, '')?.featured).toBeUndefined()
+  expect(pilot(afterRotation, start, '')?.available).toEqual(challenges)
   const withdrawn = pilot(start, start, challenges[0].slug)
   expect(withdrawn?.featured).toBeUndefined()
-  expect(withdrawn?.available).toHaveLength(3)
+  expect(withdrawn?.available).toHaveLength(challenges.length - 1)
 })
 
 it.each(challenges)(

@@ -896,6 +896,11 @@ body,
   aspect-ratio: auto;
   border-radius: 0;
 }
+/* A held image is the pair's only pane. The pair aligns its panes to the top, which in the console
+   leaves the flexible image no height on a frame wider than 1000 px: let the held pane fill it. */
+.linked-console .linked-pair--retained {
+  align-items: stretch;
+}
 .linked-console .linked-pane--scan .simulator-pane-header {
   min-height: 0;
   padding: 6px 10px;

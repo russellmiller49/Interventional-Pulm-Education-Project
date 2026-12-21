@@ -25,13 +25,13 @@ export function ParticipationReport({ report }: { report: ChallengeReport | null
       ) : (
         <>
           <p>
-            <strong className="text-2xl">{counts.reach}</strong> distinct learners across the four
-            courses and challenge explanations
+            <strong className="text-2xl">{counts.reach}</strong> distinct learners across the
+            challenge library’s courses and its debriefs
           </p>
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {Object.entries({
               'Lesson or practice': counts.courses,
-              'Challenge explanation': counts.explained,
+              'Challenge debrief': counts.explained,
               'Both formats': counts.overlap,
               'Opened a challenge': counts.opened,
               'Tried another example': counts.another,

@@ -166,7 +166,7 @@ test('reports challenge participation across both formats and waits for coverage
       'site_challenge_activity',
       ['b', 'c', 'd', mockAdmin.id, 'excluded'].map((user_id) => ({
         user_id,
-        challenge: 'name-the-tracing',
+        challenge: 'float-and-wedge',
         action: 'explanation',
         activity_date: '2026-01-08',
       })),

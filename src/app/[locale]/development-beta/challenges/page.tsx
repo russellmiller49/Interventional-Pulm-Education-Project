@@ -15,7 +15,11 @@ export default async function Library({ params }: { params: Promise<{ locale: st
       </Link>
       <div className="space-y-3">
         <h1 className="text-4xl font-bold tracking-tight">Quick challenges</h1>
-        <p>Make one call and see why. Stop there, try a second example or open the full lesson.</p>
+        <p>
+          Each one puts you in front of a module’s own console, scope or monitor with a single
+          problem to work. When you finish, or ask for the expert path, you see your moves beside
+          the expert’s and why they differ. Then try another case, or open the lesson it comes from.
+        </p>
       </div>
       {['Bronchoscopy', 'Critical care'].map((group) => {
         const items = current.available.filter((item) => item.group === group)

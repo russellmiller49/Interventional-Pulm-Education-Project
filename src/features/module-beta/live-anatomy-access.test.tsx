@@ -292,7 +292,7 @@ it('lets a page frame the lesson only at its review address, and never the hub o
 it.each(['signedOut', 'unverified', 'unregistered'] as const)(
   'keeps the selected challenge through the %s gate',
   async (account) => {
-    const path = '/es/development-beta/challenges/name-the-tracing'
+    const path = '/es/development-beta/challenges/float-and-wedge'
     mockCreateServerClient.mockReturnValue(fakeSupabase(accounts[account]))
     const { NextRequest } = await import('next/server')
     const { proxy } = await import('@/proxy')

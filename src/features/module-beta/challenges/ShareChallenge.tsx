@@ -10,7 +10,12 @@ export function ShareChallenge({ item, locale }: { item: Challenge; locale: stri
   async function copy(message: boolean) {
     const url = window.location.origin + '/' + locale + challengePath(item)
     const value = message
-      ? item.question + ' Try this 2–3 minute challenge on your phone. ' + url
+      ? item.question +
+        ' Try this ' +
+        item.minutes.replace(' min', '-minute') +
+        ' challenge' +
+        (item.screen === 'phone' ? ' on your phone. ' : ' on a tablet or computer. ') +
+        url
       : url
     try {
       await navigator.clipboard.writeText(value)

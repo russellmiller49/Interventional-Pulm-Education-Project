@@ -1,9 +1,10 @@
-import { ArrowRight, Clock3, CalendarDays } from 'lucide-react'
+import { ArrowRight, Clock3, CalendarDays, Monitor, Smartphone } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { challengePath, libraryPath, type Challenge } from './catalog'
 import { ShareChallenge } from './ShareChallenge'
 import { pilot } from './pilot'
+import { screenWords } from './kit/screen'
 
 export function Browse({ locale }: { locale: string }) {
   return (
@@ -42,11 +43,35 @@ export function ChallengeCard({
         {item.topic}
         <span className="inline-flex items-center gap-1">
           <Clock3 size={15} aria-hidden />
-          2–3 min
+          {item.minutes}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          {item.screen === 'phone' ? (
+            <Smartphone size={15} aria-hidden />
+          ) : (
+            <Monitor size={15} aria-hidden />
+          )}
+          {screenWords[item.screen]}
         </span>
       </p>
       <h3 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{item.title}</h3>
-      <p className="mb-4 mt-2 max-w-xl flex-1 text-base leading-6">{item.question}</p>
+      <p className="mt-2 max-w-xl text-base leading-6">{item.question}</p>
+      <ul
+        className="mb-4 mt-3 flex flex-1 flex-wrap content-start gap-1.5"
+        aria-label="What you do"
+      >
+        {item.skills.map((skill) => (
+          <li
+            key={skill}
+            className={
+              'rounded-full px-2.5 py-0.5 text-xs font-medium ' +
+              (featured ? 'bg-white/15 text-teal-50' : 'bg-muted text-muted-foreground')
+            }
+          >
+            {skill}
+          </li>
+        ))}
+      </ul>
       <div className="mb-2 flex flex-wrap items-center gap-x-6 gap-y-2">
         <Link
           prefetch={false}
@@ -73,7 +98,7 @@ export function FeaturedChallenge({ locale }: { locale: string }) {
     <ChallengeCard locale={locale} item={current.featured} featured />
   ) : (
     <div className="rounded-xl border bg-muted/30 p-5">
-      <p>Have a few minutes? Try one decision with an immediate explanation.</p>
+      <p>Have a few minutes? Work one problem in a module’s own console and see how it went.</p>
       <Browse locale={locale} />
     </div>
   )

@@ -1,63 +1,124 @@
 import { unlocalizedPathname } from '@/i18n/path'
 import type { BetaModule } from '../catalog'
+import floatAndWedge from './library/float-and-wedge/meta'
+import stageTheMediastinum from './library/stage-the-mediastinum/meta'
+import peakPressureAlarm from './library/peak-pressure-alarm/meta'
+import driveWithoutLabels from './library/drive-without-labels/meta'
+import readTheCircuit from './library/read-the-circuit/meta'
+import noduleFromTheTip from './library/nodule-from-the-tip/meta'
+import breathOutOfStep from './library/breath-out-of-step/meta'
+import leftParatracheal from './library/left-paratracheal/meta'
+import timeTheBalloon from './library/time-the-balloon/meta'
 
 export const libraryPath = '/development-beta/challenges'
+
+/** The narrowest screen a challenge's simulator was built for. */
+export type ScreenNeed = 'phone' | 'tablet' | 'desktop'
+
+/**
+ * What each challenge says about itself. It lives beside the challenge (`library/<slug>/meta.ts`)
+ * and imports nothing, because this catalog is read by the proxy and the auth forms.
+ */
+export type ChallengeMeta = {
+  readonly title: string
+  /** The one-line hook on the card and in the shared message. */
+  readonly question: string
+  readonly minutes: string
+  readonly screen: ScreenNeed
+  /** What the learner does with their hands, shown on the card. */
+  readonly skills: readonly string[]
+  /** The lesson behind Learn more, without the locale. */
+  readonly lesson: string
+  /** A patient whose lesson is not `lesson` (another section of the same course). */
+  readonly variantLessons?: Readonly<Record<string, string>>
+  /** Patients or cases, in the order Try another case walks them. The first opens. */
+  readonly variants: readonly [string, ...string[]]
+}
 
 // Order is the weekly rotation. Never reuse a published slug, even after withdrawal.
 export const challenges = [
   {
-    slug: 'find-the-opening',
-    moduleId: 'bronchoscopy-foundations',
-    group: 'Bronchoscopy',
-    topic: 'Bronchoscopy Foundations',
-    title: 'Find the opening',
-    question: 'Can you find the same airway opening when the view turns?',
-    examples: ['right-main-rul-upright', 'right-main-rul-turned'],
-    lessons: ['right-side', 'right-side'],
-  },
-  {
-    slug: 'name-the-tracing',
+    slug: 'float-and-wedge',
     moduleId: 'icu-hemodynamics',
     group: 'Critical care',
     topic: 'ICU hemodynamics',
-    title: 'Name the tracing',
-    question: 'Can you name this simulated pressure tracing?',
-    examples: ['rv', 'pa'],
-    lessons: ['waveform-interpretation', 'waveform-interpretation'],
+    ...floatAndWedge,
   },
   {
-    slug: 'locate-the-station',
+    slug: 'stage-the-mediastinum',
     moduleId: 'ebus-guided',
     group: 'Bronchoscopy',
     topic: 'EBUS',
-    title: 'Locate the station',
-    question: 'Which nodal station fits the landmarks on this scan?',
-    examples: ['practice-boundary', 'practice-right'],
-    lessons: ['station-seven', 'right-paratracheal'],
+    ...stageTheMediastinum,
   },
   {
-    slug: 'read-the-breath',
+    slug: 'peak-pressure-alarm',
     moduleId: 'mechanical-ventilation',
     group: 'Critical care',
     topic: 'Mechanical ventilation',
-    title: 'Read the breath',
-    question: 'What happens to expiratory flow when the respiratory rate changes?',
-    examples: ['rate-into-trapping', 'expiration-and-air-trapping'],
-    lessons: ['expiration-and-air-trapping', 'expiration-and-air-trapping'],
+    ...peakPressureAlarm,
   },
-] as const satisfies ReadonlyArray<{
-  slug: string
-  moduleId: BetaModule['id']
-  group: string
-  topic: string
-  title: string
-  question: string
-  examples: readonly [string, string]
-  lessons: readonly [string, string]
-}>
+  {
+    slug: 'drive-without-labels',
+    moduleId: 'bronchoscopy-foundations',
+    group: 'Bronchoscopy',
+    topic: 'Bronchoscopy Foundations',
+    ...driveWithoutLabels,
+  },
+  {
+    slug: 'read-the-circuit',
+    moduleId: 'cardiohelp-ecmo',
+    group: 'Critical care',
+    topic: 'ECMO',
+    ...readTheCircuit,
+  },
+  {
+    slug: 'nodule-from-the-tip',
+    moduleId: 'peripheral-imaging',
+    group: 'Bronchoscopy',
+    topic: 'Peripheral bronchoscopy imaging',
+    ...noduleFromTheTip,
+  },
+  {
+    slug: 'breath-out-of-step',
+    moduleId: 'mechanical-ventilation',
+    group: 'Critical care',
+    topic: 'Mechanical ventilation',
+    ...breathOutOfStep,
+  },
+  {
+    slug: 'left-paratracheal',
+    moduleId: 'ebus-guided',
+    group: 'Bronchoscopy',
+    topic: 'EBUS',
+    ...leftParatracheal,
+  },
+  {
+    slug: 'time-the-balloon',
+    moduleId: 'mechanical-circulatory-support',
+    group: 'Critical care',
+    topic: 'Mechanical circulatory support',
+    ...timeTheBalloon,
+  },
+] as const satisfies ReadonlyArray<
+  {
+    slug: string
+    moduleId: BetaModule['id']
+    group: 'Bronchoscopy' | 'Critical care'
+    topic: string
+  } & ChallengeMeta
+>
 export type Challenge = (typeof challenges)[number]
 export const challengeBySlug = (slug: string) => challenges.find((item) => item.slug === slug)
 export const challengePath = (item: Challenge) => libraryPath + '/' + item.slug
+/** The lesson behind Learn more for this patient. */
+export const challengeLesson = (item: ChallengeMeta, variant: string) =>
+  item.variantLessons?.[variant] ?? item.lesson
+
+/** The variant a `?case=` value names, or the challenge's first. */
+export function challengeVariant(item: Challenge, value: string | null | undefined) {
+  return item.variants.find((variant) => variant === value) ?? item.variants[0]
+}
 
 export function challengeForPath(path: string, panel = false) {
   const pathname = unlocalizedPathname(path)

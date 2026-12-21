@@ -169,24 +169,16 @@ function tick(session: LabSession, seconds: number): LabSession {
  * wait the story's interval, read again. Deterministic, so a test and the screen see the same run.
  */
 export function runVentilationStory(story: VentilationStoryProblem): StoryRunResult {
-  const run = captureStoryBreaths(story)
-  return { before: run.before.values, after: run.after.values }
-}
-
-// Keep the actual breath alongside its measurements for visual comparisons.
-export function captureStoryBreaths(
-  story: Pick<VentilationStoryProblem, 'unitId' | 'setup' | 'change' | 'seconds'>,
-) {
   let session = createLabSession(story.unitId)
   session = learningLabReducer(session, { type: 'PREDICT' })
   session = learningLabReducer(session, { type: 'COMMIT', choice: 0, confidence: 'unsure' })
   for (const action of story.setup)
     session = learningLabReducer(session, { type: 'ENGINE', action })
   session = tick(session, 15)
-  const before = labSnapshot(session.simulation)
+  const before = labSnapshot(session.simulation).values
   for (const action of story.change)
     session = learningLabReducer(session, { type: 'ENGINE', action })
   session = tick(session, story.seconds)
-  const after = labSnapshot(session.simulation)
+  const after = labSnapshot(session.simulation).values
   return { before, after }
 }

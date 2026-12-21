@@ -5,7 +5,7 @@ import { SITE_USER_AGREEMENT_VERSION } from '@/lib/site-auth/user-agreement'
 import { POST } from './route'
 jest.mock('@/lib/supabase/server', () => ({ supabaseServer: jest.fn() }))
 jest.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: { from: jest.fn() } }))
-const valid = { challenge: 'name-the-tracing', action: 'explanation' }
+const valid = { challenge: 'float-and-wedge', action: 'explanation' }
 const payload = (body: unknown) =>
   new Request('http://localhost/api/analytics/challenge', {
     method: 'POST',
