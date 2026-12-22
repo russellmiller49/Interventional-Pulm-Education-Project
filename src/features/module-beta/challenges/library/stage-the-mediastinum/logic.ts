@@ -25,8 +25,7 @@ import type meta from './meta'
  *
  * When to stop is the owner's rule (review of 2026-12-22): once an N2 station is positive, the
  * remaining N2 stations are still sampled, because their count sets N2a against N2b, but the N1
- * stations are not, because they no longer change the N category. The capstone samples 11Ri after
- * a positive 7; this challenge stops before it, so its conclusion for that patient is its own.
+ * stations are not, because they no longer change the N category.
  */
 
 export type StagingVariant = (typeof meta.variants)[number]
@@ -137,8 +136,8 @@ const CONCLUSION_TAIL =
  * ------------------------------------------------------------------ */
 
 export const stagingCases: Record<StagingVariant, StagingCase> = {
-  // The capstone's patient, plan and findings. The conclusion is the challenge's own: the capstone
-  // goes on to sample 11Ri after 7 is positive, and this challenge stops before it.
+  // The capstone's patient, plan and findings. What 11Ri would show is the challenge's own, for a
+  // learner who samples it anyway: the capstone may leave it unsampled. So is the conclusion.
   'right-upper-lobe': {
     side: 'right',
     primary: 'Right upper lobe primary',
@@ -147,7 +146,7 @@ export const stagingCases: Record<StagingVariant, StagingCase> = {
       { id: '4L', finding: 'small, not avid', readings: capstoneReading('4L') },
       { id: '7', finding: 'enlarged', readings: capstoneReading('7') },
       { id: '4R', finding: 'avid', readings: capstoneReading('4R') },
-      { id: '11Ri', finding: 'avid', readings: capstoneReading('11Ri') },
+      { id: '11Ri', finding: 'avid', readings: [MALIGNANT] },
     ],
     key: 'N2a',
     conclusion: [
