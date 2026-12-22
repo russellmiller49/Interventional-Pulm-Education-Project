@@ -304,11 +304,15 @@ export function mcsReducer(state: McsSimulationState, action: McsAction): McsSim
         return actionNotPermitted(state)
       const device = { ...state.device, [action.control]: action.value } as IabpDeviceState
       let criticalErrors = state.criticalErrors
+      // Only a move that makes deflation later counts. IABP-01 opens at 150 ms, and the slider moves
+      // in 5 ms steps, so its first move toward the fix (150 to 145) is still past 120: judged on
+      // the value alone, that move was logged as creating the late deflation it was correcting.
       if (
         state.scenario &&
         action.control === 'deflationOffsetMs' &&
         typeof action.value === 'number' &&
-        action.value > 120
+        action.value > 120 &&
+        action.value > state.device.deflationOffsetMs
       ) {
         criticalErrors = unique(criticalErrors, 'iabp-late-deflation-created')
       }

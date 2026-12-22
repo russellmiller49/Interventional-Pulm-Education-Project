@@ -19,6 +19,8 @@ import {
   LVAD_HIGH_AFTERLOAD_MAP_MMHG,
   LVAD_SUSPECTED_THROMBOSIS_POWER_W,
   LVAD_THROMBOSIS_FLOW_FRACTION,
+  generateMcsWaveformSample,
+  IABP_INFLATION_AT_NOTCH_TOLERANCE_MS,
   measureIabpLandmarkPressures,
 } from '../engine/model'
 import { replayMcsUnloadingComparison } from '../engine/unloadingComparison'
@@ -537,6 +539,45 @@ describe('MCS-PRE-REVIEW-02 · F17 — the timing contour', () => {
     expect(systoleFall(early)).toBeLessThan(systoleFall(aligned))
     // Mistimed deflation costs augmentation too.
     expect(late.augmentedDiastolicMmHg).toBeLessThan(aligned.augmentedDiastolicMmHg)
+  })
+
+  it('marks early inflation as running into systole, and only early inflation', () => {
+    const before = -IABP_INFLATION_AT_NOTCH_TOLERANCE_MS - 5
+    expect(landmarks(before, 0).measured.augmentationMergedWithSystole).toBe(true)
+    expect(landmarks(-120, 0).measured.augmentationMergedWithSystole).toBe(true)
+    for (const [inflation, deflation] of [
+      [0, 0],
+      [-IABP_INFLATION_AT_NOTCH_TOLERANCE_MS, 0],
+      [120, 0],
+      [0, -120],
+      [0, 120],
+    ]) {
+      expect(landmarks(inflation, deflation).measured.augmentationMergedWithSystole).toBe(false)
+    }
+    // Why the flag is needed: with deflation in place, early inflation meets all three
+    // relationships on the numbers alone.
+    const early = landmarks(-120, 0).measured
+    expect(early.augmentedDiastolicMmHg).toBeGreaterThan(early.unassistedSystolicMmHg!)
+    expect(early.assistedEndDiastolicMmHg).toBeLessThan(early.unassistedEndDiastolicMmHg!)
+    expect(early.assistedSystolicMmHg).toBeLessThan(early.unassistedSystolicMmHg!)
+  })
+
+  it('reads the systole after deflation to its peak, however early inflation is set', () => {
+    // At 1:2 the beat after deflation carries no inflation, so its systolic window is not cut at
+    // the inflation point: it was, and very early inflation read that systole before its peak.
+    for (const inflation of [0, -60, -120, -150]) {
+      const { probe, measured } = landmarks(inflation, 0)
+      const cycle = 60 / probe.patient.heartRateBpm
+      let peak = -Infinity
+      for (let phase = 0.1; phase <= 0.4; phase += 0.004) {
+        peak = Math.max(
+          peak,
+          generateMcsWaveformSample((3 + phase) * cycle, probe.patient, probe.device, probe.metrics)
+            .arterialMmHg,
+        )
+      }
+      expect(measured.assistedSystolicMmHg).toBe(Math.round(peak))
+    }
   })
 
   it('gives no unassisted comparison at 1:1, where every beat is assisted', () => {

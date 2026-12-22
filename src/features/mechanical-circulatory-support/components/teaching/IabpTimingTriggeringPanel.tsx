@@ -55,12 +55,16 @@ const landmarkMark: Readonly<Record<McsIabpLandmark['id'], string>> = {
  * The five pressures the trace is read by, measured from the strip's own expression.
  *
  * Shown under the strip so the three relationships can be checked as numbers while the timing is
- * changed. At 1:1 there is no unassisted beat to compare with, and the readout says so.
+ * changed. At 1:1 there is no unassisted beat to compare with, and the readout says so. When
+ * inflation begins before the notch the augmentation runs into systole and the two cannot be read
+ * apart, so the readout does not offer them as a comparison: with deflation in place the numbers
+ * would otherwise meet all three relationships while the balloon inflates into ejection.
  */
 function IabpLandmarkReadout({ landmarks }: { readonly landmarks: IabpLandmarkPressures | null }) {
   if (!landmarks) return null
   const value = (mmHg: number | null) => (mmHg === null ? '—' : `${mmHg} mm Hg`)
   const compared = landmarks.unassistedSystolicMmHg !== null
+  const merged = landmarks.augmentationMergedWithSystole
   return (
     <section className="mt-3 min-w-0 rounded-xl border px-3 py-2" data-iabp-landmark-readout>
       <h4 className="text-xs font-semibold">The five pressures on this trace</h4>
@@ -68,13 +72,17 @@ function IabpLandmarkReadout({ landmarks }: { readonly landmarks: IabpLandmarkPr
         <div>
           <dt className="inline">Unassisted systole: </dt>
           <dd className="inline font-semibold" data-landmark="unassisted-systolic">
-            {value(landmarks.unassistedSystolicMmHg)}
+            {merged && compared
+              ? 'runs into the augmentation'
+              : value(landmarks.unassistedSystolicMmHg)}
           </dd>
         </div>
         <div>
           <dt className="inline">Diastolic augmentation: </dt>
           <dd className="inline font-semibold" data-landmark="augmented-diastolic">
-            {value(landmarks.augmentedDiastolicMmHg)}
+            {merged
+              ? `${landmarks.augmentedDiastolicMmHg} mm Hg, systole and balloon together`
+              : value(landmarks.augmentedDiastolicMmHg)}
           </dd>
         </div>
         <div>
@@ -96,10 +104,15 @@ function IabpLandmarkReadout({ landmarks }: { readonly landmarks: IabpLandmarkPr
           </dd>
         </div>
       </dl>
-      <p className="mt-1 text-xs leading-5 text-muted-foreground">
-        {compared
-          ? 'Good timing: augmentation above unassisted systole, assisted end-diastolic below unassisted, assisted systole below unassisted.'
-          : 'At 1:1 every beat is assisted. Set the ratio to 1:2 to compare an assisted beat with an unassisted one.'}
+      <p
+        className="mt-1 text-xs leading-5 text-muted-foreground"
+        data-landmark-merged={merged || undefined}
+      >
+        {merged
+          ? 'Inflation begins before the notch, so the augmentation runs into systole and the two cannot be read apart: these numbers do not check this timing. Read it on the shape, where the balloon rises before the dicrotic notch.'
+          : compared
+            ? 'Good timing: augmentation above unassisted systole, assisted end-diastolic below unassisted, assisted systole below unassisted.'
+            : 'At 1:1 every beat is assisted. Set the ratio to 1:2 to compare an assisted beat with an unassisted one.'}
       </p>
     </section>
   )
@@ -365,7 +378,8 @@ export function IabpTimingTriggeringPanel({
                   </td>
                   <td className="py-1 align-top">
                     The balloon inflates into an open aortic valve, so the ventricle ejects against
-                    it. Afterload rises and the augmented peak is lower.
+                    it and afterload rises. The augmentation runs into systole, and the two may not
+                    be told apart.
                   </td>
                 </tr>
                 <tr data-timing-error="late-inflation">

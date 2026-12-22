@@ -501,6 +501,30 @@ describe('MCS deterministic circulation and device adapters', () => {
     expect(state.completed).toBe(true)
   })
 
+  it('logs late deflation only for a move that makes deflation later', () => {
+    const definition = mcsPracticeScenarios.find((scenario) => scenario.id === 'IABP-01')!
+    const start = createInitialMcsState('practice', 'iabp', definition)
+    if (start.device.kind !== 'iabp') throw new Error('expected an IABP case')
+    expect(start.device.deflationOffsetMs).toBeGreaterThan(120)
+    const deflate = (state: typeof start, value: number) =>
+      mcsReducer(state, { type: 'SET_IABP_CONTROL', control: 'deflationOffsetMs', value })
+
+    // The slider's own 5 ms steps from the case's late setting back to the reference.
+    let walked = start
+    for (let value = start.device.deflationOffsetMs - 5; value >= 0; value -= 5) {
+      walked = deflate(walked, value)
+    }
+    expect(walked.criticalErrors).toEqual([])
+
+    // Later than the case began, or later from a setting already past 120, is still logged.
+    expect(deflate(start, 160).criticalErrors).toContain('iabp-late-deflation-created')
+    expect(deflate(deflate(start, 125), 130).criticalErrors).toContain(
+      'iabp-late-deflation-created',
+    )
+    // Into the late range from a well-timed setting.
+    expect(deflate(deflate(start, 0), 125).criticalErrors).toContain('iabp-late-deflation-created')
+  })
+
   it.each(mcsPracticeScenarios.map((scenario) => [scenario.id, scenario] as const))(
     'has at least one safe model path for %s',
     (_id, definition) => {

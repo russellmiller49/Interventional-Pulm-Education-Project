@@ -1349,11 +1349,33 @@ export function generateMcsWaveformSample(
   }
 }
 
+/**
+ * How far from the notch, in ms, inflation still counts as at the notch. Beyond it the teaching
+ * panel names the inflation before or after the notch, and the landmark readout treats inflation
+ * before the notch as running into systole.
+ */
+export const IABP_INFLATION_AT_NOTCH_TOLERANCE_MS = 20
+
 export interface IabpLandmarkPressures {
-  /** Systolic peak of a beat that follows an unassisted diastole. Null at 1:1. */
+  /**
+   * Systolic peak of a beat that follows an unassisted diastole, read before the balloon inflates
+   * in that beat. Null at 1:1. When `augmentationMergedWithSystole` is true this is the pressure
+   * the trace reached before the balloon began to rise, not a separate systolic peak.
+   */
   unassistedSystolicMmHg: number | null
-  /** Peak of the balloon's diastolic augmentation. */
+  /**
+   * Peak of the balloon's diastolic augmentation. When `augmentationMergedWithSystole` is true it
+   * is the shared peak of systole and the balloon.
+   */
   augmentedDiastolicMmHg: number
+  /**
+   * Inflation begins before the notch, while the ventricle is still ejecting. The augmentation
+   * then runs into systole and the two cannot be read apart on the trace, so the augmentation and
+   * unassisted systole are not a comparison of timing. Getinge's timing-error page lists early
+   * inflation by its shape for the same reason: inflation before the dicrotic notch, and
+   * augmentation that encroaches onto systole, which may be impossible to distinguish.
+   */
+  augmentationMergedWithSystole: boolean
   /** Systolic peak of the beat that follows balloon deflation. */
   assistedSystolicMmHg: number
   /** Lowest pressure before a beat that follows an unassisted diastole. Null at 1:1. */
@@ -1392,12 +1414,17 @@ export function measureIabpLandmarkPressures(
   // Beat 0 is inflated in its diastole; beat 1 is ejected against the deflated balloon.
   const assistedBeat = ratio
   const followingBeat = ratio + 1
-  // The beat's own systolic peak, read before the balloon inflates in that beat.
+  // The beat's own systolic peak, read before the balloon inflates in that beat. A beat this ratio
+  // does not inflate (the beat after deflation, at 1:2 and above) is read to the end of systole:
+  // cutting it at an inflation that never happens in it read early inflation as a lower assisted
+  // systole, and very early inflation cut the window before the systolic peak.
   const systolicEnd = (beat: number) =>
-    Math.min(
-      0.4,
-      deriveIabpCycleState(beat * cycle, patient.heartRateBpm, device).inflationStart - 0.03,
-    )
+    beat % ratio === 0
+      ? Math.min(
+          0.4,
+          deriveIabpCycleState(beat * cycle, patient.heartRateBpm, device).inflationStart - 0.03,
+        )
+      : 0.4
   const endDiastolic = (beat: number) =>
     Math.min(extreme(beat - 1, 0.9, 0.999, Math.min), extreme(beat, 0, 0.07, Math.min))
   return {
@@ -1412,6 +1439,7 @@ export function measureIabpLandmarkPressures(
     assistedSystolicMmHg: extreme(followingBeat, 0.1, systolicEnd(followingBeat), Math.max),
     unassistedEndDiastolicMmHg: ratio > 1 ? endDiastolic(assistedBeat) : null,
     assistedEndDiastolicMmHg: endDiastolic(followingBeat),
+    augmentationMergedWithSystole: device.inflationOffsetMs < -IABP_INFLATION_AT_NOTCH_TOLERANCE_MS,
   }
 }
 
