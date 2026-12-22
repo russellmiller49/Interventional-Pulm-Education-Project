@@ -5,7 +5,7 @@ import zlib from 'node:zlib'
 import { PATIENTS } from '../content/patients'
 import type { LiveScan, PatientId, View } from '../content/types'
 import type { AnatomyManifest } from '../engine/anatomy'
-import { ANATOMY_URL, landOnSkin } from '../engine/anatomy'
+import { ANATOMY_URL, landOnSkin, SPINE_X } from '../engine/anatomy'
 import { probeFrame, TRANSDUCERS } from '../engine/geometry'
 import { BREATHING } from '../engine/motion'
 import { readScan } from '../engine/readout'
@@ -56,8 +56,8 @@ export function scanAt(
     motionTrace: machine.trace !== undefined,
     traceBeam: machine.trace ?? view.traceBeam ?? 0,
     breath: machine.deep ? 'deep' : 'quiet',
-    spineCm: Math.abs(landing.contact[0] - 15) / 10,
-    side: landing.contact[0] < 15 ? 'right' : 'left',
+    spineCm: Math.abs(landing.contact[0] - SPINE_X) / 10,
+    side: landing.contact[0] < SPINE_X ? 'right' : 'left',
   }
   return { patient, probe, frame, scan }
 }

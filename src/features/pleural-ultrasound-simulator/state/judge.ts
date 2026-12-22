@@ -131,13 +131,13 @@ export function judgeSite(scan: LiveScan): Verdict {
   if (Math.min(centerFluid(expiration), centerFluid(inspiration)) < NEEDED_MM) {
     return {
       ok: false,
-      note: `Less than ${num('minimum-depth')} of fluid stays under this point. Find a deeper pocket.`,
+      note: `Less than ${num('working-depth')} of fluid stays under this point. Find a deeper pocket.`,
     }
   }
   if (scan.spineCm < 6) {
     return {
       ok: false,
-      note: `This point is ${scan.spineCm.toFixed(0)} cm from the spine. Stay beyond ${num('spine-distance')}.`,
+      note: `This point is ${scan.spineCm.toFixed(1)} cm from the middle of the spine. Stay beyond ${num('spine-distance')}.`,
     }
   }
   return { ok: true, note: '' }

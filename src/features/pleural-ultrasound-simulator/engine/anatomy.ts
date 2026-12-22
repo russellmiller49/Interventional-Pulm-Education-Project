@@ -3,6 +3,9 @@ import { add, normalize, scale, sub } from './geometry'
 
 export const ANATOMY_URL = '/module-assets/v1/pleural-ultrasound-simulator/v2/'
 
+/** The spinous processes, left to right (mm). This patient's trunk is centered 10 mm to the left. */
+export const SPINE_X = 5
+
 export interface AnatomyManifest {
   readonly version: number
   readonly size: readonly [number, number, number]

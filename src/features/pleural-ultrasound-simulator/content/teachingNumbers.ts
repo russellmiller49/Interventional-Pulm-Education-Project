@@ -3,8 +3,8 @@ import { defineTeachingNumbers } from '../../learning-module/numbers/teachingNum
 /**
  * Every clinical number the simulator teaches, with its source. None is signed yet.
  *
- * Values were read from each article's PubMed abstract on 2026-12-22 unless `checkedBy` says
- * otherwise; no full text was read.
+ * Values were read on 2026-12-22, some from full text and some from PubMed abstracts. `checkedBy` says
+ * which.
  */
 const ABSTRACT = {
   checkedOn: '2026-12-22',
@@ -14,9 +14,10 @@ const ABSTRACT = {
 
 export const PLEURAL_US_NUMBERS = defineTeachingNumbers('pleural-ultrasound-simulator', {
   'minimum-depth': {
-    label: 'Fluid depth below which an effusion is usually watched rather than sampled',
+    label:
+      'Fluid depth below which a parapneumonic effusion is usually watched rather than sampled',
     value: '10 mm',
-    appliesTo: 'Free-flowing parapneumonic effusion; also the common working minimum for any tap',
+    appliesTo: 'Free-flowing parapneumonic effusion',
     class: 'guideline',
     sources: [
       {
@@ -29,6 +30,16 @@ export const PLEURAL_US_NUMBERS = defineTeachingNumbers('pleural-ultrasound-simu
     ...ABSTRACT,
     checkedBy:
       'Matches the site’s board chapters on pleural infection and pleural effusion; the abstract (PMID 11035692) names the category but not the depth',
+  },
+  'working-depth': {
+    label: 'Fluid depth a marked site keeps through the whole breath',
+    value: '10 mm',
+    appliesTo: 'Any tap',
+    class: 'teaching-convention',
+    sources: [],
+    ...ABSTRACT,
+    checkedBy: 'Matches the working minimum in the site’s board chapter on pleural effusion',
+    note: 'A common working minimum, not a guideline threshold. Depth alone does not make a site safe.',
   },
   'ventilated-depth': {
     label: 'Fluid depth used for safe thoracentesis in ventilated patients',
@@ -66,11 +77,12 @@ export const PLEURAL_US_NUMBERS = defineTeachingNumbers('pleural-ultrasound-simu
     ],
     ...ABSTRACT,
     checkedBy:
-      'Consensus definition as widely quoted; the abstract (PMID 22392031) does not print it, so the statement needs reading against the full text',
+      'Full text on the publisher’s page (PMID 22392031), statement on interstitial syndrome',
+    note: 'The same statement asks for two or more such chest regions on each side before calling the syndrome diffuse.',
   },
   'lung-point-accuracy': {
     label: 'Accuracy of the lung point for pneumothorax',
-    value: 'specificity 100%, sensitivity 66%',
+    value: 'specificity of 100% and a sensitivity of 66%',
     class: 'expert-reference',
     sources: [
       { sourceId: 'lichtenstein2000', year: 2000, grade: null, locator: 'Abstract, Results' },
@@ -93,7 +105,7 @@ export const PLEURAL_US_NUMBERS = defineTeachingNumbers('pleural-ultrasound-simu
     ],
     ...ABSTRACT,
     checkedBy: 'PubMed abstract (PMID 23079732)',
-    note: 'The rib shielded 17% of arteries 3 cm from the spine and 97% at 6 cm.',
+    note: 'The rib shielded 17% of arteries 3 cm from the spine and 97% at 6 cm. The abstract does not say whether the distance starts at the midline or at the edge of the vertebra. The simulator measures from the midline.',
   },
   'malignant-thickness': {
     label: 'Pleural and diaphragmatic thickening that suggests malignancy',
@@ -112,12 +124,71 @@ export const PLEURAL_US_NUMBERS = defineTeachingNumbers('pleural-ultrasound-simu
       {
         sourceId: 'bts2023',
         year: 2023,
-        grade: null,
-        locator: 'Pleural infection: initial drainage',
+        grade: 'Strong, by consensus',
+        locator: 'Pleural infection: which patients can be treated with intercostal drainage',
       },
     ],
     ...ABSTRACT,
-    checkedBy: 'Compared with the site’s board chapter on pleural infection; full text not read',
+    checkedBy: 'Full text',
+  },
+  'infection-ldh': {
+    label: 'Intermediate pleural fluid results at which a drain is considered',
+    value: 'a pH between 7.2 and 7.4 with an LDH above 900 IU/L',
+    appliesTo:
+      'Parapneumonic effusion, more so with continuing fever, a large volume, glucose of 4.0 mmol/L (72 mg/dL) or below, pleural enhancement on CT or septa on ultrasound',
+    class: 'guideline',
+    sources: [
+      {
+        sourceId: 'bts2023',
+        year: 2023,
+        grade: 'Strong, by consensus',
+        locator: 'Pleural infection: which patients can be treated with intercostal drainage',
+      },
+    ],
+    ...ABSTRACT,
+    checkedBy: 'Full text',
+  },
+  'drain-limit': {
+    label: 'Most fluid to remove in one aspiration',
+    value: 'no more than 1.5 L',
+    appliesTo: 'Therapeutic aspiration. Stop sooner for chest symptoms',
+    class: 'consensus',
+    sources: [
+      {
+        sourceId: 'bts2023procedures',
+        year: 2023,
+        grade: null,
+        locator:
+          'Pleural aspiration: re-expansion pulmonary oedema, and the clinical practice points',
+      },
+    ],
+    ...ABSTRACT,
+    checkedBy: 'Full text',
+  },
+  'cytology-yield': {
+    label: 'Sensitivity of pleural fluid cytology for malignancy',
+    value: 'about 60%',
+    appliesTo: 'All tumor types together; lower in mesothelioma',
+    class: 'consensus',
+    sources: [
+      {
+        sourceId: 'bts2023procedures',
+        year: 2023,
+        grade: null,
+        locator: 'Pleural aspiration: diagnostic samples',
+      },
+    ],
+    ...ABSTRACT,
+    checkedBy: 'Full text',
+  },
+  'transudate-echoes': {
+    label: 'Transudates that show echoes without septa on ultrasound',
+    value: 'about half',
+    class: 'expert-reference',
+    sources: [{ sourceId: 'chen2008', year: 2008, grade: null, locator: 'Abstract, Results' }],
+    ...ABSTRACT,
+    checkedBy: 'PubMed abstract (PMID 17996356)',
+    note: '70 of 127 transudates (55%). None was septated or evenly echogenic.',
   },
 })
 

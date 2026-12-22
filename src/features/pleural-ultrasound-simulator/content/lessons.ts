@@ -143,12 +143,12 @@ export const LESSONS: readonly Lesson[] = [
         patient: 'pneumothorax',
         task: 'Slide toward the side until sliding lung and still pleura share one image.',
         met: lungPoint,
-        found: `The lung slides in and out from one side of the image: the lung point. For pneumothorax it has a ${num('lung-point-accuracy')}.`,
+        found: `The lung slides in and out from one side of the image: the lung point. In the original study it had a ${num('lung-point-accuracy')} for pneumothorax.`,
         show: VIEWS.lungPoint,
       },
     ],
     takeaways: [
-      'Sliding, a B-line or a lung pulse excludes pneumothorax at that spot only. Check several spaces.',
+      'Sliding, a B-line or a lung pulse (a twitch of the line with each heartbeat) excludes pneumothorax at that spot only. Check several spaces.',
       'Absent sliding raises the question. The lung point answers it.',
       'A large pneumothorax may have no lung point, because the lung touches the chest wall nowhere.',
     ],
@@ -207,6 +207,7 @@ export const LESSONS: readonly Lesson[] = [
     takeaways: [
       'Find the diaphragm first, on every scan and before every needle.',
       'The curtain sign: air-filled lung sweeps down over the organ with each breath in.',
+      'A copy of the liver above the diaphragm is a mirror image. It means air-filled lung lies there, not fluid.',
       'Tilt slowly at each position. A small move shows a new slice.',
     ],
   },
@@ -216,7 +217,7 @@ export const LESSONS: readonly Lesson[] = [
     aim: 'Prove free fluid by its borders and movement, then describe its contents.',
     patient: 'free-flowing',
     start: VIEWS.rightUpper,
-    sources: ['yang1992', 'qureshi2009'],
+    sources: ['yang1992', 'chen2008', 'shkolnik2020', 'dickman2015', 'qureshi2009', 'bts2023'],
     steps: [
       {
         kind: 'scan',
@@ -260,11 +261,11 @@ export const LESSONS: readonly Lesson[] = [
           },
           {
             text: 'It is an empyema and needs a drain now',
-            why: `Infection is one cause; tuberculosis, malignancy and old blood also form septa. Drain for pus, a positive Gram stain or culture, or a pH of ${num('infection-ph')}. The picture tells you to sample, and where.`,
+            why: `Infection is one cause; tuberculosis, malignancy and old blood also form septa. Drain for pus, a positive Gram stain or culture, or a pH of ${num('infection-ph')}. Consider a drain for ${num('infection-ldh')}. The picture tells you to sample, and where.`,
           },
           {
             text: 'It is a transudate from heart failure',
-            why: 'Transudates are clear on ultrasound. Heart failure fluid forms no strands unless something else has inflamed the space.',
+            why: `Heart failure fluid does not form septa. In one series ${num('transudate-echoes')} of transudates showed fine floating echoes, and none had septa. Strands that divide the fluid mean something has inflamed the space.`,
           },
           {
             text: 'It is too thick to sample with a needle',
@@ -305,8 +306,8 @@ export const LESSONS: readonly Lesson[] = [
       },
     ],
     takeaways: [
-      'Clear fluid can be a transudate or an exudate. Strands or floating echoes mean an exudate or blood.',
-      'The sinusoid sign shows that fluid is free.',
+      'Clear fluid can be a transudate or an exudate. Septa mean an exudate. Floating echoes favor an exudate or blood but do not prove it.',
+      'The sinusoid sign shows that fluid is free. A spine that can be followed above the diaphragm means fluid or solid lung lies in front of it, not air.',
       `Pleural nodules, or thickening (${num('malignant-thickness')}), suggest malignancy.`,
     ],
   },
@@ -323,7 +324,7 @@ export const LESSONS: readonly Lesson[] = [
         title: 'Measure the separation',
         text: [
           'Measure at the end of expiration, straight across from the chest wall to the lung or diaphragm. An oblique line overestimates.',
-          `Below ${num('minimum-depth')} an effusion is usually watched. In ventilated patients the safety study used ${num('ventilated-depth')}.`,
+          `Below ${num('working-depth')} there is seldom a safe pocket. In ventilated patients the safety study used ${num('ventilated-depth')}.`,
         ],
         breath: 'quiet',
         task: 'Freeze at the end of expiration. Then drag across the fluid at its widest.',
@@ -379,7 +380,7 @@ export const LESSONS: readonly Lesson[] = [
           },
           {
             text: 'At 3 cm, just above a rib',
-            why: 'Entering above the rib helps only where the artery keeps to its groove. Near the spine it often lies in the middle of the space.',
+            why: 'Entering above the rib helps only where the artery keeps to its groove. Near the spine it often lies in the middle of the space. If a posterior pocket is the only one, get help. Color Doppler may show the artery.',
           },
         ],
         key: 1,
@@ -388,19 +389,19 @@ export const LESSONS: readonly Lesson[] = [
         kind: 'mark',
         title: 'Mark your site',
         text: [
-          'Center the best pocket under the probe. Watch it through a deep breath, because lung and diaphragm both move into the path.',
-          'After you mark, the patient must hold this position. If they move, scan again.',
+          'Prefer the side of the chest, in or near the triangle of safety. Avoid the back, where the rib may not cover the artery.',
+          'Watch the pocket through a deep breath, because lung and diaphragm both move into the path. After you mark, the patient must hold still. If they move, scan again.',
         ],
         breath: 'deep',
         start: VIEWS.rightFluidSide,
         task: 'Put the fluid under the middle of the probe, clear of ribs, then mark the skin.',
         found: 'Fluid stays under the mark through the breath, and nothing else enters the path.',
-        show: VIEWS.rightFluid,
+        show: VIEWS.rightSite,
       },
     ],
     takeaways: [
       'Measure at end expiration, square to the chest wall.',
-      `Stay more than ${num('spine-distance')} from the spine and enter just above a rib.`,
+      `Choose the side of the chest, just above a rib, and stay more than ${num('spine-distance')} from the spine.`,
       'Watch the site through a deep breath before you mark it.',
     ],
   },
@@ -409,16 +410,17 @@ export const LESSONS: readonly Lesson[] = [
     title: 'Follow the needle in',
     aim: 'Guide a needle in the image plane, over the rib and into fluid, with its tip always in view.',
     patient: 'free-flowing',
-    start: VIEWS.rightFluid,
-    sources: ['helm2013', 'bts2023procedures'],
+    start: VIEWS.rightSite,
+    sources: ['helm2013', 'dancel2018', 'bts2023procedures'],
     steps: [
       {
         kind: 'ask',
         title: 'Plan the path',
         text: [
+          'A large free pocket is usually tapped as soon as it is marked, without moving the patient. Guide the needle in real time when the pocket is small or loculated. Practice that here, on a large one.',
           'The needle will enter beside the lower end of the probe, on the right of the screen, and pass up under it through this interspace.',
         ],
-        show: VIEWS.rightFluid,
+        show: VIEWS.rightSite,
         question: 'Which border of the interspace should the needle hug?',
         options: [
           {
@@ -431,7 +433,7 @@ export const LESSONS: readonly Lesson[] = [
           },
           {
             text: 'The exact middle of the space',
-            why: 'The middle is often clear, but small collateral branches cross it, and near the spine the artery itself does. The upper border of the lower rib leaves the widest margin.',
+            why: 'The middle is often clear, but near the spine the artery itself can cross it. The upper border of the lower rib leaves the widest margin.',
           },
           {
             text: 'Whichever gives the shortest path to fluid',
@@ -449,13 +451,14 @@ export const LESSONS: readonly Lesson[] = [
         ],
         task: 'Pass over the lower rib and stop with the tip at least 5 mm into the fluid.',
         found: 'Fluid returns. The tip is in the pocket, clear of lung, diaphragm and the vessels.',
-        show: VIEWS.rightFluid,
+        show: VIEWS.rightSite,
       },
     ],
     takeaways: [
       'If you cannot see the tip, stop. Find it by tilting the probe, not by advancing.',
       'Bone means withdraw to the skin and change the angle.',
-      'After the tap, look again for sliding at the front of the chest.',
+      `Drain slowly, ${num('drain-limit')} at one sitting. Stop for chest tightness, pain, persistent cough or worse breathlessness.`,
+      'After the tap, look again for sliding at the top and front of the chest.',
     ],
   },
 ]

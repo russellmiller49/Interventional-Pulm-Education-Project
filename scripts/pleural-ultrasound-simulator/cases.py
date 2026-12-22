@@ -39,7 +39,7 @@ class Side:
     supine: bool = False
     wet: bool = False
     air: tuple[float, float, float] | None = None  # (height it starts, thickness, ramp)
-    nodules: int = 0
+    nodules: tuple[tuple[float, float, float, float], ...] = ()  # x, y, z and radius (mm)
     ascites: float = 0
     recess: float | None = None  # how far fluid holds the recess open; the rest stays shut
 
@@ -51,6 +51,23 @@ class Case:
     left: Side = field(default_factory=Side)
 
 
+# Where a posterolateral window can reach them. Each sits on the nearest pleural surface.
+NODULES = (
+    (153, -130, -425, 8.0),
+    (67, -189, -419, 8.1),
+    (121, -126, -422, 5.8),
+    (97, -71, -427, 5.1),
+    (98, -147, -416, 7.3),
+    (97, -206, -397, 5.1),
+    (63, -74, -415, 9.7),
+    (84, -161, -416, 8.7),
+    (137, -127, -428, 10.2),
+    (156, -144, -430, 8.8),
+    (94, -126, -418, 10.1),
+    (79, -135, -419, 7.5),
+    (125, -83, -439, 10.7),
+)
+
 CASES = [
     Case("normal"),
     Case("free-flowing", right=Side(level=-352, wall=38, base=17, ramp=48, collapse=40)),
@@ -61,7 +78,7 @@ CASES = [
             level=-345, wall=30, base=20, ramp=44, collapse=70, collapsed_code=CONSOLIDATION
         ),
     ),
-    Case("malignant", left=Side(level=-285, wall=60, base=30, collapse=52, nodules=13)),
+    Case("malignant", left=Side(level=-285, wall=60, base=30, collapse=52, nodules=NODULES)),
     Case("hemothorax", left=Side(level=-338, wall=42, base=20, ramp=46, collapse=36)),
     Case("pneumothorax", right=Side(air=(188, 26, 40))),
     Case(
@@ -105,6 +122,12 @@ class Body:
             m[f"pleural_{name}"] |= stray & side
         m["pleural"] |= stray
         self.base = self.organs()
+        # So do flakes of soft tissue against the lateral wall that belong to no organ.
+        flakes = self.wall_flakes()
+        for name, side in (("right", self.x < 0), ("left", self.x >= 0)):
+            m[f"pleural_{name}"] |= flakes & side
+        m["pleural"] |= flakes
+        self.base[flakes] = LUNG
         wall = ~m["inside"]
         abdomen = np.isin(self.base, [LIVER, SPLEEN, KIDNEY, BOWEL, GAS, VISCERAL_FAT, BILE])
         self.abdomen = abdomen
@@ -121,6 +144,14 @@ class Body:
         self.recess = pleural & (self.to_wall + self.to_abdomen < 15) & (self.z < -395)
         nearest = ndi.distance_transform_edt(~abdomen, return_distances=False, return_indices=True)
         self.nearest_abdomen = self.base[tuple(nearest)]
+
+    def wall_flakes(self) -> np.ndarray:
+        """Unnamed soft tissue out by the chest wall, cut off from the body of the mediastinum."""
+        m, sp = self.a.masks, self.a.spacing
+        solid = m["inside"] & ~m["pleural"]
+        core = largest(distance(~solid, sp, 8) > 4)
+        flakes = (self.base == MEDIASTINUM) & (distance(core, sp, 8) > 5.5)
+        return flakes & (np.abs(self.x - 15) > 75)
 
     def organs(self) -> np.ndarray:
         a, m = self.a, self.a.masks
@@ -157,7 +188,7 @@ class Body:
         out[pleural] = LUNG
         return out
 
-    def fill(self, side: Side, name: str, out: np.ndarray, seed: int) -> dict[str, float]:
+    def fill(self, side: Side, name: str, out: np.ndarray) -> dict[str, float]:
         a, m = self.a, self.a.masks
         space = m[f"pleural_{name}"]
         voxel_ml = float(np.prod(a.spacing)) / 1000
@@ -214,7 +245,7 @@ class Body:
             stats["ascites_ml"] = ascites.sum() * voxel_ml
         self.lay_diaphragm(space, out)
         if side.nodules:
-            stats["nodules"] = self.seed_nodules(side.nodules, space, out, seed)
+            stats["nodules"] = self.seat_nodules(side.nodules, out)
         return stats
 
     def close_recess(self, recess: np.ndarray, out: np.ndarray) -> None:
@@ -233,28 +264,18 @@ class Body:
         near = below & (self.to_wall < DIAPHRAGM_MM) & (self.z > -478) & (self.z < -395)
         out[near] = DIAPHRAGM
 
-    def seed_nodules(self, count: int, space, out, seed) -> int:
-        rng = np.random.default_rng(seed)
+    def seat_nodules(self, nodules, out: np.ndarray) -> int:
         fluid = out == FLUID
-        on_wall = fluid & (self.to_wall < 2)
-        on_floor = fluid & (distance(out == DIAPHRAGM, self.a.spacing, 4) < 2)
-        placed = 0
-        for index in range(count):
-            surface = on_floor if index % 3 else on_wall
-            # Keep them where a posterolateral window can reach them.
-            window = surface & (self.y > -215) & (np.abs(self.x) > 62) & (self.z < -385)
-            spots = np.argwhere(window)
-            if not len(spots):
-                continue
-            c = spots[rng.integers(len(spots))]
-            center = self.a.origin + self.a.spacing * c
-            radius = rng.uniform(5, 11)
+        on_floor = distance(out == DIAPHRAGM, self.a.spacing, 4) < 2
+        surface = np.argwhere(fluid & ((self.to_wall < 2) | on_floor))
+        seats = self.a.origin + self.a.spacing * surface
+        for *center, radius in nodules:
+            seat = seats[np.argmin(((seats - center) ** 2).sum(axis=1))]
             d = np.sqrt(
-                (self.x - center[0]) ** 2 + (self.y - center[1]) ** 2 + (self.z - center[2]) ** 2
+                (self.x - seat[0]) ** 2 + (self.y - seat[1]) ** 2 + (self.z - seat[2]) ** 2
             )
             out[fluid & (d < radius * (1 + 0.16 * self.fine))] = NODULE
-            placed += 1
-        return placed
+        return len(nodules)
 
 
 def chest_wall(a: Anatomy) -> np.ndarray:
@@ -283,8 +304,8 @@ def chest_wall(a: Anatomy) -> np.ndarray:
 def build_case(body: Body, case: Case) -> tuple[np.ndarray, dict]:
     out = body.base.copy()
     stats = {
-        "right": body.fill(case.right, "right", out, 11),
-        "left": body.fill(case.left, "left", out, 29),
+        "right": body.fill(case.right, "right", out),
+        "left": body.fill(case.left, "left", out),
     }
     return out, stats
 

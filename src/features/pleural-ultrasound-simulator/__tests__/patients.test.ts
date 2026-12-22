@@ -124,6 +124,28 @@ describe('every step can be done', () => {
     })
   })
 
+  it('puts every needle in the side of the chest, through fluid and nothing stray', () => {
+    for (const { patient, step } of [...of('mark'), ...of('needle')]) {
+      if (!step.show) throw new Error('No view to show')
+      const { scan } = scanAt(patient, step.show, { deep: true })
+      expect(scan.spineCm).toBeGreaterThan(12)
+      for (const { center } of [scan.expiration, scan.inspiration]) {
+        const fluid = center.findIndex((s) => s.tissue === 'pleuralFluid')
+        for (const { tissue } of center.slice(0, fluid)) {
+          expect(['skin', 'fat', 'muscle']).toContain(tissue)
+        }
+      }
+    }
+  })
+
+  it('shows the first A-line wherever the pleural line is taught', () => {
+    for (const view of [VIEWS.frontOneRib, VIEWS.frontRibs]) {
+      const { scan } = scanAt('normal', view)
+      const pleura = scan.now.pleuraMm ?? Infinity
+      expect(scan.now.depthMm).toBeGreaterThan(pleura * 2)
+    }
+  })
+
   it.each(of('needle').map((s) => [s.name, s] as const))('%s', (_, { patient, step }) => {
     if (!step.show) throw new Error('No view to show')
     const { patient: on, frame, probe } = scanAt(patient, step.show)
@@ -185,7 +207,7 @@ describe('judging a measurement', () => {
 describe('judging a site', () => {
   it('turns down a site beside the spine', () => {
     const { scan } = scanAt('free-flowing', VIEWS.rightFluid)
-    expect(judgeSite({ ...scan, spineCm: 4 }).note).toMatch(/4 cm from the spine/)
+    expect(judgeSite({ ...scan, spineCm: 4 }).note).toMatch(/4\.0 cm from the middle of the spine/)
   })
 
   it('turns down a rib and dry lung', () => {

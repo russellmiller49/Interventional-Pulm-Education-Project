@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { simulatorPage } from '@/components/layout/simulator-page'
 import { PleuralUltrasoundSimulator } from '@/features/pleural-ultrasound-simulator/components/PleuralUltrasoundSimulator'
+import { FOR_TEACHING } from '@/features/pleural-ultrasound-simulator/content/course'
 import { HandoffContent } from '@/i18n/handoff'
 import { localizeHandoffServerValue } from '@/i18n/handoff-server'
 
@@ -35,10 +36,7 @@ export default function PleuralUltrasoundSimulatorPage() {
                 buttons and keys. The image follows the anatomy under the probe, and the patient
                 breathes as you scan.
               </p>
-              <p>
-                This simulator is for teaching. Scanning and pleural procedures on patients need
-                supervised practice.
-              </p>
+              <p>{FOR_TEACHING}</p>
             </div>
           </section>
         </div>

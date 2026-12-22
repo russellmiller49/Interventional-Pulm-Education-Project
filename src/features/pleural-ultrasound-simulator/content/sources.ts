@@ -50,6 +50,36 @@ export const SOURCES = {
       'Roberts ME, Rahman NM, Maskell NA, et al. British Thoracic Society guideline for pleural disease. Thorax 2023;78(Suppl 3):s1-s42',
     url: 'https://doi.org/10.1136/thorax-2022-219784',
   },
+  chen2008: {
+    title:
+      'Chen HJ, Tu CY, Ling SJ, et al. Sonographic appearances in transudative pleural effusions: not always an anechoic pattern. Ultrasound Med Biol 2008;34:362-9',
+    url: 'https://doi.org/10.1016/j.ultrasmedbio.2007.09.009',
+  },
+  shkolnik2020: {
+    title:
+      'Shkolnik B, Judson MA, Austin A, et al. Diagnostic accuracy of thoracic ultrasonography to differentiate transudative from exudative pleural effusion. Chest 2020;158:692-7',
+    url: 'https://doi.org/10.1016/j.chest.2020.02.051',
+  },
+  dickman2015: {
+    title:
+      'Dickman E, Terentiev V, Likourezos A, et al. Extension of the thoracic spine sign: a new sonographic marker of pleural effusion. J Ultrasound Med 2015;34:1555-61',
+    url: 'https://doi.org/10.7863/ultra.15.14.06013',
+  },
+  gelabert2015: {
+    title:
+      'Gelabert C, Nelson M. Bleb point: mimicker of pneumothorax in bullous lung disease. West J Emerg Med 2015;16:447-9',
+    url: 'https://doi.org/10.5811/westjem.2015.3.24809',
+  },
+  skulec2021: {
+    title:
+      'Skulec R, Parizek T, David M, et al. Lung point sign in ultrasound diagnostics of pneumothorax: imitations and variants. Emerg Med Int 2021;2021:6897946',
+    url: 'https://doi.org/10.1155/2021/6897946',
+  },
+  dancel2018: {
+    title:
+      'Dancel R, Schnobrich D, Puri N, et al. Recommendations on the use of ultrasound guidance for adult thoracentesis: a position statement of the Society of Hospital Medicine. J Hosp Med 2018;13:126-35',
+    url: 'https://doi.org/10.12788/jhm.2940',
+  },
 } as const
 
 export type SourceId = keyof typeof SOURCES

@@ -11,47 +11,47 @@
     },
     "free-flowing": {
       "right": {
-        "fluid_ml": 927.7
+        "fluid_ml": 927.4
       },
       "left": {}
     },
     "small": {
       "right": {},
       "left": {
-        "fluid_ml": 49.9
+        "fluid_ml": 52.6
       }
     },
     "septated": {
       "right": {
-        "fluid_ml": 1020.2
+        "fluid_ml": 1017.7
       },
       "left": {}
     },
     "malignant": {
       "right": {},
       "left": {
-        "fluid_ml": 1651.5,
+        "fluid_ml": 1662.3,
         "nodules": 13.0
       }
     },
     "hemothorax": {
       "right": {},
       "left": {
-        "fluid_ml": 909.9
+        "fluid_ml": 916.9
       }
     },
     "pneumothorax": {
       "right": {
-        "air_ml": 484.1
+        "air_ml": 486.0
       },
       "left": {}
     },
     "edema": {
       "right": {
-        "fluid_ml": 204.4
+        "fluid_ml": 204.9
       },
       "left": {
-        "fluid_ml": 113.5
+        "fluid_ml": 115.1
       }
     },
     "ascites": {

@@ -1,7 +1,7 @@
 import type { PatientId, LiveScan, View } from '../content/types'
 import { PATIENTS } from '../content/patients'
 import type { Anatomy } from '../engine/anatomy'
-import { landOnSkin, loadAnatomy, loadInterior } from '../engine/anatomy'
+import { landOnSkin, loadAnatomy, loadInterior, SPINE_X } from '../engine/anatomy'
 import type { ProbeKind, ProbePose, Vec3 } from '../engine/geometry'
 import { add, cross, mix, normalize, probeFrame, scale, sub, TRANSDUCERS } from '../engine/geometry'
 import type { BreathMode } from '../engine/motion'
@@ -42,7 +42,7 @@ export interface ScanState {
   readonly needle: NeedlePose | null
 }
 
-/** The middle of the back, left to right (mm). */
+/** The long axis of the trunk, left to right (mm). */
 const MIDLINE = 15
 const REACH: readonly [number, number] = [-488, -215]
 export const TILT_MAX = 45
@@ -305,8 +305,8 @@ export class Scanner {
         motionTrace: s.motionTrace,
         traceBeam: s.traceBeam,
         breath: s.breath,
-        spineCm: Math.abs(s.pose.contact[0] - MIDLINE) / 10,
-        side: s.pose.contact[0] < MIDLINE ? 'right' : 'left',
+        spineCm: Math.abs(s.pose.contact[0] - SPINE_X) / 10,
+        side: s.pose.contact[0] < SPINE_X ? 'right' : 'left',
       },
     })
   }

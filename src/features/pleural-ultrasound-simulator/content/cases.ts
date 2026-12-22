@@ -21,7 +21,7 @@ export const CASES: readonly CaseStudy[] = [
     start: VIEWS.rightUpper,
     stem: 'A 68-year-old with heart failure has been diuresed for five days. The left base has cleared on the chest film. The right effusion has not changed, and she is still breathless.',
     diagnosis: 'Large free-flowing right effusion',
-    sources: ['yang1992', 'colice2000', 'helm2013', 'bts2023'],
+    sources: ['yang1992', 'shkolnik2020', 'helm2013', 'bts2023', 'bts2023procedures'],
     steps: [
       {
         kind: 'scan',
@@ -41,11 +41,11 @@ export const CASES: readonly CaseStudy[] = [
         options: [
           {
             text: 'Continue diuresis and repeat the film in two weeks',
-            why: 'Bilateral effusions that clear together need no tap. This one is now one-sided and has not responded to five days of treatment, so heart failure alone no longer explains it.',
+            why: 'Bilateral effusions that clear together need no tap. This one is now one-sided and has not responded to five days of treatment, so heart failure can no longer be assumed.',
           },
           {
             text: 'Diagnostic and therapeutic thoracentesis today',
-            why: 'It is unilateral, persistent and symptomatic. Clear fluid on ultrasound can still be an exudate, so send it for protein, LDH, cell count, pH, glucose, culture and cytology.',
+            why: 'It is unilateral, persistent and symptomatic. Clear fluid on ultrasound can still be an exudate, so send it for protein, LDH, cell count, pH, glucose, culture and cytology. Add a serum NT-proBNP, because diuretics can push heart failure fluid into the exudate range.',
           },
           {
             text: 'Place a small-bore chest drain',
@@ -61,19 +61,20 @@ export const CASES: readonly CaseStudy[] = [
       {
         kind: 'mark',
         title: 'Mark the site',
-        text: ['Check the site through a deep breath.'],
+        text: ['Work from the side of the chest. Check the site through a deep breath.'],
         breath: 'deep',
+        start: VIEWS.rightFluidSide,
         task: 'Center the pocket between ribs, then mark the skin.',
         found: 'The path stays clear through the breath.',
-        show: VIEWS.rightFluid,
+        show: VIEWS.rightSite,
       },
       {
         kind: 'needle',
         title: 'Tap it',
         text: ['Pass over the lower rib. Stop once the tip is in fluid.'],
         task: 'Place the tip at least 5 mm into the fluid with nothing else in the path.',
-        found: 'Straw-colored fluid returns.',
-        show: VIEWS.rightFluid,
+        found: `Straw-colored fluid returns. Drain slowly, ${num('drain-limit')} at one sitting. Stop for chest tightness, pain, persistent cough or worse breathlessness.`,
+        show: VIEWS.rightSite,
       },
     ],
     takeaways: [
@@ -197,7 +198,7 @@ export const CASES: readonly CaseStudy[] = [
         options: [
           {
             text: 'Sample the largest pocket now and let the result decide on a drain',
-            why: `He is septic with an exudate on imaging, so the sample is urgent. Pus, organisms or a pH of ${num('infection-ph')} means a chest drain today. Pockets can differ, so record which one you sampled.`,
+            why: `He is septic with an exudate on imaging, so the sample is urgent. Pus, organisms or a pH of ${num('infection-ph')} means a chest drain today. With his fever and septa, so may ${num('infection-ldh')}. Pockets can differ, so record which one you sampled.`,
           },
           {
             text: 'Change the antibiotics and scan again in 48 hours',
@@ -216,18 +217,21 @@ export const CASES: readonly CaseStudy[] = [
       },
       {
         kind: 'mark',
-        title: 'Mark the largest pocket',
-        text: ['Choose a pocket you can reach between ribs, away from the spine.'],
+        title: 'Mark the pocket',
+        text: [
+          'He moved while you set up, so scan again. Choose a pocket you can reach between ribs, on the side of the chest.',
+        ],
         breath: 'deep',
+        start: VIEWS.rightFluidSide,
         task: 'Center the pocket under the probe, then mark the skin.',
         found: 'A reachable pocket, clear through the breath.',
-        show: VIEWS.rightFluid,
+        show: VIEWS.rightSite,
       },
     ],
     takeaways: [
-      'Septa mean an exudate. The pH decides on the drain.',
+      `Septa mean an exudate. Drain for pus, organisms or a pH of ${num('infection-ph')}. Consider it for ${num('infection-ldh')}.`,
       'Air bronchograms that move favor pneumonia over obstruction.',
-      'Sample the largest pocket and record where it was.',
+      'Sample a pocket you can reach safely and record where it was.',
     ],
   },
   {
@@ -287,7 +291,7 @@ export const CASES: readonly CaseStudy[] = [
         options: [
           {
             text: 'A large-volume tap with cytology, noting relief and lung expansion',
-            why: 'One procedure treats the breathlessness, may give the diagnosis, and tells you whether pleurodesis or an indwelling catheter would suit her. If cytology does not give the answer, biopsy the pleura.',
+            why: `One procedure treats the breathlessness, may give the diagnosis, and tells you whether pleurodesis or an indwelling catheter would suit her. Take ${num('drain-limit')} at one sitting. Cytology finds ${num('cytology-yield')} of malignant effusions, so plan the biopsy now.`,
           },
           {
             text: 'A 20 mL diagnostic tap, then review in clinic with the result',
@@ -364,7 +368,7 @@ export const CASES: readonly CaseStudy[] = [
         options: [
           {
             text: 'The intercostal artery is often exposed that close to the spine',
-            why: `Within ${num('spine-distance')} of the spine the artery often runs in the open space, and its position varies more with age. A lateral site just above a rib puts bone over it.`,
+            why: `Within ${num('spine-distance')} of the spine the artery often runs in the open space, and its position varies more with age. A lateral site just above a rib puts bone over it. Apixaban made the bleeding worse, but the needle met the artery because of the site.`,
           },
           {
             text: 'The pleura is thicker near the spine and tears',
@@ -391,12 +395,12 @@ export const CASES: readonly CaseStudy[] = [
   {
     id: 'after-biopsy',
     title: 'Chest pain after a lung biopsy',
-    aim: 'Prove a pneumothorax at the bedside.',
+    aim: 'Confirm a pneumothorax at the bedside.',
     patient: 'pneumothorax',
     start: VIEWS.frontCurvedOff,
     stem: 'An hour after CT-guided biopsy of a right upper lobe nodule, a 63-year-old with emphysema has sharp right chest pain. SpO₂ is 91% on 2 L/min. He is lying supine.',
     diagnosis: 'Right pneumothorax with a lateral lung point',
-    sources: ['lichtenstein2000', 'volpicelli2012'],
+    sources: ['lichtenstein2000', 'volpicelli2012', 'gelabert2015', 'skulec2021'],
     steps: [
       {
         kind: 'scan',
@@ -414,15 +418,15 @@ export const CASES: readonly CaseStudy[] = [
         title: 'Weigh the finding',
         text: ['He has emphysema, with bullae on his last CT.'],
         show: VIEWS.frontRibs,
-        question: 'What would settle the diagnosis at the bedside?',
+        question: 'What would best confirm the diagnosis at the bedside?',
         options: [
           {
             text: 'Finding the point where sliding returns',
-            why: `The lung point has a ${num('lung-point-accuracy')} for pneumothorax. It also shows how far the air extends around the chest.`,
+            why: `In the original study the lung point had a ${num('lung-point-accuracy')} for pneumothorax. It also shows how far the air extends around the chest.`,
           },
           {
             text: 'Absent sliding in two more interspaces',
-            why: 'It adds weight, but bullae and adhesions can also stop sliding in several spaces. The edge between still and sliding pleura cannot be explained that way.',
+            why: 'It adds weight, but bullae and adhesions can also stop sliding in several spaces. A moving edge between still and sliding pleura is much harder to explain that way.',
           },
           {
             text: 'A-lines below the pleura',
@@ -466,7 +470,7 @@ export const CASES: readonly CaseStudy[] = [
           },
           {
             text: 'CT before any treatment',
-            why: 'CT helps when a bulla could be mistaken for a pneumothorax. The lung point has answered that question, so CT would only delay the drain.',
+            why: 'A large bulla can imitate a lung point. Here a biopsy an hour ago, new pain and a still pleura across the whole front make pneumothorax the diagnosis. Get CT first when the still area is small and lies over a known bulla.',
           },
         ],
         key: 0,
@@ -474,7 +478,7 @@ export const CASES: readonly CaseStudy[] = [
     ],
     takeaways: [
       'In a supine patient, look at the front of the chest first.',
-      'The lung point proves the pneumothorax and shows how far it extends.',
+      'The lung point confirms the pneumothorax and shows how far it extends. Over a known bulla, check it against the CT.',
       'Symptoms and reserve decide the drain, not size alone.',
     ],
   },
@@ -501,13 +505,13 @@ export const CASES: readonly CaseStudy[] = [
       {
         kind: 'ask',
         title: 'Name the pattern',
-        text: ['The other side looks the same. The pleural line is thin and even.'],
+        text: ['Two zones on each side look like this. The pleural line is thin and even.'],
         show: VIEWS.frontCurved,
         question: 'What does this show?',
         options: [
           {
             text: 'B-lines on both sides: interstitial edema',
-            why: `B-lines start at the pleura, erase the A-lines and move with the lung. An interspace is abnormal with ${num('b-line-count')}. On both sides, with a smooth pleural line and this history, it is pulmonary edema.`,
+            why: `B-lines start at the pleura, erase the A-lines and move with the lung. An interspace is abnormal with ${num('b-line-count')}. Two such zones on each side, with a smooth pleural line and this history, mean pulmonary edema.`,
           },
           {
             text: 'A-lines: the lungs are dry',
@@ -546,7 +550,7 @@ export const CASES: readonly CaseStudy[] = [
           },
           {
             text: 'Tap the larger side now to improve oxygenation',
-            why: 'Her hypoxemia comes mainly from edema in the lungs. Modest effusions add little, and a tap adds risk while she cannot lie flat.',
+            why: 'Her hypoxemia comes mainly from edema in the lungs. Modest effusions add little, and a tap adds risk without treating the cause.',
           },
           {
             text: 'Tap both sides, because the fluid is deep enough',
@@ -587,13 +591,15 @@ export const CASES: readonly CaseStudy[] = [
       {
         kind: 'ask',
         title: 'Place the fluid',
-        text: ['Trace the bright curve from one side of the image to the other.'],
+        text: [
+          'Two bright curves border the fluid. Follow each one and decide which is the diaphragm.',
+        ],
         show: VIEWS.rightAscites,
         question: 'Where is the fluid?',
         options: [
           {
             text: 'In the abdomen, between diaphragm and liver',
-            why: 'The fluid touches the liver directly and the diaphragm lies outside it, against the chest wall and lung. That is ascites.',
+            why: 'The deeper curve is the surface of the liver. The one nearer the chest wall, which the lung slides down over, is the diaphragm. The fluid lies between them: ascites.',
           },
           {
             text: 'In the pleural space, above the liver',

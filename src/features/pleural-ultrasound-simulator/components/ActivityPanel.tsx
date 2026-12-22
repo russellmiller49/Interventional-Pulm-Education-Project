@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/cn'
 
-import { isCase, optionOrder, patientAt } from '../content/course'
+import { FOR_TEACHING, isCase, optionOrder, patientAt } from '../content/course'
 import { PATIENTS } from '../content/patients'
 import { SOURCES } from '../content/sources'
 import type { AskStep, Lesson, Step } from '../content/types'
@@ -389,7 +389,7 @@ function MarkSite({ scanner, settled, onSettled }: WorkProps) {
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
-        {scan.spineCm.toFixed(0)} cm from the spine, {scan.side} side
+        {scan.spineCm.toFixed(1)} cm from the middle of the spine, {scan.side} side
       </p>
       <Button size="sm" onClick={mark}>
         Mark the skin here
@@ -490,6 +490,7 @@ function Closing({ activity }: { activity: Lesson }) {
           ? 'Names and the inside view are open now. Keep scanning and compare the image with the anatomy.'
           : `Keep scanning if you like. ${PATIENTS[patientAt(activity, activity.steps.length - 1)].label} is still on the bed.`}
       </p>
+      <p className="text-sm text-muted-foreground">{FOR_TEACHING}</p>
       <details className="text-sm">
         <summary className="cursor-pointer font-medium">Sources</summary>
         <ul className="mt-2 space-y-2">

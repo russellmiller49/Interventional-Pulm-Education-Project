@@ -20,6 +20,10 @@ export const OPENING_VIEW: Record<PatientId, View> = {
   ascites: VIEWS.rightAscites,
 }
 
+/** Said once on the page and once when an activity ends. */
+export const FOR_TEACHING =
+  'This simulator is for teaching. Scanning and pleural procedures on patients need supervised practice.'
+
 /** The patient on the bed at a step: the last one brought in. */
 export const patientAt = (activity: Lesson, step: number): PatientId =>
   activity.steps.slice(0, step + 1).reduce((id, s) => s.patient ?? id, activity.patient)
