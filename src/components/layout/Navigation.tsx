@@ -425,7 +425,7 @@ export function Navigation() {
                 </Button>
               </div>
             ) : authStatus === 'checking' ? null : (
-              <Button asChild variant="outline" size="sm" className="hidden xl:inline-flex">
+              <Button asChild variant="outline" size="sm">
                 <Link href={'/login' as Route}>{common('signIn')}</Link>
               </Button>
             )}
