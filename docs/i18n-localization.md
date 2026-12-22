@@ -151,7 +151,7 @@ Files still needing conversion or structured localization:
 - `src/app/[locale]/education/chest-drainage/*`,
   `src/app/[locale]/pleural-procedures/chest-drainage/*`, and
   `src/features/chest-drainage/*`.
-- `src/app/[locale]/pleural-procedures/pleural-ultrasound-simulator/page.tsx` and
+- `src/app/[locale]/(direct-link)/pleural-procedures/pleural-ultrasound-simulator/page.tsx` and
   `src/features/pleural-ultrasound-simulator/*`.
 
 [next-intl]: https://next-intl.dev
