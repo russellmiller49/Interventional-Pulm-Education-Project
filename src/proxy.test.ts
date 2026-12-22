@@ -132,7 +132,7 @@ it.each(['/en', '/es/board-prep/rigid-bronchoscopy', '/en/ebus-training/simulato
   },
 )
 
-it.each(['/en/dashboard', '/en/admin', '/en/airway-stent-mechanics', '/en/rigid-bronchoscopy'])(
+it.each(['/en/dashboard', '/en/admin', '/en/hardware', '/en/rigid-bronchoscopy/techniques'])(
   'still sends a visitor without an account to sign in: %s',
   async (path) => {
     configureAccount(null, false)

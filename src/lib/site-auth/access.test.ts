@@ -24,6 +24,7 @@ describe('main site auth access helpers', () => {
   it('opens released pages to guests and leaves them indexable', () => {
     for (const path of [
       '/',
+      '/airway-stent-mechanics',
       '/board-prep',
       '/board-prep/rigid-bronchoscopy',
       '/bronch-navigation-trainer',
@@ -35,6 +36,8 @@ describe('main site auth access helpers', () => {
       '/learn/anatomy',
       '/peripheral-ablation',
       '/resources/creative-commons',
+      '/rigid-bronchoscopy',
+      '/rigid-bronchoscopy/practice',
       '/search',
       '/therapeutic-bronchoscopy',
       '/thermal-ablation',
@@ -51,10 +54,10 @@ describe('main site auth access helpers', () => {
     }
   })
 
-  it('does not open private areas, paused courses or unreviewed modules along with them', () => {
+  it('does not open private areas, paused courses or unpublished pages along with them', () => {
     for (const path of [
       '/admin',
-      '/airway-stent-mechanics',
+      '/airway-stent-mechanics/force-lab/index.html',
       '/board-prep-drafts',
       '/dashboard',
       '/development-beta',
@@ -68,8 +71,8 @@ describe('main site auth access helpers', () => {
       '/pleural-procedures',
       '/qa-admin',
       '/rapid-onsite-cytology',
-      '/rigid-bronchoscopy',
       '/rigid-bronchoscopy/techniques',
+      '/rigid-bronchoscopy/techniques/mainstem-direction',
       '/socal-ebus-course',
     ]) {
       expect({ path, open: isPublicPath(path) }).toEqual({ path, open: false })
@@ -569,7 +572,6 @@ describe('main site auth access helpers', () => {
     expect(resolveSiteModuleId('/airway-stent-mechanics')).toBeNull()
     expect(resolveSiteModuleId('/es/airway-stent-mechanics')).toBeNull()
     expect(getRequiredEntitlement('/airway-stent-mechanics', params())).toBeNull()
-    expect(isPublicPath('/airway-stent-mechanics')).toBe(false)
   })
 
   it('keeps legacy and unreviewed airway stent model derivatives behind the site-admin gate', () => {

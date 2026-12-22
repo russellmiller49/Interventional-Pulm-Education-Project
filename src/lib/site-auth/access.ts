@@ -33,12 +33,12 @@ const PUBLIC_EXACT_PATHS = new Set([
  * the unlisted sets below, which keep it out of search. The signed-in proxy rules (session refresh,
  * unfinished registration) still run for someone who has a session.
  *
- * Left out on purpose, until the owner signs them off: `/airway-stent-mechanics`, whose page reads
- * "Draft · clinical review required", and `/rigid-bronchoscopy`, whose lesson statements are recorded
- * as "Pending clinical review".
+ * `/rigid-bronchoscopy/techniques` is left out on purpose: no technique video is approved yet and
+ * nothing links to the page.
  */
 const PUBLIC_LISTED_EXACT_PATHS = new Set([
   '/',
+  '/airway-stent-mechanics',
   '/board-prep',
   '/bronch-navigation-trainer',
   '/community/code-of-conduct',
@@ -48,6 +48,11 @@ const PUBLIC_LISTED_EXACT_PATHS = new Set([
   '/learn/anatomy',
   '/peripheral-ablation',
   '/resources',
+  '/rigid-bronchoscopy',
+  '/rigid-bronchoscopy/assessment',
+  '/rigid-bronchoscopy/learn',
+  '/rigid-bronchoscopy/practice',
+  '/rigid-bronchoscopy/references',
   '/search',
   '/therapeutic-bronchoscopy',
   '/thermal-ablation',

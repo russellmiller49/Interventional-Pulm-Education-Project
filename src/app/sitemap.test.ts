@@ -31,12 +31,14 @@ describe('sitemap', () => {
   it('drops no page the list names', () => {
     // A path that is not public is filtered out, so a rename would otherwise vanish quietly.
     for (const path of [
+      '/airway-stent-mechanics',
       '/bronch-navigation-trainer',
       '/fluoroview',
       '/journal-club-podcasts',
       '/learn/anatomy',
       '/peripheral-ablation',
       '/resources/creative-commons',
+      '/rigid-bronchoscopy/learn',
       '/therapeutic-bronchoscopy',
       '/thermal-ablation',
       '/tnm-9-staging',

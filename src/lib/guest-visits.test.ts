@@ -12,6 +12,8 @@ describe('guest page names', () => {
   it.each([
     ['/en', 'home'],
     ['/zh-CN/search', 'search'],
+    ['/en/airway-stent-mechanics', 'airway-stent-mechanics'],
+    ['/en/rigid-bronchoscopy/learn', 'rigid-bronchoscopy:learn'],
     ['/en/mechanical-ventilation', 'mechanical-ventilation'],
     ['/en/learn/anatomy/airway', 'anatomy:airway'],
   ])('counts %s as %s', (path, name) => {
@@ -23,7 +25,7 @@ describe('guest page names', () => {
     '/en/dashboard',
     '/en/login',
     '/en/reset-password',
-    '/en/airway-stent-mechanics',
+    '/en/rigid-bronchoscopy/techniques',
     '/en/socrates',
     '/en/socrates/demo',
     '/en/baxter-crrt',
