@@ -683,7 +683,8 @@ export const ACTIVITY_FLOWS: Record<string, ActivitySpec[]> = {
   /*
    * The capstone (2026-11-11). The order is committed to before the case is laid out, each station
    * is scanned in the lab the learner already knows and then read for what its sample settles, and
-   * the lesson ends on the record of the examination.
+   * the lesson ends on the record of the examination. At 11Ri, with station 7 already positive, the
+   * check is whether to sample at all (owner's stopping rule, 2026-12-22).
    */
   'staging-examination': [
     predict('first-station', 'Choose the first station to sample'),
@@ -704,7 +705,9 @@ export const ACTIVITY_FLOWS: Record<string, ActivitySpec[]> = {
         {
           ...decide(
             'sample',
-            'Sample station ' + name + ' and read the result',
+            station === '11ri'
+              ? 'Decide whether to sample station 11Ri'
+              : 'Sample station ' + name + ' and read the result',
             ['observation', 'question'],
             'ultrasound',
             'held',

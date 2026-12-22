@@ -119,8 +119,31 @@ describe('what the samples support', () => {
     expect(wrong.correct).toBeFalsy()
   })
 
+  it('stops before 11Ri once station 7 is positive: N1 would not change the N category', () => {
+    // Owner's stopping rule, 2026-12-22: sample further N2 stations after a positive one, not N1.
+    const elevenRi = CAPSTONE_STATIONS.find((entry) => entry.station === '11Ri')!
+    expect(elevenRi.category).toBe('N1')
+    expect(elevenRi.finding).toMatch(/^Not sampled: with station 7 involved/)
+    expect(correct('exam-11ri-decide').text).toBe(
+      'No: with station 7 involved, an N1 result would not change the N category',
+    )
+    expect(correct('exam-11ri-change').text).toMatch(/^None: the category is already N2/)
+    // 4R, the other N2 station, is still sampled after the positive 7.
+    expect(correct('exam-7-result').text).toMatch(/^Go on to 4R/)
+    // The same sentence as the quick challenge "Plan the staging".
+    expect(lesson.paragraphs).toContain(
+      'Sample every N2 station, even after one is positive: the number of involved N2 stations sets N2a against N2b. Once one is positive, stop before 11Ri: as an N1 station it would not change the N category.',
+    )
+    expect(CAPSTONE_CONCLUSION).toContain('11Ri (N1) was not sampled')
+    expect(correct('exam-report').text).toContain('11Ri was not sampled')
+    // Nothing in the capstone still reports 11Ri as sampled or involved.
+    const copy = JSON.stringify(capstoneLessons) + CAPSTONE_CONCLUSION
+    expect(copy).not.toMatch(/11Ri[^.]{0,20}(is|also) involved|11Ri: malignant/)
+    const sample = activities.find((activity) => activity.id === 'staging-exam-11ri:sample')!
+    expect(sample.title).toBe('Decide whether to sample station 11Ri')
+  })
+
   it('concludes N2a: one involved N2 station, with the N1 station not counted toward N2', () => {
-    expect(correct('exam-11ri-result').text).toMatch(/^N2a/)
     expect(correct('exam-report').text).toMatch(/^N2a/)
     expect(CAPSTONE_CONCLUSION).toContain('N2a')
     expect(CAPSTONE_CONCLUSION).toContain('provisional until final pathology')
@@ -173,6 +196,7 @@ describe('the record of the examination', () => {
     expect(
       within(rows[2] as HTMLElement).getByText(/First aspirate blood only: nondiagnostic/),
     ).toBeVisible()
+    expect(within(rows[3] as HTMLElement).getByText(/^Not sampled/)).toBeVisible()
     expect(screen.getByText(CAPSTONE_CONCLUSION)).toBeVisible()
   })
 
