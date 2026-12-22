@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation'
 
 import { Layout as AppLayout } from '@/components/layout/Layout'
 import { ThemeProvider } from '@/components/layout/theme-provider'
+import { GuestVisitTracker } from '@/components/analytics/GuestVisitTracker'
 import { SiteUsageTracker } from '@/components/analytics/SiteUsageTracker'
 import { CriticalCareAccountSync } from '@/features/critical-care/components/CriticalCareAccountSync'
 import { buildCriticalCarePublicClientCatalog } from '@/features/critical-care/content/publicCatalog.server'
@@ -79,6 +80,7 @@ export default async function RootLayout({ children, params }: LocaleLayoutProps
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <AppLayout>{children}</AppLayout>
             <SiteUsageTracker />
+            <GuestVisitTracker />
             <CriticalCareAccountSync
               activities={buildCriticalCarePublicClientCatalog().activities}
             />
