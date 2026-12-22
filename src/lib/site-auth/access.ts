@@ -25,6 +25,54 @@ const PUBLIC_EXACT_PATHS = new Set([
   '/auth/update-password',
 ])
 
+/**
+ * Released modules anyone may read without an account, and search engines may index. Owner decision,
+ * 2026-12-22 (relaunch plan v2, section 3.1).
+ *
+ * Adding a path here publishes it. Only a released module belongs: a module in development goes in
+ * the unlisted sets below, which keep it out of search. The signed-in proxy rules (session refresh,
+ * unfinished registration) still run for someone who has a session.
+ *
+ * Left out on purpose, until the owner signs them off: `/airway-stent-mechanics`, whose page reads
+ * "Draft · clinical review required", and `/rigid-bronchoscopy`, whose lesson statements are recorded
+ * as "Pending clinical review".
+ */
+const PUBLIC_LISTED_EXACT_PATHS = new Set([
+  '/',
+  '/board-prep',
+  '/bronch-navigation-trainer',
+  '/community/code-of-conduct',
+  '/ebus-training',
+  '/fluoroview',
+  '/journal-club-podcasts',
+  '/learn/anatomy',
+  '/peripheral-ablation',
+  '/resources',
+  '/search',
+  '/therapeutic-bronchoscopy',
+  '/thermal-ablation',
+  '/tnm-9-staging',
+  '/tracheostomy',
+  '/xr',
+])
+
+const PUBLIC_LISTED_PATH_PREFIXES = [
+  '/board-prep',
+  '/ebus-training',
+  '/resources',
+  '/tracheostomy',
+  '/xr',
+] as const
+
+// The documents the listed simulator pages frame. They open with their page, but are not pages.
+const PUBLIC_EMBED_DOCUMENT_PATHS = new Set([
+  '/bronch-navigation-trainer/app',
+  '/bronch-navigation-trainer/app/',
+  '/bronch-navigation-trainer/app/index.html',
+  '/peripheral-ablation/index.html',
+  '/thermal-ablation/index.html',
+])
+
 const PUBLIC_UNLISTED_EXACT_PATHS = new Set([
   '/learn/anatomy/airway',
   '/intro-bronchoscopy/airway-anatomy',
@@ -125,6 +173,14 @@ function isPublicUnlistedMatch(normalizedPathname: string) {
   return (
     PUBLIC_UNLISTED_EXACT_PATHS.has(normalizedPathname) ||
     PUBLIC_UNLISTED_PATH_PREFIXES.some((prefix) => normalizedPathname.startsWith(`${prefix}/`))
+  )
+}
+
+function isPublicListedMatch(normalizedPathname: string) {
+  return (
+    PUBLIC_LISTED_EXACT_PATHS.has(normalizedPathname) ||
+    (PUBLIC_LISTED_PATH_PREFIXES.some((prefix) => normalizedPathname.startsWith(`${prefix}/`)) &&
+      !isStaticAssetPath(normalizedPathname))
   )
 }
 
@@ -266,7 +322,12 @@ export function isPublicPath(pathname: string) {
     return false
   }
 
-  if (PUBLIC_EXACT_PATHS.has(normalizedPathname) || isPublicUnlistedMatch(normalizedPathname)) {
+  if (
+    PUBLIC_EXACT_PATHS.has(normalizedPathname) ||
+    isPublicListedMatch(normalizedPathname) ||
+    PUBLIC_EMBED_DOCUMENT_PATHS.has(normalizedPathname) ||
+    isPublicUnlistedMatch(normalizedPathname)
+  ) {
     return true
   }
 
@@ -297,6 +358,16 @@ export function isPublicPath(pathname: string) {
 
 export function isPublicUnlistedPath(pathname: string) {
   return isPublicUnlistedMatch(unlocalizedPathname(pathname))
+}
+
+/** A released page that opens without an account and may be indexed. */
+export function isPublicListedPath(pathname: string) {
+  return isPublicListedMatch(unlocalizedPathname(pathname))
+}
+
+/** An embedded simulator document, which opens with its page but should not be a search result. */
+export function isPublicEmbedDocumentPath(pathname: string) {
+  return PUBLIC_EMBED_DOCUMENT_PATHS.has(unlocalizedPathname(pathname))
 }
 
 export function isAuthPath(pathname: string) {

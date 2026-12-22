@@ -1,8 +1,10 @@
 import Link from 'next/link'
-import type { Route } from 'next'
+import type { Metadata, Route } from 'next'
 
 import { MODELS } from '@/data/models'
 import { HandoffContent } from '@/i18n/handoff'
+
+export const metadata: Metadata = { title: 'XR Models' }
 
 export default function XRIndexPage() {
   return (

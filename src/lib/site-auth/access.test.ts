@@ -8,6 +8,8 @@ import {
   isLegacyEbusGatewayPath,
   isPccmIntroCourseAdminDashboardPath,
   isPccmIntroCourseSharedModulePath,
+  isPublicEmbedDocumentPath,
+  isPublicListedPath,
   isPublicPath,
   isPublicUnlistedPath,
   resolveLoginRedirectPath,
@@ -19,8 +21,93 @@ function params(query = '') {
 }
 
 describe('main site auth access helpers', () => {
+  it('opens released pages to guests and leaves them indexable', () => {
+    for (const path of [
+      '/',
+      '/board-prep',
+      '/board-prep/rigid-bronchoscopy',
+      '/bronch-navigation-trainer',
+      '/community/code-of-conduct',
+      '/ebus-training',
+      '/ebus-training/simulator',
+      '/fluoroview',
+      '/journal-club-podcasts',
+      '/learn/anatomy',
+      '/peripheral-ablation',
+      '/resources/creative-commons',
+      '/search',
+      '/therapeutic-bronchoscopy',
+      '/thermal-ablation',
+      '/tnm-9-staging',
+      '/tracheostomy/practice',
+      '/xr',
+    ]) {
+      for (const localized of [path, `/en${path === '/' ? '' : path}`, `/zh-CN${path}`]) {
+        expect({ localized, open: isPublicPath(localized) }).toEqual({ localized, open: true })
+        expect(isPublicListedPath(localized)).toBe(true)
+        expect(isPublicUnlistedPath(localized)).toBe(false)
+        expect(getRequiredEntitlement(localized, params())).toBeNull()
+      }
+    }
+  })
+
+  it('does not open private areas, paused courses or unreviewed modules along with them', () => {
+    for (const path of [
+      '/admin',
+      '/airway-stent-mechanics',
+      '/board-prep-drafts',
+      '/dashboard',
+      '/development-beta',
+      '/hardware',
+      '/icu-simulation',
+      '/intro-bronchoscopy',
+      '/ip-registry',
+      '/learn/anatomy/ct-alignment',
+      '/literature',
+      '/pccm-intro-course',
+      '/pleural-procedures',
+      '/qa-admin',
+      '/rapid-onsite-cytology',
+      '/rigid-bronchoscopy',
+      '/rigid-bronchoscopy/techniques',
+      '/socal-ebus-course',
+    ]) {
+      expect({ path, open: isPublicPath(path) }).toEqual({ path, open: false })
+      expect({ path, listed: isPublicListedPath(path) }).toEqual({ path, listed: false })
+    }
+  })
+
+  it('never lists a module that is still in development', () => {
+    for (const path of [
+      '/cardiohelp-ecmo',
+      '/devices',
+      '/dolphin-bronchoscopy',
+      '/ebus-guided',
+      '/intro-bronchoscopy/airway-anatomy',
+      '/learn/anatomy/airway',
+      '/literature-atlas',
+      '/mechanical-ventilation',
+      '/medical-thoracoscopy/wolf-preview',
+    ]) {
+      expect({ path, listed: isPublicListedPath(path) }).toEqual({ path, listed: false })
+      expect(isPublicUnlistedPath(path)).toBe(true)
+    }
+  })
+
+  it('opens the documents that the listed simulator pages frame', () => {
+    for (const path of [
+      '/bronch-navigation-trainer/app',
+      '/bronch-navigation-trainer/app/index.html',
+      '/peripheral-ablation/index.html',
+      '/thermal-ablation/index.html',
+    ]) {
+      expect(isPublicPath(path)).toBe(true)
+      expect(isPublicEmbedDocumentPath(path)).toBe(true)
+      expect(isPublicListedPath(path)).toBe(false)
+    }
+  })
+
   it('keeps auth and reset pages public', () => {
-    expect(isPublicPath('/')).toBe(false)
     expect(isPublicPath('/login')).toBe(true)
     expect(isPublicPath('/signup')).toBe(true)
     expect(isPublicPath('/forgot-password')).toBe(true)
@@ -71,10 +158,7 @@ describe('main site auth access helpers', () => {
     expect(isPublicPath('/pleural-procedures/pleural-ultrasound')).toBe(false)
   })
 
-  it('requires login for the journal club podcast library while preserving module tracking', () => {
-    expect(isPublicPath('/journal-club-podcasts')).toBe(false)
-    expect(isPublicPath('/es/journal-club-podcasts')).toBe(false)
-    expect(isPublicPath('/zh-CN/journal-club-podcasts')).toBe(false)
+  it('preserves module tracking for the journal club podcast library', () => {
     expect(getRequiredEntitlement('/journal-club-podcasts', params())).toBeNull()
     expect(getRequiredEntitlement('/es/journal-club-podcasts', params())).toBeNull()
     expect(resolveSiteModuleId('/journal-club-podcasts')).toBe('journal-club-podcasts')
@@ -417,14 +501,12 @@ describe('main site auth access helpers', () => {
     expect(getRequiredEntitlement('/admin/module-feedback', params())).toBe('site_admin')
   })
 
-  it('allows signed-in learners to open the released thermal and peripheral ablation modules', () => {
+  it('tracks the released thermal and peripheral ablation modules without an entitlement', () => {
     expect(getRequiredEntitlement('/thermal-ablation', params())).toBeNull()
     expect(getRequiredEntitlement('/zh-CN/thermal-ablation', params())).toBeNull()
     expect(getRequiredEntitlement('/thermal-ablation/index.html', params())).toBeNull()
     expect(getRequiredEntitlement('/peripheral-ablation', params())).toBeNull()
     expect(getRequiredEntitlement('/es/peripheral-ablation/index.html', params())).toBeNull()
-    expect(isPublicPath('/thermal-ablation')).toBe(false)
-    expect(isPublicPath('/thermal-ablation/index.html')).toBe(false)
     expect(isPublicPath('/thermal-ablation/any-asset.js')).toBe(true)
     expect(isPublicPath('/peripheral-ablation/any-asset.js')).toBe(true)
     expect(resolveSiteModuleId('/thermal-ablation')).toBe('thermal-ablation')
