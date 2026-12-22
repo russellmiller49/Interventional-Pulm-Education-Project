@@ -17,6 +17,11 @@ import {
   routeReaches,
   accessOf,
   canMakeFurtherPasses,
+  canStop,
+  expertLeaves,
+  expertRecord,
+  expertSampled,
+  notSampled,
   NO_NODE,
   stagingCases,
   type PlanAction,
@@ -40,13 +45,35 @@ function expertActions(variant: StagingVariant): PlanAction[] {
     ),
     { type: 'confirm-routes' },
   ]
-  for (const station of stations) {
+  for (const station of expertSampled(variant)) {
     actions.push({ type: 'sample' })
     if (nondiagnosticStations(variant).includes(station)) actions.push({ type: 'further-passes' })
   }
-  actions.push({ type: 'sample' }, { type: 'call', call: stagingCases[variant].key })
+  // Stop before the N1 stations once an N2 station is positive; otherwise finish the list.
+  actions.push(
+    { type: expertLeaves(variant).length ? 'stop' : 'sample' },
+    { type: 'call', call: stagingCases[variant].key },
+  )
   return actions
 }
+
+/** Plan, order and route the expert's stations, ready to sample. */
+function readyToSample(variant: StagingVariant): PlanState {
+  const stations = requiredStations(variant)
+  return drive(planStart(variant), [
+    ...stations.map((station): PlanAction => ({ type: 'tap', station })),
+    { type: 'confirm-stations' },
+    ...stations.map((station): PlanAction => ({ type: 'tap', station })),
+    { type: 'confirm-order' },
+    ...stations.map(
+      (station): PlanAction => ({ type: 'set-route', station, route: expertRoute(station) }),
+    ),
+    { type: 'confirm-routes' },
+  ])
+}
+
+const positiveRow = (state: PlanState) =>
+  planDebrief(state).find((row) => row.label === 'Once an N2 station is positive')!
 
 describe.each(meta.variants)('stage-the-mediastinum: %s', (variant) => {
   it('opens with an empty plan and no task done', () => {
@@ -73,10 +100,10 @@ describe.each(meta.variants)('stage-the-mediastinum: %s', (variant) => {
     const state = drive(planStart(variant), expertActions(variant))
     expect(state.phase).toBe('done')
     expect(planTasks(state).map((task) => task.done)).toEqual([true, true, true, true, true])
-    expect(state.log.map((entry) => entry.station)).toEqual(requiredStations(variant))
+    expect(state.log.map((entry) => entry.station)).toEqual(expertSampled(variant))
     const rows = planDebrief(state)
     expect(rows.length).toBeGreaterThanOrEqual(3)
-    expect(rows.length).toBeLessThanOrEqual(5)
+    expect(rows.length).toBeLessThanOrEqual(6)
     expect(rows.filter((row) => !row.met)).toEqual([])
   })
 
@@ -237,5 +264,87 @@ describe('a typical mistake', () => {
     ])
     expect(sampled.log[3]).toEqual({ station: '10R', route: 'ebus', readings: [NO_NODE] })
     expect(canMakeFurtherPasses(sampled)).toBe(false)
+  })
+})
+
+describe('once an N2 station is positive', () => {
+  it('the expert leaves the N1 station and samples every N2 station', () => {
+    expect(expertLeaves('right-upper-lobe')).toEqual(['11Ri'])
+    expect(expertSampled('right-upper-lobe')).toEqual(['4L', '7', '4R'])
+    // No N1 station on these plans: every station is sampled, the second N2 included.
+    expect(expertLeaves('left-upper-lobe')).toEqual([])
+    expect(expertLeaves('right-lower-lobe')).toEqual([])
+    expect(expertSampled('right-lower-lobe')).toEqual(['4L', '4R', '7', '8'])
+    const record = expertRecord('right-upper-lobe')
+    const elevenRi = record.find((entry) => entry.id === '11Ri')!
+    expect(elevenRi.readings).toEqual([])
+    expect(elevenRi.left).toMatch(/^Not sampled: with 7 positive/)
+    expect(record.filter((entry) => entry.left)).toHaveLength(1)
+  })
+
+  it('stopping is offered only between stations, and a stop leaves the rest unsampled', () => {
+    let state = readyToSample('right-upper-lobe')
+    expect(canStop(state)).toBe(false)
+    expect(drive(state, [{ type: 'stop' }])).toBe(state)
+    state = drive(state, [{ type: 'sample' }, { type: 'sample' }, { type: 'sample' }])
+    expect(state.log.map((entry) => entry.station)).toEqual(['4L', '7', '4R'])
+    expect(canStop(state)).toBe(true)
+    // Stopping on 4R's blood-only aspirate moves on from it, as sampling on would.
+    const stopped = drive(state, [{ type: 'stop' }])
+    expect(stopped.phase).toBe('call')
+    expect(stopped.movedOn).toEqual(['4R'])
+    expect(notSampled(stopped)).toEqual(['11Ri'])
+    expect(stopped.note).toMatch(/^Sampling stopped before 11Ri\./)
+    const end = drive(state, [{ type: 'further-passes' }, { type: 'sample' }])
+    expect(canStop(end)).toBe(false)
+  })
+
+  it('stopping before 11Ri once 7 is positive is what the expert does', () => {
+    const state = drive(readyToSample('right-upper-lobe'), [
+      { type: 'sample' },
+      { type: 'sample' },
+      { type: 'sample' },
+      { type: 'further-passes' },
+      { type: 'stop' },
+      { type: 'call', call: 'N2a' },
+    ])
+    expect(positiveRow(state)).toEqual(
+      expect.objectContaining({ met: true, yours: 'You stopped before 11Ri once 7 was positive.' }),
+    )
+    expect(positiveRow(state).expected).toMatch(/stop before 11Ri/)
+    expect(planDebrief(state).every((row) => row.met)).toBe(true)
+  })
+
+  it('going on to 11Ri after 7 is positive is named, and the N category is unchanged', () => {
+    const state = drive(readyToSample('right-upper-lobe'), [
+      { type: 'sample' },
+      { type: 'sample' },
+      { type: 'sample' },
+      { type: 'further-passes' },
+      { type: 'sample' },
+      { type: 'sample' },
+      { type: 'call', call: 'N2a' },
+    ])
+    expect(state.log.map((entry) => entry.station)).toEqual(['4L', '7', '4R', '11Ri'])
+    expect(positiveRow(state)).toEqual(
+      expect.objectContaining({ met: false, yours: 'After 7 was positive you went on to 11Ri.' }),
+    )
+    expect(planDebrief(state).find((row) => row.label === 'N category')?.met).toBe(true)
+  })
+
+  it('stopping after the first positive N2 station misses the second one', () => {
+    const state = drive(readyToSample('right-lower-lobe'), [
+      { type: 'sample' },
+      { type: 'sample' },
+      { type: 'sample' },
+      { type: 'stop' },
+      { type: 'call', call: 'N2a' },
+    ])
+    expect(notSampled(state)).toEqual(['8'])
+    expect(positiveRow(state)).toEqual(
+      expect.objectContaining({ met: false, yours: 'You stopped before 8.' }),
+    )
+    expect(positiveRow(state).expected).not.toMatch(/stop before/)
+    expect(planDebrief(state).find((row) => row.label === 'N category')?.met).toBe(false)
   })
 })

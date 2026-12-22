@@ -15,6 +15,7 @@ import type { ChallengeProps } from '../../kit/types'
 import {
   ORDER_TEACHING,
   canMakeFurtherPasses,
+  canStop,
   categoryOf,
   currentSample,
   expertPath,
@@ -22,6 +23,7 @@ import {
   list,
   nCalls,
   nextToSample,
+  notSampled,
   planDebrief,
   planReducer,
   planStart,
@@ -124,6 +126,7 @@ export default function StageTheMediastinum(props: ChallengeProps) {
   const current = currentSample(state)
   const next = nextToSample(state)
   const skipped = order.filter((id) => state.routes[id] === 'neither')
+  const left = notSampled(state)
   const met = rows.filter((row) => row.met).length
 
   const text = (
@@ -207,9 +210,10 @@ export default function StageTheMediastinum(props: ChallengeProps) {
                   <td>{entry.category}</td>
                   <td>{entry.route}</td>
                   <td>
-                    {further
-                      ? `First aspirate: ${readingText(first)}. Further passes: ${readingText(further)}.`
-                      : first.text + '.'}
+                    {entry.left ??
+                      (further
+                        ? `First aspirate: ${readingText(first)}. Further passes: ${readingText(further)}.`
+                        : first.text + '.')}
                   </td>
                 </tr>
               )
@@ -374,6 +378,9 @@ export default function StageTheMediastinum(props: ChallengeProps) {
           {skipped.length ? (
             <p className={sim.note}>Not sampled, no route: {list(skipped)}.</p>
           ) : null}
+          {phase === 'call' && left.length ? (
+            <p className={sim.note}>Not sampled, stopped before: {list(left)}.</p>
+          ) : null}
           {phase === 'sampling' ? localNote : null}
           {phase === 'sampling' && (
             <div className={sim.row}>
@@ -393,6 +400,15 @@ export default function StageTheMediastinum(props: ChallengeProps) {
               >
                 {next ? `Sample ${next} by ${routeNames[state.routes[next]]}` : 'Finish sampling'}
               </button>
+              {canStop(state) && (
+                <button
+                  type="button"
+                  className={sim.button}
+                  onClick={() => dispatch({ type: 'stop' })}
+                >
+                  Stop sampling
+                </button>
+              )}
             </div>
           )}
         </fieldset>

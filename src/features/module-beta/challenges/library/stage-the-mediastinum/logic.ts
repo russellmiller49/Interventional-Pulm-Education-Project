@@ -1,8 +1,4 @@
-import {
-  CAPSTONE_CONCLUSION,
-  CAPSTONE_STATIONS,
-  capstoneLessons,
-} from '@/features/ebus-guided/content/capstone'
+import { CAPSTONE_STATIONS, capstoneLessons } from '@/features/ebus-guided/content/capstone'
 import { planLessons } from '@/features/ebus-guided/content/plan'
 import {
   ACCESS_LABELS,
@@ -24,8 +20,13 @@ import type meta from './meta'
  * Everything the challenge judges comes from the EBUS course: station sides, basins and access
  * from `station-map.ts` (the owner's station records), N categories from its `nCategory`, the
  * order rule (N3, then N2, then N1) from the staging lesson, the ninth-edition N2a / N2b count
- * and the capstone's findings and conclusion. The board below is the challenge's own: the course
- * has no planning simulator, only the map, so the learner's moves are recorded here.
+ * and the capstone's findings. The board below is the challenge's own: the course has no planning
+ * simulator, only the map, so the learner's moves are recorded here.
+ *
+ * When to stop is the owner's rule (review of 2026-12-22): once an N2 station is positive, the
+ * remaining N2 stations are still sampled, because their count sets N2a against N2b, but the N1
+ * stations are not, because they no longer change the N category. The capstone samples 11Ri after
+ * a positive 7; this challenge stops before it, so its conclusion for that patient is its own.
  */
 
 export type StagingVariant = (typeof meta.variants)[number]
@@ -136,7 +137,8 @@ const CONCLUSION_TAIL =
  * ------------------------------------------------------------------ */
 
 export const stagingCases: Record<StagingVariant, StagingCase> = {
-  // The capstone's patient, its plan, findings and conclusion.
+  // The capstone's patient, plan and findings. The conclusion is the challenge's own: the capstone
+  // goes on to sample 11Ri after 7 is positive, and this challenge stops before it.
   'right-upper-lobe': {
     side: 'right',
     primary: 'Right upper lobe primary',
@@ -148,7 +150,14 @@ export const stagingCases: Record<StagingVariant, StagingCase> = {
       { id: '11Ri', finding: 'avid', readings: capstoneReading('11Ri') },
     ],
     key: 'N2a',
-    conclusion: CAPSTONE_CONCLUSION,
+    conclusion: [
+      'On today’s on-site findings: N2a, provisional until final pathology.',
+      'Station 7 is the only N2 station with malignant cells.',
+      'At 4L and 4R the on-site smears showed lymphocytes without malignant cells, which does not exclude malignancy at those stations.',
+      'The first 4R aspirate was blood only: nondiagnostic, and not counted as a negative sample.',
+      '11Ri is left unsampled: with an N2 station involved, an N1 station would not change the N category.',
+      CONCLUSION_TAIL,
+    ].join(' '),
     teaching: { heading: 'Count stations.', text: COUNT_TEACHING },
   },
   // The course's TNM case 5: a single suspicious 4L node; 4L positive, 7 and 4R sampled negative.
@@ -271,6 +280,46 @@ export function readingsAt(variant: StagingVariant, id: string): CaseStation['re
 }
 
 /* ------------------------------------------------------------------ *
+ * When to stop
+ * ------------------------------------------------------------------ */
+
+const lastKind = (readings: readonly Reading[]) => readings[readings.length - 1].kind
+/** N2 or N3: once such a station is positive, an N1 station cannot change the N category. */
+const aboveN1 = (category: NCategory | null) => category === 'N2' || category === 'N3'
+
+/** The first station in the expert order that is N2 or N3 and positive, or null. */
+export function expertFirstInvolved(variant: StagingVariant): string | null {
+  const found = stagingCases[variant].stations.find(
+    (station) =>
+      aboveN1(categoryOf(variant, station.id)) && lastKind(station.readings) === 'malignant',
+  )
+  return found?.id ?? null
+}
+
+/**
+ * The planned stations the expert leaves unsampled: the N1 stations, once an N2 or N3 station is
+ * positive. The other N2 stations are still sampled, because their count sets N2a against N2b.
+ */
+export function expertLeaves(variant: StagingVariant): string[] {
+  if (!expertFirstInvolved(variant)) return []
+  return requiredStations(variant).filter((id) => categoryOf(variant, id) === 'N1')
+}
+
+/** The stations the expert samples, in the expert order. */
+export const expertSampled = (variant: StagingVariant) =>
+  requiredStations(variant).filter((id) => !expertLeaves(variant).includes(id))
+
+const stopRule = (variant: StagingVariant) => {
+  const leaves = expertLeaves(variant)
+  return (
+    'Sample every N2 station, even after one is positive: the number of involved N2 stations sets N2a against N2b.' +
+    (leaves.length
+      ? ` Once one is positive, stop before ${list(leaves)}: as ${leaves.length === 1 ? 'an N1 station it' : 'N1 stations they'} would not change the N category.`
+      : '')
+  )
+}
+
+/* ------------------------------------------------------------------ *
  * The board
  * ------------------------------------------------------------------ */
 
@@ -315,6 +364,8 @@ export type PlanAction =
   | { type: 'confirm-routes' }
   /** Leave the current station and take the first aspirate at the next, or finish. */
   | { type: 'sample' }
+  /** Leave the current station and stop, with stations still on the list. */
+  | { type: 'stop' }
   | { type: 'further-passes' }
   | { type: 'call'; call: NCall }
   | { type: 'reset' }
@@ -344,6 +395,21 @@ export const currentSample = (state: PlanState) => state.log[state.log.length - 
 
 /** The next station to sample, or null when every station on the list has been sampled. */
 export const nextToSample = (state: PlanState) => samplingList(state)[state.log.length] ?? null
+
+/** Stations on the list not yet sampled: after a stop, the ones left. */
+export const notSampled = (state: PlanState) => samplingList(state).slice(state.log.length)
+
+/** Whether the learner can stop here, with stations still to sample. */
+export const canStop = (state: PlanState) =>
+  state.phase === 'sampling' && state.log.length > 0 && nextToSample(state) !== null
+
+/** The current station joins the moved-on list if its last reading is blood only. */
+const leaving = (state: PlanState) => {
+  const current = currentSample(state)
+  return current && lastKind(current.readings) === 'nondiagnostic'
+    ? [...state.movedOn, current.station]
+    : state.movedOn
+}
 
 /** Whether further passes at the current station would return anything new. */
 export function canMakeFurtherPasses(state: PlanState) {
@@ -460,11 +526,17 @@ export function planReducer(state: PlanState, action: PlanAction): PlanState {
           : 'Routes confirmed. Sample the first station.',
       }
     }
+    case 'stop':
+      if (!canStop(state)) return state
+      return {
+        ...state,
+        movedOn: leaving(state),
+        phase: 'call',
+        note: `Sampling stopped before ${list(notSampled(state))}. Call the N category from today’s on-site results.`,
+      }
     case 'sample': {
       if (state.phase !== 'sampling') return state
-      const current = currentSample(state)
-      const left = current?.readings[current.readings.length - 1].kind === 'nondiagnostic'
-      const movedOn = left && current ? [...state.movedOn, current.station] : state.movedOn
+      const movedOn = leaving(state)
       const next = nextToSample(state)
       if (!next)
         return {
@@ -527,6 +599,7 @@ export function planTasks(state: PlanState): ChallengeTask[] {
       id: 'sample',
       label: 'Sample in your order and read each on-site result',
       done: reached(state, 'sampling'),
+      detail: 'You can stop before the end of your list.',
     },
     {
       id: 'call',
@@ -587,13 +660,14 @@ export function expertPath(variant: StagingVariant): string[] {
   const c = stagingCases[variant]
   const steps = [
     `Plan ${list(requiredStations(variant))}: the core mediastinal stations ${list(CORE)}, and every station with a node on CT or PET-CT.`,
-    `Sample ${expertOrderText(variant)}.`,
+    `Order the sampling ${expertOrderText(variant)}.`,
     `Route: ${expertRoutesText(variant)}.`,
   ]
   for (const id of nondiagnosticStations(variant))
     steps.push(
       `At ${id} the first aspirate is blood only: make further passes, and judge the new sample on its own.`,
     )
+  if (expertFirstInvolved(variant)) steps.push(stopRule(variant))
   steps.push(`Call ${c.key} on today’s on-site findings, provisional until final pathology.`)
   return steps
 }
@@ -631,7 +705,7 @@ export function planDebrief(state: PlanState): DebriefRow[] {
     yours: slips.length
       ? `Your first order put ${describeSlip(slips[0])}${slips.length > 1 ? `, with ${slips.length - 1} more ${plural(slips.length - 1, 'pair', 'pairs')} out of order` : ''}.`
       : state.firstSlips
-        ? `You sampled ${state.order.join(', ')}.`
+        ? `Your order: ${state.order.join(', ')}.`
         : 'You did not confirm an order.',
     expected: `${expertOrderText(variant)}.`,
     met: state.firstSlips !== null && !slips.length,
@@ -664,6 +738,45 @@ export function planDebrief(state: PlanState): DebriefRow[] {
     })
   }
 
+  if (expertFirstInvolved(variant)) {
+    const sampled = state.log.map((entry) => entry.station)
+    // Stations the expert samples that the learner stopped before: an N3 or N2 station.
+    const short = expertSampled(variant).filter((id) => !sampled.includes(id))
+    const at = state.log.findIndex(
+      (entry) =>
+        aboveN1(categoryOf(variant, entry.station)) && lastKind(entry.readings) === 'malignant',
+    )
+    const positive = at >= 0 ? state.log[at].station : null
+    // N1 stations with a node, sampled after an N2 or N3 station was positive.
+    const beyond =
+      at >= 0
+        ? state.log
+            .slice(at + 1)
+            .filter(
+              (entry) =>
+                categoryOf(variant, entry.station) === 'N1' && entry.readings[0].kind !== 'none',
+            )
+            .map((entry) => entry.station)
+        : []
+    const leftN1 = expertLeaves(variant).filter((id) => !sampled.includes(id))
+    const said = [
+      short.length ? `You stopped before ${list(short)}.` : '',
+      beyond.length ? `After ${positive} was positive you went on to ${list(beyond)}.` : '',
+    ].filter(Boolean)
+    rows.push({
+      label: 'Once an N2 station is positive',
+      yours: !sampled.length
+        ? 'You did not sample.'
+        : said.length
+          ? said.join(' ')
+          : leftN1.length && positive
+            ? `You stopped before ${list(leftN1)} once ${positive} was positive.`
+            : 'You sampled every N2 station on the plan.',
+      expected: stopRule(variant),
+      met: sampled.length > 0 && !short.length && !beyond.length,
+    })
+  }
+
   rows.push({
     label: 'N category',
     yours: state.call ? `You called ${state.call}.` : 'You did not call it.',
@@ -673,13 +786,21 @@ export function planDebrief(state: PlanState): DebriefRow[] {
   return rows
 }
 
-/** For the panel at the end: the expert plan with its findings. */
+/**
+ * For the panel at the end: the expert plan with its findings. A station the expert leaves has no
+ * readings, only the reason it was left.
+ */
 export function expertRecord(variant: StagingVariant) {
+  const leaves = expertLeaves(variant)
+  const positive = expertFirstInvolved(variant)
   return requiredStations(variant).map((id) => ({
     id,
     name: mapStation(id)?.name ?? id,
     category: categoryOf(variant, id),
     route: ACCESS_LABELS[accessOf(id)],
-    readings: readingsAt(variant, id),
+    readings: (leaves.includes(id) ? [] : readingsAt(variant, id)) as readonly Reading[],
+    left: leaves.includes(id)
+      ? `Not sampled: with ${positive} positive, this N1 station would not change the N category.`
+      : null,
   }))
 }
