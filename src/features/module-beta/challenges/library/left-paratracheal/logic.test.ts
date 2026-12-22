@@ -135,21 +135,24 @@ describe.each(meta.variants)('left-paratracheal: %s', (variant) => {
 })
 
 describe('the expert paths, step by step', () => {
-  it('4L: arch and pulmonary artery near the start, then the node, in the order the task bar asks', () => {
+  it('4L: the arch away from the start, back to the pulmonary artery, then the node', () => {
     const run = session('case-1')
-    run.moves([{ turnTo: 70 }, { click: 'aorta' }, { click: 'pulmonary_artery' }])
+    // At the start the pulmonary artery is in the image, but the task bar asks for the arch first.
+    expect(run.scan.click('pulmonary_artery')).toBeNull()
+    run.moves([{ turnTo: -30 }, { click: 'aorta' }, { turnTo: 70 }, { click: 'pulmonary_artery' }])
     expect(done('case-1', run.run)).toMatchObject({
       aorta: true,
       pulmonary_artery: true,
       station_4l: false,
     })
-    expect(run.run.window).toBeNull()
-    run.moves([{ turnTo: 10 }])
+    // On the way to the arch the node passes through the image, from 40°.
     expect(run.run.window).toMatchObject({ roll: 40 })
+    run.moves([{ turnTo: 10 }])
     run.moves([{ click: 'station_4l' }])
     expect(done('case-1', run.run).station_4l).toBe(true)
+    // The sweep counts from the click, not from the pass on the way to the arch.
     expect(liveNote('case-1', run.run, run.last)).toBe(
-      'The node has been in the image across 30° of rotation so far.',
+      'The node has been in the image across 0° of rotation so far.',
     )
   })
 
@@ -185,29 +188,33 @@ describe('the expert paths, step by step', () => {
 })
 
 describe('typical mistakes', () => {
-  it('continuing at the first sight of the node passes the lab gate but leaves the sweep row unmet', () => {
+  it('continuing at the first sight of the node asks for the sweep, and is not held against it', () => {
     const run = session('case-1')
     run.moves([
-      { turnTo: 70 },
+      { turnTo: -30 },
       { click: 'aorta' },
+      { turnTo: 70 },
       { click: 'pulmonary_artery' },
       { turnTo: 35 },
       { click: 'station_4l' },
     ])
     // The workbench counts the rotation from the start, so its own sweep is already done.
     expect(labGoalMet(patients['case-1'].lab, run.last)).toBe(true)
+    expect(run.hold()).toMatchObject({ ok: false, reason: 'node-sweep' })
+    expect(run.run.held).toBeNull()
+    expect(run.run.refused).toEqual([])
+    run.moves([{ turnTo: 10 }])
     expect(run.hold()).toEqual({ ok: true })
     run.answer(keyOf('case-1'))
-    const sweep = row('case-1', run.run, 'The sweep')
-    expect(sweep.met).toBe(false)
-    expect(sweep.yours).toBe('The node was in the image across 5° of rotation.')
+    expect(row('case-1', run.run, 'The sweep').met).toBe(true)
   })
 
   it('continuing with the node out of the image is refused and recorded', () => {
     const run = session('case-1')
     run.moves([
-      { turnTo: 70 },
+      { turnTo: -30 },
       { click: 'aorta' },
+      { turnTo: 70 },
       { click: 'pulmonary_artery' },
       { turnTo: 10 },
       { click: 'station_4l' },

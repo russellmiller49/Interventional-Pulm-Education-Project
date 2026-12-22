@@ -95,18 +95,20 @@ export const patients: Record<Find4lVariant, Patient> = {
     ],
     question: left.question,
     windowPath:
-      'From the start, keep turning one way: the arch and the left main pulmonary artery are in the image near the start, and the node comes in next to the arch as you go on.',
+      'At the start the left main pulmonary artery is in the image. Turn the other way until the arch fills the image, between about 0° and −60°; then back to the pulmonary artery, from about 50°; then to the node between them, at about 10°.',
     landmarkPath:
       'The aortic arch, then the left main pulmonary artery, then the node between them, each clicked on the ultrasound image.',
     expertPath: [
-      'Turn the scope with the Scope rotation slider. The arch and the left main pulmonary artery are in the image near the start, each a dark lumen between two walls. The arch lies toward the orientation dot, the cephalad side; the pulmonary artery lies away from it. Click the arch, then the pulmonary artery.',
-      'Keep turning the same way until a rounded structure comes in next to the arch: the 4L node. Click it.',
+      'Turn the scope with the Scope rotation slider, away from where it starts. Past about 0° the arch fills the image, a large dark lumen between two bright walls. Click it, at about −30°.',
+      'Turn back toward the start. From about 50° the left main pulmonary artery is in the image. Click it.',
+      'Turn back to about 10°, between the two vessels, where a rounded structure is in the image: the 4L node. Click it.',
       SWEEP_STEP,
       'Station 4L extends down to the upper rim of the left main pulmonary artery: that rim is its lower boundary.',
     ],
     expertScript: [
-      { turnTo: 70 },
+      { turnTo: -30 },
       { click: 'aorta' },
+      { turnTo: 70 },
       { click: 'pulmonary_artery' },
       { turnTo: 10 },
       { click: 'station_4l' },
@@ -130,17 +132,18 @@ export const patients: Record<Find4lVariant, Patient> = {
     question: lateralSubaortic,
     choiceLabel: (text) => 'Station ' + text,
     windowPath:
-      'The arch is in the image from the start. Turn the other way, through the node, to the left main pulmonary artery, then back to the node.',
+      'The arch is in the image from the start and fills it by about −45°. Keep turning the same way, past the node, to the left main pulmonary artery, from about 50°; then back to the node, at about 10°.',
     landmarkPath:
       'The aortic arch, then the left main pulmonary artery, then the node between them, each clicked on the ultrasound image.',
     expertPath: [
-      'At the start the aortic arch is already in the image. Click it.',
-      'Turn the other way. The node passes through the image first, but the next landmark is the left main pulmonary artery: keep turning until it comes in, away from the orientation dot, and click it.',
+      'At the start the arch is already in the image. Turn a little, to about −45°, where it fills the image as a large dark lumen between two bright walls, and click it.',
+      'Keep turning the same way. The node passes through the image first, but the next landmark is the left main pulmonary artery: keep turning until it comes in, from about 50°, and click it.',
       'Turn back until the node is in the image again, between the two vessels, and click it.',
       SWEEP_STEP,
       'A subaortic target lateral to the ligamentum arteriosum is station 5: the lateral subaortic compartment differs from medial 4L.',
     ],
     expertScript: [
+      { turnTo: -45 },
       { click: 'aorta' },
       { turnTo: 65 },
       { click: 'pulmonary_artery' },
@@ -214,7 +217,7 @@ export type Find4lRun = {
   readonly window: { readonly at: number; readonly roll: number } | null
   /** Landmarks the workbench reported found in this session, in order. */
   readonly found: readonly { readonly id: string; readonly at: number; readonly roll: number }[]
-  /** The rotation over which the node has been in the image, with contact, in this session. */
+  /** The rotation over which the node has been in the image, with contact, since it was clicked. */
   readonly arc: { readonly low: number; readonly high: number } | null
   /** Degrees of rotation turned in all. */
   readonly travel: number
@@ -265,6 +268,9 @@ export function observe(run: Find4lRun, obs: EbusObservation, now: number): Find
       .map((id) => ({ id, at, roll: obs.roll })),
   ]
   const inView = obs.frameReady && obs.targetVisible && obs.contactQuality >= SWEEP.minContact
+  // The sweep counts from the moment the node is clicked: the node is the last landmark, and
+  // passing through it on the way to the arch is not a sweep of it.
+  const sweeping = inView && found.some((entry) => entry.id.startsWith('station_'))
   return {
     ...next,
     startedAt,
@@ -272,7 +278,7 @@ export function observe(run: Find4lRun, obs: EbusObservation, now: number): Find
     travel: next.lastRoll === null ? next.travel : next.travel + Math.abs(obs.roll - next.lastRoll),
     lastRoll: obs.roll,
     window: next.window ?? (inView ? { at, roll: obs.roll } : null),
-    arc: !inView
+    arc: !sweeping
       ? next.arc
       : next.arc
         ? { low: Math.min(next.arc.low, obs.roll), high: Math.max(next.arc.high, obs.roll) }
@@ -293,7 +299,7 @@ const NODE_LOOK =
   'A vessel shows a dark lumen between two walls. The node is a rounded structure that enters and leaves the image as you turn.'
 const landmarkDetails: Record<string, string> = {
   aorta:
-    'Turn with the Scope rotation slider, then click the vessel on the ultrasound image itself.',
+    'Use the whole range of the Scope rotation slider. The arch is the largest dark lumen you will meet: click it on the ultrasound image itself, once it is well in view.',
   pulmonary_artery: 'Click it on the ultrasound image.',
   station_4l: NODE_LOOK,
   station_2l: NODE_LOOK,
@@ -326,17 +332,33 @@ export function find4lTasks(variant: Find4lVariant, run: Find4lRun): ChallengeTa
 export type HoldReason = 'landmarks' | 'out-of-view' | 'sweep'
 export type HoldCheck =
   | { readonly ok: true }
-  | { readonly ok: false; readonly reason: HoldReason | 'loading'; readonly text: string }
+  | {
+      readonly ok: false
+      readonly reason: HoldReason | 'loading' | 'node-sweep'
+      readonly text: string
+    }
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 const landmarkName = (patient: Patient, id: string) =>
   linkedLandmarkName(patient.lab.linkedLesson, id)
 
-/** Whether the image on screen can be held now: the lab's own gate, said as the next move. */
+/**
+ * Whether the image on screen can be held now: the lab's own gate, said as the next move, then a
+ * sweep since the node was clicked. The workbench counts rotation from the start, so it can say
+ * the sweep is done before the node is found: Continue then asks for the sweep, and the debrief
+ * does not hold that press against the learner.
+ */
 export function holdCheck(variant: Find4lVariant, run: Find4lRun, obs: EbusObservation): HoldCheck {
   const patient = patients[variant]
   const unmet = labGoalRequirements(patient.lab, obs).filter((requirement) => !requirement.met)
-  if (!unmet.length) return { ok: true }
+  if (!unmet.length)
+    return arcSpan(run) >= SWEEP.minSpanDeg
+      ? { ok: true }
+      : {
+          ok: false,
+          reason: 'node-sweep',
+          text: `Now sweep through the node: turn at least ${SWEEP.minSpanDeg}° with it in the image, then continue with it in view.`,
+        }
   const missing = (id: string) => unmet.find((requirement) => requirement.id === id)
   const waiting = missing('ready') ?? missing('frame-ready')
   if (waiting) return { ok: false, reason: 'loading', text: waiting.text }
@@ -376,7 +398,7 @@ export function recordHold(
   const check = holdCheck(variant, run, obs)
   if (check.ok)
     return { ...run, held: { at: now - run.startedAt, roll: obs.roll, arc: arcSpan(run) } }
-  if (check.reason === 'loading') return run
+  if (check.reason === 'loading' || check.reason === 'node-sweep') return run
   return { ...run, refused: [...run.refused, check.reason] }
 }
 
