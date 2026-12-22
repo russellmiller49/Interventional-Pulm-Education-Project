@@ -8,6 +8,7 @@ import { MTLLoader } from 'three/examples/jsm/loaders/MTLLoader.js'
 import { NRRDLoader } from 'three/examples/jsm/loaders/NRRDLoader.js'
 import type Volume from 'three/examples/jsm/misc/Volume.js'
 
+import { getAuthoredSwatch, prepareTissueMaterial } from '@/lib/anatomy-materials'
 import type { AnatomyModel, AnatomySegment } from '@/lib/types'
 import { resolveModuleAssetUrl } from '@/lib/module-assets'
 
@@ -360,10 +361,10 @@ async function loadModel(model: AnatomyModel): Promise<AnatomyAssetSuccess> {
         mesh.userData.segmentLabel = segment.name
 
         const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
-        let baseColorHex: string | undefined
+        let baseColorHex: string | undefined = getAuthoredSwatch(mesh) ?? undefined
 
         materials.forEach((mat) => {
-          if (mat instanceof MeshStandardMaterial) {
+          if (!baseColorHex && mat instanceof MeshStandardMaterial) {
             baseColorHex = `#${mat.color.getHexString()}`
           }
         })
@@ -597,7 +598,18 @@ export function applySegmentColors(
       mesh.receiveShadow = true
 
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+      const swatch = getAuthoredSwatch(mesh)
       const clonedMaterials = materials.map((material) => {
+        if (swatch && material instanceof MeshStandardMaterial) {
+          const tissue = material.clone()
+          prepareTissueMaterial(tissue, swatch)
+          mesh.castShadow = !tissue.transparent
+          mesh.receiveShadow = !tissue.transparent
+          mesh.renderOrder = tissue.transparent ? 2 : 0
+          resolvedColors.set(segment.id, swatch)
+          return tissue
+        }
+
         if (material && typeof (material as MeshStandardMaterial).clone === 'function') {
           const cloned = (material as MeshStandardMaterial).clone()
           const baseColorHex =
