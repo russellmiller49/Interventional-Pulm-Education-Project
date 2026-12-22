@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { isActiveLocale } from '@/i18n/locale'
 import { localizePath } from '@/i18n/path'
+import { challengeReturn } from '@/features/module-beta/challenges/catalog'
 import { normalizePostAuthNextPath } from '@/lib/site-auth/auth-next-path'
 import { redirectToPostLoginPath } from '@/lib/site-auth/post-login-redirect'
 import { supabaseCookieBrowser } from '@/lib/supabase/browser'
@@ -28,7 +29,9 @@ export function LoginForm() {
     [activeLocale, searchParams],
   )
   const forgotPasswordHref = localizePath('/forgot-password', activeLocale) as Route
-  const signupHref = localizePath('/signup', activeLocale) as Route
+  const challenge = challengeReturn(nextPath)
+  const signupHref = (localizePath('/signup', activeLocale) +
+    (challenge ? '?next=' + encodeURIComponent(challenge) : '')) as Route
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [status, setStatus] = useState<SubmitStatus>('idle')

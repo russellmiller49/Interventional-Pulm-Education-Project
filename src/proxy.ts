@@ -1,3 +1,4 @@
+import { challengeReturn } from '@/features/module-beta/challenges/catalog'
 import { hasCompletedSiteRegistration } from '@/lib/site-auth/user-agreement'
 import courseAvailability from '../config/course-availability.json'
 import type { NextRequest } from 'next/server'
@@ -146,6 +147,8 @@ export async function proxy(req: NextRequest) {
   const requiredEntitlement = getRequiredEntitlement(pathname, req.nextUrl.searchParams)
   if (!user.email_confirmed_at) {
     const redirectUrl = new URL(localizePath('/verify-email', locale ?? defaultLocale), req.url)
+    const next = challengeReturn(localizedPathname)
+    if (next) redirectUrl.searchParams.set('next', next)
     return redirectWithCookies(redirectUrl)
   }
 

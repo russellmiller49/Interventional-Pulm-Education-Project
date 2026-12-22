@@ -6,9 +6,9 @@ beforeEach(() => window.localStorage.clear())
 
 const guide = () => screen.queryByRole('dialog', { name: 'How to give feedback' })
 
-it('opens by itself on a reviewer’s first visit to the hub, and not after they close it', async () => {
+it('opens by itself on a reviewer’s first course visit, and not after they close it', async () => {
   const user = userEvent.setup()
-  const { unmount } = render(<FeedbackGuide placement="hub" />)
+  const { unmount } = render(<FeedbackGuide placement="toolbar" autoOpen />)
   const dialog = guide()!
   expect(dialog).toBeInTheDocument()
   const steps = within(dialog).getAllByRole('listitem')
@@ -18,12 +18,12 @@ it('opens by itself on a reviewer’s first visit to the hub, and not after they
     '3Show us where',
     '4Finish with an overall review',
   ])
-  await user.click(within(dialog).getByRole('button', { name: 'Start testing' }))
+  await user.click(within(dialog).getByRole('button', { name: 'Back to the module' }))
   expect(guide()).not.toBeInTheDocument()
   expect(window.localStorage.getItem(feedbackGuideSeenKey)).toBe('1')
   unmount()
 
-  render(<FeedbackGuide placement="hub" />)
+  render(<FeedbackGuide placement="toolbar" autoOpen />)
   expect(guide()).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'How to give feedback' }))
   expect(guide()).toBeInTheDocument()
@@ -31,21 +31,24 @@ it('opens by itself on a reviewer’s first visit to the hub, and not after they
 
 it('counts closing with Escape or the close button as seen', async () => {
   const user = userEvent.setup()
-  render(<FeedbackGuide placement="hub" />)
+  render(<FeedbackGuide placement="toolbar" autoOpen />)
   await user.keyboard('{Escape}')
   expect(guide()).not.toBeInTheDocument()
   expect(window.localStorage.getItem(feedbackGuideSeenKey)).toBe('1')
 })
 
-it('never opens by itself in a module’s top bar, only from its button', async () => {
-  const user = userEvent.setup()
-  render(<FeedbackGuide placement="toolbar" />)
-  expect(guide()).not.toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'How to give feedback' }))
-  const dialog = guide()!
-  await user.click(within(dialog).getByRole('button', { name: 'Back to the module' }))
-  expect(guide()).not.toBeInTheDocument()
-})
+it.each(['hub', 'toolbar'] as const)(
+  'stays closed until requested in %s before course entry',
+  async (placement) => {
+    const user = userEvent.setup()
+    render(<FeedbackGuide placement={placement} />)
+    expect(guide()).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'How to give feedback' }))
+    expect(guide()).toBeVisible()
+    await user.keyboard('{Escape}')
+    expect(guide()).not.toBeInTheDocument()
+  },
+)
 
 it('still opens, once per page, when the browser refuses storage', async () => {
   const user = userEvent.setup()
@@ -56,8 +59,8 @@ it('still opens, once per page, when the browser refuses storage', async () => {
     throw new Error('blocked')
   })
   try {
-    render(<FeedbackGuide placement="hub" />)
-    await user.click(within(guide()!).getByRole('button', { name: 'Start testing' }))
+    render(<FeedbackGuide placement="toolbar" autoOpen />)
+    await user.click(within(guide()!).getByRole('button', { name: 'Back to the module' }))
     expect(guide()).not.toBeInTheDocument()
   } finally {
     get.mockRestore()
