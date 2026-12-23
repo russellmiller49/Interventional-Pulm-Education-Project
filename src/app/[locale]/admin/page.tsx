@@ -28,6 +28,7 @@ import { betaModuleForPath } from '@/features/module-beta/catalog'
 import { professionalRoleOptions } from '@/lib/site-auth/profile-options'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { BoardReviewAudioUsage } from '@/components/admin/BoardReviewAudioUsage'
+import { GuestVisits } from '@/components/admin/GuestVisits'
 import { supabaseServer } from '@/lib/supabase/server'
 import { HandoffContent } from '@/i18n/handoff'
 import { localizeHandoffServerValue } from '@/i18n/handoff-server'
@@ -1774,6 +1775,7 @@ export default async function AdminDashboardPage({ searchParams }: AdminDashboar
               </div>
             </div>
 
+            <GuestVisits />
             <BoardReviewAudioUsage />
 
             <div className="space-y-4 rounded-lg border bg-card p-4">

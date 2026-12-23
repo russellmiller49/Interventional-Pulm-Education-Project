@@ -5747,4 +5747,5 @@ export const handoffMessageIds: Readonly<Record<string, string>> = {
   'Station 5': 'h_df284b08c090',
   'Station 6': 'h_6d77bc8d8db9',
   'Station 7': 'h_a9f147753670',
+  'Sign in to save a rating.': 'h_98044511be5f',
 } as const
