@@ -269,6 +269,27 @@ export const tracheostomyReferences: TracheostomyReference[] = [
     use: 'Bleeding with a low platelet count or a long aPTT.',
   },
   {
+    id: 'dollner-stenosis-2002',
+    short: 'Dollner follow-up',
+    topic: 'complications',
+    title: 'Long-term outcome after Griggs tracheostomy',
+    citation:
+      'Dollner R, Verch M, Schweiger P, et al. J Otolaryngol. 2002. doi:10.2310/7070.2002.34489.',
+    url: pubmed(12593553),
+    use: 'Of 38 patients scoped later, 34 had some narrowing, nearly all mild and silent. It was least common with a puncture between rings 1 and 2 and no fractured ring.',
+  },
+  {
+    id: 'higgins-ring-2009',
+    short: 'Higgins follow-up',
+    topic: 'complications',
+    title:
+      'Follow-up of patients with tracheal ring fractures secondary to antegrade percutaneous dilational tracheostomy',
+    citation:
+      'Higgins D, Bunker N, Kinnear J. Eur J Anaesthesiol. 2009. doi:10.1097/EJA.0b013e328318c741.',
+    url: pubmed(19142089),
+    use: 'The opposing finding: 16 ring fractures in 207 patients, none with stenosis at follow-up.',
+  },
+  {
     id: 'simon-death-2013',
     short: 'Simon systematic review',
     topic: 'complications',

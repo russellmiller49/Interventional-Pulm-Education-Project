@@ -106,6 +106,23 @@ test('a needle at its starting position is not accepted', async ({ page }) => {
   await expect(page.getByLabel('Fix').first()).toBeVisible()
 })
 
+test('a needle in a ring is flagged live, and the flag clears between rings', async ({ page }) => {
+  await openLesson(page, 'needle')
+  const slide = (name: string, value: number) =>
+    page.getByRole('slider', { name }).fill(String(value))
+  await slide('Side to side', 0)
+  await slide('Skin puncture', 11)
+  await expect(page.getByText(/^Needle (on|through) ring/)).toHaveCount(0)
+  await slide('Advance the needle', 22)
+  await expect(page.getByText('Needle through ring 2')).toBeVisible()
+  await expect(
+    page.getByText(/fractured ring more likely, and with it tracheal stenosis/),
+  ).toBeVisible()
+  await expect(page.getByText('Syringe: air bubbles')).toBeVisible()
+  await slide('Skin puncture', 13)
+  await expect(page.getByText('Needle through ring 2')).toHaveCount(0)
+})
+
 test('a blocked tube is managed to a CO₂ trace', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openLesson(page, 'emergencies')
