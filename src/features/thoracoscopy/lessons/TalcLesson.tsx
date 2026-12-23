@@ -10,10 +10,12 @@ import { WithSession } from '../console/Stage'
 import { useSession, useSnapshot } from '../console/useSession'
 import { chests } from '../content/chests'
 import { THORACOSCOPY_NUMBERS as N } from '../content/teachingNumbers'
-import type { Session } from '../engine/session'
+import { coated, type Session, TALC_ZONES } from '../engine/session'
+import { Item } from './Item'
 import { LessonFrame } from './LessonFrame'
+import { TalcProgress, useTalcGuide } from './SurveyLesson'
 
-export function LungTest({ session }: { session: Session }) {
+export function LungTest({ session, onAsk }: { session: Session; onAsk?: () => void }) {
   const shot = useSnapshot(session)
   const [asked, setAsked] = useState(false)
   const settled = asked && shot.open > session.opensTo - 0.05
@@ -25,6 +27,7 @@ export function LungTest({ session }: { session: Session }) {
           onClick={() => {
             session.setOpen(asked ? 0 : 0.92)
             setAsked(!asked)
+            onAsk?.()
           }}
         >
           {asked ? 'Let the lung fall again' : 'Ask for a deep breath and cough'}
@@ -43,9 +46,57 @@ export function LungTest({ session }: { session: Session }) {
   )
 }
 
+const WET = {
+  ...chests.metastases,
+  fluid: { ml: 260, colour: '#8d2f1d', clear: 0.055 },
+}
+
+function Steps({
+  session,
+  tested,
+  guide,
+}: {
+  session: Session
+  tested: boolean
+  guide: ReturnType<typeof useTalcGuide>
+}) {
+  const shot = useSnapshot(session)
+  return (
+    <>
+      <ol className="!list-none space-y-1 !pl-0">
+        <Item done={tested}>Ask for a cough: does the lung come up?</Item>
+        <Item done={shot.fluid === 0}>
+          <strong>Suction</strong> the last of the fluid from the gutter.
+        </Item>
+        <Item done={tested && shot.open < 0.1}>Let the lung fall again.</Item>
+        <Item done={shot.analgesia}>
+          Choose <strong>Talc</strong> and give analgesia. Talc on the pleura hurts.
+        </Item>
+        <Item done={TALC_ZONES.every((zone) => coated(shot.dust, zone) >= 1)}>
+          Spray in short bursts, and move between them.
+        </Item>
+      </ol>
+      <TalcProgress session={session} guide={guide} />
+    </>
+  )
+}
+
 export function TalcLesson() {
-  const state = useSession('talc', chests.metastases, { kind: 'rigid-30' })
   const [patient, setPatient] = useState<'metastases' | 'mesothelioma'>('metastases')
+  const [attempt, setAttempt] = useState(0)
+  const [tested, setTested] = useState(false)
+  const key = `talc-${patient}-${attempt}`
+  const state = useSession(key, patient === 'metastases' ? WET : chests.mesothelioma, {
+    kind: 'rigid-30',
+  })
+  const { session } = state
+  const guide = useTalcGuide(session)
+  const start = (next: typeof patient) => {
+    setPatient(next)
+    setAttempt(attempt + 1)
+    setTested(false)
+    guide.clear()
+  }
   return (
     <LessonFrame
       id="talc"
@@ -53,8 +104,11 @@ export function TalcLesson() {
         <WithSession state={state}>
           {(s) => (
             <Console
+              key={key}
               session={s}
-              tools={patient === 'metastases' ? ['none', 'talc'] : []}
+              kinds={['rigid-0', 'rigid-30', 'semi-rigid']}
+              tools={patient === 'metastases' ? ['none', 'suction', 'talc'] : []}
+              target={guide.target}
               extra={
                 <div className="space-y-3">
                   <Segmented
@@ -64,13 +118,9 @@ export function TalcLesson() {
                       { id: 'metastases', label: 'Breast cancer' },
                       { id: 'mesothelioma', label: 'Mesothelioma' },
                     ]}
-                    onChange={(id) => {
-                      setPatient(id)
-                      s.setTool('none')
-                      s.load(chests[id])
-                    }}
+                    onChange={start}
                   />
-                  <LungTest key={patient} session={s} />
+                  <LungTest session={s} onAsk={() => setTested(true)} />
                 </div>
               }
             />
@@ -89,12 +139,29 @@ export function TalcLesson() {
       </p>
       <h2>Dust the pleura</h2>
       <p>
-        Drain to dryness, let the lung fall again, then spray {N.value('talc-dose')} over every
-        surface. Keep the tip moving and turn toward the apex, the back and the diaphragm.
+        The bottle holds 4 g; the usual dose is {N.value('talc-dose')}. Aim for a thin, even coat on
+        the chest wall, the diaphragm and the lung.
+      </p>
+      {session && patient === 'metastases' && (
+        <Steps session={session} tested={tested} guide={guide} />
+      )}
+      <ul>
+        <li>Stay well back from the pleura. Up close, the talc cakes in one place.</li>
+        <li>Long bursts fill the chest with powder and hide everything. Stop and let it settle.</li>
+        <li>Look round once more at the end, and dust what is still pink.</li>
+      </ul>
+      <p>
+        <button
+          type="button"
+          className="font-medium text-primary underline underline-offset-2"
+          onClick={() => start(patient)}
+        >
+          Start this patient again
+        </button>
       </p>
       <p>
         Pain and fever are common: one series recorded fever in {N.value('fever')} after
-        pleurodesis. Give analgesia before you spray.
+        pleurodesis.
       </p>
       <p>
         <strong>Poudrage or slurry?</strong> In TAPPS, failure at 90 days was {N.value('tapps')}. If

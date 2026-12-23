@@ -3,7 +3,10 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import {
   AdditiveBlending,
+  BoxGeometry,
   BufferAttribute,
+  type BufferGeometry,
+  CatmullRomCurve3,
   CircleGeometry,
   Color,
   ConeGeometry,
@@ -22,6 +25,7 @@ import {
   RedFormat,
   ShaderMaterial,
   SphereGeometry,
+  TubeGeometry,
   UnsignedByteType,
   Vector3,
 } from 'three'
@@ -29,7 +33,7 @@ import type { OrbitControls as Orbit } from 'three-stdlib'
 
 import { ASSETS, type Port } from '../engine/anatomy'
 import { optics, SCOPES } from '../engine/scope'
-import type { Session } from '../engine/session'
+import { type Session, TALC } from '../engine/session'
 import type { Vec3 } from '../engine/vec'
 import { CHEST_MODEL, DRACO, TEXTURES } from './ScopeScene'
 import { setLook, sharedUniforms, studioMaterial } from './tissue'
@@ -62,7 +66,8 @@ interface ChestProps {
   view?: ChestViewpoint
   /** Skin and ribs: how much of them to draw. */
   shell?: 'whole' | 'ribs' | 'open'
-  coverage?: boolean
+  /** Colors the pleura by what has been seen, or by the talc on it. */
+  coverage?: boolean | 'talc'
   labels?: ChestLabel[]
   ports?: { list: Port[]; chosen: Port | null; onPick: (port: Port) => void }
   showScope?: boolean
@@ -87,6 +92,55 @@ function stretch(mesh: Mesh, a: Vector3, b: Vector3) {
   mesh.position.copy(a).addScaledVector(d, 0.5)
   mesh.scale.set(1, Math.max(d.length(), 0.01), 1)
   mesh.quaternion.setFromUnitVectors(Y, d.normalize())
+}
+
+type Paint = ShaderMaterial
+const part = (geometry: BufferGeometry, material: Paint, y = 0, x = 0, z = 0) => {
+  const mesh = new Mesh(white(geometry), material)
+  mesh.position.set(x, y, z)
+  return mesh
+}
+const cable = (points: Vec3[], radius: number, material: Paint) =>
+  part(
+    new TubeGeometry(new CatmullRomCurve3(points.map(v3)), 48, radius, 12) as BufferGeometry,
+    material,
+  )
+
+/** Rigid telescope: light post on the side, eyepiece, camera head. Built up y from the shaft. */
+function rigidHandle(steel: Paint, black: Paint, sheath: Paint) {
+  const g = new Group()
+  g.add(
+    part(new CylinderGeometry(6.5, 5, 26, 28), steel, 12),
+    part(new CylinderGeometry(3.4, 3.4, 26, 18).rotateX(Math.PI / 2), steel, 14, 0, -15),
+    part(new CylinderGeometry(14, 8, 12, 32), steel, 31),
+    part(new CylinderGeometry(15, 15, 5, 32), black, 40),
+    part(new BoxGeometry(25, 38, 25), sheath, 62),
+    cable([[0, 14, -27], [0, 20, -52], [0, 60, -84], [0, 130, -96]], 3, black),
+    cable([[0, 80, 0], [0, 100, 0], [0, 128, 12], [0, 170, 26]], 2.6, black),
+  ) // prettier-ignore
+  return g
+}
+
+/** Flex-rigid scope: a handle held like a bronchoscope's, with a thumb lever that bends the tip. */
+function flexHandle(steel: Paint, black: Paint, sheath: Paint) {
+  const g = new Group()
+  const lever = new Group()
+  lever.name = 'lever'
+  lever.position.set(0, 62, -11)
+  lever.add(
+    part(new BoxGeometry(7, 5, 20), steel, 0, 0, -8),
+    part(new BoxGeometry(12, 4, 9), steel, 1, 0, -21),
+  )
+  g.add(
+    part(new CylinderGeometry(8, 4.5, 20, 28), sheath, 8),
+    part(new CylinderGeometry(4, 4, 24, 18).rotateX(Math.PI / 2.9), black, 26, 0, 14),
+    part(new CylinderGeometry(12, 8, 34, 32), black, 34),
+    part(new CylinderGeometry(14.5, 12, 34, 32), sheath, 66),
+    part(new SphereGeometry(14.5, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), sheath, 83),
+    lever,
+    cable([[12, 66, 0], [34, 70, 0], [58, 96, 4], [66, 170, 10]], 5, black),
+  ) // prettier-ignore
+  return g
 }
 
 /** The chest from outside, lying on its left side: lung, diaphragm, fluid and the scope in its port. */
@@ -185,9 +239,12 @@ export function ChestScene({
     })
     const trocar = new Mesh(white(new CylinderGeometry(5.4, 5.4, 1, 28, 1, true)), green)
     const flange = new Mesh(white(new CylinderGeometry(13, 13, 1, 32)), green)
-    const grip = new Mesh(white(new CylinderGeometry(9, 7, 1, 24)), black)
-    const head = new Mesh(white(new CylinderGeometry(16, 15, 1, 28)), black)
-    scope.add(trocar, flange, grip, head)
+    const sheath = studioMaterial(shared, { tint: '#39444f' })
+    const handles = {
+      rigid: rigidHandle(steel, black, sheath),
+      flexible: flexHandle(steel, black, sheath),
+    }
+    scope.add(trocar, flange, handles.rigid, handles.flexible)
     const beam = new Mesh(
       new ConeGeometry(1, 1, 40, 1, true).translate(0, -0.5, 0),
       new MeshBasicMaterial({
@@ -205,8 +262,11 @@ export function ChestScene({
       o.frustumCulled = false
     })
     root.add(scope)
-    // Coverage: one disc for each point of the pleura that has to be seen.
-    const points = anatomy.samples.map((s, i) => ({ s, i })).filter(({ s }) => s.part !== 'lung')
+    // Coverage: one disc for each point of the pleura that has to be seen or dusted.
+    const points = anatomy.samples
+      .map((s, i) => ({ s, i }))
+      .sort((a, b) => Number(a.s.part === 'lung') - Number(b.s.part === 'lung'))
+    const walls = points.filter(({ s }) => s.part !== 'lung').length
     const discs = new InstancedMesh(
       new CircleGeometry(3.4, 12),
       new MeshBasicMaterial({ transparent: true, opacity: 0.85 }),
@@ -218,13 +278,17 @@ export function ChestScene({
       q.setFromUnitVectors(z, v3(s.n))
       discs.setMatrixAt(
         k,
-        new Matrix4().compose(v3(s.p).addScaledVector(v3(s.n), 1), q, new Vector3(1, 1, 1)),
+        new Matrix4().compose(
+          v3(s.part === 'lung' ? anatomy.opened(s.p, 0) : s.p).addScaledVector(v3(s.n), 1.2),
+          q,
+          new Vector3(1, 1, 1),
+        ),
       )
       discs.setColorAt(k, new Color('#46586a'))
     })
     discs.frustumCulled = false
     root.add(discs)
-    return { shared, root, parts, ribs, skinMesh, pool, mask, scope, rods, joints, trocar, flange, grip, head, beam, discs, points, level: Infinity } // prettier-ignore
+    return { shared, root, parts, ribs, skinMesh, pool, mask, scope, rods, joints, steel, sheath, trocar, flange, handles, beam, discs, points, walls, level: Infinity } // prettier-ignore
   }, [anatomy, body, chest, textures])
 
   useEffect(() => {
@@ -233,7 +297,7 @@ export function ChestScene({
     world.ribs.forEach((rib) => {
       rib.visible = shell !== 'open'
     })
-    world.discs.visible = coverage
+    world.discs.visible = Boolean(coverage)
     world.scope.visible = showScope
     /* eslint-enable react-hooks/immutability */
     invalidate()
@@ -303,8 +367,20 @@ export function ChestScene({
         port.clone().addScaledVector(inward, -47),
         port.clone().addScaledVector(inward, -42),
       )
-      stretch(world.grip, at(-150), at(-94))
-      stretch(world.head, at(-186), at(-150))
+      const flexible = SCOPES[session.kind].bends > 0
+      world.rods.forEach((rod, i) => {
+        rod.material = flexible ? world.sheath : world.steel
+        world.joints[i].material = flexible && i !== line.length - 1 ? world.sheath : world.steel
+      })
+      world.handles.rigid.visible = !flexible
+      world.handles.flexible.visible = flexible
+      const handle = flexible ? world.handles.flexible : world.handles.rigid
+      const side = v3(o.right)
+      handle.position.copy(at(-94))
+      handle.quaternion.setFromRotationMatrix(
+        new Matrix4().makeBasis(side, d.clone().negate(), side.clone().cross(d.clone().negate())),
+      )
+      handle.getObjectByName('lever')?.rotation.set((session.pose.flex / 160) * 0.7, 0, 0)
       const tip = v3(o.p)
       const far = Math.min(session.hit?.distance ?? 60, 110)
       const wide = Math.tan((SCOPES[session.kind].field * Math.PI) / 360) * far
@@ -315,8 +391,23 @@ export function ChestScene({
     if (coverage) {
       const seen = new Color('#35d0e6')
       const not = new Color('#4b5b6b')
+      const dusted = new Color('#ffffff')
+      const heaped = new Color('#f2b84b')
+      const talc = coverage === 'talc'
+      world.discs.count = talc && session.open < 0.05 ? world.points.length : world.walls
       world.points.forEach(({ i }, k) =>
-        world.discs.setColorAt(k, session.seen[i] > 1 ? seen : not),
+        world.discs.setColorAt(
+          k,
+          talc
+            ? session.talc[i] > TALC.heap
+              ? heaped
+              : session.talc[i] > TALC.coat
+                ? dusted
+                : not
+            : session.seen[i] > 1
+              ? seen
+              : not,
+        ),
       )
       if (world.discs.instanceColor) world.discs.instanceColor.needsUpdate = true
     }

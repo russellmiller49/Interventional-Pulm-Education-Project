@@ -17,7 +17,7 @@ import { Segmented } from '@/features/tracheostomy/lessons/controls'
 import { cn } from '@/lib/cn'
 
 import { SCOPES, type ScopeKind } from '../engine/scope'
-import type { Session, Tool } from '../engine/session'
+import { type Session, TALC, type TalcNote, type Tool } from '../engine/session'
 import { useSnapshot } from './useSession'
 
 type Drive = keyof Session['drive']
@@ -189,6 +189,65 @@ export function ScopeControls({ session }: { session: Session }) {
   )
 }
 
+const TALC_NOTES: Record<NonNullable<TalcNote>, string> = {
+  pain: 'The patient is coughing with pain. Give analgesia before you go on.',
+  empty: 'All 4 g given.',
+  fluid: 'Suction the last of the fluid first. Talc does not reach pleura under it.',
+  lung: 'The lung is up against the wall. Let it fall, so talc can pass.',
+  cloud: 'White-out. Stop, let it settle, then look at what you covered.',
+}
+
+const ACTION =
+  'h-9 flex-1 touch-none select-none whitespace-nowrap rounded-lg bg-cyan-300 px-3 text-sm font-semibold text-slate-950 hover:bg-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white aria-disabled:bg-slate-600 aria-disabled:text-slate-300'
+
+/** Bottle, trigger and analgesia. */
+function TalcControls({ session }: { session: Session }) {
+  const shot = useSnapshot(session)
+  const left = TALC.grams - shot.talcUsed
+  const spraying = session.active
+  const stop = left <= 0
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          aria-disabled={stop}
+          onClick={() => {
+            if (!stop) session.trigger(!spraying)
+          }}
+          className={cn(ACTION, spraying && 'bg-white hover:bg-slate-100')}
+        >
+          {spraying ? 'Stop' : 'Spray talc'}
+        </button>
+        {!shot.analgesia && (
+          <button
+            type="button"
+            onClick={() => session.giveAnalgesia()}
+            className="h-9 whitespace-nowrap rounded-lg border border-white/25 px-3 text-sm font-semibold text-slate-100 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+          >
+            Give analgesia
+          </button>
+        )}
+        <span className="flex items-center gap-1.5 text-sm tabular-nums text-slate-200">
+          <span
+            className="relative h-7 w-3 overflow-hidden rounded-sm ring-1 ring-white/40"
+            aria-hidden
+          >
+            <span
+              className="absolute inset-x-0 bottom-0 bg-white"
+              style={{ height: `${(left / TALC.grams) * 100}%` }}
+            />
+          </span>
+          {left.toFixed(1)} g left
+        </span>
+      </div>
+      <p className="min-h-5 text-sm leading-5 text-amber-200" aria-live="polite">
+        {shot.talcNote && TALC_NOTES[shot.talcNote]}
+      </p>
+    </div>
+  )
+}
+
 const TOOL_NAMES: Record<Tool, string> = {
   none: 'Look',
   suction: 'Suction',
@@ -211,9 +270,8 @@ export function ToolControls({
     // eslint-disable-next-line react-hooks/immutability -- the session is a mutable simulation
     session.active = active
   }
-  const action =
-    'h-9 flex-1 touch-none select-none whitespace-nowrap rounded-lg bg-cyan-300 px-3 text-sm font-semibold text-slate-950 hover:bg-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white aria-disabled:bg-slate-600 aria-disabled:text-slate-300'
-  const held = shot.tool === 'suction' || shot.tool === 'talc'
+  const action = ACTION
+  const held = shot.tool === 'suction'
   return (
     <div className="space-y-2">
       {tools.length > 1 && (
@@ -242,7 +300,7 @@ export function ToolControls({
             onKeyUp={() => press(false)}
             onBlur={() => press(false)}
           >
-            {shot.tool === 'suction' ? 'Hold to suction' : 'Hold to spray'}
+            Hold to suction
           </button>
         )}
         {shot.tool === 'forceps' && (
@@ -269,12 +327,8 @@ export function ToolControls({
             {(shot.drained / 1000).toFixed(1)} L out
           </span>
         )}
-        {shot.tool === 'talc' && (
-          <span className="text-sm tabular-nums text-slate-200">
-            {Math.round(shot.talcSpread * 100)}% dusted
-          </span>
-        )}
       </div>
+      {shot.tool === 'talc' && <TalcControls session={session} />}
     </div>
   )
 }

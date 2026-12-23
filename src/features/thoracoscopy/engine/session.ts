@@ -17,12 +17,14 @@ import {
   centre,
   type Contact,
   findView,
+  FORCEPS,
   moveScope,
   optics,
   type Optics,
   SCOPES,
   type ScopeKind,
   type ScopePose,
+  type ScopeSpec,
   START_POSE,
   swing,
 } from './scope'
@@ -55,7 +57,17 @@ export interface Bite {
   ready: boolean
   /** Taken after talc had gone in. */
   dusted: boolean
+  forceps: ScopeSpec['forceps']
+  /** Longest side of the sample, mm; 0 when the jaws came away empty. */
+  mm: number
+  /** Fat from beneath the pleura came with it. */
+  fat: boolean
 }
+
+/** Pleura this thick and firm turns the small forceps away. */
+const FIRM = 0.5
+/** Samples are never all the same size. */
+const SIZES = [1, 0.8, 1.2, 0.95, 1.1, 0.75]
 
 export const SURVEY: Zone[] = [
   'apex',
@@ -83,6 +95,43 @@ export const SURVEY_GOALS: Record<(typeof SURVEY)[number], number> = {
 export const surveyed = (seen: Record<Zone, number>, zone: Zone) =>
   Math.min(1, seen[zone] / SURVEY_GOALS[zone])
 
+/** Regions talc has to reach: the parietal ones, and the lung itself. */
+export type TalcZone = (typeof SURVEY)[number] | 'lung'
+export const TALC_ZONES: TalcZone[] = [...SURVEY, 'lung']
+const talcZone = (s: Sample): TalcZone => (s.part === 'lung' ? 'lung' : s.zone)
+
+/** Share of each region that counts as dusted, given what lies against the fallen lung. */
+export const TALC_GOALS: Record<TalcZone, number> = {
+  apex: 0.5,
+  posterior: 0.65,
+  lateral: 0.5,
+  anterior: 0.6,
+  mediastinum: 0.22,
+  diaphragm: 0.38,
+  recess: 0.4,
+  'lung-upper': 1,
+  'lung-middle': 1,
+  'lung-lower': 1,
+  lung: 0.3,
+}
+export const coated = (dust: Record<TalcZone, number>, zone: TalcZone) =>
+  Math.min(1, dust[zone] / TALC_GOALS[zone])
+
+export const TALC = {
+  grams: 4,
+  /** Grams a second. */
+  rate: 0.22,
+  /** Share that hangs in the air instead of striking the pleura in front of it. */
+  airborne: 0.5,
+  /** Seconds for the cloud to thin by two thirds. */
+  settle: 2.6,
+  /** A coat this thick counts as dusted; one this thick has caked. */
+  coat: 0.3,
+  heap: 2.4,
+}
+
+export type TalcNote = 'fluid' | 'lung' | 'pain' | 'cloud' | 'empty' | null
+
 export interface Snapshot {
   kind: ScopeKind
   pose: ScopePose
@@ -100,6 +149,15 @@ export interface Snapshot {
   bites: Bite[]
   talcUsed: number
   talcSpread: number
+  /** Share of each region with a coat of talc, 0 to 1. */
+  dust: Record<TalcZone, number>
+  /** Share of the dusted pleura where talc has caked. */
+  heaped: number
+  /** What stands in the way of good poudrage now. */
+  talcNote: TalcNote
+  analgesia: boolean
+  /** Talc went in before analgesia. */
+  hurt: boolean
   bleeding: number
   version: number
 }
@@ -112,7 +170,6 @@ export type PaintListener = (
   amount: number,
 ) => void
 
-const TALC_GRAMS = 4
 const METER = [
   [0, 0],
   [1, 0],
@@ -154,6 +211,17 @@ export class Session {
   reach = 0
   bleeding = 0
   talcUsed = 0
+  /** Grams still in the air, and where they hang. */
+  cloud = 0
+  private cloudAt: Vec3 = [0, 0, 0]
+  private sprayed = 0
+  private settled = 0
+  private sprayTick = 0
+  /** Goes up each time talc lands. */
+  talcVersion = 0
+  analgesia = false
+  /** Talc went in before analgesia. */
+  hurt = false
   lesions: Lesion[] = []
   strands: Strand[] = []
   look: Look = HEALTHY
@@ -178,6 +246,10 @@ export class Session {
   private version = 0
   private cached: Snapshot | null = null
   private bleedAt: Vec3 | null = null
+  private readonly empty = Object.fromEntries(TALC_ZONES.map((z) => [z, 0])) as Record<
+    TalcZone,
+    number
+  >
 
   constructor(
     readonly anatomy: Anatomy,
@@ -381,16 +453,32 @@ export class Session {
       plaque: part === 'wall' && onPlaque(at, this.look.plaque),
       ready: this.fluid === 0 && SURVEY.every((zone) => surveyed(seen, zone) >= 1),
       dusted: this.talcUsed > 0,
+      ...this.sample(part, lesion),
     }
     this.bites = [...this.bites, bite]
     this.jaws = 0
-    if (part !== 'lung') {
-      this.paint(part, this.anatomy.uv(part, at), 2, 3.4, 1.4)
-      this.paint(part, this.anatomy.uv(part, at), 1, 3, 0.5)
-      this.trickle(at, part, 10)
+    if (part !== 'lung' && bite.mm > 0) {
+      const wide = bite.forceps === 'rigid' ? 1 : 0.55
+      this.paint(part, this.anatomy.uv(part, at), 2, 3.6 * wide, 1.4)
+      this.paint(part, this.anatomy.uv(part, at), 1, 3 * wide, 0.5)
+      this.trickle(at, part, 10 * wide)
     }
     this.changed()
     return bite
+  }
+
+  /** What the jaws bring out. */
+  private sample(part: Part, lesion: Lesion | null): Pick<Bite, 'forceps' | 'mm' | 'fat'> {
+    const { forceps } = SCOPES[this.kind]
+    if (forceps === 'flexible' && part === 'wall' && !lesion && this.look.rind >= FIRM)
+      return { forceps, mm: 0, fat: false }
+    const before = this.bites.filter((b) => b.forceps === forceps && b.mm > 0).length
+    const { mm, fat } = FORCEPS[forceps]
+    return {
+      forceps,
+      mm: mm * SIZES[before % SIZES.length],
+      fat: part === 'wall' && fat[before % fat.length] === 1,
+    }
   }
 
   /** Blood runs down the surface with gravity. */
@@ -476,6 +564,9 @@ export class Session {
       if (this.tool === 'suction') this.suck(step)
       if (this.tool === 'talc') this.spray(step)
     }
+    this.settle(step)
+    // Talc on bare pleura hurts: the patient coughs until something is given for it.
+    if (this.pain) this.breath += 5 * Math.sin(this.time * 9) * Math.max(0, Math.sin(this.time * 2))
     if (this.bleeding > 0) {
       this.fluid += this.bleeding * step
       this.level = this.anatomy.level(this.fluid)
@@ -500,26 +591,86 @@ export class Session {
     this.stir = 1
   }
 
+  get pain() {
+    return this.hurt && !this.analgesia
+  }
+  giveAnalgesia() {
+    this.analgesia = true
+    this.changed()
+  }
+  /** How much the powder in the air hides, 0 to 1. */
+  get haze() {
+    return 1 - Math.exp(-this.cloud * 4.6)
+  }
+
   private spray(step: number) {
-    if (this.talcUsed >= TALC_GRAMS) {
+    const grams = Math.min(TALC.grams - this.talcUsed, step * TALC.rate)
+    if (grams <= 0) {
       this.active = false
       return
     }
-    this.talcUsed = Math.min(TALC_GRAMS, this.talcUsed + step * 0.22)
+    this.talcUsed += grams
+    if (TALC.grams - this.talcUsed < 1e-4) this.talcUsed = TALC.grams
+    if (!this.analgesia && !this.hurt && this.talcUsed > 0.25) {
+      this.hurt = true
+      this.active = false
+    }
+    this.sprayed += grams
+    this.sprayTick += step
+    if (this.sprayTick < 0.1) return
+    this.strike(this.sprayed)
+    this.sprayed = 0
+    this.sprayTick = 0
+  }
+
+  /** The jet: a wide cone that thins with distance and stops at the first surface it meets. */
+  private strike(grams: number) {
     const { p, forward } = this.optics()
-    const from = add(p, forward, 10)
-    this.anatomy.samples.forEach((s, i) => {
-      const v = sub(s.p, from)
-      const d = Math.hypot(...v)
-      if (d > 125 || d < 2) return
+    const from = add(p, forward, 8)
+    if (from[0] > this.level) {
+      this.stir = 1
+      return
+    }
+    const whole = this.cloud + grams * TALC.airborne
+    const middle = add(from, forward, 26)
+    const share = this.cloud > 0 ? (grams * TALC.airborne) / whole : 1
+    this.cloudAt = add(this.cloudAt, sub(middle, this.cloudAt), share)
+    this.cloud = whole
+    this.dust(from, (v, d, n) => {
       const c = dot(v, forward) / d
-      const cloud = Math.exp(-d / 75) * (c > 0.35 ? 1 : 0.16) * (s.p[0] > this.level ? 0 : 1)
-      const dose = step * cloud * 0.95
-      if (dose < 0.004 || (d < 90 && (i + Math.floor(this.time * 20)) % 4)) return
-      if (!this.anatomy.clear(from, s.p, this.open)) return
-      this.talc[i] = Math.min(1, this.talc[i] + dose * 4)
-      if (s.part !== 'lung') this.paint(s.part, s.uv, 0, 9, dose * 2.6)
+      if (d > 135 || c < 0.5) return 0
+      const facing = Math.max(0.2, -dot(v, n) / d)
+      return (grams * (1 - TALC.airborne) * 13000 * ((c - 0.5) / 0.5) * facing) / (d * d + 500)
     })
+  }
+
+  /** The rest hangs in the air, drifts, and comes down on whatever faces up. */
+  private settle(step: number) {
+    if (this.cloud <= 0) return
+    const falling = this.cloud * (1 - Math.exp(-step / TALC.settle))
+    this.cloud = this.cloud - falling < 0.004 ? 0 : this.cloud - falling
+    this.settled += falling
+    if (this.settled < 0.03 && this.cloud > 0) return
+    const grams = this.settled
+    this.settled = 0
+    this.dust(this.cloudAt, (_, d, n) =>
+      d > 110 ? 0 : grams * (0.35 - 0.65 * Math.min(0, dot(n, DOWN))) * 2.9 * Math.exp(-d / 60),
+    )
+  }
+
+  private dust(from: Vec3, amount: (v: Vec3, d: number, n: Vec3) => number) {
+    this.anatomy.samples.forEach((s, i) => {
+      const at = s.part === 'lung' ? this.anatomy.opened(s.p, this.open) : s.p
+      if (at[0] > this.level) return
+      const v = sub(at, from)
+      const d = Math.hypot(...v)
+      if (d < 2) return
+      const dose = amount(v, d, s.n)
+      if (dose < 0.002 || !this.anatomy.clear(from, add(at, s.n, 1.5), this.open)) return
+      this.talc[i] = Math.min(6, this.talc[i] + dose)
+      if (s.part !== 'lung') this.paint(s.part, s.uv, 0, 11, dose * 0.3)
+    })
+    this.talcVersion += 1
   }
 
   /** Whether a point of pleura is near, turned toward the lens and in its field. */
@@ -577,15 +728,36 @@ export class Session {
     ) as Record<Zone, number>
   }
 
-  talcSpread() {
-    let dusted = 0
-    let all = 0
+  talcShare() {
+    const count = { ...this.empty }
+    const all = { ...this.empty }
+    let wall = 0
+    let walls = 0
+    let heaped = 0
+    let any = 0
     this.anatomy.samples.forEach((s, i) => {
+      const zone = talcZone(s)
+      const dusted = this.talc[i] > TALC.coat ? 1 : 0
+      all[zone] += 1
+      count[zone] += dusted
+      any += dusted
+      if (this.talc[i] > TALC.heap) heaped += 1
       if (s.part === 'lung') return
-      all += 1
-      if (this.talc[i] > 0.3) dusted += 1
+      walls += 1
+      wall += dusted
     })
-    return dusted / all
+    const dust = { ...this.empty }
+    for (const zone of TALC_ZONES) dust[zone] = count[zone] / all[zone]
+    return { dust, talcSpread: wall / walls, heaped: any ? heaped / any : 0 }
+  }
+
+  private get talcNote(): TalcNote {
+    if (this.tool !== 'talc') return null
+    if (this.pain) return 'pain'
+    if (this.talcUsed >= TALC.grams) return 'empty'
+    if (this.fluid > 0) return 'fluid'
+    if (this.open > 0.2) return 'lung'
+    return this.haze > 0.62 ? 'cloud' : null
   }
 
   /** The pose that puts a point of the surface in the middle of the picture. */
@@ -604,10 +776,19 @@ export class Session {
   }
 
   /** A part of a region not seen yet that this scope can reach, and the pose that shows it. */
-  missed(zone: Zone): { sample: Sample; pose: ScopePose } | null {
-    const left = this.anatomy.samples.filter(
-      (s, i) => s.zone === zone && this.seen[i] < 2 && s.p[0] < this.level - 4,
-    )
+  missed(zone: Zone) {
+    return this.reachable((s, i) => s.zone === zone && this.seen[i] < 2)
+  }
+  /** A bare part of a region that talc sprayed from this scope can reach. */
+  bare(zone: TalcZone) {
+    return this.reachable((s, i) => talcZone(s) === zone && this.talc[i] <= TALC.coat, 62)
+  }
+
+  private reachable(
+    wanted: (s: Sample, i: number) => boolean,
+    want?: number,
+  ): { sample: Sample; pose: ScopePose } | null {
+    const left = this.anatomy.samples.filter((s, i) => s.p[0] < this.level - 4 && wanted(s, i))
     if (!left.length) return null
     const inside = add(this.port.p, this.port.inward, 22)
     // The point with the most unseen pleura round it comes first.
@@ -627,7 +808,7 @@ export class Session {
       if (tried.some((p) => distance(p, sample.p) < 18)) continue
       tried.push(sample.p)
       if (tried.length > 24) break
-      const pose = this.poseFor(sample)
+      const pose = this.poseFor(sample, want)
       // Only a view that will count.
       if (pose && this.sees(optics(this.port, this.kind, pose), sample, edge))
         return { sample, pose }
@@ -659,7 +840,10 @@ export class Session {
       seen: this.seenShare(),
       bites: this.bites,
       talcUsed: this.talcUsed,
-      talcSpread: this.tool === 'talc' || this.talcUsed > 0 ? this.talcSpread() : 0,
+      ...(this.talcUsed > 0 ? this.talcShare() : { dust: this.empty, talcSpread: 0, heaped: 0 }),
+      talcNote: this.talcNote,
+      analgesia: this.analgesia,
+      hurt: this.hurt,
       bleeding: this.bleeding,
       version: this.version,
     }

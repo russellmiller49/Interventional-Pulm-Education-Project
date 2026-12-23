@@ -33,7 +33,7 @@ import {
   WebGLRenderTarget,
 } from 'three'
 
-import { ASSETS } from '../engine/anatomy'
+import { type Anatomy, ASSETS, type Sample } from '../engine/anatomy'
 import { SCOPES } from '../engine/scope'
 import type { Session } from '../engine/session'
 import { clamp, random, type Vec3 } from '../engine/vec'
@@ -131,9 +131,77 @@ function lesionMesh(session: Session, shared: SharedUniforms) {
     )
     look.set([lesion.kind === 'granuloma' ? 1 : 0, lesion.tint, 0], i * 3)
   })
-  geometry.setAttribute('aLook', new InstancedBufferAttribute(look, 3))
+  const near = nearestSamples(
+    session.lesions.map(({ p }) => p),
+    session.anatomy,
+    (s) => s.part !== 'lung',
+  )
+  const looks = new InstancedBufferAttribute(look, 3)
+  geometry.setAttribute('aLook', looks)
   mesh.frustumCulled = false
-  return mesh
+  return {
+    mesh,
+    dust() {
+      for (let i = 0; i < session.lesions.length; i += 1) look[i * 3 + 2] = near(i, session.talc)
+      looks.needsUpdate = true
+    },
+  }
+}
+
+/** Reads the talc at each point from the four samples of pleura nearest to it. */
+function nearestSamples(points: Vec3[], anatomy: Anatomy, want: (s: Sample) => boolean) {
+  const pool = anatomy.samples.map((s, i) => ({ s, i })).filter(({ s }) => want(s))
+  const index = new Uint16Array(points.length * 4)
+  const weight = new Float32Array(points.length * 4)
+  const best = [0, 0, 0, 0]
+  const far = [0, 0, 0, 0]
+  points.forEach((p, k) => {
+    far.fill(Infinity)
+    for (const { s, i } of pool) {
+      const d = (s.p[0] - p[0]) ** 2 + (s.p[1] - p[1]) ** 2 + (s.p[2] - p[2]) ** 2
+      if (d >= far[3]) continue
+      let at = 3
+      while (at > 0 && far[at - 1] > d) {
+        far[at] = far[at - 1]
+        best[at] = best[at - 1]
+        at -= 1
+      }
+      far[at] = d
+      best[at] = i
+    }
+    const w = far.map((d) => 1 / (d + 12))
+    const whole = w.reduce((a, b) => a + b, 0)
+    for (let j = 0; j < 4; j += 1) {
+      index[k * 4 + j] = best[j]
+      weight[k * 4 + j] = w[j] / whole
+    }
+  })
+  /** On the scale of the painted layer: 1 is caked. */
+  return (k: number, talc: Float32Array) => {
+    let sum = 0
+    for (let j = 0; j < 4; j += 1) sum += talc[index[k * 4 + j]] * weight[k * 4 + j]
+    return Math.min(1, sum * 0.42)
+  }
+}
+
+/** Powder on the lung, kept at each vertex. */
+function lungDust(geometry: BufferGeometry, anatomy: Anatomy) {
+  const position = geometry.attributes.position
+  const value = new BufferAttribute(new Float32Array(position.count), 1)
+  geometry.setAttribute('aTalc', value)
+  let near: ReturnType<typeof nearestSamples> | null = null
+  return (talc: Float32Array) => {
+    near ??= nearestSamples(
+      Array.from(
+        { length: position.count },
+        (_, i): Vec3 => [position.getX(i) * 1000, position.getY(i) * 1000, position.getZ(i) * 1000],
+      ),
+      anatomy,
+      (s) => s.part === 'lung',
+    )
+    for (let i = 0; i < position.count; i += 1) value.setX(i, near(i, talc))
+    value.needsUpdate = true
+  }
 }
 
 function strandGeometry(session: Session) {
@@ -177,7 +245,7 @@ function strandGeometry(session: Session) {
 function buildTools(shared: SharedUniforms) {
   const steel = toolMaterial(shared, '#aeb4ba', 1)
   const dark = toolMaterial(shared, '#3b434c', 0.4)
-  const clear = toolMaterial(shared, '#c9d4d9', 0.15)
+  const clear = toolMaterial(shared, '#66747c', 0.15)
   const along = (g: BufferGeometry, z: number) => white(g.rotateX(Math.PI / 2).translate(0, 0, z))
   const forceps = new Group()
   forceps.add(new Mesh(along(new CylinderGeometry(0.85, 0.85, 60, 20), 32), steel))
@@ -204,7 +272,7 @@ function buildTools(shared: SharedUniforms) {
   return { forceps, suction, talc, jaws, materials: [steel, dark, clear] }
 }
 
-const MOTES = 700
+const MOTES = 1400
 function talcCloud() {
   const geometry = new BufferGeometry()
   const position = new BufferAttribute(new Float32Array(MOTES * 18), 3)
@@ -221,9 +289,9 @@ function talcCloud() {
     depthWrite: false,
     uniforms: { uGlow: { value: 1 } },
     vertexShader: `attribute vec2 corner; attribute float fade; varying vec2 vC; varying float vF; varying float vD;
-      void main(){ vC=corner; vF=fade; vec4 m=viewMatrix*vec4(position,1.); vD=-m.z; m.xy+=corner*(1.2+5.*(1.-fade)); gl_Position=projectionMatrix*m; }`,
+      void main(){ vC=corner; vF=fade; vec4 m=viewMatrix*vec4(position,1.); vD=-m.z; m.xy+=corner*(1.+9.*(1.-fade)); gl_Position=projectionMatrix*m; }`,
     fragmentShader: `varying vec2 vC; varying float vF; varying float vD; uniform float uGlow;
-      void main(){ float a=exp(-dot(vC,vC)*3.)*vF*.16*smoothstep(3.,14.,vD); gl_FragColor=vec4(vec3(.92,.92,.9)*uGlow/(vD*vD+120.),a); }`,
+      void main(){ float a=exp(-dot(vC,vC)*3.)*vF*vF*.15*smoothstep(3.,14.,vD); gl_FragColor=vec4(vec3(.92,.92,.9)*uGlow/(vD*vD+120.),a); }`,
   })
   const mesh = new Mesh(geometry, material)
   mesh.frustumCulled = false
@@ -237,12 +305,13 @@ function talcCloud() {
     mesh,
     step(dt: number, spraying: boolean, from: Vector3, direction: Vector3) {
       if (spraying)
-        for (let i = 0; i < 9; i += 1) {
+        for (let i = 0; i < 16; i += 1) {
           const m = motes[(next = (next + 1) % MOTES)]
           m.p.copy(from)
           m.v
             .set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5)
-            .multiplyScalar(0.9)
+
+            .multiplyScalar(1.5)
             .add(direction)
             .multiplyScalar(90 + Math.random() * 60)
           m.life = 1
@@ -287,6 +356,7 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
     }
     const chest = new Group()
     chest.scale.setScalar(1000)
+    const dusts: ((talc: Float32Array) => void)[] = []
     for (const node of Object.values(nodes as unknown as Record<string, Mesh>)) {
       if (!node.isMesh) continue
       const lung = node.name.startsWith('lung')
@@ -298,7 +368,9 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
             bump: textures[`${part}Bump` as 'wallBump'],
             mask: paint[part].texture,
           })
-      const mesh = new Mesh(node.geometry, material)
+      const geometry = lung ? node.geometry.clone() : node.geometry
+      if (lung) dusts.push(lungDust(geometry, session.anatomy))
+      const mesh = new Mesh(geometry, material)
       mesh.frustumCulled = false
       chest.add(mesh)
     }
@@ -331,6 +403,7 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
         uImage: { value: null as Texture | null },
         uTime: { value: 0 },
         uFog: { value: 0 },
+        uHaze: { value: 0 },
         uAspect: { value: 1 },
         uGain: { value: 1 },
       },
@@ -339,9 +412,10 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
     sheet.frustumCulled = false
     film.add(sheet)
     return {
-      shared, scene, paint, pool, tools, hand, cloud, strands, strandMaterial, camera, film, post,
+      shared, scene, paint, dusts, pool, tools, hand, cloud, strands, strandMaterial, camera, film, post,
       flat: new OrthographicCamera(-1, 1, 1, -1, 0, 1),
-      lesions: null as InstancedMesh | null,
+      lesions: null as ReturnType<typeof lesionMesh>,
+      drawnTalc: 0,
       drawnLesions: null as unknown,
       drawnOpen: -1,
       drawnStrands: null as unknown,
@@ -390,10 +464,15 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
     const { shared, camera, tools } = world
     const o = session.optics()
     if (world.drawnLesions !== session.lesions) {
-      if (world.lesions) world.scene.remove(world.lesions)
+      if (world.lesions) world.scene.remove(world.lesions.mesh)
       world.lesions = lesionMesh(session, shared)
-      if (world.lesions) world.scene.add(world.lesions)
+      if (world.lesions) world.scene.add(world.lesions.mesh)
       world.drawnLesions = session.lesions
+    }
+    if (world.drawnTalc !== session.talcVersion) {
+      world.drawnTalc = session.talcVersion
+      world.dusts.forEach((dust) => dust(session.talc))
+      world.lesions?.dust()
     }
     if (
       world.drawnStrands !== session.strands ||
@@ -444,6 +523,10 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
       tools[name].visible = session.tool === name && reach > 0.02
       tools[name].position.set(2.1, -2.9, 6 - (gap + 6) * reach)
     }
+    // The rigid forceps are several times the size of the ones that fit a bending scope.
+    const large = SCOPES[session.kind].forceps === 'rigid'
+    tools.forceps.scale.setScalar(large ? 1.9 : 1)
+    if (large) tools.forceps.position.y -= 1.6
     const bite = session.jaws < 1 ? Math.abs(session.jaws - 0.35) / 0.65 : 1
     tools.jaws.forEach(({ hinge, side }) => {
       hinge.rotation.x = side * 0.42 * clamp(bite)
@@ -468,6 +551,7 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
     world.post.uniforms.uImage.value = target.texture
     world.post.uniforms.uTime.value = session.time
     world.post.uniforms.uFog.value = session.fog
+    world.post.uniforms.uHaze.value = session.haze
     gl.render(world.film, world.flat)
     /* eslint-enable react-hooks/immutability */
   }, 1)

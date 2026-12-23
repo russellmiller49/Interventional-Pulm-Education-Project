@@ -64,7 +64,7 @@ export const lessons: Lesson[] = [
     id: 'driving',
     part: 'inside',
     title: 'Scopes and how to drive them',
-    summary: 'Reach four targets with a 0°, a 30° and a semi-rigid scope.',
+    summary: 'Reach four targets with a 0°, a 30° and a flex-rigid scope.',
   },
   {
     id: 'survey',
@@ -88,7 +88,8 @@ export const lessons: Lesson[] = [
     id: 'talc',
     part: 'treat',
     title: 'Talc and the chest tube',
-    summary: 'Test whether the lung comes up, dust the pleura, and plan the tube.',
+    summary:
+      'Test whether the lung comes up, spray 4 g of talc over every surface, and plan the tube.',
   },
   {
     id: 'trouble',

@@ -16,7 +16,17 @@ export interface ScopeSpec {
   up: number
   down: number
   reach: number
+  forceps: 'rigid' | 'flexible'
 }
+
+/**
+ * What each forceps brings out. Sizes are the means of Dhooria 2014; `fat` repeats the share of
+ * samples that held fat in Wurps 2016 (63% rigid, 39% flexible), as 5 and 3 of every 8.
+ */
+export const FORCEPS = {
+  rigid: { mm: 13.9, fat: [1, 1, 0, 1, 0, 1, 1, 0] },
+  flexible: { mm: 4.4, fat: [0, 1, 0, 0, 1, 0, 1, 0] },
+} as const
 
 export const SCOPES: Record<ScopeKind, ScopeSpec> = {
   'rigid-0': {
@@ -28,6 +38,7 @@ export const SCOPES: Record<ScopeKind, ScopeSpec> = {
     up: 0,
     down: 0,
     reach: 250,
+    forceps: 'rigid',
   },
   'rigid-30': {
     name: 'Rigid, 30°',
@@ -38,9 +49,10 @@ export const SCOPES: Record<ScopeKind, ScopeSpec> = {
     up: 0,
     down: 0,
     reach: 250,
+    forceps: 'rigid',
   },
   'semi-rigid': {
-    name: 'Semi-rigid',
+    name: 'Flex-rigid',
     radius: 3.5,
     field: 90,
     angle: 0,
@@ -48,6 +60,7 @@ export const SCOPES: Record<ScopeKind, ScopeSpec> = {
     up: 160,
     down: 130,
     reach: 220,
+    forceps: 'flexible',
   },
 }
 
@@ -59,7 +72,7 @@ export interface ScopePose {
   across: number
   depth: number
   roll: number
-  /** Tip deflection of the semi-rigid scope: positive up. */
+  /** Tip deflection of the flex-rigid scope: positive up. */
   flex: number
 }
 

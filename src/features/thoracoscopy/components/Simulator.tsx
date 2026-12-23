@@ -3,29 +3,35 @@
 import type { Route } from 'next'
 import { Check as CheckIcon, Minus } from 'lucide-react'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 
 import { markModuleSection } from '@/features/learning-module/engine/moduleProgress'
 import { cn } from '@/lib/cn'
 
 import { Console } from '../console/Console'
+import { SampleTray } from '../console/SampleTray'
+import { ScopeChoice } from '../console/ScopeChoice'
+import { TALC_NAMES } from '../console/Survey'
 import { SitePicker, siteName } from '../console/SitePicker'
 import { WithSession } from '../console/Stage'
 import { goodSite } from '../console/Ultrasound'
 import { useSession, useSnapshot } from '../console/useSession'
 import { judgeBite } from '../content/bites'
 import { MODULE } from '../content/lessons'
-import { patients, type SimPatient } from '../content/patients'
+import { diagnosed, patients, type SimPatient } from '../content/patients'
 import { ZONE_NAMES } from '../engine/naming'
-import { SURVEY, surveyed, type Session } from '../engine/session'
-import { SurveyProgress, useGuide } from '../lessons/SurveyLesson'
+import { SCOPES } from '../engine/scope'
+import { coated, type Session, SURVEY, surveyed, TALC_ZONES } from '../engine/session'
+import { Item } from '../lessons/Item'
+import { SurveyProgress, TalcProgress, useGuide, useTalcGuide } from '../lessons/SurveyLesson'
 import { LungTest } from '../lessons/TalcLesson'
 import { VIEWS } from '../scene/ChestScene'
 
-type Phase = 'port' | 'inside' | 'close' | 'debrief'
+type Phase = 'port' | 'scope' | 'inside' | 'close' | 'debrief'
 const PHASES: { id: Phase; label: string }[] = [
   { id: 'port', label: 'Port' },
-  { id: 'inside', label: 'Inside the chest' },
+  { id: 'scope', label: 'Scope' },
+  { id: 'inside', label: 'Inside' },
   { id: 'close', label: 'Finish' },
   { id: 'debrief', label: 'Review' },
 ]
@@ -43,24 +49,19 @@ const START: Run = { phase: 'port', tries: 0, site: '', tested: false, drain: nu
 const primary =
   'inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50'
 
-function Item({ done, children }: { done: boolean; children: React.ReactNode }) {
-  return (
-    <li className="flex items-start gap-2">
-      <CheckIcon
-        className={cn(
-          'mt-1 h-4 w-4 shrink-0',
-          done ? 'text-emerald-600' : 'text-muted-foreground/30',
-        )}
-        aria-label={done ? 'Done' : 'Not yet'}
-      />
-      <span>{children}</span>
-    </li>
-  )
-}
+type Guides = { survey: ReturnType<typeof useGuide>; talc: ReturnType<typeof useTalcGuide> }
 
-function Inside({ session, onFinish }: { session: Session; onFinish: () => void }) {
+function Inside({
+  session,
+  guides,
+  onFinish,
+}: {
+  session: Session
+  guides: Guides
+  onFinish: () => void
+}) {
   const shot = useSnapshot(session)
-  const guide = useGuide(session)
+  const dusted = TALC_ZONES.filter((zone) => coated(shot.dust, zone) >= 1).length
   const seen = SURVEY.filter((zone) => surveyed(shot.seen, zone) >= 1).length
   const good = shot.bites.filter((bite) => judgeBite(bite).good).length
   const last = shot.bites.at(-1)
@@ -78,14 +79,17 @@ function Inside({ session, onFinish }: { session: Session; onFinish: () => void 
         </Item>
         <Item done={good >= 5}>
           Biopsies: {good} good
-          {shot.bites.length > good ? `, ${shot.bites.length - good} from a poor site` : ''}
+          {shot.bites.length > good ? `, ${shot.bites.length - good} not usable` : ''}
         </Item>
         <Item done={shot.talcUsed > 0}>
           Talc, if you judge it right:{' '}
-          {shot.talcUsed > 0 ? `${shot.talcUsed.toFixed(1)} g` : 'none given'}
+          {shot.talcUsed > 0
+            ? `${shot.talcUsed.toFixed(1)} g, ${dusted} of ${TALC_ZONES.length} regions`
+            : 'none given'}
         </Item>
       </ul>
-      {verdict && (
+      {shot.tool !== 'talc' && <SampleTray bites={shot.bites} />}
+      {verdict && shot.tool !== 'talc' && (
         <p
           aria-live="polite"
           className={cn(
@@ -98,12 +102,19 @@ function Inside({ session, onFinish }: { session: Session; onFinish: () => void 
           <strong>{verdict.title}.</strong> {verdict.text}
         </p>
       )}
-      <details className="rounded-lg border border-border px-3 py-2 text-sm">
-        <summary className="cursor-pointer font-semibold">Regions seen</summary>
-        <div className="mt-2 space-y-2">
-          <SurveyProgress session={session} guide={guide} />
+      {shot.tool === 'talc' ? (
+        <div className="space-y-2">
+          <h3 className="font-semibold">Where the talc is</h3>
+          <TalcProgress session={session} guide={guides.talc} />
         </div>
-      </details>
+      ) : (
+        <details className="rounded-lg border border-border px-3 py-2 text-sm">
+          <summary className="cursor-pointer font-semibold">Regions seen</summary>
+          <div className="mt-2 space-y-2">
+            <SurveyProgress session={session} guide={guides.survey} />
+          </div>
+        </details>
+      )}
       <button type="button" className={primary} onClick={onFinish}>
         Finish inside
       </button>
@@ -115,10 +126,13 @@ function Debrief({ session, patient, run }: { session: Session; patient: SimPati
   const shot = useSnapshot(session)
   const missed = SURVEY.filter((zone) => surveyed(shot.seen, zone) < 1)
   const good = shot.bites.filter((bite) => judgeBite(bite).good)
-  const poor = shot.bites.filter((bite) => !judgeBite(bite).good)
-  const counted = patient.needs.onDeposit
-    ? good.filter(({ lesion }) => lesion).length > 0 && good.length >= patient.needs.samples
-    : good.length >= patient.needs.samples
+  const empty = shot.bites.filter(({ mm }) => mm === 0).length
+  const poor = shot.bites.filter((bite) => bite.mm > 0 && !judgeBite(bite).good)
+  const counted = diagnosed(patient, shot.bites)
+  const kinds = [...new Set(shot.bites.map(({ forceps }) => forceps))]
+  if (!kinds.length) kinds.push(SCOPES[shot.kind].forceps)
+  const bare = TALC_ZONES.filter((zone) => coated(shot.dust, zone) < 1)
+  const caked = shot.heaped > 0.04
   const talc = shot.talcUsed > 0.5
   const early = shot.bites.some(({ ready }) => !ready)
   const dusted = shot.bites.some((bite) => bite.dusted)
@@ -148,13 +162,20 @@ function Debrief({ session, patient, run }: { session: Session; patient: SimPati
         : 'All seven regions seen.',
     },
     {
+      fine: patient.scope.better === 'either' || kinds.includes('rigid'),
+      title: `Scope: ${kinds.map((kind) => (kind === 'rigid' ? 'rigid' : 'flex-rigid')).join(', then ')}`,
+      text: patient.scope.why,
+    },
+    {
       fine: good.length >= 5 && poor.length === 0,
-      title: `Biopsies: ${good.length} good, ${poor.length} from a poor site`,
-      text: poor.length
-        ? `Avoid: ${[...new Set(poor.map((bite) => judgeBite(bite).title.toLowerCase()))].join(', ')}.`
-        : good.length >= 5
-          ? 'All on rib, and enough of them.'
-          : 'Safe, but fewer than five.',
+      title: `Biopsies: ${good.length} good, ${poor.length} from a poor site${empty ? `, ${empty} empty` : ''}`,
+      text: `${
+        poor.length
+          ? `Avoid: ${[...new Set(poor.map((bite) => judgeBite(bite).title.toLowerCase()))].join(', ')}.`
+          : good.length >= 5
+            ? 'All on rib, and enough of them.'
+            : 'Safe, but fewer than five.'
+      }${good.length ? ` ${good.filter(({ fat }) => fat).length} of ${good.length} good samples held fat.` : ''}`,
     },
     ...(shot.bites.length
       ? [
@@ -171,11 +192,29 @@ function Debrief({ session, patient, run }: { session: Session; patient: SimPati
       : []),
     {
       fine: talc === patient.talc.give || (patient.talc.either === true && counted),
-      title: talc
-        ? `Talc: ${shot.talcUsed.toFixed(1)} g, ${Math.round(shot.talcSpread * 100)}% of the pleura dusted`
-        : 'No talc',
+      title: talc ? `Talc: ${shot.talcUsed.toFixed(1)} g` : 'No talc',
       text: `${patient.talc.why}${run.tested ? '' : ' You did not test whether the lung comes up.'}`,
     },
+    ...(talc
+      ? [
+          {
+            fine: bare.length === 0 && !caked,
+            title: `Spread: ${TALC_ZONES.length - bare.length} of ${TALC_ZONES.length} regions dusted`,
+            text: `${
+              bare.length
+                ? `Still bare: ${bare.map((zone) => TALC_NAMES[zone].toLowerCase()).join(', ')}. The lung will not stick there.`
+                : 'A coat over the wall, the diaphragm and the lung.'
+            }${caked ? ' Some of it caked in one place: stay farther back and keep moving.' : ''}`,
+          },
+          {
+            fine: !shot.hurt,
+            title: shot.hurt ? 'Talc before analgesia' : 'Analgesia before talc',
+            text: shot.hurt
+              ? 'Talc on the pleura hurts. Give analgesia first, so the patient does not cough against the scope.'
+              : 'The patient stayed comfortable and still.',
+          },
+        ]
+      : []),
     {
       fine: run.drain === patient.drain.choice,
       title: run.drain === 'catheter' ? 'Indwelling pleural catheter' : 'Chest tube',
@@ -216,6 +255,14 @@ function Debrief({ session, patient, run }: { session: Session; patient: SimPati
   )
 }
 
+const quiet = () => () => {}
+
+/** The instrument in use, before and after the chest has loaded. */
+function useTool(session: Session | null) {
+  const read = () => session?.tool ?? 'none'
+  return useSyncExternalStore(session?.subscribe ?? quiet, read, read)
+}
+
 function Patient({
   patient,
   onDone,
@@ -229,6 +276,9 @@ function Patient({
   const [run, setRun] = useState<Run>(START)
   const state = useSession(`${patient.id}-${attempt}`, patient.chest, { kind: 'rigid-30' })
   const { session } = state
+  const guides = { survey: useGuide(session), talc: useTalcGuide(session) }
+  const tool = useTool(session)
+  const target = (tool === 'talc' ? guides.talc : guides.survey).target
   const step = PHASES.findIndex(({ id }) => id === run.phase)
   return (
     <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(21rem,25rem)_minmax(0,1fr)]">
@@ -253,9 +303,11 @@ function Patient({
         </ol>
         <div>
           <h2 className="text-lg font-semibold">{patient.title}</h2>
-          {run.phase === 'port' && <p className="mt-1">{patient.story}</p>}
+          {(run.phase === 'port' || run.phase === 'scope') && (
+            <p className="mt-1">{patient.story}</p>
+          )}
         </div>
-        {(run.phase === 'port' || run.phase === 'close') && (
+        {(run.phase === 'port' || run.phase === 'scope' || run.phase === 'close') && (
           <dl className="space-y-1.5 text-sm">
             {patient.facts.map(({ label, value }) => (
               <div key={label} className="rounded-lg bg-muted px-3 py-1.5">
@@ -266,9 +318,16 @@ function Patient({
           </dl>
         )}
         {run.phase === 'port' && <p>Scan the side of the chest and choose where to go in.</p>}
+        {run.phase === 'scope' && (
+          <p>
+            You are through the chest wall at the {run.site}. Look at each scope in the port, then
+            choose. You can change scope at any time once you are inside.
+          </p>
+        )}
         {session && run.phase === 'inside' && (
           <Inside
             session={session}
+            guides={guides}
             onFinish={() => {
               session.setTool('none')
               setRun({ ...run, phase: 'close' })
@@ -318,6 +377,8 @@ function Patient({
                 type="button"
                 onClick={() => {
                   setAttempt(attempt + 1)
+                  guides.survey.clear()
+                  guides.talc.clear()
                   setRun(START)
                 }}
                 className="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -344,13 +405,16 @@ function Patient({
                   s.setPort(port)
                   s.open = 0
                   s.setOpen(0)
-                  setRun({ ...run, site: siteName(port), phase: 'inside' })
+                  setRun({ ...run, site: siteName(port), phase: 'scope' })
                   return ''
                 }}
               />
+            ) : run.phase === 'scope' ? (
+              <ScopeChoice session={s} onChoose={() => setRun({ ...run, phase: 'inside' })} />
             ) : (
               <Console
                 session={s}
+                target={run.phase === 'inside' ? target : null}
                 kinds={['rigid-0', 'rigid-30', 'semi-rigid']}
                 tools={run.phase === 'inside' ? ['none', 'suction', 'forceps', 'talc'] : []}
                 chest={

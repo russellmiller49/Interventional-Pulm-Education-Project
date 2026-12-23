@@ -112,7 +112,7 @@ export const thoracoscopyReferences: ThoracoscopyReference[] = [
     'Expert consensus for diagnosis and treatment using medical thoracoscopy in China',
     'Jin F, Wang H, Li Q, et al. J Thorac Dis. 2020;12(5):1799-1810.',
     doi('10.21037/jtd-19-2276'),
-    'Appearance of normal and collapsed lung, and a second view on entry and clotting limits; size and bend of a semi-rigid scope.',
+    'Appearance of normal and collapsed lung, and a second view on entry and clotting limits; size and bend of a flex-rigid scope.',
   ),
   ref(
     'metintas-2024',
@@ -134,12 +134,30 @@ export const thoracoscopyReferences: ThoracoscopyReference[] = [
   ),
   ref(
     'dhooria-2014',
-    'Rigid versus semi-rigid trial',
+    'Rigid versus flex-rigid trial',
     'yield',
     'A randomized trial comparing the diagnostic yield of rigid and semirigid thoracoscopy in undiagnosed pleural effusions',
     'Dhooria S, Singh N, Aggarwal AN, et al. Respir Care. 2014;59(5):756-64.',
     doi('10.4187/respcare.02738'),
     'Yield and sample size with each instrument.',
+  ),
+  ref(
+    'wurps-2016',
+    'Three forceps in the same patients',
+    'yield',
+    'Intra-patient comparison of parietal pleural biopsies by rigid forceps, flexible forceps and cryoprobe obtained during medical thoracoscopy',
+    'Wurps H, Schönfeld N, Bauer TT, et al. BMC Pulm Med. 2016;16:98.',
+    doi('10.1186/s12890-016-0258-5'),
+    'Size and depth of samples from rigid and flexible forceps.',
+  ),
+  ref(
+    'wang-2016',
+    'Flexible forceps in fibrothorax',
+    'yield',
+    'Flex-rigid pleuroscopic biopsy with the SB knife Jr is a novel technique for diagnosis of malignant or benign fibrothorax',
+    'Wang XB, Yin Y, Miao Y, et al. J Thorac Dis. 2016;8(11):E1555-E1559.',
+    doi('10.21037/jtd.2016.11.92'),
+    'Why small forceps can fail on thick, firm pleura.',
   ),
   ref(
     'optibiop-2026',
@@ -275,6 +293,15 @@ export const thoracoscopyReferences: ThoracoscopyReference[] = [
     'Bhatnagar R, Piotrowska HEG, Laskawiec-Szkonter M, et al. JAMA. 2020;323(1):60-69.',
     doi('10.1001/jama.2019.19997'),
     'Poudrage against slurry.',
+  ),
+  ref(
+    'fantin-2024',
+    'Review of thoracoscopic treatment',
+    'talc',
+    'Beyond diagnosis: a narrative review of the evolving therapeutic role of medical thoracoscopy in the management of pleural diseases',
+    'Fantin A, Castaldo N, Schwartzbaum Palou M, et al. J Thorac Dis. 2024;16(3):2177-2195.',
+    doi('10.21037/jtd-23-1745'),
+    'Ways to give talc, checking the spread by eye, and pain as insufflation starts.',
   ),
 ]
 

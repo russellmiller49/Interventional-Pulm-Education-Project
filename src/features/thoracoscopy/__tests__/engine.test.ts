@@ -5,12 +5,22 @@ import { gunzipSync } from 'node:zlib'
 import { goodSite, readSite } from '../console/Ultrasound'
 import { judgeBite } from '../content/bites'
 import { chests } from '../content/chests'
-import { patients } from '../content/patients'
+import { diagnosed, patients } from '../content/patients'
 import { scanPatients } from '../content/scans'
 import { Anatomy } from '../engine/anatomy'
 import { onPlaque } from '../engine/disease'
 import { BARE, nameAt } from '../engine/naming'
-import { type Bite, Session, SURVEY, SURVEY_GOALS, surveyed } from '../engine/session'
+import type { ScopeKind } from '../engine/scope'
+import {
+  type Bite,
+  coated,
+  Session,
+  SURVEY,
+  SURVEY_GOALS,
+  surveyed,
+  TALC,
+  TALC_ZONES,
+} from '../engine/session'
 
 const assets = path.join(process.cwd(), 'public/medical-thoracoscopy/v1')
 const json = (name: string) => JSON.parse(readFileSync(path.join(assets, name), 'utf8'))
@@ -143,5 +153,134 @@ describe('biopsies', () => {
       })
       expect({ id, some: safe.length > 0 }).toEqual({ id, some: true })
     }
+  })
+})
+
+describe('the choice of scope', () => {
+  const at = (kind: ScopeKind, chest: (typeof patients)[number]['chest'], onLesion: boolean) => {
+    const session = new Session(anatomy, { ...chest, fluid: undefined }, { kind })
+    const sites = onLesion
+      ? session.lesions.filter(({ zone }) => zone === 'posterior' || zone === 'lateral')
+      : anatomy.samples.filter(({ part, p, zone }) => {
+          if (part !== 'wall' || !anatomy.overRib(p)) return false
+          return zone === 'posterior' || zone === 'lateral'
+        })
+    session.setTool('forceps')
+    const take = (want: number) => {
+      for (const site of sites) {
+        if (session.bites.length >= want) break
+        const pose = session.poseFor(site, 34)
+        if (!pose) continue
+        session.place(pose)
+        if (!session.canBite || session.hit?.part !== 'wall') continue
+        if (Boolean(session.hit.lesion) === onLesion) session.bite()
+      }
+      return session.bites
+    }
+    return take
+  }
+  const pipefitter = patients.find(({ id }) => id === 'pipefitter')!
+
+  it('takes larger samples with the rigid scope, and more of them with fat', () => {
+    const rigid = at('rigid-30', pipefitter.chest, true)(8)
+    const small = at('semi-rigid', pipefitter.chest, true)(8)
+    expect([rigid.length, small.length]).toEqual([8, 8])
+    expect(Math.min(...rigid.map(({ mm }) => mm))).toBeGreaterThan(
+      Math.max(...small.map(({ mm }) => mm)),
+    )
+    const fat = (bites: Bite[]) => bites.filter((bite) => bite.fat).length
+    expect([fat(rigid), fat(small)]).toEqual([5, 3])
+  })
+
+  it('brings out nothing when small forceps meet thick, firm pleura', () => {
+    expect(at('semi-rigid', pipefitter.chest, false)(1)[0].mm).toBe(0)
+    expect(at('rigid-30', pipefitter.chest, false)(1)[0].mm).toBeGreaterThan(8)
+    expect(at('semi-rigid', chests.pleuritis, false)(1)[0].mm).toBeGreaterThan(2)
+  })
+
+  it('needs more bites with the small forceps where the diagnosis needs tissue', () => {
+    const place = { id: 'rib', name: '7th rib' } as Bite['place']
+    const good = { part: 'wall', overRib: true, bundle: 12, lesion: {}, place, mm: 5, fat: true }
+    const bites = (n: number, forceps: Bite['forceps']) =>
+      Array.from({ length: n }, () => ({ ...good, forceps }) as unknown as Bite)
+    for (const patient of patients) {
+      const { samples, small = samples } = patient.needs
+      expect(diagnosed(patient, [])).toBe(false)
+      expect(diagnosed(patient, bites(Math.max(samples, 2), 'rigid'))).toBe(true)
+      expect(diagnosed(patient, bites(Math.max(small, 2), 'flexible'))).toBe(true)
+      if (small > samples) expect(diagnosed(patient, bites(samples, 'flexible'))).toBe(false)
+    }
+    const shallow = bites(6, 'rigid').map((bite) => ({ ...bite, fat: false }))
+    expect(diagnosed(pipefitter, shallow)).toBe(false)
+  })
+})
+
+describe('talc poudrage', () => {
+  const ready = (kind: ScopeKind, chest = chests.healthy as (typeof patients)[number]['chest']) => {
+    const session = new Session(anatomy, chest, { kind })
+    session.giveAnalgesia()
+    session.setTool('talc')
+    return session
+  }
+  const spray = (session: Session, seconds: number) => {
+    session.trigger(true)
+    run(session, seconds)
+    session.trigger(false)
+  }
+
+  it.each(['rigid-30', 'semi-rigid'] as const)(
+    'covers every region with one 4 g bottle through the %s scope',
+    (kind) => {
+      const session = ready(kind)
+      for (const zone of TALC_ZONES)
+        for (let i = 0; i < 9 && coated(session.talcShare().dust, zone) < 1; i += 1) {
+          const bare = session.bare(zone)
+          if (!bare) break
+          session.place(bare.pose)
+          spray(session, 0.7)
+          run(session, 1.2)
+        }
+      const { dust, heaped } = session.talcShare()
+      expect(TALC_ZONES.filter((zone) => coated(dust, zone) < 1)).toEqual([])
+      expect(heaped).toBeLessThan(0.02)
+      expect(session.talcUsed).toBeLessThanOrEqual(TALC.grams)
+    },
+  )
+
+  it('leaves regions bare, cakes and whites out when the scope never moves', () => {
+    const session = ready('rigid-30')
+    session.place(session.showcase()!)
+    spray(session, 20)
+    expect(session.talcUsed).toBe(TALC.grams)
+    const { dust, heaped } = session.talcShare()
+    expect(dust.apex).toBeLessThan(0.1)
+    expect(heaped).toBeGreaterThan(0.04)
+    const again = ready('rigid-30')
+    again.place(again.showcase()!)
+    spray(again, 6)
+    expect(again.haze).toBeGreaterThan(0.6)
+    run(again, 12)
+    expect(again.haze).toBeLessThan(0.1)
+  })
+
+  it('does not reach pleura under fluid', () => {
+    const session = ready('rigid-30', { fluid: { ml: 900, colour: '#c79a45', clear: 0.03 } })
+    spray(session, 5)
+    run(session, 8)
+    const under = anatomy.samples.flatMap(({ p }, i) =>
+      p[0] > session.level ? [session.talc[i]] : [],
+    )
+    expect(under.length).toBeGreaterThan(100)
+    expect(Math.max(...under)).toBe(0)
+  })
+
+  it('stops for pain when no analgesia was given', () => {
+    const session = new Session(anatomy, chests.healthy, { kind: 'rigid-30' })
+    session.setTool('talc')
+    spray(session, 4)
+    expect(session.talcUsed).toBeLessThan(0.4)
+    expect(session.snapshot().talcNote).toBe('pain')
+    session.giveAnalgesia()
+    expect(session.snapshot()).toMatchObject({ talcNote: null, hurt: true })
   })
 })

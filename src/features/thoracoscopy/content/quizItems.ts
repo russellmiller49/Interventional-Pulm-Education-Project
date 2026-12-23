@@ -205,7 +205,7 @@ export const assessmentQuestions: AssessmentQuestion[] = [
       },
       {
         text: 'Change to an angled lens or a scope that bends',
-        why: 'The lens has to look sideways or back. A 30° or a semi-rigid scope does that.',
+        why: 'The lens has to look sideways or back. A 30° or a flex-rigid scope does that.',
       },
       {
         text: 'Leave it out, since deposits are rare there',
@@ -221,7 +221,7 @@ export const assessmentQuestions: AssessmentQuestion[] = [
     prompt: 'The pleura is thick and tough. Which scope do you choose, and why?',
     options: [
       {
-        text: 'Semi-rigid, because it reaches more of the pleura',
+        text: 'Flex-rigid, because it reaches more of the pleura',
         why: 'True, but the small forceps may fail on tough pleura.',
       },
       {
@@ -229,7 +229,7 @@ export const assessmentQuestions: AssessmentQuestion[] = [
         why: 'Samples measured 13.9 mm against 4.4 mm in the randomized trial.',
       },
       {
-        text: 'Semi-rigid, because it hurts less',
+        text: 'Flex-rigid, because it hurts less',
         why: 'Comfort matters. Here the first question is whether you get tissue.',
       },
       {

@@ -130,7 +130,8 @@ interface ScopePictureProps {
   target?: Vec3 | null
   /** Marks for head, feet, front and back round the rim. */
   compass?: boolean
-  onAction?: () => void
+  /** The space bar: `true` when it goes down, `false` when it comes up. */
+  onAction?: (down: boolean) => void
   className?: string
 }
 
@@ -174,7 +175,7 @@ export function ScopePicture({
     if (event.metaKey || event.ctrlKey || event.altKey) return
     if (event.key === ' ' && onAction) {
       event.preventDefault()
-      if (down && !event.repeat) onAction()
+      if (!event.repeat) onAction(down)
       return
     }
     const move = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key]
@@ -202,7 +203,7 @@ export function ScopePicture({
         ref={root}
         tabIndex={0}
         role="application"
-        aria-label="Scope picture. Arrow keys swing the scope, W and S move it in and out, Q and E turn it."
+        aria-label="Scope picture. Arrow keys swing the scope, W and S move it in and out, Q and E turn it, R and F bend a tip that bends, and the space bar uses the instrument."
         onKeyDown={(event) => key(event, true)}
         onKeyUp={(event) => key(event, false)}
         onBlur={stop}

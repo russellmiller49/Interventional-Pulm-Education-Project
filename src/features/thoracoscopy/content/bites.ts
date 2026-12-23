@@ -15,6 +15,7 @@ export function judgeBite({
   place,
   nearSpine,
   plaque,
+  mm,
 }: Bite): Verdict {
   if (part === 'lung')
     return {
@@ -63,6 +64,12 @@ export function judgeBite({
       good: false,
       title: place.name,
       text: 'Soft tissue with vessels in it and no bone behind. Move up or down onto a rib.',
+    }
+  if (mm === 0)
+    return {
+      good: false,
+      title: 'No tissue',
+      text: 'The small forceps slid off: this pleura is thick and firm. Bite a deposit, or change to the rigid scope and its larger forceps.',
     }
   return {
     good: true,

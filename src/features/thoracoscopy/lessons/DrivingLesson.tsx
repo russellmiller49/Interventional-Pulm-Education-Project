@@ -53,7 +53,7 @@ const TARGETS: { id: TargetId; title: string; body: string }[] = [
   {
     id: 'beside',
     title: '4. The chest wall beside your own port',
-    body: 'The lens has to look sideways or back. Try it with the 0° scope first, then change scope: turn the 30° lens toward the wall, or bend the semi-rigid tip.',
+    body: 'The lens has to look sideways or back. Try it with the 0° scope first, then change scope: turn the 30° lens toward the wall, or bend the flex-rigid tip.',
   },
 ]
 
@@ -151,15 +151,17 @@ export function DrivingLesson() {
           where the shaft goes, so keep the shaft in mind when you push.
         </li>
         <li>
-          <strong>Semi-rigid.</strong> The last 5 cm bends up and down and handles like a
-          bronchoscope. The forceps are small.
+          <strong>Flex-rigid,</strong> also called semi-rigid. The last 5 cm bends up and down (R
+          and F), and it handles like a bronchoscope. The forceps are small.
         </li>
       </ul>
       <p>
         In a randomized trial the samples measured {N.value('sample-size')}. Once a sample was in
         hand, both reached the diagnosis about equally often. Counting every patient, rigid reached
-        it in 97.8% and semi-rigid in 73.3%, because the small forceps sometimes got no sample.
-        Pooled series put the two level. Choose rigid for thick, tough pleura.
+        it in 97.8% and flex-rigid in 73.3%, because the small forceps sometimes got no sample.
+        Pooled series put the two level. In another trial, fat came with {N.value('fat-rigid')} of
+        rigid and {N.value('fat-flexible')} of flexible samples. Choose rigid for thick, tough
+        pleura.
       </p>
       <Check
         prompt="The picture goes red, blurred and close. What do you do?"

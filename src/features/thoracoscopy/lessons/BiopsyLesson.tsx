@@ -6,6 +6,7 @@ import { Check } from '@/features/tracheostomy/lessons/Check'
 import { cn } from '@/lib/cn'
 
 import { Console } from '../console/Console'
+import { SampleTray } from '../console/SampleTray'
 import { WithSession } from '../console/Stage'
 import { useSession, useSnapshot } from '../console/useSession'
 import { judgeBite } from '../content/bites'
@@ -24,6 +25,7 @@ export function BiteList({ session }: { session: Session }) {
       <p className="font-semibold">
         {good} of {GOAL} good samples
       </p>
+      <SampleTray bites={bites} />
       <div className="space-y-1.5">
         {bites
           .map((bite, i) => ({ verdict: judgeBite(bite), i, lesion: bite.lesion }))
@@ -63,13 +65,20 @@ export function BiopsyLesson() {
       id="biopsy"
       stage={
         <WithSession state={state}>
-          {(s) => <Console session={s} tools={['none', 'forceps', 'suction']} />}
+          {(s) => (
+            <Console
+              session={s}
+              kinds={['rigid-30', 'semi-rigid']}
+              tools={['none', 'forceps', 'suction']}
+            />
+          )}
         </WithSession>
       }
     >
       <p>
         Choose <strong>Forceps</strong>, bring a deposit into the small ring, go in until the jaws
-        reach it, and bite. Take five good samples.
+        reach it, and bite. Take five good samples. Then change scope, bite again, and compare the
+        size.
       </p>
       {session && <BiteList session={session} />}
       <h2>How to take one</h2>

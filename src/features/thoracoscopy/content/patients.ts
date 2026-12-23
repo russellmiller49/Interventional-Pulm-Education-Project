@@ -1,5 +1,6 @@
 import type { Scan } from '../console/Ultrasound'
-import type { ChestState } from '../engine/session'
+import type { Bite, ChestState } from '../engine/session'
+import { judgeBite } from './bites'
 import { chests } from './chests'
 
 const FLUID = {
@@ -16,7 +17,15 @@ export interface SimPatient {
   scan: Scan
   chest: ChestState
   /** Good samples needed before the pathologist can say what it is. */
-  needs: { samples: number; onDeposit: boolean }
+  needs: {
+    samples: number
+    /** How many it takes with the small forceps, when that is more. */
+    small?: number
+    /** Samples that must hold fat, to show invasion. */
+    deep?: number
+    onDeposit: boolean
+  }
+  scope: { better: 'rigid' | 'either'; why: string }
   result: string
   /** What the report says if the samples miss it. */
   missed: string
@@ -40,6 +49,10 @@ export const patients: SimPatient[] = [
     scan: { open: 0.42 },
     chest: { ...chests.metastases, fluid: { ml: 1500, ...FLUID.bloody } },
     needs: { samples: 1, onDeposit: true },
+    scope: {
+      better: 'either',
+      why: 'The deposits are soft and there are plenty. Small samples are enough to make this diagnosis.',
+    },
     result: 'Metastatic adenocarcinoma of breast origin. Receptors reported on the same tissue.',
     missed:
       'Chronic inflammation, no malignant cells. The deposits you saw were not in the samples.',
@@ -65,7 +78,11 @@ export const patients: SimPatient[] = [
     ],
     scan: { open: 0.35 },
     chest: { ...chests.mesothelioma, fluid: { ml: 1300, ...FLUID.bloody } },
-    needs: { samples: 3, onDeposit: false },
+    needs: { samples: 3, deep: 2, onDeposit: false },
+    scope: {
+      better: 'rigid',
+      why: 'The pleura is thick and firm all round the lung, and the pathologist needs fat to show invasion. Large forceps bring both. Small ones slide off, or need many more bites.',
+    },
     result:
       'Epithelioid mesothelioma, invading fat beneath the pleura. The deep samples showed the invasion.',
     missed: 'Atypical mesothelial cells. Too little tissue to judge invasion.',
@@ -91,6 +108,10 @@ export const patients: SimPatient[] = [
     scan: { open: 0.45, strands: true },
     chest: { ...chests.tuberculosis, fluid: { ml: 1000, ...FLUID.green } },
     needs: { samples: 2, onDeposit: false },
+    scope: {
+      better: 'either',
+      why: 'Granulomas are small, soft and everywhere. Either forceps will bring some out.',
+    },
     result:
       'Necrotizing granulomas. PCR on tissue positive for tuberculosis; culture and sensitivities to follow.',
     missed: 'Inflammation only. Too little tissue to split between histology and culture.',
@@ -113,6 +134,10 @@ export const patients: SimPatient[] = [
     scan: { open: 0.46 },
     chest: { ...chests.sparse, fluid: { ml: 900, ...FLUID.straw } },
     needs: { samples: 1, onDeposit: true },
+    scope: {
+      better: 'either',
+      why: 'The deposits sit low in the recess. A 30° lens or a tip that bends can face them; from most ports a 0° lens cannot.',
+    },
     result: 'Adenocarcinoma of lung origin: the pleura is involved, stage IVA.',
     missed:
       'Chronic pleuritis, no malignant cells. A handful of deposits low in the recess went unsampled, and the patient would have been staged as operable.',
@@ -137,6 +162,10 @@ export const patients: SimPatient[] = [
     scan: { open: 0.48 },
     chest: { look: { plaque: 0.75, redness: 0.5 }, fluid: { ml: 800, ...FLUID.straw } },
     needs: { samples: 5, onDeposit: false },
+    scope: {
+      better: 'either',
+      why: 'Either will do. With the small forceps take extra: a benign answer needs enough tissue to be believed.',
+    },
     result: 'Nonspecific pleuritis with fibrosis. No malignancy in any of the samples.',
     missed: 'Inflammation in scant material. The pathologist cannot rule out mesothelioma on this.',
     talc: {
@@ -174,7 +203,11 @@ export const patients: SimPatient[] = [
       fluid: { ml: 1100, ...FLUID.bloody },
       seed: 9,
     },
-    needs: { samples: 5, onDeposit: true },
+    needs: { samples: 5, small: 10, onDeposit: true },
+    scope: {
+      better: 'either',
+      why: 'Either can do it. Molecular testing uses up tissue, so the small forceps need about twice the bites. A tip that bends helps you see round the strands.',
+    },
     result: 'Adenocarcinoma, with enough tissue for molecular testing.',
     missed:
       'Adenocarcinoma, but not enough tissue for the molecular panel. The question that brought the patient here is still open.',
@@ -186,3 +219,15 @@ export const patients: SimPatient[] = [
     next: 'Treatment follows the molecular result. When molecular tests are wanted, the Indian guideline asks for 10 to 12 samples.',
   },
 ]
+
+/** Whether the samples sent are enough for the pathologist to reach the diagnosis. */
+export function diagnosed({ needs }: SimPatient, bites: Bite[]) {
+  const good = bites.filter((bite) => judgeBite(bite).good)
+  const small = needs.samples / (needs.small ?? needs.samples)
+  const tissue = good.reduce((sum, bite) => sum + (bite.forceps === 'rigid' ? 1 : small), 0)
+  return (
+    tissue >= needs.samples - 1e-6 &&
+    (!needs.onDeposit || good.some(({ lesion }) => lesion)) &&
+    good.filter(({ fat }) => fat).length >= (needs.deep ?? 0)
+  )
+}

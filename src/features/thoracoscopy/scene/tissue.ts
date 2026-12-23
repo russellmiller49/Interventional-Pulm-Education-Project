@@ -73,6 +73,10 @@ ${NOISE}
 attribute vec3 aLook;
 varying vec3 vLook;
 #endif
+#ifdef DUST
+attribute float aTalc;
+varying float vTalc;
+#endif
 attribute vec4 color;
 uniform sampler2D uReach; uniform vec3 uCentre; uniform float uOpen, uBreath, uBeat;
 varying vec3 vWorld, vN, vRest, vTint; varying vec2 vUv2; varying float vSeat;
@@ -93,6 +97,9 @@ void main(){
   g -= n*dot(g,n); n = normalize(n - g*tall/wide*1.1*smoothstep(0.,.5,position.z));
 #endif
   vRest = p; vTint = color.rgb; vUv2 = uv;
+#ifdef DUST
+  vTalc = aTalc;
+#endif
 #ifdef LUNG
   vec3 t = normalize(cross(n, abs(n.y) < .9 ? vec3(0,1,0) : vec3(1,0,0))), b = cross(n, t);
   p = opened(p);
@@ -159,6 +166,9 @@ varying vec3 vWorld, vN, vRest, vTint; varying vec2 vUv2; varying float vSeat;
 #ifdef NODULE
 varying vec3 vLook;
 #endif
+#ifdef DUST
+varying float vTalc;
+#endif
 uniform sampler2D uMap, uBump, uMask; uniform vec2 uBumpSize; uniform float uFlip;
 uniform float uRedness, uPlaque, uRind, uFibrin, uPeel, uCarbon, uOpen;
 ${NOISE}
@@ -186,7 +196,14 @@ float plaqueField(vec3 p, float share){
   }
   return best;
 }
+// Powder: specks where it is thin, a dull white coat where it is thick, cakes where it is heaped.
+float powder(float dose, vec3 p){
+  float m = clamp(dose*2.6, 0., 1.), grain = vnoise(p*4.6);
+  float drift = vnoise(p/1.3)*.5 + vnoise(p/4.7)*.3 + grain*.2;
+  return smoothstep(1.0-m*1.02, 1.24-m*1.02, drift + .12);
+}
 void main(){
+  float talc = 0.;
   vec3 n = normalize(vN) * uFlip; vec3 albedo; float ao = vTint.r, rough = .34, wet = 1.; vec3 fine = n;
   vec3 mask = vec3(0.);
 #ifdef LUNG
@@ -257,10 +274,24 @@ void main(){
   rough = mix(rough,.16,smoothstep(.1,.7,mask.g));
   float raw = smoothstep(.25,.7,mask.b); albedo = mix(albedo, mix(vec3(.42,.06,.05),vec3(.70,.34,.26),vnoise(vRest)), raw);
   fine = normalize(mix(fine, ripple(n,vRest,1.1,.6), raw)); ao *= 1.-raw*.35;
-  float grain = hash31(floor(vRest*7.)), clump = vnoise(vRest/1.3);
-  float talc = smoothstep(1.02-mask.r*1.05, 1.22-mask.r*1.05, grain*.35+clump*.75);
-  albedo = mix(albedo, vec3(.80,.80,.78)*(.84+.16*grain), talc*.94); wet *= 1.-talc*.88;
+  talc = powder(mask.r, vRest) * (1.-raw*.6);
 #endif
+#ifdef DUST
+  talc = powder(vTalc, vRest);
+#endif
+#ifdef NODULE
+  talc = powder(vLook.z, vRest);
+#endif
+  if (talc > .001) {
+    float heap = 0.;
+#ifdef WALL
+    heap = smoothstep(.74,1.,mask.r);
+#endif
+    float grain = vnoise(vRest*5.);
+    albedo = mix(albedo, vec3(.80,.80,.78)*(.80+.20*grain), talc*.95);
+    fine = normalize(mix(fine, ripple(ripple(n,vRest,2.6,.25+1.1*heap),vRest,.8,.3), talc));
+    wet *= 1.-talc*.92; rough = mix(rough,.9,talc);
+  }
   vec3 c = lit(albedo, normalize(mix(n,fine,.75)), fine, rough, wet, ao, 0.);
   float solid = 1.;
 #ifdef NODULE
@@ -366,7 +397,7 @@ export function tissueMaterial(
   return new ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
-    defines: { [kind.toUpperCase()]: 1 },
+    defines: { [kind.toUpperCase()]: 1, ...(kind === 'lung' && { DUST: 1 }) },
     side: kind === 'strand' ? DoubleSide : FrontSide,
     transparent: kind === 'nodule',
     uniforms: {
@@ -457,8 +488,9 @@ export const toVector = (v: Vec3) => new Vector3(...v)
 /** The camera chip: lens curve, bloom, noise and the round picture. */
 export const POST_VERTEX = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`
 export const POST_FRAGMENT = /* glsl */ `
-varying vec2 vUv; uniform sampler2D uImage; uniform float uTime, uFog, uAspect, uGain;
+varying vec2 vUv; uniform sampler2D uImage; uniform float uTime, uFog, uHaze, uAspect, uGain;
 float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float puff(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
 vec3 film(vec3 x){ x*=1.05; return clamp((x*(2.35*x+.08))/(x*(2.2*x+.62)+.13),0.,1.); }
 void main(){
   vec2 p = vUv*2.-1.; float r = length(p);
@@ -475,6 +507,12 @@ void main(){
   vec3 bloom = max(textureLod(uImage,uv,4.).rgb-.9,0.)*.10 + max(textureLod(uImage,uv,6.).rgb-.7,0.)*.10;
   c = max(c,0.) + min(bloom,vec3(.4));
   c = mix(c, vec3(.55,.50,.48)*(.5+dot(textureLod(uImage,uv,6.).rgb,vec3(.33))), uFog*.55);
+  // Powder in the air throws the light straight back.
+  if (uHaze > .001) {
+    vec2 w = p*2.2 + vec2(uTime*.22, -uTime*.13);
+    float swirl = puff(w + 1.6*puff(w*1.7 - uTime*.2))*.6 + puff(p*5.5 - uTime*.35)*.4;
+    c = mix(c, vec3(.74,.75,.76)*(.72+.5*swirl), clamp(uHaze*(.62+.75*swirl),0.,.97));
+  }
   c *= uGain * mix(1.,.42,smoothstep(.45,1.02,r));
   // Hold back the brightest parts, as the camera does, so pale tissue keeps its relief.
   c /= 1. + .8*max(max(c.r,max(c.g,c.b))-.5, 0.);
