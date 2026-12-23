@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
+import robots from '@/app/robots'
 import sitemap from '@/app/sitemap'
 import { isVisibleModulePath } from '@/lib/draft-modules'
 import { isPublicPath, isPublicUnlistedPath, isStaticAssetPath } from '@/lib/site-auth/access'
@@ -74,8 +75,7 @@ describe('site access', () => {
     }
     const urls = sitemap().map((entry) => entry.url)
     expect(urls.filter((url) => /medical-thoracoscopy|wolf/.test(url))).toEqual([])
-    const robots = readFileSync(path.join(ROOT, 'src/app/robots.txt'), 'utf8')
-    expect(robots).not.toMatch(/wolf/i)
+    expect(JSON.stringify(robots())).not.toMatch(/wolf/i)
   })
 })
 

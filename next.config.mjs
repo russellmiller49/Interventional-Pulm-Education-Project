@@ -139,6 +139,7 @@ const shortAssetManifestHeaders = [
 
 const moduleAssetPrefixes = [
   '/airway-anatomy',
+  '/anatomy-models',
   '/models',
   '/draco',
   '/socal-ebus-course/app',

@@ -37,6 +37,7 @@ import {
   type Activity as ChallengeActivity,
 } from '@/features/module-beta/challenges/report'
 import { BoardReviewAudioUsage } from '@/components/admin/BoardReviewAudioUsage'
+import { GuestVisits } from '@/components/admin/GuestVisits'
 import { supabaseServer } from '@/lib/supabase/server'
 import { HandoffContent } from '@/i18n/handoff'
 import { localizeHandoffServerValue } from '@/i18n/handoff-server'
@@ -1826,6 +1827,7 @@ export default async function AdminDashboardPage({ searchParams }: AdminDashboar
             </div>
 
             <ParticipationReport report={challenge} />
+            <GuestVisits />
             <BoardReviewAudioUsage />
 
             <div className="space-y-4 rounded-lg border bg-card p-4">
