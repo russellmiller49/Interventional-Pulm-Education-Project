@@ -17,8 +17,8 @@ spaces. The image is computed on the GPU from label volumes; the goals, names, m
 needle events are read from the **same volumes** on the CPU, so what the learner is told always
 matches what is on the screen, and all of it can be tested in jest without a GPU.
 
-The older `src/features/thoracic-ultrasound-simulator` engine (single case, frame atlas, worker) no
-longer has a consumer. Do not extend it.
+An older engine (`src/features/thoracic-ultrasound-simulator`: single case, frame atlas, worker) was
+removed on 2026-12-23. Its last commit is `b4c42739`.
 
 ## Where things live
 
