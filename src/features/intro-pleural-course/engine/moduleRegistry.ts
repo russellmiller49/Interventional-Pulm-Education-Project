@@ -124,13 +124,14 @@ export const introPleuralModules: readonly PleuralModule[] = [
   },
   {
     id: 'pleural-ultrasound-simulator',
-    title: 'Pleural Ultrasound Simulator',
+    title: 'Thoracic Ultrasound Simulator',
     route: '/pleural-procedures/pleural-ultrasound-simulator',
     section: 'ultrasound',
-    minutes: 20,
-    status: 'planned',
+    minutes: 60,
+    status: 'live',
     experimental: true,
-    summary: 'Single-case 3D probe prototype that generates synthetic B-mode views.',
+    summary:
+      'Scan nine patients with a hand-held probe: orientation, lung sliding, the diaphragm, fluid, measurement and needle guidance, then eight cases.',
   },
 ] as const
 
