@@ -20,7 +20,8 @@ export interface SimPatient {
   result: string
   /** What the report says if the samples miss it. */
   missed: string
-  talc: { give: boolean; why: string }
+  /** `either` marks a patient in whom both choices can be defended. */
+  talc: { give: boolean; either?: boolean; why: string }
   drain: { choice: 'tube' | 'catheter'; why: string }
   next: string
 }
@@ -92,14 +93,13 @@ export const patients: SimPatient[] = [
     needs: { samples: 2, onDeposit: false },
     result:
       'Necrotizing granulomas. PCR on tissue positive for tuberculosis; culture and sensitivities to follow.',
-    missed:
-      'Inflammation only. A single sample was not enough to split between histology and culture.',
+    missed: 'Inflammation only. Too little tissue to split between histology and culture.',
     talc: {
       give: false,
       why: 'This effusion goes away with treatment of the tuberculosis. Nothing here calls for pleurodesis.',
     },
     drain: { choice: 'tube', why: 'A tube for a day or two until the lung is up.' },
-    next: 'Start treatment, notify public health, and use airborne precautions until the lungs are cleared.',
+    next: 'Start treatment and notify public health. Keep airborne precautions until sputum has excluded disease in the lung itself.',
   },
   {
     id: 'hidden',
@@ -117,8 +117,9 @@ export const patients: SimPatient[] = [
     missed:
       'Chronic pleuritis, no malignant cells. A handful of deposits low in the recess went unsampled, and the patient would have been staged as operable.',
     talc: {
-      give: true,
-      why: 'Once you have found the deposits, the effusion is malignant in all likelihood and the lung comes up. Holding back until the pathology is in is also sound.',
+      give: false,
+      either: true,
+      why: 'Waiting is the safer call: a first effusion, no tissue diagnosis yet, and a nodule that could be operable if the pleura were benign. Talc in the same sitting is defensible once you have seen and sampled unmistakable deposits and the lung comes up.',
     },
     drain: { choice: 'tube', why: 'A tube brings the lung to the wall, with or without talc.' },
     next: 'Molecular testing on the tissue, and oncology review.',
@@ -143,13 +144,13 @@ export const patients: SimPatient[] = [
       why: 'No sign of cancer, little fluid and no symptoms. There is nothing for talc to treat.',
     },
     drain: { choice: 'tube', why: 'A tube until the lung is up, then out.' },
-    next: 'Clinic and imaging for at least a year: some nonspecific pleuritis later proves to be malignant, and asbestos raises the odds.',
+    next: 'Clinic and imaging for at least a year, often two, and sooner for pain, new fluid or weight loss: some nonspecific pleuritis later proves to be malignant, and asbestos raises the odds.',
   },
   {
     id: 'stuck',
     title: 'A side that has had a tube before',
     story:
-      'Age 59, lung adenocarcinoma. A chest tube on this side 3 years ago. A new effusion that comes back.',
+      'Age 59, lung adenocarcinoma. A chest tube on this side 3 years ago. A new effusion that comes back, and breathlessness on one flight of stairs.',
     facts: [
       { label: 'Fluid', value: 'Malignant cells, too few for molecular tests' },
       { label: 'CT', value: 'Lung close to the wall at the side' },
@@ -174,7 +175,7 @@ export const patients: SimPatient[] = [
       seed: 9,
     },
     needs: { samples: 5, onDeposit: true },
-    result: 'Adenocarcinoma, with enough tissue for the full molecular panel.',
+    result: 'Adenocarcinoma, with enough tissue for molecular testing.',
     missed:
       'Adenocarcinoma, but not enough tissue for the molecular panel. The question that brought the patient here is still open.',
     talc: {
@@ -182,6 +183,6 @@ export const patients: SimPatient[] = [
       why: 'Malignant effusion that recurs, symptoms from it, and a lung that comes up apart from a few strands.',
     },
     drain: { choice: 'tube', why: 'After talc the tube keeps the lung against the wall.' },
-    next: 'Treatment follows the molecular result.',
+    next: 'Treatment follows the molecular result. When molecular tests are wanted, the Indian guideline asks for 10 to 12 samples.',
   },
 ]

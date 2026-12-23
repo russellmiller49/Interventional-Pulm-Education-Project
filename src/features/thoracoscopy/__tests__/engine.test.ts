@@ -8,6 +8,8 @@ import { chests } from '../content/chests'
 import { patients } from '../content/patients'
 import { scanPatients } from '../content/scans'
 import { Anatomy } from '../engine/anatomy'
+import { onPlaque } from '../engine/disease'
+import { BARE, nameAt } from '../engine/naming'
 import { type Bite, Session, SURVEY, SURVEY_GOALS, surveyed } from '../engine/session'
 
 const assets = path.join(process.cwd(), 'public/medical-thoracoscopy/v1')
@@ -101,8 +103,27 @@ describe('biopsies', () => {
       { part: 'mediastinum' },
       { overRib: false },
       { bundle: 3 },
+      { place: { id: 'sympathetic', name: 'Sympathetic chain' } },
+      { place: { id: 'internal-thoracic', name: 'Internal thoracic vessels' } },
+      { plaque: true, lesion: null },
     ])
       expect(judgeBite({ ...bite, ...change } as Bite).good).toBe(false)
+  })
+
+  it('sends the learner away from the spine', () => {
+    expect(judgeBite({ ...bite, nearSpine: true }).text).toMatch(/6 cm of the spine/)
+    const wall = anatomy.samples.filter(({ part }) => part === 'wall')
+    const bare = wall.filter((s) => nameAt(anatomy, s, 0).id === 'bundle')
+    expect(bare.length).toBeGreaterThan(20)
+    expect(Math.max(...bare.map(({ p }) => anatomy.wallT(p)))).toBeLessThan(BARE)
+  })
+
+  it('paints plaque on part of the wall and leaves red pleura on ribs beside it', () => {
+    const rib = anatomy.samples.filter(({ p, part }) => part === 'wall' && anatomy.overRib(p))
+    const share = rib.filter(({ p }) => onPlaque(p, 0.75)).length / rib.length
+    expect(share).toBeGreaterThan(0.08)
+    expect(share).toBeLessThan(0.6)
+    expect(rib.some(({ p }) => onPlaque(p, 0))).toBe(false)
   })
 
   it('leaves safe deposits to biopsy in every patient whose diagnosis needs one', () => {

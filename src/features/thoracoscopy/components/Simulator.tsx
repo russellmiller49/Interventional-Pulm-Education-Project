@@ -120,6 +120,8 @@ function Debrief({ session, patient, run }: { session: Session; patient: SimPati
     ? good.filter(({ lesion }) => lesion).length > 0 && good.length >= patient.needs.samples
     : good.length >= patient.needs.samples
   const talc = shot.talcUsed > 0.5
+  const early = shot.bites.some(({ ready }) => !ready)
+  const dusted = shot.bites.some((bite) => bite.dusted)
   const rows: { fine: boolean; title: string; text: string }[] = [
     {
       fine: run.tries === 0,
@@ -143,7 +145,7 @@ function Debrief({ session, patient, run }: { session: Session; patient: SimPati
       title: `Survey: ${SURVEY.length - missed.length} of ${SURVEY.length} regions`,
       text: missed.length
         ? `Not covered: ${missed.map((zone) => ZONE_NAMES[zone].toLowerCase()).join(', ')}.`
-        : 'Nothing left out.',
+        : 'All seven regions seen.',
     },
     {
       fine: good.length >= 5 && poor.length === 0,
@@ -154,8 +156,21 @@ function Debrief({ session, patient, run }: { session: Session; patient: SimPati
           ? 'All on rib, and enough of them.'
           : 'Safe, but fewer than five.',
     },
+    ...(shot.bites.length
+      ? [
+          {
+            fine: !early && !dusted,
+            title: 'Order',
+            text: dusted
+              ? 'You took biopsies after talc. Talc hides the pleura and spoils the samples.'
+              : early
+                ? 'You took a biopsy before the chest was dry and fully surveyed. Blood then hides what lies below.'
+                : 'Dry, surveyed, then sampled.',
+          },
+        ]
+      : []),
     {
-      fine: talc === patient.talc.give,
+      fine: talc === patient.talc.give || (patient.talc.either === true && counted),
       title: talc
         ? `Talc: ${shot.talcUsed.toFixed(1)} g, ${Math.round(shot.talcSpread * 100)}% of the pleura dusted`
         : 'No talc',

@@ -90,21 +90,26 @@ export function BiopsyLesson() {
         Guidelines differ on the diaphragm; if the same disease lies on a rib, take it there.
       </p>
       <p>
-        Behind the rib angle the artery lies bare in the interspace, {N.value('artery-exposed')}.
+        The artery lies bare in the interspace {N.value('artery-exposed')}. Keep entry and biopsies
+        lateral to that whenever the disease allows.
       </p>
       <Check
-        prompt="The best deposits are on the posterior wall, 3 cm from the spine. Where do you put the forceps?"
+        prompt="The largest deposits are on the posterior wall, 3 cm from the spine. Smaller ones run out along the 8th rib to the posterior axillary line. Where do you put the forceps?"
         options={[
           {
-            text: 'On the part of a deposit that lies on the flat of a rib',
-            why: 'Bone behind the pleura protects you. This close to the spine nothing else does.',
+            text: 'On a smaller deposit on the flat of the 8th rib, near the posterior axillary line',
+            why: 'Bone behind it, and the artery is tucked under the rib by then. A smaller deposit gives the same diagnosis.',
           },
           {
-            text: 'On the largest deposit, which fills an interspace',
+            text: 'On the largest deposit, which fills an interspace 3 cm from the spine',
             why: 'The artery crosses the interspace uncovered here. Size is not worth that risk.',
           },
           {
-            text: 'On the lower edge of the rib above',
+            text: 'On the flat of the rib, 3 cm from the spine',
+            why: 'Bone helps, but here the artery crosses the open space beside it, and the sympathetic chain lies on the rib heads.',
+          },
+          {
+            text: 'On the lower edge of the 8th rib, near the posterior axillary line',
             why: 'The vein, artery and nerve run along that edge.',
           },
         ]}

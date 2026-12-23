@@ -98,8 +98,8 @@ export function InsideLesson() {
         interspace.
       </p>
       <p>
-        So the floor of the picture is the mediastinum. Head, feet, front and back are marked round
-        the rim.
+        So the mediastinum is the floor of the chest, and fluid and blood run down to it. Head,
+        feet, front and back are marked round the rim.
       </p>
       <div
         role="group"

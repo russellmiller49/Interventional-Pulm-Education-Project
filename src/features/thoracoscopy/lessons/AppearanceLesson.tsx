@@ -77,7 +77,7 @@ export function AppearanceLesson() {
         prompt="The pleura is red all over with no nodules. The fluid is an exudate rich in lymphocytes. What do you do?"
         options={[
           {
-            text: 'Take one sample to confirm inflammation and finish',
+            text: 'Take one sample from the reddest area to confirm inflammation, then finish',
             why: 'Early mesothelioma can look exactly like this, and one shallow sample will not find it.',
           },
           {

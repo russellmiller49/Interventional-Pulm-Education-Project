@@ -156,9 +156,10 @@ export function DrivingLesson() {
         </li>
       </ul>
       <p>
-        In a randomized trial the samples measured {N.value('sample-size')}. Both reached the
-        diagnosis about equally often once a sample was in hand. Choose rigid for thick, tough
-        pleura.
+        In a randomized trial the samples measured {N.value('sample-size')}. Once a sample was in
+        hand, both reached the diagnosis about equally often. Counting every patient, rigid reached
+        it in 97.8% and semi-rigid in 73.3%, because the small forceps sometimes got no sample.
+        Pooled series put the two level. Choose rigid for thick, tough pleura.
       </p>
       <Check
         prompt="The picture goes red, blurred and close. What do you do?"

@@ -44,6 +44,12 @@ export interface SiteReading {
   stuck: boolean
 }
 
+/** Does a patch of stuck lung, and not the free lung, lie against the wall here? */
+function inPatch(anatomy: Anatomy, scan: Scan, port: Port) {
+  const p = add(port.p, port.inward, 3)
+  return lungGap(anatomy, scan, p) < 0 && anatomy.lung(p, scan.open) >= 0
+}
+
 export function readSite(anatomy: Anatomy, scan: Scan, port: Port): SiteReading {
   let fluid = 0
   for (let s = 1; s < 90; s += 1) {
@@ -51,7 +57,11 @@ export function readSite(anatomy: Anatomy, scan: Scan, port: Port): SiteReading 
     if (lungGap(anatomy, scan, p) < 0 || anatomy.wall(p) > 0) break
     fluid = s
   }
-  return { fluid, diaphragm: Math.max(0, port.diaphragm), stuck: fluid < 3 }
+  return {
+    fluid,
+    diaphragm: Math.max(0, port.diaphragm),
+    stuck: fluid < 3 && inPatch(anatomy, scan, port),
+  }
 }
 
 const hash = (x: number, y: number) => {

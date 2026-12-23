@@ -5,7 +5,7 @@ import { ArrowRight, Check, ClipboardCheck, Stethoscope, Video } from 'lucide-re
 import Image from 'next/image'
 import Link from 'next/link'
 
-import { lessonHref, lessonIndex, lessons, parts, type PartId } from '../content/lessons'
+import { BOUNDARY, lessonHref, lessonIndex, lessons, parts, type PartId } from '../content/lessons'
 import { useFinishedLessons } from '../lessons/progress'
 
 export function ModuleHub() {
@@ -126,10 +126,7 @@ export function ModuleHub() {
         ))}
       </section>
 
-      <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-        For clinicians caring for adults. The anatomy is a model of a right chest and the
-        instruments are generic. Do your first procedures under supervision.
-      </p>
+      <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{BOUNDARY}</p>
     </div>
   )
 }

@@ -23,7 +23,7 @@ export const practiceCases: PracticeCase[] = [
   {
     id: 'antiplatelet',
     tab: 'On clopidogrel',
-    title: 'A stent, two platelet drugs and a pleural effusion',
+    title: 'A stent, two antiplatelet drugs and a pleural effusion',
     facts: [
       { label: 'Heart', value: 'Coronary stent 14 months ago' },
       { label: 'Drugs', value: 'Aspirin and clopidogrel', alarm: true },
@@ -37,7 +37,7 @@ export const practiceCases: PracticeCase[] = [
         options: [
           {
             text: 'Agree the pause with cardiology, stop clopidogrel for 5 days and continue aspirin',
-            why: 'This is planned surgery through vascular tissue, so clopidogrel comes off. The stent is why aspirin stays, and why cardiology is asked.',
+            why: 'This is an elective procedure with biopsies next to intercostal vessels, so clopidogrel comes off. The stent is why aspirin stays, and why cardiology is asked.',
           },
           {
             text: 'Stop both for 5 days',
@@ -129,7 +129,7 @@ export const practiceCases: PracticeCase[] = [
     ],
     outcome: 'The needle found metastatic adenocarcinoma. No thoracoscopy was needed.',
     lesson: 'port',
-    referenceIds: ['nccp-ics-2024', 'metintas-2024'],
+    referenceIds: ['bts-cs-2023', 'nccp-ics-2024', 'metintas-2024'],
   },
   {
     id: 'pain',
@@ -206,7 +206,7 @@ export const practiceCases: PracticeCase[] = [
           },
           {
             text: 'Thoracoscopy tonight',
-            why: 'It is not first treatment for pleural infection. The patient has not yet had the simple one.',
+            why: 'It is not the first treatment for pleural infection. The patient has not yet had the simple one.',
           },
           {
             text: 'Antibiotics alone, and look again in 3 days',
@@ -226,7 +226,7 @@ export const practiceCases: PracticeCase[] = [
           },
           {
             text: 'Thoracic surgery',
-            why: 'Failed drainage with a peel calls for VATS or decortication, which medical thoracoscopy cannot offer.',
+            why: 'Failed drainage with a peel calls for VATS or decortication, which medical thoracoscopy cannot offer. Earlier, with fibrin but no peel, an experienced operator may use it once enzymes have failed.',
           },
           {
             text: 'The thoracoscopy list for tomorrow',
@@ -265,7 +265,7 @@ export const practiceCases: PracticeCase[] = [
             why: 'Nothing has changed since eight good samples. Repeat it when something does.',
           },
           {
-            text: 'Very likely, and we will watch you for at least a year',
+            text: 'Very likely, and we will watch you for at least a year, often two',
             why: 'It tells the truth about what is left: 8% to 12% later prove malignant, most often mesothelioma.',
           },
         ],
@@ -341,7 +341,7 @@ export const practiceCases: PracticeCase[] = [
           },
           {
             text: 'Talc reaction: treat it and watch',
-            why: 'Fever followed pleurodesis in 60.9% of one series. It usually passes within 2 days.',
+            why: 'Fever followed pleurodesis in 60.9% of one series. It starts within hours and can last up to 3 days.',
           },
         ],
         answer: 2,
@@ -352,7 +352,7 @@ export const practiceCases: PracticeCase[] = [
         options: [
           {
             text: 'Take it out',
-            why: 'Lung up, no leak and less than 200 to 250 mL a day: all three are met.',
+            why: 'Lung up, no leak and less than 200 to 250 mL a day: all three are met. The Indian guideline waits for 50 to 100 mL.',
           },
           {
             text: 'Leave it until nothing drains',
@@ -368,7 +368,7 @@ export const practiceCases: PracticeCase[] = [
     ],
     outcome: 'Home the same afternoon. No fluid at 3 months.',
     lesson: 'talc',
-    referenceIds: ['bts-cs-2023', 'wan-2019', 'nccp-ics-2024'],
+    referenceIds: ['bts-cs-2023', 'bts-mpe-2010', 'wan-2019', 'nccp-ics-2024'],
   },
   {
     id: 'plaque',

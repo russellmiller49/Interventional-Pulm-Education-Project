@@ -99,6 +99,8 @@ export const lessons: Lesson[] = [
 ]
 
 export const MODULE = '/medical-thoracoscopy'
+export const BOUNDARY =
+  'A teaching simulator for clinicians caring for adults. The chest is a model of a right side and the instruments are generic. Do your first procedures under supervision.'
 export const lessonHref = (id: LessonId) => `${MODULE}/learn/${id}`
 export const lessonIndex = (id: LessonId) => lessons.findIndex((lesson) => lesson.id === id)
 export const isLessonId = (id: string): id is LessonId => lessons.some((lesson) => lesson.id === id)

@@ -372,8 +372,10 @@ export function EntryLesson() {
             <p>{step.text}</p>
           </div>
           <p>
-            <strong>Local anesthetic.</strong> Plain 1% lidocaine: no more than{' '}
-            {N.value('lidocaine')}. A larger volume of 1% spreads better than a small volume of 2%.
+            <strong>Local anesthetic.</strong> Plain 1% lidocaine: BTS gives {N.value('lidocaine')},
+            and says many operators go to 4.5 mg/kg (300 mg). About 20 mL is typical here. Count
+            what you give later at biopsy sites in the same total. A larger volume of 1% spreads
+            better than a small volume of 2%.
           </p>
           <p>
             <strong>Trocar.</strong> {N.value('trocar')}.
@@ -424,7 +426,7 @@ export function EntryLesson() {
               },
               {
                 text: 'Stop the suction and let air in through the port',
-                why: 'Cough and pain mean the pressure is falling inside the chest. Opening the port to air ends that at once.',
+                why: 'A suction catheter can fill the port and seal it, and then the pressure inside falls. Take the catheter out and let air in.',
               },
             ]}
             answer={2}

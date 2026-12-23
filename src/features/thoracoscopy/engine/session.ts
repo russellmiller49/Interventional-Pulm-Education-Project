@@ -3,6 +3,7 @@ import {
   HEALTHY,
   castLesions,
   lesionAt,
+  onPlaque,
   seedLesions,
   seedStrands,
   type Lesion,
@@ -11,7 +12,7 @@ import {
   type Strand,
   type StrandSpec,
 } from './disease'
-import { bundleGap, nameAt, type Named, nearLine } from './naming'
+import { BARE, bundleGap, nameAt, type Named, nearLine } from './naming'
 import {
   centre,
   type Contact,
@@ -47,6 +48,13 @@ export interface Bite {
   overRib: boolean
   /** Distance to the nearest intercostal vessels, mm. */
   bundle: number
+  /** Within 6 cm of the spine, where the artery is uncovered. */
+  nearSpine: boolean
+  plaque: boolean
+  /** Taken after the chest was dry and all regions had been seen. */
+  ready: boolean
+  /** Taken after talc had gone in. */
+  dusted: boolean
 }
 
 export const SURVEY: Zone[] = [
@@ -361,6 +369,7 @@ export class Session {
     if (!this.canBite || !this.hit) return null
     const { p, part, lesion } = this.hit
     const at = lesion ? lesion.p : p
+    const seen = this.seenShare()
     const bite: Bite = {
       p: at,
       part,
@@ -368,6 +377,10 @@ export class Session {
       lesion,
       overRib: part === 'wall' && this.anatomy.overRib(at),
       bundle: part === 'wall' ? bundleGap(this.anatomy, at) : 99,
+      nearSpine: part === 'wall' && this.anatomy.wallT(at) < BARE,
+      plaque: part === 'wall' && onPlaque(at, this.look.plaque),
+      ready: this.fluid === 0 && SURVEY.every((zone) => surveyed(seen, zone) >= 1),
+      dusted: this.talcUsed > 0,
     }
     this.bites = [...this.bites, bite]
     this.jaws = 0

@@ -98,11 +98,11 @@ export function TalcLesson() {
       </p>
       <p>
         <strong>Poudrage or slurry?</strong> In TAPPS, failure at 90 days was {N.value('tapps')}. If
-        you are already inside, use poudrage. It is no reason to go in.
+        you are already inside, use poudrage. Talc alone is no reason to do a thoracoscopy.
       </p>
       <h2>The tube</h2>
       <ul>
-        <li>{N.value('tube-size')} through the port, with its tip toward the apex.</li>
+        <li>{N.value('tube-size')} through the port.</li>
         <li>Chest radiograph {N.value('first-film')}, then again at 24 to 48 hours.</li>
         <li>Suction: {N.value('suction')}.</li>
         <li>

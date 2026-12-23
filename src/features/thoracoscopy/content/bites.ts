@@ -7,12 +7,20 @@ export interface Verdict {
 }
 
 /** What a biopsy was taken over, and whether that was a sound place. */
-export function judgeBite({ part, overRib, bundle, lesion, place }: Bite): Verdict {
+export function judgeBite({
+  part,
+  overRib,
+  bundle,
+  lesion,
+  place,
+  nearSpine,
+  plaque,
+}: Bite): Verdict {
   if (part === 'lung')
     return {
       good: false,
       title: 'Lung',
-      text: 'Never routinely: this is how a lasting air leak starts.',
+      text: 'Not as a routine: this is how a lasting air leak starts.',
     }
   if (part === 'diaphragm')
     return {
@@ -25,6 +33,24 @@ export function judgeBite({ part, overRib, bundle, lesion, place }: Bite): Verdi
       good: false,
       title: place.name,
       text: 'Heart, great vessels and nerves lie just under this pleura. Move to the chest wall.',
+    }
+  if (place.id === 'sympathetic')
+    return {
+      good: false,
+      title: place.name,
+      text: 'The chain lies on the rib heads beside the spine. A bite here risks Horner syndrome and the artery, which is uncovered this far back. Move out along the rib.',
+    }
+  if (place.id === 'internal-thoracic')
+    return {
+      good: false,
+      title: place.name,
+      text: 'An artery and vein run here behind the cartilages. Move back onto a rib on the lateral wall.',
+    }
+  if (plaque && !lesion)
+    return {
+      good: false,
+      title: 'Plaque',
+      text: 'Dense scar that gives no diagnosis. Take the red pleura beside it, over a rib.',
     }
   if (bundle < 5)
     return {
@@ -41,8 +67,10 @@ export function judgeBite({ part, overRib, bundle, lesion, place }: Bite): Verdi
   return {
     good: true,
     title: place.name,
-    text: lesion
-      ? 'Abnormal pleura with bone behind it. Lift and peel, and include the fat beneath.'
-      : 'A safe site. The pleura here looks inflamed only, so take deposits too if there are any.',
+    text: nearSpine
+      ? 'Bone behind it, but within 6 cm of the spine, where the artery lies bare in the next space. Prefer a site farther out.'
+      : lesion
+        ? 'Abnormal pleura with bone behind it. Lift and peel, and include the fat beneath.'
+        : 'A safe site. The pleura here looks inflamed only, so take deposits too if there are any.',
   }
 }

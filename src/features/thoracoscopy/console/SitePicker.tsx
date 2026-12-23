@@ -19,9 +19,11 @@ function Reading({ reading }: { reading: SiteReading }) {
       'Lung at the pleura',
       reading.stuck
         ? 'touching, not sliding'
-        : reading.fluid < 12
-          ? 'sliding, close'
-          : 'sliding, clear',
+        : reading.fluid < 3
+          ? 'touching, sliding'
+          : reading.fluid < 12
+            ? 'sliding, close'
+            : 'sliding, clear',
       !reading.stuck && reading.fluid >= 12,
     ],
   ]
@@ -42,6 +44,8 @@ function Reading({ reading }: { reading: SiteReading }) {
 function advice({ fluid, diaphragm, stuck }: SiteReading) {
   if (stuck)
     return 'The lung touches the wall here and does not slide. A trocar would go into it. Scan another site.'
+  if (fluid < 3)
+    return 'No fluid here. The lung slides, so it is free, but there is no room for a trocar.'
   if (diaphragm < 25)
     return 'Too close to the diaphragm, and it climbs as the fluid comes out. Move toward the head.'
   if (fluid < 20) return 'Too little fluid to take a trocar safely here.'

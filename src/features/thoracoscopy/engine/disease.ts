@@ -162,3 +162,52 @@ export function castLesions(lesions: Lesion[], from: Vec3, direction: Vec3, far:
   }
   return best
 }
+
+const fract = (x: number) => x - Math.floor(x)
+const smooth = (a: number, b: number, x: number) => {
+  const t = clamp((x - a) / (b - a), 0, 1)
+  return t * t * (3 - 2 * t)
+}
+
+/** `hash31` of the tissue shader. */
+function hash(x: number, y: number, z: number) {
+  const a = fract(x * 0.1031)
+  const b = fract(y * 0.103)
+  const c = fract(z * 0.0973)
+  const d = a * (b + 33.33) + b * (a + 33.33) + c * (c + 33.33)
+  return fract((a + d + (b + d)) * (c + d))
+}
+
+/** `vnoise` of the tissue shader. */
+function noise(x: number, y: number, z: number) {
+  const [i, j, k] = [Math.floor(x), Math.floor(y), Math.floor(z)]
+  const [u, v, w] = [x - i, y - j, z - k].map((f) => f * f * (3 - 2 * f))
+  const mix = (a: number, b: number, t: number) => a + (b - a) * t
+  const row = (dy: number, dz: number) =>
+    mix(hash(i, j + dy, k + dz), hash(i + 1, j + dy, k + dz), u)
+  return mix(mix(row(0, 0), row(1, 0), v), mix(row(0, 1), row(1, 1), v), w)
+}
+
+/** Is there plaque here? The same islands that `plaqueField` paints in the tissue shader. */
+export function onPlaque([x, y, z]: Vec3, amount: number) {
+  if (amount <= 0) return false
+  const low = clamp(0.45 + (-y - 10) / 160 - z / 260, 0, 1)
+  const share = 0.16 + 0.5 * amount * smooth(0.15, 0.7, low)
+  const warp = (shift: number) =>
+    (noise(x / 11 + shift, y / 11 + shift, z / 11 + shift) - 0.5) * 0.15
+  const q = [x / 34 + warp(0), y / 21 + warp(7), z / 34 + warp(13)]
+  const [cx, cy, cz] = q.map(Math.floor)
+  for (let i = cx - 1; i <= cx + 1; i += 1)
+    for (let j = cy - 1; j <= cy + 1; j += 1)
+      for (let k = cz - 1; k <= cz + 1; k += 1) {
+        const at = (shift: number) => hash(i + shift, j + shift, k + shift)
+        if (at(3.7) > share) continue
+        const gap = Math.hypot(
+          q[0] - i - 0.25 - 0.5 * at(11.1),
+          q[1] - j - 0.25 - 0.5 * at(23.3),
+          q[2] - k - 0.25 - 0.5 * at(41.9),
+        )
+        if (0.34 + 0.24 * at(57) - gap > 0.015) return true
+      }
+  return false
+}

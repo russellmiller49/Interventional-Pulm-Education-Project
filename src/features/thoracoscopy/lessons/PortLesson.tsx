@@ -65,7 +65,7 @@ export function PortLesson() {
       <h2>Scan in that position</h2>
       <p>Fluid and lung move when the patient turns. A mark made sitting up no longer holds.</p>
       <ul>
-        <li>Fluid is black. Look for the deepest pocket.</li>
+        <li>Fluid is black. Look for a deep pocket that is not the lowest one.</li>
         <li>
           The lung edge is bright and slides with each breath. Lung that does not slide may be
           stuck.
@@ -74,7 +74,9 @@ export function PortLesson() {
       </ul>
       <h2>Choose the port</h2>
       <p>
-        Usually {N.value('port-space')}. The scan decides, not the number: go where there is room.
+        Usually {N.value('port-space')}. The scan decides, not the number. Here a site needs{' '}
+        {N.value('site-fluid')} of fluid under the probe, sliding lung, and{' '}
+        {N.value('site-diaphragm')} between you and the diaphragm.
       </p>
       <div className="rounded-xl border border-border bg-muted/50 p-4">
         <p className="font-semibold">{current.tab}</p>

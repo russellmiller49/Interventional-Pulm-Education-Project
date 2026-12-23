@@ -22,7 +22,7 @@ export const assessmentQuestions: AssessmentQuestion[] = [
       },
       {
         text: 'CT shows fluid only, with smooth pleura',
-        why: 'With no target, the yield was 96.9% by thoracoscopy and 69.7% by needle.',
+        why: 'With no target, the sensitivity was 96.9% by thoracoscopy and 69.7% by needle.',
       },
       {
         text: 'Ultrasound shows lung stuck to the chest wall at every site',
@@ -97,7 +97,7 @@ export const assessmentQuestions: AssessmentQuestion[] = [
         why: 'The deepest fluid is here, but the diaphragm rises with the next breath out.',
       },
       {
-        text: '6th space, posterior axillary: 3 cm of fluid, lung stuck and not sliding',
+        text: '6th space, posterior axillary: 3 cm of fluid, lung tethered to the wall beside it',
         why: 'A stuck lung next to the entry can tear when the trocar or the lung moves.',
       },
       {
@@ -213,7 +213,7 @@ export const assessmentQuestions: AssessmentQuestion[] = [
       },
     ],
     answer: 2,
-    referenceIds: ['jin-2020', 'nccp-ics-2024'],
+    referenceIds: ['bts-cs-2023'],
   },
   {
     id: 'scope-size',
@@ -234,11 +234,11 @@ export const assessmentQuestions: AssessmentQuestion[] = [
       },
       {
         text: 'Rigid, because the operation is shorter',
-        why: 'Time is not what separates them. The size of the sample is.',
+        why: 'It may be a little quicker, but with tough pleura the reason is the sample.',
       },
     ],
     answer: 1,
-    referenceIds: ['dhooria-2014'],
+    referenceIds: ['dhooria-2014', 'nccp-ics-2024'],
   },
   {
     id: 'look-low',
@@ -269,7 +269,7 @@ export const assessmentQuestions: AssessmentQuestion[] = [
   {
     id: 'benign-look',
     lesson: 'appearances',
-    prompt: 'The pleura is red, without nodules. What are the odds that it proves malignant?',
+    prompt: 'The pleura is red, without nodules. How often does it prove malignant?',
     options: [
       {
         text: 'Under 1%',
@@ -281,7 +281,7 @@ export const assessmentQuestions: AssessmentQuestion[] = [
       },
       {
         text: 'About 16%',
-        why: 'In 228 patients, 15.7% of pleura that looked benign proved malignant.',
+        why: 'Of 70 chests that looked benign, 15.7% had malignant histology.',
       },
       {
         text: 'About 60%',
@@ -386,7 +386,7 @@ export const assessmentQuestions: AssessmentQuestion[] = [
       },
       {
         text: 'Suction at −40 cmH₂O for 3 days',
-        why: 'A peel does not give way to suction, and this much of it risks edema.',
+        why: 'A peel does not give way to suction, and suction this strong risks re-expansion edema.',
       },
     ],
     answer: 2,
@@ -396,7 +396,7 @@ export const assessmentQuestions: AssessmentQuestion[] = [
     id: 'edema',
     lesson: 'trouble',
     prompt:
-      'One hour after 3 L were drained, with suction on the tube: cough, frothy sputum, SpO₂ 84%. What do you do first?',
+      'One hour after 3 L were drained, with suction on a tube that is not bubbling: cough, frothy sputum, SpO₂ 84%. What do you do first?',
     options: [
       {
         text: 'Give a liter of fluid and send a D-dimer',
@@ -404,7 +404,7 @@ export const assessmentQuestions: AssessmentQuestion[] = [
       },
       {
         text: 'Stop the suction, clamp the tube and give oxygen',
-        why: 'This is re-expansion edema. Get a radiograph at once, and consider CPAP in critical care.',
+        why: 'This is re-expansion edema. Get a radiograph at once, and consider CPAP in critical care. Clamp only because there is no air leak.',
       },
       {
         text: 'Raise the suction to clear the rest',

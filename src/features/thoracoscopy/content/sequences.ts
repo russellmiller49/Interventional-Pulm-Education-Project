@@ -4,7 +4,7 @@ export const procedureSequence: StepSequence = {
   id: 'medical-thoracoscopy',
   title: 'Medical thoracoscopy for a recurrent malignant effusion',
   prompt:
-    'Consent, team briefing, monitoring and sedation are done. The patient lies on the good side. Put the steps in order.',
+    'Consent, team briefing and monitoring are done. The patient lies on the good side and is not yet sedated. Put the steps in order.',
   steps: [
     {
       id: 'scan',
@@ -55,7 +55,7 @@ export const procedureSequence: StepSequence = {
     {
       id: 'tube',
       label: 'Take out the port and put in the chest tube',
-      detail: 'Look at the port site as it comes out: a cut artery can bleed only then.',
+      detail: 'Look at the port site as it comes out: a cut artery may show itself only then.',
     },
   ],
   rationale:

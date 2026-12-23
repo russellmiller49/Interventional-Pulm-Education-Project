@@ -23,7 +23,7 @@ export const landmarks: Landmark[] = [
   {
     id: 'bundle',
     name: 'Intercostal vessels',
-    text: 'They run under the lower edge of each rib. Behind the rib angle nothing covers them: the artery crosses the interspace until about 4 cm from the spine.',
+    text: 'They run under the lower edge of each rib. Near the spine nothing covers them: the artery crosses the open interspace for the first 6 cm, and only then tucks under the rib.',
     part: 'wall',
     zone: 'posterior',
     quiz: 'Find intercostal vessels that no rib covers.',
@@ -31,7 +31,7 @@ export const landmarks: Landmark[] = [
   {
     id: 'sympathetic',
     name: 'Sympathetic chain',
-    text: 'A thin pale cord with small swellings, running over the heads of the ribs beside the spine.',
+    text: 'A thin pale cord with small swellings, running over the heads of the ribs beside the spine. Do not biopsy here: the artery is uncovered here too.',
     part: 'wall',
     zone: 'posterior',
   },
@@ -45,7 +45,7 @@ export const landmarks: Landmark[] = [
   {
     id: 'phrenic',
     name: 'Phrenic nerve',
-    text: 'Comes down the superior vena cava, passes in front of the lung root and crosses the pericardium to the diaphragm. The fallen lung covers most of its course.',
+    text: 'Runs down on the superior vena cava, passes in front of the lung root and crosses the pericardium to the diaphragm. The fallen lung covers most of its course.',
     part: 'mediastinum',
   },
   {

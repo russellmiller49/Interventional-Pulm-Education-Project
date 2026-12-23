@@ -38,11 +38,11 @@ export const troubles: Trouble[] = [
         prompt: 'What do you do?',
         options: [
           {
-            text: 'Watch it, rinse, and press on it with the closed forceps if it goes on',
+            text: 'Watch it, suction it clear, and press with the closed forceps if it goes on',
             why: 'Slow oozing usually stops by itself. Seeing it stop is the point: do not turn the lens away.',
           },
           {
-            text: 'Take the next sample somewhere else and come back at the end',
+            text: 'Take the next sample somewhere else, and come back to this site at the end',
             why: 'If this is more than an ooze you lose the first minutes, and blood covers the view.',
           },
           {
@@ -84,13 +84,13 @@ export const troubles: Trouble[] = [
     stages: [
       {
         scene:
-          'As the port moves, bright blood starts to pulse from the edge of a rib and runs down the wall. The floor of the chest is filling.',
+          'After a bite at the lower edge of a rib on the posterior wall, bright blood pulses from the site and runs down. The floor of the chest is filling.',
         vitals: { hr: 118, bp: '94/58', spo2: 94 },
         prompt: 'What is your first move?',
         options: [
           {
-            text: 'Take out the port to look at the track',
-            why: 'The port may be pressing on the artery. Take it out and it bleeds freely.',
+            text: 'Take another bite to expose the vessel',
+            why: 'That opens the artery further.',
           },
           {
             text: 'Finish the biopsies quickly, since you may not get another chance',
@@ -118,7 +118,7 @@ export const troubles: Trouble[] = [
             why: 'The first hemoglobin after an acute bleed is often normal. Go by the blood you see and the pressure.',
           },
           {
-            text: 'Clamp the tube so the clot can press on the vessel',
+            text: 'Put in the tube and clamp it, so the clot can press on the vessel',
             why: 'You would no longer see the bleeding, and blood would go on collecting in the chest.',
           },
         ],
@@ -169,7 +169,7 @@ export const troubles: Trouble[] = [
           },
           {
             text: 'End here: tube in, air out, observe',
-            why: 'The rest can go in as a slurry through the tube, once pain is controlled and the lung is up.',
+            why: 'After a reaction like this, finish early. If the effusion comes back, talc slurry through a tube is still open to you.',
           },
         ],
         answer: 2,
@@ -190,7 +190,7 @@ export const troubles: Trouble[] = [
         options: [
           {
             text: 'Stop, open the airway, give high-flow oxygen and rouse the patient',
-            why: 'Slow, shallow breathing after sedation is hypoventilation. Airway and oxygen come first, then reversal if the patient does not wake.',
+            why: 'Slow, shallow breathing after sedation is hypoventilation. Airway and oxygen come first. If the patient does not rouse, reverse: naloxone 0.1 to 0.2 mg IV every 2 to 3 minutes for the opioid, flumazenil 0.2 mg IV, repeated to 1 mg, for midazolam.',
           },
           {
             text: 'Suction the fluid faster to let the lung up',
@@ -234,7 +234,7 @@ export const troubles: Trouble[] = [
     stages: [
       {
         scene:
-          'Recovery room. 2.8 L came out. The tube was put on −20 cmH₂O at once. Now a hard cough, frothy sputum and new crackles on that side.',
+          'Recovery room. 2.8 L came out. The tube was put on −20 cmH₂O at once; it swings and does not bubble. Now a hard cough, frothy sputum and new crackles on that side.',
         vitals: { hr: 116, bp: '108/66', spo2: 85 },
         prompt: 'What do you do?',
         options: [
@@ -244,7 +244,7 @@ export const troubles: Trouble[] = [
           },
           {
             text: 'Take off the suction, clamp the tube, give oxygen and get a radiograph now',
-            why: 'This is re-expansion edema: usually within an hour or two, on the side that was drained. Many need high-flow oxygen or CPAP, in critical care.',
+            why: 'This is re-expansion edema: usually within an hour or two, on the side that was drained. Many need high-flow oxygen or CPAP, in critical care. Clamp only because there is no air leak: with a leak, take off the suction and leave the tube on water seal.',
           },
           {
             text: 'Give a large fluid bolus for the fast pulse',
@@ -273,7 +273,7 @@ export const troubles: Trouble[] = [
             why: 'Clamping a tube that is leaking can turn the leak into a tension pneumothorax.',
           },
           {
-            text: 'Take out the tube, since the lung is nearly up',
+            text: 'Take out the tube, since the lung is nearly up and the patient is comfortable',
             why: 'With a leak still running the lung goes down again within hours.',
           },
           {

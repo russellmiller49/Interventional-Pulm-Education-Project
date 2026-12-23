@@ -13,7 +13,7 @@ export const entrySteps: EntryStep[] = [
   {
     id: 'skin',
     title: 'Numb the skin and muscle',
-    text: 'Raise a wheal, then infiltrate as you advance. Draw back before each injection.',
+    text: 'Raise a wheal, then infiltrate as you advance. Aspirate before each injection.',
     depth: 15,
     tool: 'needle',
     label: 'Skin, fat and muscle',
@@ -28,8 +28,8 @@ export const entrySteps: EntryStep[] = [
   },
   {
     id: 'pleura',
-    title: 'Aspirate fluid, draw back, numb the pleura',
-    text: 'Fluid in the syringe confirms the space. Draw back until it stops, and leave the rest of the local anesthetic there: the parietal pleura is the most sensitive layer.',
+    title: 'Aspirate fluid, withdraw, numb the pleura',
+    text: 'Fluid in the syringe confirms the space. Withdraw the needle until fluid stops coming, and leave the rest of the local anesthetic there: the parietal pleura is the most sensitive layer.',
     depth: 36,
     tool: 'needle',
     label: 'Parietal pleura',
@@ -53,7 +53,7 @@ export const entrySteps: EntryStep[] = [
   {
     id: 'trocar',
     title: 'Turn the trocar in at a right angle',
-    text: 'A gentle twist, with a finger on the shaft as a stop. You feel it give. Take out the obturator: air goes in, the lung falls, and the pressure inside equals the room.',
+    text: 'A gentle twist, with a finger on the shaft as a stop. You feel it give. Take out the obturator: air goes in, the lung falls, and the pressure inside equals room air.',
     depth: 50,
     tool: 'trocar',
     label: 'Pleural space',

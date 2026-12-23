@@ -7,7 +7,7 @@ import { useRef, useState } from 'react'
 import { markModuleSection } from '@/features/learning-module/engine/moduleProgress'
 import { cn } from '@/lib/cn'
 
-import { lessonHref, lessons } from '../content/lessons'
+import { BOUNDARY, lessonHref, lessons } from '../content/lessons'
 import { assessmentQuestions } from '../content/quizItems'
 
 export function Assessment() {
@@ -62,6 +62,7 @@ export function Assessment() {
         >
           Start again
         </button>
+        <p className="mt-6 text-sm leading-6 text-muted-foreground">{BOUNDARY}</p>
       </section>
     )
 

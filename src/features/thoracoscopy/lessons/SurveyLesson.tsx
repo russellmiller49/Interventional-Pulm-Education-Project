@@ -92,7 +92,7 @@ export function SurveyLesson() {
       </p>
       <p className="font-medium">
         Diaphragm and recess → posterior wall and gutter → lateral wall → apex → anterior wall →
-        mediastinum → lung.
+        mediastinum. Then look over the lung.
       </p>
       <p>
         Pleura turns blue in the chest view once you have seen it well. Press a region to be guided
@@ -107,7 +107,7 @@ export function SurveyLesson() {
             why: 'It has to be seen, but it is not where early deposits collect.',
           },
           {
-            text: 'The anterior wall behind the costal cartilages',
+            text: 'The anterior wall behind the costal cartilages, up to the sternum',
             why: 'It is easy to see from the usual port and seldom the first place involved.',
           },
           {

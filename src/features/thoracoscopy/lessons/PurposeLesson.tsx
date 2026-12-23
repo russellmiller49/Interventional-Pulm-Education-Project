@@ -89,8 +89,9 @@ export function PurposeLesson() {
       </ul>
       <h2>What it costs</h2>
       <p>
-        Deaths: {N.value('mortality')}. Major complications: {N.value('major-complications')}. Pain
-        and a night or two in hospital are usual, though selected patients go home the same day.
+        Deaths: {N.value('mortality')}, nine of the 16 in one trial of ungraded talc. Major
+        complications: {N.value('major-complications')}. Pain and a night or two in hospital are
+        usual, though selected patients go home the same day.
       </p>
       <h2>Do not start if</h2>
       <ul>
@@ -100,7 +101,8 @@ export function PurposeLesson() {
       </ul>
       <p>
         Saturation should be {N.value('oxygen-before')}. Correct {N.value('clotting-limits')}.
-        Clopidogrel: {N.value('stop-clopidogrel')}.
+        Clopidogrel: {N.value('stop-clopidogrel')}. Anticoagulants: stop{' '}
+        {N.value('stop-anticoagulant')}.
       </p>
       <h2>Who gains?</h2>
       <Candidates />

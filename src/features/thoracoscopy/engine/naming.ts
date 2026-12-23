@@ -90,6 +90,9 @@ export function nearLine(line: Vec3[], p: Vec3) {
 }
 
 /** Name of what lies under a point of the surface. */
+/** Chest wall behind this lies within about 6 cm of the side of the spine. */
+export const BARE = 0.23
+
 export function nameAt(anatomy: Anatomy, hit: Pick<Hit, 'p' | 'part'>, open: Open): Named {
   const { data } = anatomy
   const zone = anatomy.zoneAt(hit.part, hit.p, open)
@@ -105,8 +108,8 @@ export function nameAt(anatomy: Anatomy, hit: Pick<Hit, 'p' | 'part'>, open: Ope
   if (hit.part === 'wall') {
     if (nearLine(data.lines['internal-thoracic'], hit.p) < 5.5) return plain('internal-thoracic')
     const t = anatomy.wallT(hit.p)
-    // The bundle lies bare behind the angle of the ribs; further forward the rib covers it.
-    if (t < 0.27 && data.bundles.some((line) => nearLine(line, hit.p) < 3.6)) return plain('bundle')
+    // The bundle lies bare near the spine; further out the rib covers it.
+    if (t < BARE && data.bundles.some((line) => nearLine(line, hit.p) < 3.6)) return plain('bundle')
     const s = anatomy.ribNumber(hit.p)
     if (anatomy.overRib(hit.p)) {
       const n = Math.max(1, Math.round(s))
