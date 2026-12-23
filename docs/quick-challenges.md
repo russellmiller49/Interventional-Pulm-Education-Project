@@ -72,21 +72,31 @@ table to share a challenge. All are available on day one. Each feature lasts sev
 midnight UTC, in catalog order. After the last week the hub links to the library and invitations
 continue to work.
 
-| Slug                    | Course                          | What the learner does                                                                                                                   | Screen  | Patients (`?case=`)                                       |
-| ----------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------- | --------------------------------------------------------- |
-| `float-and-wedge`       | ICU Hemodynamics                | Floats a PA catheter on an unlabelled monitor, names each chamber from its tracing, stores an end-expiratory wedge                      | tablet  | `ventilated`, `spontaneous`, `morning-round`              |
-| `stage-the-mediastinum` | EBUS Guided                     | Picks the stations and their order on the map, reads each aspirate, chooses the route and gives the N category                          | phone   | `right-upper-lobe`, `left-upper-lobe`, `right-lower-lobe` |
-| `peak-pressure-alarm`   | Mechanical Ventilation          | Runs an inspiratory hold before treating, reads peak against plateau, finds and treats the cause, repeats the hold                      | tablet  | `case-1`, `case-2`, `case-3`                              |
-| `drive-without-labels`  | Bronchoscopy Foundations        | Drives the scope with labels off into three named segments and names each one                                                           | desktop | `right-lower`, `right-upper`, `left`                      |
-| `read-the-circuit`      | Cardiohelp ECMO                 | Places the fault on the circuit map from the pressures, makes the first move at the console, fixes the cause and restores support       | tablet  | `case-1`, `case-2`, `case-3`                              |
-| `nodule-from-the-tip`   | Peripheral Bronchoscopy Imaging | Turns the C-arm at three catheter positions to place the nodule from the tip, then says where to withdraw                               | desktop | `set-a`, `set-b`, `set-c`                                 |
-| `breath-out-of-step`    | Mechanical Ventilation          | Freezes a breath, puts the cursor where patient and ventilator part, names it, changes the one setting and watches five breaths         | tablet  | `weaning`, `after-surgery`, `pneumonia`                   |
-| `left-paratracheal`     | EBUS Guided                     | Turns the EBUS scope onto the vascular landmarks, finds the left paratracheal node beside them, sweeps it and answers on the held image | desktop | `case-1`, `case-2`, `case-3`                              |
-| `time-the-balloon`      | Mechanical Circulatory Support  | Sets 1:2, names the IABP timing error from the trace, moves inflation and deflation, returns to 1:1                                     | tablet  | `case-1`, `case-2`, `case-3`                              |
+| Slug                           | Course                          | What the learner does                                                                                                                      | Screen  | Patients (`?case=`)                                       |
+| ------------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------- | --------------------------------------------------------- |
+| `float-and-wedge`              | ICU Hemodynamics                | Floats a PA catheter on an unlabelled monitor, names each chamber from its tracing, stores an end-expiratory wedge                         | tablet  | `ventilated`, `spontaneous`, `morning-round`              |
+| `stage-the-mediastinum`        | EBUS Guided                     | Picks the stations and their order on the map, reads each aspirate, chooses the route and gives the N category                             | phone   | `right-upper-lobe`, `left-upper-lobe`, `right-lower-lobe` |
+| `peak-pressure-alarm`          | Mechanical Ventilation          | Runs an inspiratory hold before treating, reads peak against plateau, finds and treats the cause, repeats the hold                         | tablet  | `case-1`, `case-2`, `case-3`                              |
+| `drive-without-labels`         | Bronchoscopy Foundations        | Drives the scope with labels off into three named segments and names each one                                                              | desktop | `right-lower`, `right-upper`, `left`                      |
+| `read-the-circuit`             | Cardiohelp ECMO                 | Places the fault on the circuit map from the pressures, makes the first move at the console, fixes the cause and restores support          | tablet  | `case-1`, `case-2`, `case-3`                              |
+| `nodule-from-the-tip`          | Peripheral Bronchoscopy Imaging | Turns the C-arm at three catheter positions to place the nodule from the tip, then says where to withdraw                                  | desktop | `set-a`, `set-b`, `set-c`                                 |
+| `breath-out-of-step`           | Mechanical Ventilation          | Freezes a breath, puts the cursor where patient and ventilator part, names it, changes the one setting and watches five breaths            | tablet  | `weaning`, `after-surgery`, `pneumonia`                   |
+| `left-paratracheal`            | EBUS Guided                     | Turns the EBUS scope onto the vascular landmarks, finds the left paratracheal node beside them, sweeps it and answers on the held image    | desktop | `case-1`, `case-2`, `case-3`                              |
+| `time-the-balloon`             | Mechanical Circulatory Support  | Sets 1:2, names the IABP timing error from the trace, moves inflation and deflation, returns to 1:1                                        | tablet  | `case-1`, `case-2`, `case-3`                              |
+| `crrt-pressure-alarm`          | CRRT                            | Reads four circuit pressures against their baselines, says which moved, puts the problem on the circuit, treats it and re-charts           | tablet  | `case-1`, `case-2`, `case-3`                              |
+| `write-the-prescription`       | CRRT                            | Sets blood flow, pre- and post-filter replacement, dialysate and net removal against a patient’s goals, and rewrites after the first hours | tablet  | `case-1`, `case-2`, `case-3`                              |
+| `trace-the-route`              | Branch Tracing                  | Follows an airway from a nodule to its segment on thin-slice CT, draws each division as a map, then drives the scope from that map         | desktop | `case-1`, `case-2`, `case-3`                              |
+| `landmarks-from-the-esophagus` | EUS-B Guided                    | Finds and holds the vessel or organ that places each view, then says which station is in the picture and what can be reached               | desktop | `case-1`, `case-2`, `case-3`                              |
+| `match-the-ct`                 | Airway Anatomy                  | Marks the scope tip on the CT, drives to a crosshair with names hidden, marks it again above the last fork and names the segment           | desktop | `case-1`, `case-2`, `case-3`                              |
+| `where-am-i`                   | Bronchoscopy Foundations        | Starts lost in a rolled view, withdraws to a landmark, sets the standard view, marks the starting airway on the tree and drives back       | desktop | `case-1`, `case-2`, `case-3`                              |
+| `two-arterial-lines`           | Cardiohelp ECMO                 | Draws gases at three sites on VA ECMO, says where the two circulations meet or which gas failed, and corrects it at the right control      | tablet  | `case-1`, `case-2`, `case-3`                              |
+| `low-flow-alarm`               | Mechanical Circulatory Support  | Works a low-flow alarm on an Impella from wedge, echo and right-sided pressures, treats the cause and only then the P-level                | tablet  | `case-1`, `case-2`, `case-3`                              |
+| `set-the-peep`                 | Mechanical Ventilation          | Measures plateau and total PEEP with holds, builds a table across settings and leaves the patient on settings that hold up                 | tablet  | `case-1`, `case-2`, `case-3`                              |
+| `tool-in-lesion`               | Peripheral Bronchoscopy Imaging | Checks a needle against a nodule on fluoroscopy, tomosynthesis or cone-beam CT, calls it, and redirects when it is not inside              | desktop | `case-1`, `case-2`, `case-3`                              |
 
 The neutral ids (`case-1`, `set-a`) are the ones whose names would give the answer away. Each
 challenge's **Learn more** opens `lesson` from its `meta.ts`; a patient whose lesson differs names
-it in `variantLessons` (the left-lung patient of `drive-without-labels`).
+it in `variantLessons`, as the left-lung patient of `drive-without-labels` does.
 
 Use **Copy link** or **Copy message**. The link uses the current site and locale. Confirm it points
 to the intended deployment before sharing. The private panel address belongs inside the feedback
@@ -121,8 +131,11 @@ unresolved. Counts measure participation. Invitations and rotation can influence
 
 ## Local checks
 
-`left-paratracheal` hosts the EBUS course's workbench embed, which is not in Git: run `npm ci` in
-`EBUS-course/apps/web` once, then `npm run build:socal-ebus-course`, before a browser check of it. The module beta Playwright configuration supplies a local start date. Follow the
-worktree and slot rules in AGENTS.md, using the same date and local auth token in the server and
-test override. Run each challenge's Jest tests, the module beta suite and the affected course
-suites. Keep real account details and any private materials outside Git.
+`left-paratracheal` and `landmarks-from-the-esophagus` host the EBUS course's workbench embeds,
+which are not in Git: run `npm ci` in `EBUS-course/apps/web` once, then
+`npm run build:socal-ebus-course`, before a browser check of them. `match-the-ct` downloads a CT preview of
+about 28 MB. The full-detail CT blocks are not in Git, so a local server shows the preview alone.
+The module beta Playwright configuration supplies a local start date. Follow the worktree and slot
+rules in AGENTS.md, using the same date and local auth token in the server and test override. Run
+each challenge's Jest tests, the module beta suite and the affected course suites. Keep real account
+details and any private materials outside Git.

@@ -9,6 +9,16 @@ import noduleFromTheTip from './library/nodule-from-the-tip/meta'
 import breathOutOfStep from './library/breath-out-of-step/meta'
 import leftParatracheal from './library/left-paratracheal/meta'
 import timeTheBalloon from './library/time-the-balloon/meta'
+import crrtPressureAlarm from './library/crrt-pressure-alarm/meta'
+import writeThePrescription from './library/write-the-prescription/meta'
+import traceTheRoute from './library/trace-the-route/meta'
+import landmarksFromTheEsophagus from './library/landmarks-from-the-esophagus/meta'
+import matchTheCt from './library/match-the-ct/meta'
+import whereAmI from './library/where-am-i/meta'
+import twoArterialLines from './library/two-arterial-lines/meta'
+import lowFlowAlarm from './library/low-flow-alarm/meta'
+import setThePeep from './library/set-the-peep/meta'
+import toolInLesion from './library/tool-in-lesion/meta'
 
 export const libraryPath = '/development-beta/challenges'
 
@@ -99,6 +109,76 @@ export const challenges = [
     group: 'Critical care',
     topic: 'Mechanical circulatory support',
     ...timeTheBalloon,
+  },
+  {
+    slug: 'crrt-pressure-alarm',
+    moduleId: 'baxter-crrt',
+    group: 'Critical care',
+    topic: 'CRRT',
+    ...crrtPressureAlarm,
+  },
+  {
+    slug: 'write-the-prescription',
+    moduleId: 'baxter-crrt',
+    group: 'Critical care',
+    topic: 'CRRT',
+    ...writeThePrescription,
+  },
+  {
+    slug: 'trace-the-route',
+    moduleId: 'branch-tracing',
+    group: 'Bronchoscopy',
+    topic: 'Branch tracing',
+    ...traceTheRoute,
+  },
+  {
+    slug: 'landmarks-from-the-esophagus',
+    moduleId: 'eus-b-guided',
+    group: 'Bronchoscopy',
+    topic: 'EUS-B',
+    ...landmarksFromTheEsophagus,
+  },
+  {
+    slug: 'match-the-ct',
+    moduleId: 'synchronized-anatomy',
+    group: 'Bronchoscopy',
+    topic: 'Airway anatomy',
+    ...matchTheCt,
+  },
+  {
+    slug: 'where-am-i',
+    moduleId: 'bronchoscopy-foundations',
+    group: 'Bronchoscopy',
+    topic: 'Bronchoscopy Foundations',
+    ...whereAmI,
+  },
+  {
+    slug: 'two-arterial-lines',
+    moduleId: 'cardiohelp-ecmo',
+    group: 'Critical care',
+    topic: 'ECMO',
+    ...twoArterialLines,
+  },
+  {
+    slug: 'low-flow-alarm',
+    moduleId: 'mechanical-circulatory-support',
+    group: 'Critical care',
+    topic: 'Mechanical circulatory support',
+    ...lowFlowAlarm,
+  },
+  {
+    slug: 'set-the-peep',
+    moduleId: 'mechanical-ventilation',
+    group: 'Critical care',
+    topic: 'Mechanical ventilation',
+    ...setThePeep,
+  },
+  {
+    slug: 'tool-in-lesion',
+    moduleId: 'peripheral-imaging',
+    group: 'Bronchoscopy',
+    topic: 'Peripheral bronchoscopy imaging',
+    ...toolInLesion,
   },
 ] as const satisfies ReadonlyArray<
   {

@@ -49,6 +49,28 @@ const library: Record<Challenge['slug'], ComponentType<ChallengeProps>> = {
     loading,
   }),
   'time-the-balloon': dynamic(() => import('./library/time-the-balloon'), { ssr: false, loading }),
+  'crrt-pressure-alarm': dynamic(() => import('./library/crrt-pressure-alarm'), {
+    ssr: false,
+    loading,
+  }),
+  'write-the-prescription': dynamic(() => import('./library/write-the-prescription'), {
+    ssr: false,
+    loading,
+  }),
+  'trace-the-route': dynamic(() => import('./library/trace-the-route'), { ssr: false, loading }),
+  'landmarks-from-the-esophagus': dynamic(() => import('./library/landmarks-from-the-esophagus'), {
+    ssr: false,
+    loading,
+  }),
+  'match-the-ct': dynamic(() => import('./library/match-the-ct'), { ssr: false, loading }),
+  'where-am-i': dynamic(() => import('./library/where-am-i'), { ssr: false, loading }),
+  'two-arterial-lines': dynamic(() => import('./library/two-arterial-lines'), {
+    ssr: false,
+    loading,
+  }),
+  'low-flow-alarm': dynamic(() => import('./library/low-flow-alarm'), { ssr: false, loading }),
+  'set-the-peep': dynamic(() => import('./library/set-the-peep'), { ssr: false, loading }),
+  'tool-in-lesion': dynamic(() => import('./library/tool-in-lesion'), { ssr: false, loading }),
 }
 
 export function Retry({ retry }: { retry: () => void }) {
