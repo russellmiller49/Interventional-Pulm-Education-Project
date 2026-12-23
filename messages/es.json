@@ -301,9 +301,9 @@
         "description": "Explore la arquitectura, el lumen, el movimiento, el ajuste, los modos de fallo y los conceptos de rescate"
       },
       "tracheostomy": {
-        "title": "Laboratorio de Traqueostomía",
+        "title": "Traqueostomía",
         "shortTitle": "Traqueostomía",
-        "description": "Anatomía, cuidados, rescate y decanulación interactivos para adultos"
+        "description": "Anatomía 3D del cuello, técnica percutánea, cuidados, rescate y decanulación"
       },
       "ipRegistry": {
         "title": "Registro de IP",
@@ -409,9 +409,9 @@
       },
       "tracheostomy": {
         "badge": "Vía aérea",
-        "title": "Laboratorio de Traqueostomía",
-        "description": "Explora un tubo 3D, visualiza el flujo con manguito y válvula fonatoria, practica cuidados y emergencias, y razona la preparación para la decanulación.",
-        "cta": "Abrir laboratorio de traqueostomía"
+        "title": "Traqueostomía",
+        "description": "Diseca un cuello en 3D, sigue la traqueostomía percutánea paso a paso con la visión del broncoscopio, coloca la aguja y resuelve emergencias del tubo y la decanulación.",
+        "cta": "Abrir traqueostomía"
       },
       "pleuroscopy": {
         "badge": "Pleura",

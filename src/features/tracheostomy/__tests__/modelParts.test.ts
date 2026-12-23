@@ -13,16 +13,18 @@ describe('tracheostomy segmented 3D model content', () => {
   })
 
   test('the removable components encode the critical setup guardrails', () => {
-    expect(getTracheostomyPart('obturator').safety).toMatch(/not ventilatable/i)
-    expect(getTracheostomyPart('inner-cannula').safety).toMatch(/obstruction/i)
+    expect(getTracheostomyPart('obturator').safety).toMatch(/no gas passes/i)
+    expect(getTracheostomyPart('inner-cannula').safety).toMatch(/comes out before anything else/i)
   })
 
   test('cuff teaching prevents the unsafe speaking-valve state', () => {
     const cuff = getTracheostomyPart('cuff')
 
-    expect(cuff.description).toMatch(/expands radially/i)
-    expect(cuff.safety).toMatch(/never be used with the cuff inflated/i)
-    expect(cuff.safety).toMatch(/does not completely prevent aspiration/i)
+    expect(cuff.description).toMatch(/seals the trachea/i)
+    expect(cuff.safety).toMatch(
+      /speaking valve on an inflated cuff lets the patient breathe in and not out/i,
+    )
+    expect(cuff.safety).toMatch(/still seep past an inflated cuff/i)
   })
 
   test('unknown component ids fall back to the complete model copy', () => {

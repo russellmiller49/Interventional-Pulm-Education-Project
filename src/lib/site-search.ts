@@ -125,11 +125,18 @@ const localizedSearchOverrides: Partial<
       keywords: ['pleura', 'pleural', 'derrame', 'toracocentesis', 'ecografía', 'neumotórax'],
     },
     '/tracheostomy': {
-      title: 'Laboratorio de Traqueostomía',
+      title: 'Traqueostomía',
       description:
-        'Anatomía 3D, mecánica del manguito, selección de tubos, cuidados, rescate de emergencias y preparación para la decanulación.',
+        'Anatomía 3D del cuello, traqueostomía percutánea paso a paso, ecografía, cuidados del tubo, emergencias y decanulación.',
       section: 'Vía aérea',
-      keywords: ['traqueostomía', 'manguito', 'válvula fonatoria', 'decanulación', 'succión'],
+      keywords: [
+        'traqueostomía',
+        'manguito',
+        'válvula fonatoria',
+        'decanulación',
+        'succión',
+        'percutánea',
+      ],
     },
     '/airway-stent-mechanics': {
       title: 'Explorador de mecánica y fallos de stents de la vía aérea',
@@ -240,10 +247,10 @@ const localizedSearchOverrides: Partial<
       keywords: ['胸膜', '胸水', '胸腔穿刺', '超声', '气胸', '引流'],
     },
     '/tracheostomy': {
-      title: '气管切开知识实验室',
-      description: '三维解剖、套囊气流、套管选择、日常护理、急救演练与拔管准备度。',
+      title: '气管切开',
+      description: '颈部三维解剖、经皮气管切开步骤、超声、套管护理、急救与拔管。',
       section: '气道',
-      keywords: ['气管切开', '套囊', '发声阀', '拔管', '吸痰'],
+      keywords: ['气管切开', '经皮气管切开', '套囊', '发声阀', '拔管', '吸痰'],
     },
     '/airway-stent-mechanics': {
       title: '气道支架力学与失效探索器',
@@ -522,14 +529,18 @@ const allStaticResults: SiteSearchResult[] = [
     ],
   },
   {
-    title: 'Tracheostomy Knowledge Lab',
+    title: 'Tracheostomy',
     description:
-      'Interactive adult tracheostomy education with a 3D tube model, cuff and airflow animation, tube selection, care sequencing, emergency rescue, and decannulation readiness.',
+      '3D neck anatomy, animated percutaneous tracheostomy with the bronchoscope view, neck ultrasound, needle practice, tube airflow and cuff, emergencies, and decannulation.',
     href: '/tracheostomy',
     section: 'Airway',
     type: 'page',
     keywords: [
       'tracheostomy',
+      'percutaneous tracheostomy',
+      'percutaneous dilatational tracheostomy',
+      'neck anatomy',
+      'neck ultrasound',
       'trach tube',
       'cuff pressure',
       'speaking valve',
