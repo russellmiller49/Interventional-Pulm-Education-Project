@@ -31,6 +31,7 @@ jest.mock('@/lib/supabase/server', () => ({
 // This async server sibling has its own audio query. Render the dashboard under
 // jsdom without asking React DOM to execute a server component.
 jest.mock('@/components/admin/BoardReviewAudioUsage', () => ({ BoardReviewAudioUsage: () => null }))
+jest.mock('@/components/admin/GuestVisits', () => ({ GuestVisits: () => null }))
 jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }))
 jest.mock('@/lib/supabase/admin', () => ({
   supabaseAdmin: {
