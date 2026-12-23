@@ -9,6 +9,9 @@ Builds the four models on `/learn/anatomy` and `/xr/<slug>` into `public/anatomy
 | `y-stent`    | `airway-y-stent.glb`     | `airway-y-stent.glb` surfaces, including its lobes          |
 | `te-fistula` | `te-fistula.glb`         | `te-fistula-segmentation-2026-05-25.nrrd` label map         |
 
+A fifth model, `ebus-simulator`, is the anatomy in the EBUS simulator's external and see-through
+views. See [EBUS simulator model](#ebus-simulator-model).
+
 The source GLBs and label maps stay in `public/models/` as build inputs. CTs, TotalSegmentator
 output and caches are in Local-Data (`raw-assets/anatomy/viewer-models-v2/`).
 
@@ -43,6 +46,23 @@ node scripts/anatomy-models/compress.mjs $C/glb/te-fistula.glb public/anatomy-mo
 Pass `0.05` (mm) as the simplification error for the other three models. The thoracic-2 lobes come
 from TotalSegmentator 2.13 (`total` task, `-ml`) run on that CT, saved as `ts/t2_total.nii.gz`. `npx jest src/data/__tests__/printable-models.test.ts` checks that
 the registry and the GLBs list the same structures and colors.
+
+## EBUS simulator model
+
+```zsh
+E=EBUS-course/apps/web
+sdf $E/public/simulator/case-001/models/simplified_sim_model.glb $C/es 1 0.6 10
+python3 scripts/anatomy-models/build.py ebus-simulator
+node scripts/anatomy-models/compress.mjs $C/glb/ebus-simulator.glb \
+  $E/src/features/simulator/models/ebus-anatomy-tissue.glb 0.05 1.6 0.5 --quantize
+```
+
+The simulator's ultrasound volume is cut from `simplified_sim_model.glb`, so this model is resurfaced
+from those meshes, not from the label map: nodes stay within about 0.3 mm of the source. The heart
+carries up to about 1.3 mm of epicardial fat and the airway is drawn at its outer wall. Rebuild it
+whenever the source model changes; `tissueModel.test.ts` in the course app checks that the two agree.
+It is quantized instead of Draco-compressed because the course app has no Draco decoder, and it is
+bundled by Vite, so its file name changes with its content.
 
 ## How a surface is made
 

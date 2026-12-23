@@ -137,11 +137,11 @@ def thyroid(ctx):
     return v, n, c
 
 
-def node(ctx):
+def node(ctx, strands=0.28):
     v, n = ctx['v'], ctx['n']
     c = mix('#7f9354', '#a2b174', smoothstep(-0.8, 0.8, noise(v, 5, 113, 2)))
     c = mix(c, '#4b5a33', smoothstep(0.35, 1.1, noise(v, 2.6, 127, 2)) * 0.5)
-    c = mix(c, '#d6d3a2', smoothstep(0.3, 0.95, 1 - np.abs(noise(v, 3.0, 131, 2)) * 2) * 0.28)
+    c = mix(c, '#d6d3a2', smoothstep(0.3, 0.95, 1 - np.abs(noise(v, 3.0, 131, 2)) * 2) * strands)
     v, n = displace(v, ctx['faces'], n, 0.12 * noise(v, 3.2, 137, 2))
     return v, n, c
 
