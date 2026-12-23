@@ -57,7 +57,7 @@ class Glb:
             self.tex[key] = len(self.j['textures']) - 1
         return self.tex[key]
 
-    def add(self, name, v_mm, faces, n, colour, *, swatch, roughness, normal_scale=0, tile=20, detail=None, opacity=1.0, rim=None, two_sided=False):
+    def add(self, name, v_mm, faces, n, colour, *, swatch, roughness, normal_scale=0, tile=20, detail=None, opacity=1.0, rim=None, two_sided=False, simplify_mm=None):
         attrs = {}
         if detail:
             vi, faces, uv = box_uv(v_mm, faces, n, tile)
@@ -82,7 +82,7 @@ class Glb:
         self.j['materials'].append(mat)
         idx = self.accessor(faces.astype(np.uint32).ravel(), 'SCALAR', 5125, 34963)
         self.j['meshes'].append(dict(name=name, primitives=[dict(attributes=attrs, indices=idx, material=len(self.j['materials']) - 1)]))
-        self.j['nodes'].append(dict(name=name, mesh=len(self.j['meshes']) - 1, extras=dict(segmentId=name, swatch=swatch)))
+        self.j['nodes'].append(dict(name=name, mesh=len(self.j['meshes']) - 1, extras=dict(segmentId=name, swatch=swatch, **({'simplifyMm': simplify_mm} if simplify_mm else {}))))
         self.j['scenes'][0]['nodes'].append(len(self.j['nodes']) - 1)
 
     def save(self, path):

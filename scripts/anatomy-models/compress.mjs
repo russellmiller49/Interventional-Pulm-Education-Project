@@ -1,5 +1,6 @@
 // Simplifies a built GLB within a fixed surface error, then Draco-compresses it.
-// Usage: node scripts/anatomy-models/compress.mjs <in.glb> <out.glb> [errorMm=0.05] [colourMm=1.6] [normalMm=0.5]
+// Usage: node scripts/anatomy-models/compress.mjs <in.glb> <out.glb> [errorMm=0.05] [colourMm=1.6] [normalMm=0.5] [--quantize]
+// --quantize: integer attributes (KHR_mesh_quantization) instead of Draco, for a viewer with no decoder.
 // colourMm / normalMm: the surface error that a full-scale colour or normal change counts as.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -7,9 +8,14 @@ import path from 'node:path'
 import gltfPipeline from 'gltf-pipeline'
 import { MeshoptSimplifier } from 'meshoptimizer'
 
-const [input, output, errorMm = '0.05', colourMm = '1.6', normalMm = '0.5'] = process.argv.slice(2)
+const quantize = process.argv.includes('--quantize')
+const [input, output, errorMm = '0.05', colourMm = '1.6', normalMm = '0.5'] = process.argv
+  .slice(2)
+  .filter((argument) => argument !== '--quantize')
 if (!input || !output) {
-  throw new Error('Usage: compress.mjs <in.glb> <out.glb> [errorMm] [colourMm] [normalMm]')
+  throw new Error(
+    'Usage: compress.mjs <in.glb> <out.glb> [errorMm] [colourMm] [normalMm] [--quantize]',
+  )
 }
 const COMPONENTS = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }
 const ARRAYS = { 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }
@@ -29,7 +35,7 @@ function readAccessor({ json, bin }, index) {
 }
 
 /** Position error is bounded in metres; colour is weighted in so painted detail keeps its vertices. */
-function simplify(position, normal, colour, index) {
+function simplify(position, normal, colour, index, limitMm = errorMm) {
   const count = position.length / 3
   const attributes = new Float32Array(count * 6)
   for (let i = 0; i < count; i += 1) {
@@ -51,7 +57,7 @@ function simplify(position, normal, colour, index) {
     [n, n, n, c, c, c],
     null,
     3,
-    relative(errorMm),
+    relative(limitMm),
   )
   return next
 }
@@ -62,12 +68,43 @@ function compact(array, size, used) {
   return out
 }
 
+/** Integer copy of one attribute. Positions take the node transform that `rebuild` writes. */
+function quantized(name, data, bounds) {
+  if (name === 'NORMAL') {
+    // Padded to four bytes so every vertex starts on a word.
+    const out = new Int8Array((data.length / 3) * 4)
+    data.forEach((value, i) => {
+      out[Math.floor(i / 3) * 4 + (i % 3)] = Math.round(value * 127)
+    })
+    return { data: out, info: { componentType: 5120, normalized: true }, byteStride: 4 }
+  }
+  if (name !== 'POSITION') return null
+  const center = bounds.min.map((low, k) => (low + bounds.max[k]) / 2)
+  const half = Math.max(...bounds.max.map((high, k) => high - center[k]))
+  const out = new Int16Array((data.length / 3) * 4)
+  const min = [Infinity, Infinity, Infinity]
+  const max = [-Infinity, -Infinity, -Infinity]
+  data.forEach((value, i) => {
+    const k = i % 3
+    const step = Math.round(((value - center[k]) / half) * 32767)
+    out[Math.floor(i / 3) * 4 + k] = step
+    min[k] = Math.min(min[k], step)
+    max[k] = Math.max(max[k], step)
+  })
+  return {
+    data: out,
+    info: { componentType: 5122, normalized: true, min, max },
+    byteStride: 8,
+    node: { translation: center, scale: [half, half, half] },
+  }
+}
+
 function rebuild(source) {
   const { json } = source
   const chunks = []
   let length = 0
   const views = []
-  const addView = (data, target) => {
+  const addView = (data, target, byteStride) => {
     const bytes = Buffer.from(data.buffer, data.byteOffset, data.byteLength)
     const padding = Buffer.alloc((4 - (bytes.length % 4)) % 4)
     views.push({
@@ -75,6 +112,7 @@ function rebuild(source) {
       byteOffset: length,
       byteLength: bytes.length,
       ...(target && { target }),
+      ...(byteStride && { byteStride }),
     })
     chunks.push(bytes, padding)
     length += bytes.length + padding.length
@@ -83,7 +121,7 @@ function rebuild(source) {
   const accessors = []
   let before = 0
   let after = 0
-  for (const mesh of json.meshes) {
+  for (const [meshIndex, mesh] of json.meshes.entries()) {
     const [primitive] = mesh.primitives
     const attributes = Object.fromEntries(
       Object.entries(primitive.attributes).map(([name, id]) => [
@@ -97,6 +135,8 @@ function rebuild(source) {
       attributes.NORMAL.data,
       attributes.COLOR_0.data,
       indices,
+      // A structure can ask for a tighter limit than the rest of the model.
+      json.nodes.find((node) => node.mesh === meshIndex)?.extras?.simplifyMm,
     )
     before += indices.length / 3
     after += next.length / 3
@@ -114,15 +154,29 @@ function rebuild(source) {
           bounds.max[i % 3] = Math.max(bounds.max[i % 3], value)
         })
       }
-      accessors.push({ ...info, ...bounds, bufferView: addView(packed, 34962), count: used.length })
+      const small = quantize ? quantized(name, packed, bounds) : null
+      if (small?.node) {
+        Object.assign(
+          json.nodes.find((node) => node.mesh === meshIndex),
+          small.node,
+        )
+      }
+      accessors.push({
+        ...info,
+        ...bounds,
+        ...small?.info,
+        bufferView: addView(small?.data ?? packed, 34962, small?.byteStride),
+        count: used.length,
+      })
       primitive.attributes[name] = accessors.length - 1
     }
+    const IndexArray = quantize && used.length < 65536 ? Uint16Array : Uint32Array
     accessors.push({
       bufferView: addView(
-        Uint32Array.from(next, (i) => remap.get(i)),
+        IndexArray.from(next, (i) => remap.get(i)),
         34963,
       ),
-      componentType: 5125,
+      componentType: IndexArray === Uint16Array ? 5123 : 5125,
       count: next.length,
       type: 'SCALAR',
     })
@@ -137,6 +191,10 @@ function rebuild(source) {
   json.accessors = accessors
   json.bufferViews = views
   json.buffers = [{ byteLength: length }]
+  if (quantize) {
+    json.extensionsUsed = ['KHR_mesh_quantization']
+    json.extensionsRequired = ['KHR_mesh_quantization']
+  }
   const text = JSON.stringify(json)
   const head = Buffer.from(text.padEnd(text.length + ((4 - (text.length % 4)) % 4)))
   const bin = Buffer.concat(chunks)
@@ -155,16 +213,18 @@ function rebuild(source) {
 await MeshoptSimplifier.ready
 MeshoptSimplifier.useExperimentalFeatures = true // simplifyWithAttributes
 const { glb: simplified, before, after } = rebuild(parseGlb(await readFile(input)))
-const { glb } = await gltfPipeline.processGlb(simplified, {
-  keepUnusedElements: true,
-  dracoOptions: {
-    compressionLevel: 7,
-    quantizePositionBits: 14,
-    quantizeNormalBits: 10,
-    quantizeTexcoordBits: 14,
-    quantizeColorBits: 9,
-  },
-})
+const { glb } = quantize
+  ? { glb: simplified }
+  : await gltfPipeline.processGlb(simplified, {
+      keepUnusedElements: true,
+      dracoOptions: {
+        compressionLevel: 7,
+        quantizePositionBits: 14,
+        quantizeNormalBits: 10,
+        quantizeTexcoordBits: 14,
+        quantizeColorBits: 9,
+      },
+    })
 await mkdir(path.dirname(output), { recursive: true })
 await writeFile(output, glb)
 console.log(`${output}: ${before} -> ${after} triangles, ${(glb.length / 1e6).toFixed(2)} MB`)
