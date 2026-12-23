@@ -202,7 +202,7 @@ function Debrief({ session, patient, run }: { session: Session; patient: SimPati
             title: `Spread: ${TALC_ZONES.length - bare.length} of ${TALC_ZONES.length} regions dusted`,
             text: `${
               bare.length
-                ? `Still bare: ${bare.map((zone) => TALC_NAMES[zone].toLowerCase()).join(', ')}. The lung will not stick there.`
+                ? `Still bare: ${bare.map((zone) => TALC_NAMES[zone].toLowerCase()).join(', ')}. Dust these before you finish: the aim is an even coat.`
                 : 'A coat over the wall, the diaphragm and the lung.'
             }${caked ? ' Some of it caked in one place: stay farther back and keep moving.' : ''}`,
           },
@@ -210,7 +210,7 @@ function Debrief({ session, patient, run }: { session: Session; patient: SimPati
             fine: !shot.hurt,
             title: shot.hurt ? 'Talc before analgesia' : 'Analgesia before talc',
             text: shot.hurt
-              ? 'Talc on the pleura hurts. Give analgesia first, so the patient does not cough against the scope.'
+              ? 'Talc on the pleura hurts, and pain can bring on a vasovagal reaction. Give analgesia first, so the patient stays still.'
               : 'The patient stayed comfortable and still.',
           },
         ]
@@ -320,8 +320,8 @@ function Patient({
         {run.phase === 'port' && <p>Scan the side of the chest and choose where to go in.</p>}
         {run.phase === 'scope' && (
           <p>
-            You are through the chest wall at the {run.site}. Look at each scope in the port, then
-            choose. You can change scope at any time once you are inside.
+            The scope is chosen at setup, with its trocar. Look at each one in the port at the{' '}
+            {run.site}, then choose. Here you can also change scope once inside, to compare them.
           </p>
         )}
         {session && run.phase === 'inside' && (

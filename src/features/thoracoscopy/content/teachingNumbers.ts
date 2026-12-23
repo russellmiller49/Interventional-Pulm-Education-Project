@@ -301,11 +301,11 @@ export const THORACOSCOPY_NUMBERS = defineTeachingNumbers('medical-thoracoscopy'
     ...CHECKED,
   },
   'talc-cover': {
-    label: 'Talc cover this simulator asks for',
+    label: 'Talc cover to aim for',
     value: 'a coat you can see over all eight regions',
     class: 'teaching-convention',
     sources: [cite('fantin-2024', 2024, 'Malignant pleural effusion, pleurodesis')],
-    note: 'A goal chosen for this module. The review has the operator confirm an even spread by eye; no source gives a minimum.',
+    note: 'A teaching goal. The review has the operator confirm an even spread by eye; no source gives a minimum.',
     checkedBy: FULL,
     ...CHECKED,
   },

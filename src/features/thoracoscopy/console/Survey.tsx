@@ -21,7 +21,8 @@ export const TALC_NAMES: Record<TalcZone, string> = {
   posterior: 'Posterior wall',
   lateral: 'Lateral wall',
   anterior: 'Anterior wall',
-  recess: 'Recess',
+  recess: 'Costophrenic recess',
+
   lung: 'Lung surface',
 }
 

@@ -70,7 +70,7 @@ export const patients: SimPatient[] = [
     id: 'pipefitter',
     title: 'A retired pipefitter with a dull ache',
     story:
-      'Age 74. Ache in the right chest for 3 months, 7 kg lost. CT: effusion and thick pleura all round the lung.',
+      'Age 74. Ache in the right chest for 3 months, 7 kg lost. CT: effusion and thick pleura all around the lung.',
     facts: [
       { label: 'Fluid', value: 'Exudate, atypical cells' },
       { label: 'After the last tap', value: 'Pain on drainage, lung did not come up' },
@@ -81,7 +81,7 @@ export const patients: SimPatient[] = [
     needs: { samples: 3, deep: 2, onDeposit: false },
     scope: {
       better: 'rigid',
-      why: 'The pleura is thick and firm all round the lung, and the pathologist needs fat to show invasion. Large forceps bring both. Small ones slide off, or need many more bites.',
+      why: 'The pleura is thick and firm all around the lung, and the pathologist needs the fat beneath it to show invasion. Large forceps bite through to the fat. Small ones slide off firm pleura, and on a deposit they need more bites to get as deep.',
     },
     result:
       'Epithelioid mesothelioma, invading fat beneath the pleura. The deep samples showed the invasion.',
@@ -110,7 +110,7 @@ export const patients: SimPatient[] = [
     needs: { samples: 2, onDeposit: false },
     scope: {
       better: 'either',
-      why: 'Granulomas are small, soft and everywhere. Either forceps will bring some out.',
+      why: 'The nodules are small, soft and widespread. Either forceps will bring out granulomas.',
     },
     result:
       'Necrotizing granulomas. PCR on tissue positive for tuberculosis; culture and sensitivities to follow.',
@@ -136,7 +136,7 @@ export const patients: SimPatient[] = [
     needs: { samples: 1, onDeposit: true },
     scope: {
       better: 'either',
-      why: 'The deposits sit low in the recess. A 30° lens or a tip that bends can face them; from most ports a 0° lens cannot.',
+      why: 'The deposits sit low in the recess. A 30° lens or a tip that bends turns to face them. A 0° lens sees them only when the whole shaft points that way.',
     },
     result: 'Adenocarcinoma of lung origin: the pleura is involved, stage IVA.',
     missed:
@@ -161,7 +161,7 @@ export const patients: SimPatient[] = [
     ],
     scan: { open: 0.48 },
     chest: { look: { plaque: 0.75, redness: 0.5 }, fluid: { ml: 800, ...FLUID.straw } },
-    needs: { samples: 5, onDeposit: false },
+    needs: { samples: 5, small: 8, onDeposit: false },
     scope: {
       better: 'either',
       why: 'Either will do. With the small forceps take extra: a benign answer needs enough tissue to be believed.',
@@ -206,7 +206,7 @@ export const patients: SimPatient[] = [
     needs: { samples: 5, small: 10, onDeposit: true },
     scope: {
       better: 'either',
-      why: 'Either can do it. Molecular testing uses up tissue, so the small forceps need about twice the bites. A tip that bends helps you see round the strands.',
+      why: 'Either can do it. Molecular testing uses up tissue, so with the small forceps take 10 samples or more. A tip that bends helps you see around the strands.',
     },
     result: 'Adenocarcinoma, with enough tissue for molecular testing.',
     missed:

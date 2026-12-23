@@ -159,8 +159,9 @@ export function DrivingLesson() {
         In a randomized trial the samples measured {N.value('sample-size')}. Once a sample was in
         hand, both reached the diagnosis about equally often. Counting every patient, rigid reached
         it in 97.8% and flex-rigid in 73.3%, because the small forceps sometimes got no sample.
-        Pooled series put the two level. In another trial, fat came with {N.value('fat-rigid')} of
-        rigid and {N.value('fat-flexible')} of flexible samples. Choose rigid for thick, tough
+        Pooled series put the two level. Another study used both kinds of forceps in the same
+        patients, through a rigid scope: fat came with {N.value('fat-rigid')} of rigid-forceps
+        samples and {N.value('fat-flexible')} of flexible ones. Choose rigid for thick, tough
         pleura.
       </p>
       <Check

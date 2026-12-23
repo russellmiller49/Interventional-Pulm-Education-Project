@@ -565,7 +565,7 @@ export class Session {
       if (this.tool === 'talc') this.spray(step)
     }
     this.settle(step)
-    // Talc on bare pleura hurts: the patient coughs until something is given for it.
+    // Talc on bare pleura hurts: the patient moves until something is given for it.
     if (this.pain) this.breath += 5 * Math.sin(this.time * 9) * Math.max(0, Math.sin(this.time * 2))
     if (this.bleeding > 0) {
       this.fluid += this.bleeding * step

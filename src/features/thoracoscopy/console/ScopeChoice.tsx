@@ -19,8 +19,11 @@ const CARDS: { id: Choice; name: string; line: string; facts: [string, string][]
     name: 'Rigid',
     line: 'A straight 7 mm telescope. Change between a 0° and a 30° lens whenever you like.',
     facts: [
-      ['Looks', 'Straight ahead, or round corners by turning the 30° lens'],
-      ['Forceps', `Large. Fat came with ${N.value('fat-rigid')} of samples`],
+      ['Looks', 'Straight ahead, or around corners by turning the 30° lens'],
+      [
+        'Forceps',
+        `Large. In one study ${N.value('fat-rigid')} of samples reached the fat beneath the pleura`,
+      ],
       ['Suits', 'Thick, firm pleura, or a need for a lot of tissue'],
     ],
   },
@@ -30,7 +33,10 @@ const CARDS: { id: Choice; name: string; line: string; facts: [string, string][]
     line: 'A 7 mm shaft with a tip that bends, held and steered like a bronchoscope.',
     facts: [
       ['Looks', 'Wherever the last 5 cm bends: 160° up, 130° down'],
-      ['Forceps', `Small. Fat came with ${N.value('fat-flexible')} of samples`],
+      [
+        'Forceps',
+        `Small, to fit the channel. In the same study flexible forceps reached fat in ${N.value('fat-flexible')}`,
+      ],
       ['Suits', 'Corners a straight shaft cannot face, such as beside the port'],
     ],
   },

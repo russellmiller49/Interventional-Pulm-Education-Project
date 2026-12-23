@@ -190,7 +190,7 @@ export function ScopeControls({ session }: { session: Session }) {
 }
 
 const TALC_NOTES: Record<NonNullable<TalcNote>, string> = {
-  pain: 'The patient is coughing with pain. Give analgesia before you go on.',
+  pain: 'The patient is in pain and moving. Give analgesia before you go on.',
   empty: 'All 4 g given.',
   fluid: 'Suction the last of the fluid first. Talc does not reach pleura under it.',
   lung: 'The lung is up against the wall. Let it fall, so talc can pass.',
@@ -225,7 +225,8 @@ function TalcControls({ session }: { session: Session }) {
             onClick={() => session.giveAnalgesia()}
             className="h-9 whitespace-nowrap rounded-lg border border-white/25 px-3 text-sm font-semibold text-slate-100 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
           >
-            Give analgesia
+            {' '}
+            Give more analgesia{' '}
           </button>
         )}
         <span className="flex items-center gap-1.5 text-sm tabular-nums text-slate-200">

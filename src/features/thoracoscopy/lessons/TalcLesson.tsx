@@ -70,7 +70,8 @@ function Steps({
         </Item>
         <Item done={tested && shot.open < 0.1}>Let the lung fall again.</Item>
         <Item done={shot.analgesia}>
-          Choose <strong>Talc</strong> and give analgesia. Talc on the pleura hurts.
+          Choose <strong>Talc</strong> and give more analgesia before the first puff. Talc on the
+          pleura hurts.
         </Item>
         <Item done={TALC_ZONES.every((zone) => coated(shot.dust, zone) >= 1)}>
           Spray in short bursts, and move between them.
@@ -148,7 +149,7 @@ export function TalcLesson() {
       <ul>
         <li>Stay well back from the pleura. Up close, the talc cakes in one place.</li>
         <li>Long bursts fill the chest with powder and hide everything. Stop and let it settle.</li>
-        <li>Look round once more at the end, and dust what is still pink.</li>
+        <li>Look around once more at the end, and dust what is still pink.</li>
       </ul>
       <p>
         <button

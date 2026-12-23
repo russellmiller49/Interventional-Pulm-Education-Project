@@ -95,7 +95,7 @@ export function PurposeLesson() {
       </p>
       <h2>Do not start if</h2>
       <ul>
-        <li>the lung is stuck to the chest wall all round</li>
+        <li>the lung is stuck to the chest wall all around</li>
         <li>respiratory failure, shock or bleeding risk has not been corrected</li>
         <li>the patient cannot lie on the side, cannot stop coughing, or does not consent</li>
       </ul>

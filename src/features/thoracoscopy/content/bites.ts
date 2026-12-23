@@ -69,7 +69,7 @@ export function judgeBite({
     return {
       good: false,
       title: 'No tissue',
-      text: 'The small forceps slid off: this pleura is thick and firm. Bite a deposit, or change to the rigid scope and its larger forceps.',
+      text: 'The small forceps slid off: this pleura is thick and firm. Bite the edge of a deposit, or change to the rigid scope and its larger forceps.',
     }
   return {
     good: true,
