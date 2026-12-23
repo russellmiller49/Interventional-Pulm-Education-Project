@@ -42,6 +42,7 @@ describe('sitemap', () => {
       '/therapeutic-bronchoscopy',
       '/thermal-ablation',
       '/tnm-9-staging',
+      '/tracheostomy/learn/procedure',
       '/tracheostomy/practice',
     ]) {
       expect(paths()).toContain(`/en${path}`)

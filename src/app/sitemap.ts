@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 
 import { boardReviewChapters } from '@/data/board-review'
 import { publicEbusTrainingModules } from '@/data/ebus-training'
+import { lessonHref, lessons as tracheostomyLessons } from '@/features/tracheostomy/content/lessons'
 import { activeLocales, defaultLocale } from '@/i18n/locale'
 import { localizePath } from '@/i18n/path'
 import { listCreativeCommonsCategories } from '@/lib/creative-commons'
@@ -28,7 +29,7 @@ const candidatePaths = [
   '/thermal-ablation',
   '/peripheral-ablation',
   '/tracheostomy',
-  '/tracheostomy/learn',
+  ...tracheostomyLessons.map(({ id }) => lessonHref(id)),
   '/tracheostomy/practice',
   '/tracheostomy/assessment',
   '/tracheostomy/references',
