@@ -738,6 +738,9 @@ function PodcastAudioPlayer({
         error?: string
       }
 
+      if (response.status === 401) {
+        throw new Error('Sign in to save a rating.')
+      }
       if (!response.ok) {
         throw new Error(payload.error ?? 'Unable to save this rating.')
       }

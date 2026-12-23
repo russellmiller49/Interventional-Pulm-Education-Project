@@ -12,6 +12,8 @@ import {
   isAuthPath,
   isPausedCoursePath,
   isCtAlignmentSandboxPath,
+  isPublicEmbedDocumentPath,
+  isPublicListedPath,
   isPublicPath,
   isPublicUnlistedPath,
   isPublicTrainingEmbed,
@@ -27,6 +29,7 @@ import {
   localeCookieName,
 } from '@/i18n/locale'
 import { localizePath, pathShouldBypassLocaleRedirect, stripLocalePrefix } from '@/i18n/path'
+import { hasSessionCookie } from '@/lib/site-auth/session-cookie'
 import {
   hasValidLocalDevAuthCookie,
   LOCAL_DEV_AUTH_COOKIE_NAME,
@@ -81,13 +84,27 @@ export async function proxy(req: NextRequest) {
     res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive')
   }
 
+  // Search results are not a page to rank, and a framed simulator should rank as its own page does.
+  if (pathname === '/search' || pathname === '/resources/creative-commons/search') {
+    res.headers.set('X-Robots-Tag', 'noindex, follow')
+  } else if (isPublicEmbedDocumentPath(pathname)) {
+    res.headers.set('X-Robots-Tag', 'noindex, indexifembedded')
+  }
+
   const pausedCourse = isPausedCoursePath(pathname, req.nextUrl.searchParams)
+
+  // A visitor without a session reads a listed page as it is. Someone with one still goes through
+  // the checks below, so their session is refreshed and an unfinished registration is completed.
+  const guestReadable = isPublicListedPath(pathname)
+  const hasSession =
+    guestReadable && hasSessionCookie(req.cookies.getAll().map((cookie) => cookie.name))
 
   if (
     pathname.startsWith('/api/') ||
     (!pausedCourse &&
       !isAdminEbusPreviewEmbed(pathname, req.nextUrl.searchParams) &&
-      isPublicPath(pathname)) ||
+      isPublicPath(pathname) &&
+      !hasSession) ||
     isPublicTrainingEmbed(pathname, req.nextUrl.searchParams)
   ) {
     return res
@@ -136,6 +153,9 @@ export async function proxy(req: NextRequest) {
   }
 
   if (userError || !user) {
+    // An expired session is not a reason to close a page that a guest can read.
+    if (guestReadable) return res
+
     const redirectUrl = new URL(localizePath('/login', locale ?? defaultLocale), req.url)
     redirectUrl.searchParams.set(
       'next',

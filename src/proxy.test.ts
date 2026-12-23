@@ -47,14 +47,21 @@ function configureAccount(profile: unknown, signedIn = true) {
   return from
 }
 
-async function visit(path: string) {
+async function request(path: string, cookieNames: string[] = []) {
   const url = new URL(path, 'https://interventionalpulm.org')
-  const response = await proxy({
+  return proxy({
     url: url.toString(),
     nextUrl: Object.assign(url, { clone: () => new URL(url) }),
     headers: new Headers(),
-    cookies: { get: () => undefined },
+    cookies: {
+      get: () => undefined,
+      getAll: () => cookieNames.map((name) => ({ name, value: 'x' })),
+    },
   } as unknown as NextRequest)
+}
+
+async function visit(path: string, cookieNames?: string[]) {
+  const response = await request(path, cookieNames)
   const location = response.headers.get('location')
   return location ? new URL(location) : null
 }
@@ -112,4 +119,46 @@ it('preserves standalone public training and callback access', async () => {
     await visit('/socal-ebus-course/app/index.html?publicTraining=1&publicScope=ebus'),
   ).toBeNull()
   expect(await visit('/socal-ebus-course/app?authCallback=1')).toBeNull()
+})
+
+const sessionCookie = 'sb-project-auth-token.0'
+
+it.each(['/en', '/es/board-prep/rigid-bronchoscopy', '/en/ebus-training/simulator', '/en/search'])(
+  'serves a released page to a visitor without an account, and asks no one about them: %s',
+  async (path) => {
+    jest.mocked(createServerClient).mockClear()
+    expect(await visit(path)).toBeNull()
+    expect(createServerClient).not.toHaveBeenCalled()
+  },
+)
+
+it.each(['/en/dashboard', '/en/admin', '/en/hardware', '/en/rigid-bronchoscopy/techniques'])(
+  'still sends a visitor without an account to sign in: %s',
+  async (path) => {
+    configureAccount(null, false)
+    expect((await visit(path))?.pathname).toBe('/en/login')
+  },
+)
+
+it('keeps a released page open when the session has expired', async () => {
+  configureAccount(null, false)
+  expect(await visit('/en/board-prep', [sessionCookie])).toBeNull()
+})
+
+it('refreshes a signed-in learner on a released page and finishes an incomplete registration', async () => {
+  jest.mocked(createServerClient).mockClear()
+  expect(await visit('/en/board-prep', [sessionCookie])).toBeNull()
+  expect(createServerClient).toHaveBeenCalledTimes(1)
+
+  configureAccount({ onboarding_completed_at: '2026-06-01' })
+  expect((await visit('/en/board-prep', [sessionCookie]))?.pathname).toBe('/en/signup')
+})
+
+it('lets released pages be indexed, but not search results, framed documents or beta modules', async () => {
+  const robots = async (path: string) => (await request(path)).headers.get('X-Robots-Tag')
+  expect(await robots('/en')).toBeNull()
+  expect(await robots('/en/tnm-9-staging')).toBeNull()
+  expect(await robots('/en/search')).toBe('noindex, follow')
+  expect(await robots('/thermal-ablation/index.html')).toBe('noindex, indexifembedded')
+  expect(await robots('/en/mechanical-ventilation')).toBe('noindex, nofollow, noarchive')
 })
