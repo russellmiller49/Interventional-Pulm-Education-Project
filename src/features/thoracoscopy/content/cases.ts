@@ -341,7 +341,7 @@ export const practiceCases: PracticeCase[] = [
           },
           {
             text: 'Talc reaction: treat it and watch',
-            why: 'Fever followed pleurodesis in 60.9% of one series. It starts within hours and can last up to 3 days.',
+            why: 'Fever followed pleurodesis in 60.9% of one series. Look again if it persists or the patient looks unwell.',
           },
         ],
         answer: 2,
@@ -368,7 +368,7 @@ export const practiceCases: PracticeCase[] = [
     ],
     outcome: 'Home the same afternoon. No fluid at 3 months.',
     lesson: 'talc',
-    referenceIds: ['bts-cs-2023', 'bts-mpe-2010', 'wan-2019', 'nccp-ics-2024'],
+    referenceIds: ['bts-cs-2023', 'wan-2019', 'nccp-ics-2024'],
   },
   {
     id: 'plaque',
