@@ -1,8 +1,8 @@
 """Build the anatomy viewer models (v2) from the case segmentations and CTs.
 
-  python3 scripts/anatomy-models/build.py <thoracic-1|thoracic-2|y-stent|te-fistula> [--only id,id] [--out dir]
+  python3 scripts/anatomy-models/build.py <thoracic-1|thoracic-2|y-stent|te-fistula|ebus-simulator> [--only id,id] [--out dir]
 
-Run mesh_to_sdf.py first for thoracic-2 and y-stent (their source is a surface model, not a label map).
+Run mesh_to_sdf.py first for thoracic-2, y-stent and ebus-simulator (their source is a surface model, not a label map).
 See README.md for the whole sequence. Uncompressed GLBs go to the cache; compress.mjs writes public/.
 """
 
@@ -110,16 +110,31 @@ def open_ends(f, wall, ends, depth=7.0):
     return Field(out.astype(np.float32), f.origin, f.h)
 
 
-def airway_wall(lumen, line):
-    """Hollow airway: lumen surface plus a wall that thins from trachea to segmental bronchi."""
+def airway_wall(lumen, line, hollow=True):
+    """Lumen surface plus a wall that thins from trachea to segmental bronchi; hollow, or the outer surface alone."""
     g = np.stack(np.meshgrid(*[np.arange(0, n, 3) for n in lumen.f.shape], indexing='ij'), -1)
     r = line.radius_near(g.reshape(-1, 3) * lumen.h + lumen.origin).reshape(g.shape[:3])
     r = resample(Field(ndi.gaussian_filter(r, 1.0), lumen.origin, lumen.h * 3), lumen.h[0], like=lumen, fill=1.0).f
     wall = np.clip(0.42 + 0.13 * r, 0.5, 1.7).astype(np.float32)
-    hollow = np.maximum(lumen.f, 2.2 - r)  # segmental branches stay solid
     top = lumen.origin[1] + np.flatnonzero((lumen.f < 0).any((0, 2)))[-1] * lumen.h[1]
-    solid = np.maximum(lumen.f - wall, -hollow)
+    solid = lumen.f - wall
+    if hollow:
+        solid = np.maximum(solid, -np.maximum(lumen.f, 2.2 - r))  # segmental branches stay solid
     return Field(np.maximum(solid, height_grid(lumen) - (top - 2.4)).astype(np.float32), lumen.origin, lumen.h)
+
+
+def contact(job, f, v, n):
+    """Shade where another structure lies against this one: 1 in the open, lower in the crease between them."""
+    end = f.origin + np.array(f.f.shape) * f.h
+    rest = np.full(f.f.shape, 8.0, np.float32)
+    for other in job['contact']:
+        if other == job['src'][2]:
+            continue
+        g = load_sdf(CACHE / job['src'][1] / f'{other}.npz')
+        if np.any(g.origin > end) or np.any(g.origin + np.array(g.f.shape) * g.h < f.origin):
+            continue
+        rest = np.minimum(rest, resample(g, job['h'], like=f).f)
+    return occlusion(Field(rest, f.origin, f.h), v, n, scales=(2.0, 5.0), weights=(0.5, 0.5))
 
 
 def epicardial_fat(ct, v, n, faces):
@@ -180,7 +195,7 @@ def build(job):
             f = Field(np.maximum(f.f, y - (f.origin[1] + top * h)), f.origin, f.h)
         else:
             ctx['line'] = Centreline(f)
-            f = airway_wall(f, ctx['line'])
+            f = airway_wall(f, ctx['line'], hollow=not job.get('outer'))
     if job.get('through'):  # let the fistula open through the wall
         tract = smooth(resample(label_sdf(case, job['through'], 0.3), h, like=f), 0.5)
         f = Field(np.maximum(f.f, 0.25 - tract.f), f.origin, f.h)
@@ -189,9 +204,11 @@ def build(job):
         f = open_ends(f, wall, job['ends'])
     v, faces, n = extract(f, min_area=job.get('min_area', 30.0), min_share=job.get('min_share', 0), keep_largest=job.get('one', False))
     ao = occlusion(f, v, n)
+    if job.get('contact'):
+        ao = ao * (0.35 + 0.65 * contact(job, f, v, n))
     ctx.update(v=v, n=n, faces=faces)
     if kind == 'heart' and job.get('ct'):
-        ctx['fat'] = epicardial_fat(read_ct(job['ct']), v, n, faces)
+        ctx['fat'] = epicardial_fat(read_ct(job['ct']), v, n, faces) * job.get('fat_share', 1)
     v2, n2, c = getattr(T, kind)(ctx, **job.get('look', {}))
     if wall:
         deep = smoothstep(0.35 * wall, 0.9 * wall, -before.sample(v))
@@ -298,7 +315,39 @@ def te_fistula():
     ]
 
 
-MODELS = {'thoracic-1': thoracic_1, 'thoracic-2': thoracic_2, 'y-stent': y_stent, 'te-fistula': te_fistula}
+def ebus_simulator():
+    """The EBUS simulator's own meshes, resurfaced. Its ultrasound volume is cut from the same meshes, so
+    smoothing stays under a voxel and no structure is added, moved or left out."""
+    s = lambda name: ('sdf', 'es', name)  # noqa: E731
+    great = ['aorta', 'brachiocephalic-trunk', 'right-subclavian-artery', 'left-subclavian-artery', 'right-common-carotid-artery', 'left-common-carotid-artery', 'right-brachiocephalic-vein', 'left-brachiocephalic-vein', 'superior-vena-cava', 'azygous', 'right-atrium', 'right-ventricle', 'pulmonary-artery', 'pulmonary-venous-system', 'left-atrium', 'atrial-appendage-left', 'left-ventricle']
+    # The simulator's convention: systemic arteries and left heart red, systemic veins and right heart blue.
+    artery = dict(base='#a83c34', pale='#cf8f7f', deep='#74241f')
+    vein = dict(base='#48699a', pale='#8ba3c2', deep='#2f4a74')
+    look = {n: artery for n in great if 'artery' in n or n in ('aorta', 'brachiocephalic-trunk')}
+    look |= {n: vein for n in great if 'cava' in n or 'vein' in n or n == 'azygous'}
+    look |= {'pulmonary-artery': dict(base='#3f689f', pale='#86a4c8', deep='#284a7c'), 'pulmonary-venous-system': dict(base='#b5616a', pale='#d59d9d', deep='#863e49')}
+    chambers = {
+        'right-atrium': dict(base='#665676', deep='#483b58'), 'right-ventricle': dict(base='#775062', deep='#553646'),
+        'left-atrium': dict(base='#a84c47', deep='#7c302e'), 'atrial-appendage-left': dict(base='#b05c55', deep='#833a37'),
+        'left-ventricle': dict(base='#963b32', deep='#692520'),
+    }  # fmt: skip
+    near = [*great, 'airway', 'esophagus']
+    jobs = []
+    for name in great:
+        shared = dict(id=name, src=s(name), joined=great, contact=near)
+        if name in chambers:
+            jobs.append(dict(shared, tissue='heart', h=0.9, sigma=0.7, fat_share=0.6, ct=ROOT / 'public/models/ebus-case-001-ct.nrrd', one=True, look=dict(chambers[name], fat='#c39a70'), swatch=chambers[name]['base']))
+        else:
+            jobs.append(dict(shared, tissue='vessel', h=0.7, sigma=0.6, look=look[name], swatch=look[name]['base'], **ENDS.get(name, {})))
+    jobs.append(dict(id='airway', src=s('airway'), tissue='airway', h=0.6, sigma=0.5, one=True, outer=True, contact=near, swatch='#e6d3c2'))
+    jobs.append(dict(id='esophagus', src=s('esophagus'), tissue='esophagus', h=0.7, sigma=0.7, contact=near, swatch='#bb7468'))
+    # Nodes are seen from millimetres away through the airway wall, so they keep a finer mesh.
+    for k in ['2r', '2l', '4r', '4l', '7', '10r', '10l', '11rs', '11ri', '11l']:
+        jobs.append(dict(id=f'station-{k}', look=dict(strands=0.1), src=s(f'station-{k}'), tissue='node', h=0.4, sigma=1.0, min_area=4, swatch=NODE, simplify_mm=0.012))
+    return [dict(j, plain=True) for j in jobs]
+
+
+MODELS = {'thoracic-1': thoracic_1, 'thoracic-2': thoracic_2, 'y-stent': y_stent, 'te-fistula': te_fistula, 'ebus-simulator': ebus_simulator}
 
 
 def main():
@@ -320,7 +369,7 @@ def main():
         for job, v, faces, n, c in pool.map(build, jobs):
             rough, normal, tile, tex = T.FINISH[job['tissue']]
             total += len(faces)
-            glb.add(job['id'], v, faces, n, c, swatch=job['swatch'], roughness=rough, normal_scale=normal, tile=tile, detail=detail.get(tex), opacity=job.get('opacity', 1.0), rim=job.get('rim'))
+            glb.add(job['id'], v, faces, n, c, swatch=job['swatch'], roughness=rough, normal_scale=normal, tile=tile, detail=None if job.get('plain') else detail.get(tex), opacity=job.get('opacity', 1.0), rim=job.get('rim'), simplify_mm=job.get('simplify_mm'))
     Path(a.out).mkdir(parents=True, exist_ok=True)
     path = Path(a.out) / f"{a.model}{'-part' if only else ''}.glb"
     glb.save(path)

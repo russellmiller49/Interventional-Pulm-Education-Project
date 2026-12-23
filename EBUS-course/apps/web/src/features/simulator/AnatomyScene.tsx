@@ -1,13 +1,21 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-import { simulatorCaseAssetUrl } from './paths';
+import {
+  GLB_SCENE_TO_WEB_MM_MATRIX,
+  cleanModelColor,
+  cleanModelLayer,
+  cleanModelStructureId,
+  loadAnatomyModel,
+  loadGlbModel,
+  primaryCleanModel,
+} from './anatomyModel';
 import { cephalicImageAxis, sectorPlaneNormal, toVector, type SimulatorProbePose } from './pose';
+import { createTissueWindow, dressTissueMesh, type TissueStructure } from './tissueModel';
 import type {
   SimulatorCaseManifest,
-  SimulatorCleanModelAsset,
   SimulatorLayerState,
   SimulatorLoadedAssets,
   SimulatorPreset,
@@ -15,28 +23,8 @@ import type {
   Vec3,
 } from './types';
 
-export const GLB_SCENE_TO_WEB_MM_MATRIX = new THREE.Matrix4().set(
-  1000,
-  0,
-  0,
-  0,
-  0,
-  1000,
-  0,
-  0,
-  0,
-  0,
-  1000,
-  0,
-  0,
-  0,
-  0,
-  1,
-);
 const AIRWAY_TRANSLUCENCY_REDUCTION = 0.15;
 const FREE_DRIVE_ANTERIOR_CAMERA_OFFSET = new THREE.Vector3(0, 96, 390);
-
-type GlbAsset = Pick<SimulatorCleanModelAsset, 'asset'> | Pick<SimulatorScopeModelAsset, 'asset'>;
 
 interface LockedCameraView {
   position: THREE.Vector3;
@@ -48,153 +36,6 @@ export function resolveLockedAnatomyCameraView(
   previousView: LockedCameraView | null,
 ): LockedCameraView | null {
   return lockView ? previousView : null;
-}
-
-const glbModelCache = new Map<string, Promise<THREE.Group>>();
-
-export function loadGlbModel(asset: GlbAsset): Promise<THREE.Group> {
-  const url = simulatorCaseAssetUrl(asset.asset);
-  const cached = glbModelCache.get(url);
-
-  if (cached) {
-    return cached;
-  }
-
-  const loader = new GLTFLoader();
-  const promise = loader.loadAsync(url).then((gltf) => gltf.scene);
-  glbModelCache.set(url, promise);
-  return promise;
-}
-
-export function primaryCleanModel(caseData: SimulatorCaseManifest): SimulatorCleanModelAsset | null {
-  const models = caseData.assets.clean_models ?? [];
-  return models.find((asset) => asset.primary) ?? models[0] ?? null;
-}
-
-function normalizedAnatomyName(name: string): string {
-  return name
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-export function cleanModelStructureId(name: string): string {
-  const normalized = normalizedAnatomyName(name);
-
-  if (!normalized) {
-    return 'context';
-  }
-
-  if (normalized === 'airway') {
-    return 'airway_wall';
-  }
-
-  if (normalized.startsWith('station ')) {
-    return normalized.replace('station ', 'station_').replace(/\s+/g, '').toLowerCase();
-  }
-
-  const exact: Record<string, string> = {
-    'left atrial appendage': 'atrial_appendage_left',
-    'azygous vein': 'azygous',
-    'superior vena cava': 'superior_vena_cava',
-  };
-
-  return exact[normalized] ?? normalized.replace(/\s+/g, '_');
-}
-
-export function cleanModelLayer(structureId: string): keyof SimulatorLayerState {
-  if (structureId === 'airway_wall') {
-    return 'airway';
-  }
-
-  if (structureId.startsWith('station_')) {
-    return 'stations';
-  }
-
-  if (structureId.includes('atrium') || structureId.includes('ventricle') || structureId.includes('appendage')) {
-    return 'heart';
-  }
-
-  if (
-    structureId.includes('artery') ||
-    structureId.includes('vein') ||
-    structureId.includes('venous') ||
-    structureId.includes('cava') ||
-    structureId.includes('aorta') ||
-    structureId.includes('azygous') ||
-    structureId.includes('trunk')
-  ) {
-    return 'vessels';
-  }
-
-  return 'context';
-}
-
-export function cleanModelColor(structureId: string, colorMap: Record<string, string>): string {
-  if (structureId === 'airway_wall') {
-    return colorMap.airway ?? '#22c7c9';
-  }
-
-  if (structureId.startsWith('station_')) {
-    return colorMap.lymph_node ?? colorMap.station ?? '#93c56f';
-  }
-
-  if (colorMap[structureId]) {
-    return colorMap[structureId];
-  }
-
-  if (structureId.includes('artery') || structureId.includes('aorta') || structureId.includes('trunk')) {
-    return '#d13f3f';
-  }
-
-  if (structureId.includes('vein') || structureId.includes('venous') || structureId.includes('cava')) {
-    return '#2276c9';
-  }
-
-  if (structureId.includes('esophagus')) {
-    return '#b79667';
-  }
-
-  return '#7b8587';
-}
-
-function cleanModelOpacity(layer: keyof SimulatorLayerState, highlighted: boolean, teachingView: boolean): number {
-  const airwayOpacity = (opacity: number) => opacity + (1 - opacity) * AIRWAY_TRANSLUCENCY_REDUCTION;
-
-  if (teachingView && !highlighted) {
-    const muted: Partial<Record<keyof SimulatorLayerState, number>> = {
-      airway: airwayOpacity(0.1),
-      vessels: 0.12,
-      heart: 0.22,
-      stations: 0.08,
-      context: 0.04,
-    };
-    return muted[layer] ?? 0.06;
-  }
-
-  if (highlighted) {
-    if (layer === 'airway') {
-      return airwayOpacity(0.22);
-    }
-
-    if (layer === 'heart') {
-      return 0.62;
-    }
-
-    return layer === 'context' ? 0.42 : 0.74;
-  }
-
-  const opacityByLayer: Partial<Record<keyof SimulatorLayerState, number>> = {
-    airway: airwayOpacity(0.16),
-    vessels: 0.58,
-    heart: 0.48,
-    stations: 0.36,
-    context: 0.16,
-  };
-
-  return opacityByLayer[layer] ?? 0.5;
 }
 
 function withClipping<T extends THREE.Material>(material: T, clippingPlanes: THREE.Plane[] | null): T {
@@ -334,10 +175,39 @@ function prepareScopeModel(
 
     mesh.userData.sharedAssetGeometry = true;
     mesh.frustumCulled = false;
-    mesh.renderOrder = 8;
+    // Dark instrument polymer over the model's own markings: the one thing in the scene that is
+    // not tissue, and readable through the airway wall.
+    mesh.material = new THREE.MeshPhysicalMaterial({
+      clearcoat: 0.6,
+      clearcoatRoughness: 0.25,
+      color: '#3d464e',
+      map: (mesh.material as THREE.MeshStandardMaterial).map,
+      metalness: 0.15,
+      roughness: 0.4,
+    });
+    mesh.userData.generatedMaterial = true;
   });
 
   return model;
+}
+
+/** Dark studio backdrop, a little lighter behind the anatomy so its silhouette separates. */
+function createBackdrop(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const context = canvas.getContext('2d');
+  if (context) {
+    const gradient = context.createRadialGradient(128, 118, 10, 128, 128, 178);
+    gradient.addColorStop(0, '#2b363c');
+    gradient.addColorStop(0.55, '#182025');
+    gradient.addColorStop(1, '#0d1113');
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 256, 256);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
 }
 
 export function AnatomyScene({
@@ -374,6 +244,9 @@ export function AnatomyScene({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const lockedCameraViewRef = useRef<LockedCameraView | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  // Studio light and backdrop belong to the renderer, so scene rebuilds reuse them.
+  const environmentRef = useRef<THREE.Texture | null>(null);
+  const backdropRef = useRef<THREE.Texture | null>(null);
   // Nonce of the last celebration burst already played, so scene rebuilds (layer toggles etc.)
   // never replay an old burst.
   const celebrationPlayedRef = useRef(0);
@@ -402,6 +275,8 @@ export function AnatomyScene({
   // created lazily per mount, reused by every content rebuild, and disposed only on unmount.
   useEffect(
     () => () => {
+      environmentRef.current?.dispose();
+      backdropRef.current?.dispose();
       rendererRef.current?.dispose();
       rendererRef.current = null;
     },
@@ -420,6 +295,12 @@ export function AnatomyScene({
     if (!rendererRef.current) {
       rendererRef.current = new THREE.WebGLRenderer({ antialias: true });
       rendererRef.current.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      rendererRef.current.toneMapping = THREE.ACESFilmicToneMapping;
+      rendererRef.current.toneMappingExposure = 1.12;
+      const pmrem = new THREE.PMREMGenerator(rendererRef.current);
+      environmentRef.current = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      pmrem.dispose();
+      backdropRef.current = createBackdrop();
     }
     const renderer = rendererRef.current;
     renderer.setSize(width, height);
@@ -427,7 +308,9 @@ export function AnatomyScene({
     container.replaceChildren(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog('#101416', 360, 780);
+    scene.background = backdropRef.current;
+    scene.environment = environmentRef.current;
+    scene.environmentIntensity = 0.55;
 
     const boundsCenter = toVector(caseData.bounds.center);
     const size = toVector(caseData.bounds.size);
@@ -470,21 +353,29 @@ export function AnatomyScene({
     controls.rotateSpeed = 0.55;
     controls.zoomSpeed = 0.8;
 
-    scene.add(new THREE.AmbientLight('#f2f7ef', .85));
-    const light = new THREE.DirectionalLight('#ffffff', 2);
-    light.position.copy(boundsCenter.clone().add(new THREE.Vector3(100, 160, 120)));
-    scene.add(light);
+    scene.add(new THREE.HemisphereLight('#eaf2f8', '#1c1512', 0.5));
+    // Key, fill and rim travel with the camera, so the side being looked at is always lit.
+    for (const [color, intensity, x, y, z] of [
+      ['#fff4e6', 1.9, -0.6, 0.85, 1],
+      ['#a9c8ff', 0.4, 1, -0.4, 0.5],
+      ['#dfe9ff', 1.1, 0.5, 0.7, -1],
+    ] as const) {
+      const lamp = new THREE.DirectionalLight(color, intensity);
+      lamp.position.set(x, y, z);
+      camera.add(lamp, lamp.target);
+    }
+    scene.add(camera);
 
     const cleanModel = primaryCleanModel(caseData);
     let cancelled = false;
 
     // Highlight targets (teaching focus, live sector intersections, hover) restyle in the render
     // loop from highlightStateRef — a highlight change never rebuilds the scene.
-    const highlightMeshes: Array<{
-      layer: keyof SimulatorLayerState;
-      material: THREE.MeshStandardMaterial;
-      structureId: string;
-    }> = [];
+    const tissueStructures: TissueStructure[] = [];
+    // Whatever stands between the camera and the scope tip thins out; the cut plane already
+    // removes the near half, so the window closes while it is on.
+    const tissueWindow = createTissueWindow();
+    tissueWindow.uWindowStrength.value = anatomyClippingPlanes ? 0 : 1;
     const highlightPoints: Array<{ kind: 'node' | 'vessel'; material: THREE.PointsMaterial; structureId: string }> = [];
     let highlightKey: string | null = null;
     const applyHighlights = () => {
@@ -507,8 +398,8 @@ export function AnatomyScene({
         structureId === active ||
         intersected.has(structureId);
 
-      for (const entry of highlightMeshes) {
-        entry.material.opacity = cleanModelOpacity(entry.layer, focused(entry.structureId), teaching);
+      for (const structure of tissueStructures) {
+        structure.setEmphasis(focused(structure.structureId), teaching);
       }
       for (const entry of highlightPoints) {
         const highlighted = focused(entry.structureId);
@@ -523,54 +414,45 @@ export function AnatomyScene({
     };
 
     if (cleanModel) {
-      loadGlbModel(cleanModel)
-        .then((template) => {
-          if (cancelled) {
+      loadAnatomyModel(caseData)
+        .then((loaded) => {
+          if (cancelled || !loaded) {
             return;
           }
 
-          const model = template.clone(true);
+          const model = loaded.template.clone(true);
           model.name = `clean-model:${cleanModel.key}`;
           model.applyMatrix4(GLB_SCENE_TO_WEB_MM_MATRIX);
           let visibleMeshCount = 0;
+          const meshes: THREE.Mesh[] = [];
           model.traverse((object) => {
-            const mesh = object as THREE.Mesh;
-
-            if (!mesh.isMesh) {
-              return;
+            if ((object as THREE.Mesh).isMesh) {
+              meshes.push(object as THREE.Mesh);
             }
-
+          });
+          for (const mesh of meshes) {
             const structureId = cleanModelStructureId(mesh.name || mesh.parent?.name || '');
             const layer = cleanModelLayer(structureId);
             mesh.visible = Boolean(layers[layer]) && !hiddenStructureIds?.has(structureId);
 
             if (!mesh.visible) {
-              return;
+              continue;
             }
 
             visibleMeshCount += 1;
             if (!mesh.geometry.getAttribute('normal')) {
               mesh.geometry.computeVertexNormals();
             }
-
-            mesh.userData.sharedAssetGeometry = true;
-            const material = withClipping(
-              new THREE.MeshStandardMaterial({
-                color: cleanModelColor(structureId, caseData.color_map),
-                roughness: .62,
-                metalness: .03,
-                depthWrite: false,
-                opacity: 0.5,
-                side: THREE.DoubleSide,
-                transparent: true,
+            tissueStructures.push(
+              dressTissueMesh(mesh, {
+                clippingPlanes: anatomyClippingPlanes,
+                color: loaded.tissue ? null : cleanModelColor(structureId, caseData.color_map),
+                layer,
+                structureId,
+                window: tissueWindow,
               }),
-              anatomyClippingPlanes,
             );
-            mesh.material = material;
-            mesh.userData.generatedMaterial = true;
-            mesh.renderOrder = layer === 'airway' || layer === 'context' ? 0 : 1;
-            highlightMeshes.push({ layer, material, structureId });
-          });
+          }
           scene.add(model);
           container.dataset.cleanMeshCount = String(visibleMeshCount);
           // Restyle the freshly loaded meshes on the next frame.
@@ -752,7 +634,7 @@ export function AnatomyScene({
           transparent: true,
         }),
       );
-      fan.renderOrder = 5;
+      fan.renderOrder = 6;
       fan.frustumCulled = false;
       scene.add(fan);
       fanEdgePositions = new THREE.BufferAttribute(new Float32Array(12), 3);
@@ -762,9 +644,17 @@ export function AnatomyScene({
         fanEdgeGeometry,
         new THREE.LineBasicMaterial({ color: '#bfe7ff', opacity: 0.72, transparent: true }),
       );
-      fanEdge.renderOrder = 6;
+      fanEdge.renderOrder = 7;
       fanEdge.frustumCulled = false;
       scene.add(fanEdge);
+      // The part of the outline inside tissue stays faintly visible, so the plane keeps its shape.
+      const fanEdgeHidden = new THREE.Line(
+        fanEdgeGeometry,
+        new THREE.LineBasicMaterial({ color: '#bfe7ff', depthTest: false, opacity: 0.24, transparent: true }),
+      );
+      fanEdgeHidden.renderOrder = 7;
+      fanEdgeHidden.frustumCulled = false;
+      scene.add(fanEdgeHidden);
     }
 
     const fanDepth = caseData.render_defaults.max_depth_mm;
@@ -782,6 +672,8 @@ export function AnatomyScene({
         applyScopeModelPose(scopeModelGroup, probe, scopeModel);
       }
       contactMarker?.position.copy(probe.position);
+      // Aim a little down the beam, so the window holds the tip, its contact and the near field.
+      tissueWindow.uFocus.value.copy(probe.position).addScaledVector(probe.depthAxis, fanDepth * 0.25);
 
       if (fanPositions && fanEdgePositions) {
         const apex = probe.position;
