@@ -1,123 +1,94 @@
 ---
 name: thoracic-us-cases
 description: >-
-  Extend this project's thoracic/pleural ultrasound simulator
-  (src/features/thoracic-ultrasound-simulator + pleural-ultrasound-simulator): add a new patient
-  case from a Slicer segmentation, add new structure types/labels, tune how the simulated B-mode
-  image looks, or build a new consumer feature on the shared engine. Use it whenever the user
-  mentions adding a segmentation/case/patient to the ultrasound simulator, new anatomy labels for
-  it, the B-mode render looking wrong, or extending the manifest/provider/probe-store stack. It
-  encodes the case-generation pipeline, every file a new label must touch, the offline visual
-  verification loop (the app route is auth-gated), and the hard-won renderer/worker/jsdom pitfalls.
+  Extend this project's thoracic ultrasound simulator
+  (src/features/pleural-ultrasound-simulator, page /pleural-procedures/pleural-ultrasound-simulator):
+  add a patient or a pathology, a lesson or a case, a tissue, a probe, or tune how the B-mode image,
+  M-mode, breathing or needle looks. Use it whenever the user mentions adding a patient, case or
+  structure to the ultrasound simulator, the ultrasound image looking wrong, or its anatomy package
+  (scripts/pleural-ultrasound-simulator). It says which file owns what, how to rebuild the anatomy,
+  how to check the image without trusting the browser pane, and the pitfalls already met.
 ---
 
-# Thoracic ultrasound simulator: cases & structures
+# Thoracic ultrasound simulator
 
-The simulator is a shared, manifest-driven engine at
-`src/features/thoracic-ultrasound-simulator/`; `pleural-ultrasound-simulator` is its first
-consumer. Human-facing input requirements live in
-[src/features/thoracic-ultrasound-simulator/EXTENDING.md](../../../src/features/thoracic-ultrasound-simulator/EXTENDING.md)
-— point the user there when they need to know what to export from Slicer.
+One adult CT gives the chest. Each patient is that chest with pathology built into its own pleural
+spaces. The image is computed on the GPU from label volumes; the goals, names, measurements and
+needle events are read from the **same volumes** on the CPU, so what the learner is told always
+matches what is on the screen, and all of it can be tested in jest without a GPU.
+
+The older `src/features/thoracic-ultrasound-simulator` engine (single case, frame atlas, worker) no
+longer has a consumer. Do not extend it.
 
 ## Where things live
 
-| Concern                                                  | File                                                                         |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Structure vocabulary (label union, manifest v2 types)    | `src/features/thoracic-ultrasound-simulator/types.ts`                        |
-| Acoustic properties per label                            | `engine/acousticMaterials.ts`                                                |
-| Echogenicity, speckle texture, display shaping           | `engine/tissueModel.ts`                                                      |
-| Renderer (metrics loop + polar-grid image pipeline)      | `engine/simulateBMode.ts`                                                    |
-| Manifest validation / v1→v2 adapter / runtime volume     | `loader/`                                                                    |
-| GLB node-name → structure matching                       | `loader/meshNaming.ts`                                                       |
-| Frame provider stack (live render, atlases, placeholder) | `providers/` (`useBModeFrame.ts` orchestrates)                               |
-| Probe transform store (rAF-batched)                      | `state/probeStore.ts`                                                        |
-| 3D scene / probe controls / B-mode panel                 | `components/`                                                                |
-| Case generator (seg.nrrd + GLB → case package)           | `scripts/thoracic-ultrasound/generate-thoracic-case-assets.mjs`              |
-| Offline B-mode preview (visual verification)             | `scripts/thoracic-ultrasound/render-case-poses.mts`                          |
-| Pose-index sweep (frames.json, entries needs-review)     | `scripts/thoracic-ultrasound/generate-frame-sweep.mjs`                       |
-| Pleural case registry                                    | `src/features/pleural-ultrasound-simulator/content/pleuralSimulatorCases.ts` |
-| Pleural-only logic (codes 0–12, scoring, tissue model)   | `src/features/pleural-ultrasound-simulator/engine/`                          |
+| Concern                                                             | File (under `src/features/pleural-ultrasound-simulator/`) |
+| ------------------------------------------------------------------- | --------------------------------------------------------- |
+| Tissue codes and names                                              | `engine/tissue.ts` (codes also in `scripts/…/cases.py`)   |
+| Probes, image layout, probe pose math                               | `engine/geometry.ts`                                      |
+| Breathing, lung sliding, organ travel                               | `engine/motion.ts`, mirrored in `engine/shaders.ts`       |
+| How each tissue scatters and absorbs; echo, shadow, speckle, M-mode | `engine/shaders.ts`, driven by `engine/renderer.ts`       |
+| What the probe sees (CPU)                                           | `engine/sampler.ts`, `engine/readout.ts`                  |
+| Needle path and events                                              | `engine/needle.ts`                                        |
+| Patients (label, fluid look, wetness, position)                     | `content/patients.ts`                                     |
+| Starting and target probe positions                                 | `content/views.ts`                                        |
+| When a scanning step is met                                         | `content/goals.ts`, `state/judge.ts`                      |
+| Lessons, cases, sources                                             | `content/lessons.ts`, `cases.ts`, `sources.ts`            |
+| Clinical numbers awaiting or holding a signature                    | `content/teachingNumbers.ts`                              |
+| Live state (probe, breath, freeze, calipers, needle)                | `state/scanner.ts`                                        |
+| 3D patient, image, controls, lesson panel                           | `components/`                                             |
 
-## Path A — new patient case, existing labels
+| Anatomy build                            | File (under `scripts/pleural-ultrasound-simulator/`) |
+| ---------------------------------------- | ---------------------------------------------------- |
+| CT + segmentation → chest masks          | `anatomy.py`                                         |
+| Pathology in each pleural space          | `cases.py` (`CASES`, `Side`)                         |
+| Volumes, distance fields, `anatomy.json` | `build.py`                                           |
+| Surfaces for the 3D view                 | `surfaces.py`, `pack-surfaces.mjs`                   |
 
-1. Confirm the user's source folder has the `.seg.nrrd` + `.glb` (see EXTENDING.md for
-   requirements). Check the segment/mesh names against `defaultTargetLabelForName` in the
-   generator and `meshKeywordsByLabel` in `loader/meshNaming.ts`; add keywords if the user's
-   naming differs — do NOT ask them to rename exports.
-2. Run the generator (schema v2 by default):
-   `node scripts/thoracic-ultrasound/generate-thoracic-case-assets.mjs <sourceDir> --case-id=<id> --module=<module> --segmentation=<file> --mesh=<file>`
-   It downsamples (stride 2), writes `case.json` + `<id>.labelmap.uint8.bin` + GLBs under
-   `public/module-assets/v1/<module>/<id>/`, and logs per-label voxel counts — **check the counts**:
-   a label with 0 voxels means a segment name didn't match.
-3. Register the case in the consuming feature's registry (for pleural:
-   `pleuralSimulatorCases.ts`). The manifest's probe defaults/ranges are derived from
-   fluid/skin bounds; if the default pose starts somewhere useless, edit `probeDefaults` in the
-   generated `case.json` rather than the code.
-4. Verify visually (Path V below). New v2 packages display the live render immediately
-   (`qualityStatus.browserRaymarch: 'acceptable'`); set `'prototype'` in the case.json to hide a
-   case's render behind the placeholder.
+The CT and segmentation are read in place from Local-Data. Never copy them, or any CT intensity,
+into the repo.
 
-## Path B — new structure type (new label)
+## Adding a patient
 
-Work through the checklist table in EXTENDING.md top-to-bottom (types.ts union →
-acousticMaterials → tissueModel backscatter/displayGray → meshNaming keywords → generator
-labelCodes/labelPriority/name-keywords/category/color/hazard tables → adaptPleuralV1 tables only
-if v1 manifests will carry it → pleural `engine/labels.ts` only if the pleural format grows).
-Acoustic archetypes: fluid-like = near-zero backscatter + low attenuation (+
-`posteriorEnhancement`); bone-like = `castsShadow`; air-like = `airInterface` (bright line, dirty
-shadow, reverb arcs); otherwise a mid-gray scatterer. Add an engine test when the label has
-acoustic behavior (shadow/enhancement) — see `__tests__/thoracicEngine.test.ts` for the pattern of
-building tiny volumes with `makeTestVolume()`.
+1. Add a `Case` to `CASES` in `cases.py`: fluid level, how far fluid holds the lung off the wall and
+   the diaphragm, depth of airless lung, air, nodules, ascites.
+2. Rebuild (about 30 seconds): `python3 scripts/pleural-ultrasound-simulator/build.py`. The volumes
+   are served as immutable for a year, so **after a release write to the next version folder** (see
+   the note at the top of `build.py`) instead of over the released one.
+3. Add the id to `PatientId` and `PATIENTS`, then views, then the lesson or case that uses it.
+4. Run the tests below. `patients.test.ts` checks that every target view meets its goal at both ends
+   of the breath, that no starting view already meets it, and that a needle has a safe path wherever
+   a step asks for one.
 
-## Path C — new consumer feature / region
+A new tissue needs a code in both `cases.py` and `engine/tissue.ts`, how it scatters and absorbs in `engine/shaders.ts`, and a name.
 
-Copy the pleural wrapper pattern: feature-local domain logic (scoring, classification UI) +
-thin re-exports of the shared engine; load with `loadThoracicCase`, create a store with
-`createProbeStore(activeProbePreset(manifest).defaults)`, render `ThoracicScene3D` +
-`ThoracicProbeControls` (left) and `BModeFramePanel` + tasks (right), get frames via
-`useBModeFrame` (pass a custom `TissueModel` only if the region needs one — see worker caveat).
-
-## Path V — verification (always)
-
-The app route is **auth-gated**: do not rely on browser preview. Instead:
+## Checking the work
 
 ```bash
-npx tsx scripts/thoracic-ultrasound/render-case-poses.mts <caseDir>   # writes PNGs; Read them
-npx jest src/features/thoracic-ultrasound-simulator src/features/pleural-ultrasound-simulator
-npx tsc --noEmit
+npx jest src/features/pleural-ultrasound-simulator
 ```
 
-Read the PNGs and judge like a sonographer: speckle texture (not flat gray, not salt-and-pepper),
-anechoic fluid with a bright rim, posterior enhancement behind fluid, clean rib shadows, bright
-pleural line with reverb arcs over aerated lung, correct sector geometry. Metrics printed per pose
-(fluid mm, beam fractions, structure flags) should match the anatomy you expect at that pose.
+Then look at the image. The built-in browser pane throttles animation to about one frame a second
+when it is hidden, so motion looks broken there when it is not. Judge motion with Playwright
+running headless Chrome on the real GPU (`--use-angle=metal`), which holds the display rate.
+
+Look for: a bright pleural line between two shadowed ribs, equally spaced reverberation lines over
+aerated lung, black fluid with brighter tissue behind it, a thin bright diaphragm, clean rib
+shadows, seashore grain on M-mode over sliding lung and straight lines over pneumothorax.
 
 ## Pitfalls (each was a real bug)
 
-- **One LPS millimetre frame.** GLB meshes, labelmap, probe/beam/needle math all share it — never
-  convert coordinates. If anatomy appears displaced, the export frame is wrong, not the engine.
-- **Metrics loop is scoring-critical and separate from the image pipeline** in
-  `simulateBMode.ts`. Tests assert metrics parity (renderImage on/off identical) — tune visuals in
-  the polar-grid/render half and `tissueModel.ts` only.
-- **Determinism**: no `Math.random` anywhere in the render path — hash functions of
-  world/grid coordinates only. A test asserts byte-identical renders for a fixed pose.
-- **The worker always uses the default tissue model** (functions can't cross the boundary).
-  A custom `TissueModel` only affects main-thread fallback renders and metrics — keep custom
-  models visually equivalent to the default or renders will differ between machines.
-- **Quality gate**: `browserRaymarchProvider` refuses to display unless
-  `manifest.qualityStatus.browserRaymarch` is `'acceptable'`/`'reviewed'`. A case stuck on the
-  placeholder usually means `'prototype'` here.
-- **Provider sync pass**: only providers with `resolveSync` run synchronously; never call an async
-  provider's `resolve` and discard the promise (each discarded call fires a worker render).
-- **Probe pose may hover off the skin** (poses are in volume coordinates); the renderer's contact
-  pre-pass crops the air standoff. An all-dark fan means no beam found tissue within ~70mm — fix
-  the pose, don't touch the renderer.
-- **jsdom has no `ImageData`/WebGL/Worker**: tests that render must call
-  `installImageDataPolyfill()` from `testSupport/`; test helpers live in `testSupport/`, never in
-  `__tests__/` (Jest treats every file there as a suite). In jsdom the provider stack falls back
-  to atlas frames — that's expected in component tests.
-- **frames.json review flow**: `generate-frame-sweep.mjs` writes every entry
-  `reviewStatus: 'needs-review'`; the runtime ignores them until a human flips them to
-  `'reviewed'`. Don't "fix" the provider to show unreviewed entries.
-- **GLB node names are messy** (`'diaphragm '` with a trailing space, `'bone'` for the whole
-  skeleton) — extend keyword tables, don't exact-match.
+- **The shaders and the CPU sampler must agree.** Change breathing or sliding in both, or the names
+  and goals drift away from the picture.
+- **A step must not open already met**, and must not be met by the previous view while the probe is
+  still gliding. `scanner.place()` clears the live reading for this reason.
+- **Orbiting under the patient shows the cut faces** of the trunk; the camera's polar limits prevent
+  it.
+- **Side and direction words** ("to the left", "toward the head") are easy to flip. The marker side
+  is screen left; check a wording change against the running image.
+- **Everything needs a keyboard route**: calipers, the M-mode line, the needle and the probe have
+  one. Keep it when changing them.
+- **jsdom has no WebGL2**: component tests replace the image and the 3D scene, and drive
+  `requestAnimationFrame` by hand. Disk-backed helpers live in `testSupport/`, never in `__tests__/`.
+- **Clinical numbers** go through `teachingNumbers.ts`. Never fill in `signedBy` or `signedOn`
+  without the owner's written decision.
