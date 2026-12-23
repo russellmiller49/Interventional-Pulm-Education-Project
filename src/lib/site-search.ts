@@ -124,6 +124,13 @@ const localizedSearchOverrides: Partial<
       section: 'Procedimientos pleurales',
       keywords: ['pleura', 'pleural', 'derrame', 'toracocentesis', 'ecografía', 'neumotórax'],
     },
+    '/medical-thoracoscopy': {
+      title: 'Toracoscopia médica',
+      description:
+        'Conduce un toracoscopio por un espacio pleural en 3D: puerto guiado por ecografía, exploración completa, biopsia pleural, talco, drenaje y complicaciones.',
+      section: 'Procedimientos pleurales',
+      keywords: ['toracoscopia', 'pleuroscopia', 'biopsia pleural', 'talco', 'pleurodesis'],
+    },
     '/tracheostomy': {
       title: 'Traqueostomía',
       description:
@@ -245,6 +252,13 @@ const localizedSearchOverrides: Partial<
       description: '胸膜疾病、超声模式识别、胸水分析、气胸路径和引流系统。',
       section: '胸膜操作',
       keywords: ['胸膜', '胸水', '胸腔穿刺', '超声', '气胸', '引流'],
+    },
+    '/medical-thoracoscopy': {
+      title: '内科胸腔镜',
+      description:
+        '在三维胸膜腔中操作胸腔镜：超声引导入路、完整探查、胸膜活检、滑石粉、引流管与并发症。',
+      section: '胸膜操作',
+      keywords: ['内科胸腔镜', '胸膜腔镜', '胸膜活检', '滑石粉', '胸膜固定术'],
     },
     '/tracheostomy': {
       title: '气管切开',
@@ -551,10 +565,10 @@ const allStaticResults: SiteSearchResult[] = [
     ],
   },
   {
-    title: 'Pleuroscopy (Medical Thoracoscopy)',
+    title: 'Medical Thoracoscopy (Pleuroscopy)',
     description:
-      'Simulation-only medical thoracoscopy training: indications and contraindications, rigid vs semi-rigid scopes, ultrasound-guided access, parietal biopsy, talc poudrage pleurodesis, and complication management.',
-    href: '/pleural-procedures/pleuroscopy',
+      'Drive a thoracoscope through a 3D pleural space: ultrasound-guided port, rigid and semi-rigid scopes, complete survey, pleural biopsy, talc, chest tube and complications, with six patients to take from port to chest tube.',
+    href: '/medical-thoracoscopy',
     section: 'Pleural Procedures',
     type: 'page',
     keywords: [

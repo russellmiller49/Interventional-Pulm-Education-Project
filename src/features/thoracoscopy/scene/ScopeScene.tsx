@@ -1,0 +1,476 @@
+import { useGLTF, useTexture } from '@react-three/drei'
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useMemo } from 'react'
+import {
+  BufferAttribute,
+  BufferGeometry,
+  CatmullRomCurve3,
+  Color,
+  CylinderGeometry,
+  DynamicDrawUsage,
+  Group,
+  HalfFloatType,
+  InstancedBufferAttribute,
+  InstancedMesh,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  LinearSRGBColorSpace,
+  Matrix4,
+  Mesh,
+  NoToneMapping,
+  OrthographicCamera,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Quaternion,
+  RepeatWrapping,
+  Scene,
+  ShaderMaterial,
+  SphereGeometry,
+  SRGBColorSpace,
+  type Texture,
+  TubeGeometry,
+  Vector3,
+  WebGLRenderTarget,
+} from 'three'
+
+import { ASSETS } from '../engine/anatomy'
+import { SCOPES } from '../engine/scope'
+import type { Session } from '../engine/session'
+import { clamp, random, type Vec3 } from '../engine/vec'
+import {
+  fluidMaterial,
+  PaintLayer,
+  type PaintedPart,
+  POST_FRAGMENT,
+  POST_VERTEX,
+  setLook,
+  sharedUniforms,
+  type SharedUniforms,
+  tissueMaterial,
+  toolMaterial,
+} from './tissue'
+
+export const DRACO = '/fluoroview/draco/'
+export const CHEST_MODEL = `${ASSETS}/chest.glb`
+export const TEXTURES = {
+  wall: `${ASSETS}/wall.webp`,
+  wallBump: `${ASSETS}/wall-normal.webp`,
+  mediastinum: `${ASSETS}/mediastinum.webp`,
+  mediastinumBump: `${ASSETS}/mediastinum-normal.webp`,
+  diaphragm: `${ASSETS}/diaphragm.webp`,
+  diaphragmBump: `${ASSETS}/diaphragm-normal.webp`,
+  lung: `${ASSETS}/lung.webp`,
+  lungBump: `${ASSETS}/lung-normal.webp`,
+}
+
+function prepare(textures: Record<keyof typeof TEXTURES, Texture>, anisotropy: number) {
+  for (const [name, texture] of Object.entries(textures)) {
+    texture.anisotropy = anisotropy
+    if (!name.endsWith('Bump') && name !== 'lung') texture.colorSpace = SRGBColorSpace
+    if (name.startsWith('lung')) texture.wrapS = texture.wrapT = RepeatWrapping
+    texture.needsUpdate = true
+  }
+}
+
+const v3 = (v: Vec3) => new Vector3(v[0], v[1], v[2])
+
+function white(geometry: BufferGeometry) {
+  const count = geometry.attributes.position.count
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(count * 4).fill(1), 4))
+  return geometry
+}
+
+/** A low mound of unit radius and height whose edge runs out flat. */
+function moundGeometry(rings: number, sides: number) {
+  const position: number[] = [0, 0, 1]
+  const index: number[] = []
+  for (let i = 1; i <= rings; i += 1) {
+    const r = i / rings
+    const z = (0.5 + 0.5 * Math.cos(Math.PI * r)) ** 0.62 - 0.03 * r
+    for (let j = 0; j < sides; j += 1) {
+      const a = (j / sides) * Math.PI * 2
+      position.push(Math.cos(a) * r * 1.18, Math.sin(a) * r * 1.18, z)
+      const next = (j + 1) % sides
+      if (i === 1) index.push(0, 1 + j, 1 + next)
+      else {
+        const inner = 1 + (i - 2) * sides
+        const outer = inner + sides
+        index.push(inner + j, outer + j, outer + next, inner + j, outer + next, inner + next)
+      }
+    }
+  }
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3))
+  geometry.setIndex(index)
+  geometry.computeVertexNormals()
+  return geometry
+}
+
+/** Deposits: lumpy mounds whose base blends into the pleura. */
+function lesionMesh(session: Session, shared: SharedUniforms) {
+  if (!session.lesions.length) return null
+  const small = session.lesions.every((l) => l.r < 2)
+  const geometry = white(small ? moundGeometry(6, 14) : moundGeometry(16, 36))
+  const material = tissueMaterial('nodule', shared)
+  const mesh = new InstancedMesh(geometry, material, session.lesions.length)
+  const look = new Float32Array(session.lesions.length * 3)
+  const q = new Quaternion()
+  const spin = new Quaternion()
+  const z = new Vector3(0, 0, 1)
+  session.lesions.forEach((lesion, i) => {
+    q.setFromUnitVectors(z, v3(lesion.n))
+    spin.setFromAxisAngle(z, lesion.turn)
+    const wide = 0.85 + lesion.tint * 0.35
+    mesh.setMatrixAt(
+      i,
+      new Matrix4().compose(
+        v3(lesion.p),
+        q.clone().multiply(spin),
+        new Vector3(lesion.r * wide, lesion.r / wide, lesion.height),
+      ),
+    )
+    look.set([lesion.kind === 'granuloma' ? 1 : 0, lesion.tint, 0], i * 3)
+  })
+  geometry.setAttribute('aLook', new InstancedBufferAttribute(look, 3))
+  mesh.frustumCulled = false
+  return mesh
+}
+
+function strandGeometry(session: Session) {
+  const parts: BufferGeometry[] = []
+  for (const strand of session.strands) {
+    if (strand.cut) continue
+    const a = v3(strand.a)
+    const b = v3(session.anatomy.opened(strand.b, session.open))
+    const middle = a.clone().lerp(b, 0.5)
+    middle.x += a.distanceTo(b) * 0.1
+    const tube = new TubeGeometry(
+      new CatmullRomCurve3([a, a.clone().lerp(middle, 0.5), middle, b]),
+      28,
+      0.35 + strand.weight * 2,
+      9,
+    )
+    const position = tube.attributes.position
+    const rng = random(Math.round(a.y * 10))
+    const wobble = Array.from({ length: 29 }, () => 0.72 + rng() * 0.5)
+    const centre = new Vector3()
+    const curve = tube.parameters.path
+    for (let i = 0; i < position.count; i += 1) {
+      const ring = Math.floor(i / 10)
+      curve.getPointAt(ring / 28, centre)
+      const flare = 1 + 2.4 * Math.exp(-Math.min(ring, 28 - ring) / 1.6)
+      const k = wobble[ring] * flare
+      position.setXYZ(
+        i,
+        centre.x + (position.getX(i) - centre.x) * k,
+        centre.y + (position.getY(i) - centre.y) * k,
+        centre.z + (position.getZ(i) - centre.z) * k,
+      )
+    }
+    tube.computeVertexNormals()
+    parts.push(white(tube))
+  }
+  return parts
+}
+
+/** Forceps, suction and talc catheters, built along -z from the lens. */
+function buildTools(shared: SharedUniforms) {
+  const steel = toolMaterial(shared, '#aeb4ba', 1)
+  const dark = toolMaterial(shared, '#3b434c', 0.4)
+  const clear = toolMaterial(shared, '#c9d4d9', 0.15)
+  const along = (g: BufferGeometry, z: number) => white(g.rotateX(Math.PI / 2).translate(0, 0, z))
+  const forceps = new Group()
+  forceps.add(new Mesh(along(new CylinderGeometry(0.85, 0.85, 60, 20), 32), steel))
+  forceps.add(new Mesh(along(new CylinderGeometry(0.98, 0.98, 3, 20), 0.5), dark))
+  const jaws = [1, -1].map((side) => {
+    const hinge = new Group()
+    const cup = new SphereGeometry(1.45, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2)
+    cup.scale(0.92, 0.72, 2.3)
+    cup.rotateZ(side > 0 ? 0 : Math.PI)
+    white(cup)
+    const bowl = new Mesh(cup, steel)
+    bowl.position.z = -4.2
+    hinge.add(bowl)
+    hinge.add(new Mesh(along(new CylinderGeometry(0.45, 0.6, 3, 10), -1.6), steel))
+    forceps.add(hinge)
+    return { hinge, side }
+  })
+  const suction = new Group()
+  suction.add(new Mesh(along(new CylinderGeometry(1.1, 1.1, 60, 22, 1, true), 30), clear))
+  suction.add(new Mesh(along(new CylinderGeometry(0.82, 0.82, 59.6, 18, 1, true), 30), dark))
+  const talc = new Group()
+  talc.add(new Mesh(along(new CylinderGeometry(1.0, 1.0, 60, 22, 1, true), 30), clear))
+  talc.add(new Mesh(along(new CylinderGeometry(0.75, 0.75, 59.6, 18, 1, true), 30), dark))
+  return { forceps, suction, talc, jaws, materials: [steel, dark, clear] }
+}
+
+const MOTES = 700
+function talcCloud() {
+  const geometry = new BufferGeometry()
+  const position = new BufferAttribute(new Float32Array(MOTES * 18), 3)
+  position.setUsage(DynamicDrawUsage)
+  geometry.setAttribute('position', position)
+  const corner = new Float32Array(MOTES * 12)
+  const fade = new BufferAttribute(new Float32Array(MOTES * 6), 1)
+  fade.setUsage(DynamicDrawUsage)
+  for (let i = 0; i < MOTES; i += 1) corner.set([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1], i * 12)
+  geometry.setAttribute('corner', new BufferAttribute(corner, 2))
+  geometry.setAttribute('fade', fade)
+  const material = new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uGlow: { value: 1 } },
+    vertexShader: `attribute vec2 corner; attribute float fade; varying vec2 vC; varying float vF; varying float vD;
+      void main(){ vC=corner; vF=fade; vec4 m=viewMatrix*vec4(position,1.); vD=-m.z; m.xy+=corner*(1.2+5.*(1.-fade)); gl_Position=projectionMatrix*m; }`,
+    fragmentShader: `varying vec2 vC; varying float vF; varying float vD; uniform float uGlow;
+      void main(){ float a=exp(-dot(vC,vC)*3.)*vF*.16*smoothstep(3.,14.,vD); gl_FragColor=vec4(vec3(.92,.92,.9)*uGlow/(vD*vD+120.),a); }`,
+  })
+  const mesh = new Mesh(geometry, material)
+  mesh.frustumCulled = false
+  const motes = Array.from({ length: MOTES }, () => ({
+    p: new Vector3(),
+    v: new Vector3(),
+    life: 0,
+  }))
+  let next = 0
+  return {
+    mesh,
+    step(dt: number, spraying: boolean, from: Vector3, direction: Vector3) {
+      if (spraying)
+        for (let i = 0; i < 9; i += 1) {
+          const m = motes[(next = (next + 1) % MOTES)]
+          m.p.copy(from)
+          m.v
+            .set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5)
+            .multiplyScalar(0.9)
+            .add(direction)
+            .multiplyScalar(90 + Math.random() * 60)
+          m.life = 1
+        }
+      let any = false
+      motes.forEach((m, i) => {
+        if (m.life > 0) {
+          any = true
+          m.life = Math.max(0, m.life - dt * 0.75)
+          m.v.multiplyScalar(Math.exp(-dt * 2.6))
+          m.v.x += dt * 5
+          m.p.addScaledVector(m.v, dt)
+        }
+        for (let k = 0; k < 6; k += 1) {
+          position.setXYZ(i * 6 + k, m.p.x, m.p.y, m.p.z)
+          fade.setX(i * 6 + k, m.life)
+        }
+      })
+      mesh.visible = any
+      position.needsUpdate = true
+      fade.needsUpdate = true
+    },
+    material,
+  }
+}
+
+/** Everything inside the chest, lit by the scope and drawn through its camera. */
+export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: number }) {
+  const { gl, size, viewport } = useThree()
+  const { nodes } = useGLTF(CHEST_MODEL, DRACO)
+  const textures = useTexture(TEXTURES)
+
+  const world = useMemo(() => {
+    prepare(textures, Math.min(8, gl.capabilities.getMaxAnisotropy()))
+    const shared = sharedUniforms(session.anatomy)
+    const scene = new Scene()
+    scene.background = new Color('#000000')
+    const paint: Record<PaintedPart, PaintLayer> = {
+      wall: new PaintLayer('wall'),
+      mediastinum: new PaintLayer('mediastinum'),
+      diaphragm: new PaintLayer('diaphragm'),
+    }
+    const chest = new Group()
+    chest.scale.setScalar(1000)
+    for (const node of Object.values(nodes as unknown as Record<string, Mesh>)) {
+      if (!node.isMesh) continue
+      const lung = node.name.startsWith('lung')
+      const part = node.name as PaintedPart
+      const material = lung
+        ? tissueMaterial('lung', shared, { map: textures.lung, bump: textures.lungBump })
+        : tissueMaterial('wall', shared, {
+            map: textures[part],
+            bump: textures[`${part}Bump` as 'wallBump'],
+            mask: paint[part].texture,
+          })
+      const mesh = new Mesh(node.geometry, material)
+      mesh.frustumCulled = false
+      chest.add(mesh)
+    }
+    scene.add(chest)
+    const pool = new Mesh(white(new PlaneGeometry(330, 330)), fluidMaterial(shared))
+    pool.rotation.y = -Math.PI / 2
+    pool.position.set(0, -20, 0)
+    pool.renderOrder = 5
+    pool.frustumCulled = false
+    scene.add(pool)
+    const tools = buildTools(shared)
+    const hand = new Group()
+    hand.add(tools.forceps, tools.suction, tools.talc)
+    hand.traverse((o) => {
+      o.frustumCulled = false
+    })
+    scene.add(hand)
+    const cloud = talcCloud()
+    scene.add(cloud.mesh)
+    const strands = new Group()
+    const strandMaterial = tissueMaterial('strand', shared)
+    scene.add(strands)
+    const camera = new PerspectiveCamera(78, 1, 0.8, 420)
+    const film = new Scene()
+    const post = new ShaderMaterial({
+      vertexShader: POST_VERTEX,
+      fragmentShader: POST_FRAGMENT,
+      depthTest: false,
+      uniforms: {
+        uImage: { value: null as Texture | null },
+        uTime: { value: 0 },
+        uFog: { value: 0 },
+        uAspect: { value: 1 },
+        uGain: { value: 1 },
+      },
+    })
+    const sheet = new Mesh(new PlaneGeometry(2, 2), post)
+    sheet.frustumCulled = false
+    film.add(sheet)
+    return {
+      shared, scene, paint, pool, tools, hand, cloud, strands, strandMaterial, camera, film, post,
+      flat: new OrthographicCamera(-1, 1, 1, -1, 0, 1),
+      lesions: null as InstancedMesh | null,
+      drawnLesions: null as unknown,
+      drawnOpen: -1,
+      drawnStrands: null as unknown,
+      exposure: 1,
+    } // prettier-ignore
+  }, [gl, nodes, session, textures])
+
+  const target = useMemo(() => {
+    const px = Math.round(
+      clamp(Math.min(size.width, size.height) * viewport.dpr * sharp, 256, 1500),
+    )
+    const t = new WebGLRenderTarget(px, px, {
+      type: HalfFloatType,
+      samples: 4,
+      generateMipmaps: true,
+      minFilter: LinearMipmapLinearFilter,
+      magFilter: LinearFilter,
+    })
+    t.texture.colorSpace = LinearSRGBColorSpace
+    return t
+  }, [sharp, size.height, size.width, viewport.dpr])
+  useEffect(() => () => target.dispose(), [target])
+  useEffect(
+    () =>
+      session.onPaint((part, uv, channel, radius, amount) =>
+        world.paint[part].dab(uv, channel, radius, amount),
+      ),
+    [session, world],
+  )
+  useEffect(
+    () => () => {
+      world.scene.traverse((o) => {
+        const mesh = o as Mesh
+        if (mesh.isMesh) (mesh.material as ShaderMaterial).dispose()
+      })
+      world.post.dispose()
+      Object.values(world.paint).forEach((layer) => layer.texture.dispose())
+      world.shared.uReach.value.dispose()
+    },
+    [world],
+  )
+
+  useFrame((_, dt) => {
+    session.advance(dt)
+    /* eslint-disable react-hooks/immutability -- three.js objects */
+    const { shared, camera, tools } = world
+    const o = session.optics()
+    if (world.drawnLesions !== session.lesions) {
+      if (world.lesions) world.scene.remove(world.lesions)
+      world.lesions = lesionMesh(session, shared)
+      if (world.lesions) world.scene.add(world.lesions)
+      world.drawnLesions = session.lesions
+    }
+    if (
+      world.drawnStrands !== session.strands ||
+      Math.abs(world.drawnOpen - session.open) > 0.004
+    ) {
+      world.strands.clear()
+      strandGeometry(session).forEach((g) => {
+        const mesh = new Mesh(g, world.strandMaterial)
+        mesh.frustumCulled = false
+        world.strands.add(mesh)
+      })
+      world.drawnStrands = session.strands
+      world.drawnOpen = session.open
+    }
+    setLook(shared, session.look)
+    shared.uOpen.value = session.open
+    shared.uBreath.value = session.breath
+    shared.uBeat.value = session.beat
+    shared.uTime.value = session.time
+    shared.uFluid.value = session.level
+    shared.uFluidColour.value.set(session.fluidLook.colour)
+    shared.uFluidClear.value = session.fluidLook.clear
+    world.pool.visible = session.fluid > 0
+    world.pool.position.x = session.level
+    ;(world.pool.material as ShaderMaterial).uniforms.uStir.value = session.stir
+    camera.fov = SCOPES[session.kind].field
+    camera.up.set(...o.up)
+    camera.position.set(...o.p)
+    camera.lookAt(o.p[0] + o.forward[0], o.p[1] + o.forward[1], o.p[2] + o.forward[2])
+    camera.updateProjectionMatrix()
+    camera.updateMatrixWorld()
+    shared.uLight.value
+      .set(...o.p)
+      .addScaledVector(v3(o.up), 1.7)
+      .addScaledVector(v3(o.right), 0.7)
+    shared.uAxis.value.set(...o.forward)
+    // The camera sets its own exposure from how far away the picture is.
+    const goal = 0.68 / session.brightness
+    world.exposure += (goal - world.exposure) * clamp(dt * 4)
+    if (world.exposure < 2) world.exposure = goal
+    shared.uPower.value = world.exposure
+    shared.uAmbient.value = 0.075
+    world.hand.position.copy(camera.position)
+    world.hand.quaternion.copy(camera.quaternion)
+    const reach = session.reach
+    const gap = session.tool === 'forceps' ? clamp((session.hit?.distance ?? 20) - 10, 9, 34) : 13
+    for (const name of ['forceps', 'suction', 'talc'] as const) {
+      tools[name].visible = session.tool === name && reach > 0.02
+      tools[name].position.set(2.1, -2.9, 6 - (gap + 6) * reach)
+    }
+    const bite = session.jaws < 1 ? Math.abs(session.jaws - 0.35) / 0.65 : 1
+    tools.jaws.forEach(({ hinge, side }) => {
+      hinge.rotation.x = side * 0.42 * clamp(bite)
+    })
+    if (session.tool === 'forceps' && session.jaws < 1)
+      tools.forceps.position.z -= 7 * Math.exp(-(((session.jaws - 0.2) / 0.2) ** 2))
+    const spout = new Vector3(2.1, -2.9, -gap - 1)
+      .applyQuaternion(camera.quaternion)
+      .add(camera.position)
+    world.cloud.material.uniforms.uGlow.value = world.exposure
+    world.cloud.step(
+      Math.min(dt, 0.05),
+      session.tool === 'talc' && session.active,
+      spout,
+      v3(o.forward),
+    )
+    gl.toneMapping = NoToneMapping
+    gl.setRenderTarget(target)
+    gl.clear()
+    gl.render(world.scene, camera)
+    gl.setRenderTarget(null)
+    world.post.uniforms.uImage.value = target.texture
+    world.post.uniforms.uTime.value = session.time
+    world.post.uniforms.uFog.value = session.fog
+    gl.render(world.film, world.flat)
+    /* eslint-enable react-hooks/immutability */
+  }, 1)
+  return null
+}
+useGLTF.preload(CHEST_MODEL, DRACO)

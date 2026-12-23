@@ -56,7 +56,7 @@ const featureHighlightDefinitions = [
   },
   {
     key: 'pleuroscopy',
-    href: '/pleural-procedures/pleuroscopy',
+    href: '/medical-thoracoscopy',
   },
   {
     key: 'resources',
