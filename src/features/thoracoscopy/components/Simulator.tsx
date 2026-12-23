@@ -174,7 +174,9 @@ function Debrief({ session, patient, run }: { session: Session; patient: SimPati
           ? `Avoid: ${[...new Set(poor.map((bite) => judgeBite(bite).title.toLowerCase()))].join(', ')}.`
           : good.length >= 5
             ? 'All on rib, and enough of them.'
-            : 'Safe, but fewer than five.'
+            : good.length
+              ? 'Safe, but fewer than five.'
+              : 'Without tissue there is no diagnosis. Take at least five.'
       }${good.length ? ` ${good.filter(({ fat }) => fat).length} of ${good.length} good samples held fat.` : ''}`,
     },
     ...(shot.bites.length

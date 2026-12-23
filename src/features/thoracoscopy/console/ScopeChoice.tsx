@@ -53,7 +53,7 @@ export function ScopeChoice({
   const [choice, setChoice] = useState<Choice>('rigid')
   useEffect(() => {
     session.setKind(choice === 'rigid' ? 'rigid-30' : 'semi-rigid')
-    session.place({ along: 0, across: 0, depth: 92, roll: 0, flex: choice === 'rigid' ? 0 : 95 })
+    session.place({ along: 0, across: 0, depth: 62, roll: 0, flex: choice === 'rigid' ? 0 : 115 })
   }, [choice, session])
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 p-3 lg:p-4">
