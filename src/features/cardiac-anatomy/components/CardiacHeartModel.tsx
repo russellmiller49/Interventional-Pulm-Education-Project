@@ -7,6 +7,15 @@ import * as THREE from 'three'
 import { SkeletonUtils } from 'three-stdlib'
 
 import { REALISTIC_HEART_MODEL_URL, REALISTIC_HEART_TRANSFORM } from '../content/paths'
+import {
+  createDepthClear,
+  createDepthMaterial,
+  createInsideMaterial,
+  createSurfaceMaterial,
+  HEART_RENDER_ORDER,
+  setHeartEmphasis,
+  type HeartTransparency,
+} from './heartTissue'
 
 interface CardiacHeartModelProps {
   heartRateBpm: number
@@ -36,6 +45,14 @@ interface CardiacHeartModelProps {
   labelSpread?: number
 }
 
+const INNER_SURFACES = new Set(['CT_LV_Cavity', 'CT_LVOT'])
+
+/** An inner surface is lit through the wall that covers it. */
+const LIT_THROUGH: Readonly<Record<string, string>> = {
+  CT_LV_Cavity: 'CT_LV_Myocardium',
+  CT_LVOT: 'CT_LV_Myocardium',
+}
+
 const HIGHLIGHT_COLOR = new THREE.Color('#ffd166')
 
 export function CardiacHeartModel({
@@ -50,119 +67,63 @@ export function CardiacHeartModel({
   labelClassName,
   labelSpread = 1,
 }: CardiacHeartModelProps) {
-  const emphasisEnabled = Boolean(deviceEmphasis)
-  const lvadEmphasis = deviceEmphasis === 'lvad'
+  const transparency: HeartTransparency =
+    deviceEmphasis === 'lvad' ? 'lvad' : deviceEmphasis ? 'device' : 'catheter'
   const source = useGLTF(REALISTIC_HEART_MODEL_URL, '/draco/')
-  const root = useMemo(() => {
+  const { root, surfaces } = useMemo(() => {
     const clone = SkeletonUtils.clone(source.scene) as THREE.Group
+    const meshes: THREE.Mesh[] = []
     clone.traverse((object) => {
-      if (!(object instanceof THREE.Mesh)) return
-      object.castShadow = true
-      object.receiveShadow = true
-      object.frustumCulled = false
-      const isChamber = object.name.includes('_Cavity')
-      const isAorticValve = object.name.includes('Valve_Aortic')
-      const isMyocardium = object.name.includes('Myocardium')
-      const isOutflowTract = object.name.includes('LVOT')
-      const isVessel =
-        object.name.includes('Aorta') ||
-        object.name.includes('Pulmonary') ||
-        object.name === 'CT_SVC' ||
-        object.name === 'CT_IVC'
-      object.renderOrder = emphasisEnabled
-        ? isAorticValve
-          ? 14
-          : isVessel
-            ? 13
-            : isChamber || isMyocardium || isOutflowTract
-              ? 12
-              : 11
-        : isAorticValve
-          ? 6
-          : isVessel
-            ? 5
-            : isChamber
-              ? 4
-              : 3
-      const cloneMaterial = (material: THREE.Material) => {
-        const next = material.clone()
-        if (next instanceof THREE.MeshStandardMaterial) {
-          next.metalness = 0
-          next.roughness = Math.max(0.48, next.roughness)
-          next.emissiveIntensity = emphasisEnabled ? 0.025 : 0.04
-          if (emphasisEnabled) {
-            const windowOpacity = lvadEmphasis
-              ? isAorticValve
-                ? 0.5
-                : isVessel
-                  ? 0.32
-                  : isMyocardium || isOutflowTract
-                    ? 0.23
-                    : isChamber
-                      ? 0.18
-                      : 0.25
-              : isAorticValve
-                ? 0.34
-                : isVessel
-                  ? 0.22
-                  : isMyocardium || isOutflowTract
-                    ? 0.16
-                    : isChamber
-                      ? 0.13
-                      : 0.18
-            next.opacity = Math.min(next.opacity, windowOpacity)
-            next.transparent = true
-            next.depthWrite = false
-            next.side = THREE.DoubleSide
-          }
-          if (next.opacity < 1) {
-            next.transparent = true
-            next.depthWrite = false
-            next.side = THREE.DoubleSide
-          }
-        }
-        return next
-      }
-      object.material = Array.isArray(object.material)
-        ? object.material.map(cloneMaterial)
-        : cloneMaterial(object.material)
+      if (object instanceof THREE.Mesh) meshes.push(object)
     })
-    return clone
-  }, [emphasisEnabled, lvadEmphasis, source.scene])
-  /*
-   * Every mesh owns its materials (cloned above), so a structure can be lit without touching its
-   * neighbours. Each material remembers the look it was built with and returns to it.
-   */
+    const lit = new Map<string, THREE.MeshStandardMaterial>()
+    for (const mesh of meshes) {
+      const authored = mesh.material as THREE.Material
+      mesh.frustumCulled = false
+      if (mesh.name.includes('Valve_Aortic')) {
+        // The cusps are small and lie inside the root: solid, and seen through its wall.
+        const leaflet = authored.clone() as THREE.MeshStandardMaterial
+        leaflet.side = THREE.DoubleSide
+        mesh.material = leaflet
+        mesh.renderOrder = HEART_RENDER_ORDER.leaflet
+        lit.set(mesh.name, leaflet)
+        continue
+      }
+      mesh.material = createInsideMaterial(authored)
+      mesh.renderOrder = HEART_RENDER_ORDER.inside
+      // The left ventricular cavity and outflow tract lie inside the myocardium.
+      if (INNER_SURFACES.has(mesh.name)) continue
+      const surface = createSurfaceMaterial(authored, transparency)
+      for (const [material, renderOrder] of [
+        [createDepthMaterial(surface), HEART_RENDER_ORDER.depth],
+        [surface, HEART_RENDER_ORDER.surface],
+      ] as const) {
+        const layer = new THREE.Mesh(mesh.geometry, material)
+        // Shared, not copied: one clip moves every pass.
+        layer.morphTargetInfluences = mesh.morphTargetInfluences
+        layer.morphTargetDictionary = mesh.morphTargetDictionary
+        layer.frustumCulled = false
+        layer.renderOrder = renderOrder
+        mesh.add(layer)
+      }
+      lit.set(mesh.name, surface)
+    }
+    // The catheter is drawn over the anatomy, and the LVAD's graft runs outside the heart.
+    if (transparency === 'device') clone.add(createDepthClear())
+    return { root: clone, surfaces: lit }
+  }, [source.scene, transparency])
+  /* A structure is lit, and the rest quieted, without rebuilding any material. */
   const highlightKey = (highlightMeshNames ?? []).join('|')
   useEffect(() => {
-    const highlight = highlightColor ? new THREE.Color(highlightColor) : HIGHLIGHT_COLOR
-    const wanted = new Set(highlightKey ? highlightKey.split('|') : [])
-    root.traverse((object) => {
-      if (!(object instanceof THREE.Mesh)) return
-      const materials = Array.isArray(object.material) ? object.material : [object.material]
-      for (const material of materials) {
-        if (!(material instanceof THREE.MeshStandardMaterial)) continue
-        const base = (material.userData.base ??= {
-          opacity: material.opacity,
-          emissive: material.emissive.clone(),
-          emissiveIntensity: material.emissiveIntensity,
-        }) as { opacity: number; emissive: THREE.Color; emissiveIntensity: number }
-        if (wanted.size === 0) {
-          material.opacity = base.opacity
-          material.emissive.copy(base.emissive)
-          material.emissiveIntensity = base.emissiveIntensity
-        } else if (wanted.has(object.name)) {
-          material.opacity = Math.max(base.opacity, 0.78)
-          material.emissive.copy(highlight)
-          material.emissiveIntensity = 0.6
-        } else {
-          material.opacity = base.opacity * 0.55
-          material.emissive.copy(base.emissive)
-          material.emissiveIntensity = base.emissiveIntensity
-        }
-      }
-    })
-  }, [highlightColor, highlightKey, root])
+    const light = highlightColor ? new THREE.Color(highlightColor) : HIGHLIGHT_COLOR
+    const wanted = new Set(
+      (highlightKey ? highlightKey.split('|') : []).map((name) => LIT_THROUGH[name] ?? name),
+    )
+    for (const [name, material] of surfaces) {
+      const emphasis = wanted.size === 0 ? 'none' : wanted.has(name) ? 'lit' : 'dimmed'
+      setHeartEmphasis(material, emphasis, light)
+    }
+  }, [highlightColor, highlightKey, surfaces])
   const labelKey = (labels ?? []).map((label) => `${label.meshName}=${label.text}`).join('|')
   const pins = useMemo(() => {
     if (!labelKey) return []
