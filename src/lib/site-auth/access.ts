@@ -46,6 +46,11 @@ const PUBLIC_LISTED_EXACT_PATHS = new Set([
   '/fluoroview',
   '/journal-club-podcasts',
   '/learn/anatomy',
+  '/medical-thoracoscopy',
+  '/medical-thoracoscopy/assessment',
+  '/medical-thoracoscopy/practice',
+  '/medical-thoracoscopy/references',
+  '/medical-thoracoscopy/simulator',
   '/peripheral-ablation',
   '/resources',
   '/rigid-bronchoscopy',
@@ -64,6 +69,8 @@ const PUBLIC_LISTED_EXACT_PATHS = new Set([
 const PUBLIC_LISTED_PATH_PREFIXES = [
   '/board-prep',
   '/ebus-training',
+  // Not all of `/medical-thoracoscopy`: the manufacturer preview below it keeps its own rules.
+  '/medical-thoracoscopy/learn',
   '/resources',
   '/tracheostomy',
   '/xr',
@@ -605,6 +612,7 @@ export function resolveSiteModuleId(pathname: string) {
     first === 'fluoroview' ||
     first === 'intro-bronchoscopy' ||
     first === 'journal-club-podcasts' ||
+    first === 'medical-thoracoscopy' ||
     first === 'peripheral-ablation' ||
     first === 'rapid-onsite-cytology' ||
     first === 'resources' ||
