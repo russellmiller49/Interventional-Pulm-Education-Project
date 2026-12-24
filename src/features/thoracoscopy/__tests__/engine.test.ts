@@ -17,6 +17,7 @@ import {
   type ScopeKind,
   type ScopePose,
   START_POSE as START,
+  TROCAR,
 } from '../engine/scope'
 import {
   type Bite,
@@ -344,6 +345,126 @@ describe('adhesions', () => {
   })
 })
 
+describe('fluid, air and lung', () => {
+  const enter = (patient: (typeof patients)[number], kind: ScopeKind = 'rigid-30') => {
+    const session = new Session(anatomy, patient.chest, {
+      kind,
+      port: anatomy.port(5, 'mid-axillary'),
+    })
+    session.seal(patient.scan.open)
+    return session
+  }
+  const run = (session: Session, seconds: number) => {
+    for (let t = 0; t < seconds; t += 0.05) session.advance(0.05)
+  }
+
+  it.each(patients)('fills the chest of $id to the wall before the trocar goes in', (patient) => {
+    const session = enter(patient)
+    const given = patient.chest.pockets
+      ? patient.chest.pockets.ml.reduce((a, b) => a + b, 0)
+      : patient.chest.fluid!.ml
+    expect(Math.abs(session.fluid - given)).toBeLessThan(25)
+    run(session, 1)
+    expect(session.open).toBe(patient.scan.open)
+    anatomy.data.ports.forEach(({ p, inward }) =>
+      expect(session.levelAt(p)).toBeLessThan(add(p, inward, 1)[0]),
+    )
+  })
+
+  it('lets a little air in with the trocar, and the lung drops', () => {
+    const session = enter(patients[0])
+    session.enter()
+    run(session, 4)
+    expect(session.open).toBeLessThan(patients[0].scan.open - 0.04)
+    expect(session.snapshot().submerged).toBe(true)
+  })
+
+  it.each([true, false])('drains to an air-fluid level (catheter: %s)', (catheter) => {
+    const session = enter(patients[0])
+    session.enter()
+    run(session, 2)
+    const { level, open } = session
+    session.setTool('suction')
+    if (catheter) session.setCatheter(true)
+    session.trigger(true)
+    run(session, 0.8)
+    expect(session.open).toBeGreaterThan(open)
+    run(session, 3)
+    session.trigger(false)
+    const drawn = session.open
+    run(session, 3)
+    expect(session.open).toBeLessThan(drawn)
+    expect(session.level).toBeGreaterThan(level + 8)
+    session.setCatheter(false)
+    session.place({ ...session.pose, depth: 14 })
+    expect(session.snapshot().submerged).toBe(false)
+  })
+
+  it('leaves little behind when the catheter has done its work', () => {
+    const session = enter(patients[0])
+    session.enter()
+    session.setCatheter(true)
+    session.trigger(true)
+    run(session, 20)
+    session.trigger(false)
+    run(session, 4)
+    expect(session.fluid).toBeLessThan(250)
+  })
+
+  it('does not draw up a trapped lung', () => {
+    const trapped = patients.find(({ id }) => id === 'pipefitter')!
+    const session = enter(trapped)
+    session.enter()
+    run(session, 3)
+    const { open } = session
+    session.setCatheter(true)
+    session.trigger(true)
+    run(session, 1)
+    expect(session.open).toBeLessThanOrEqual(open)
+  })
+})
+
+describe('the trocar', () => {
+  const enter = (kind: ScopeKind) =>
+    new Session(anatomy, {}, { kind, port: anatomy.port(5, 'mid-axillary') })
+
+  it('comes back along the scope and stops inside the chest', () => {
+    const session = enter('rigid-30')
+    const { sleeve, depth } = session.pose
+    session.slide(-5)
+    expect(session.pose.sleeve).toBeCloseTo(sleeve - 5)
+    expect(session.pose.depth).toBe(depth)
+    session.slide(-60)
+    expect(session.pose.sleeve).toBe(TROCAR.min)
+    expect(session.contact).toBe('trocar')
+  })
+
+  it('blocks a lens drawn back inside it until it is pulled back too', () => {
+    const session = enter('rigid-30')
+    session.place({ ...START, depth: 6, sleeve: 20 })
+    expect(session.snapshot().capped).toBe(true)
+    expect(session.hit).toBeNull()
+    session.place({ ...session.pose, sleeve: TROCAR.min })
+    expect(session.snapshot().capped).toBe(false)
+    expect(session.hit).not.toBeNull()
+  })
+
+  it('lets the tip bend sooner once it is back', () => {
+    const bend = (sleeve: number) => {
+      const o = optics(anatomy.port(5, 'mid-axillary'), 'semi-rigid', { ...START, depth: 40, flex: 120, sleeve }) // prettier-ignore
+      return dot(o.forward, o.shaftDirection)
+    }
+    expect(bend(TROCAR.min)).toBeLessThan(bend(TROCAR.max) - 0.3)
+  })
+
+  it('comes back out of the way of a lung on its way up', () => {
+    const session = enter('rigid-0')
+    session.setOpen(1)
+    for (let i = 0; i < 120; i += 1) session.advance(0.1)
+    expect(session.pose.sleeve).toBeLessThanOrEqual(Math.max(TROCAR.min, session.pose.depth))
+  })
+})
+
 describe('fluid in pockets', () => {
   const septated = patients.find(({ id }) => id === 'septated')!
   const { septa, ml } = septated.chest.pockets!
@@ -363,6 +484,7 @@ describe('fluid in pockets', () => {
       for (let i = 0; i + 1 < rows.length && pockets.torn[k] < OPENED; i += 4) {
         const p = rows[i][j]
         if (p[0] > session.levelAt(session.port.p) - 4 || pockets.gone(k, p)) continue
+        if (anatomy.lung(p, 0) < 14) continue
         const n = unit(cross(sub(rows[i + 1][j], p), sub(rows[i][j + 1], p)))
         const facing = dot(n, sub(session.port.p, p)) < 0 ? scale(n, -1) : n
         const pose = findView(anatomy, session.port, session.kind, { p, n: facing }, 0, 32)
@@ -395,6 +517,8 @@ describe('fluid in pockets', () => {
     session.trigger(true)
     run(session, 14)
     session.trigger(false)
+    // The lung falls again once the suction stops.
+    run(session, 3)
   }
 
   it('scans as septa in the same places as in the chest', () => {
@@ -417,15 +541,10 @@ describe('fluid in pockets', () => {
     expect(pockets!.close).toBe(1)
   })
 
-  it('has room for its fluid in every pocket', () => {
-    ml.forEach((share, k) =>
-      expect(
-        anatomy.volume(
-          anatomy.info.origin[0],
-          anatomy.basin((p) => pocketAt(septa, p) === k),
-        ),
-      ).toBeGreaterThan(share),
-    )
+  it('starts with every pocket full to the wall, as the scan shows', () => {
+    const session = new Session(anatomy, septated.chest, { port: anatomy.port(5, 'mid-axillary') })
+    session.seal(septated.scan.open)
+    session.pockets!.ml.forEach((full, k) => expect(Math.abs(full - ml[k])).toBeLessThan(15))
   })
 
   it('empties only the pocket the suction is in', () => {
@@ -454,8 +573,14 @@ describe('fluid in pockets', () => {
     'opens, drains and shows all of the pleura with the %s scope',
     (kind) => {
       const session = enter(kind)
-      session.setOpen(1)
-      expect(session.openGoal).toBeLessThan(0.4)
+      session.seal(septated.scan.open)
+      session.enter()
+      run(session, 3)
+      expect(session.rises).toBeLessThan(0.4)
+      // The pocket under the port comes first: a septum can only be worked on above the fluid.
+      suckDeep(session)
+      expect(session.pockets!.ml.filter((left) => left > 0)).toHaveLength(2)
+      session.setTool('forceps')
       const passes = septa.map((_, k) => open(session, k))
       for (const n of passes) {
         expect(n).toBeGreaterThan(1)

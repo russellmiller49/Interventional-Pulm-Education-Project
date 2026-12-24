@@ -29,6 +29,9 @@ import {
   type ScopeSpec,
   START_POSE,
   swing,
+  inTrocar,
+  TROCAR,
+  clearance,
 } from './scope'
 import { add, clamp, distance, dot, DOWN, sub, unit, type Vec3 } from './vec'
 
@@ -145,6 +148,10 @@ export interface Snapshot {
   fluid: number
   drained: number
   submerged: boolean
+  /** A catheter is in the trocar and the scope is out. */
+  catheter: boolean
+  /** The inside of the trocar takes up much of the picture. */
+  capped: boolean
   open: number
   fog: number
   looking: (Named & { distance: number; lesion: Lesion | null }) | null
@@ -189,6 +196,11 @@ const METER = [
   [0.8, -0.8],
   [-0.8, -0.8],
 ]
+/** Air let in when the trocar opens the chest, and for each mL drained after that, mL. */
+const AIR = { entry: 120, per: 1.6 }
+/** How far suction draws the lung up, and the least a lung must be able to open to follow it. */
+const LIFT = 0.16
+const TRAPPED = 0.4
 const BREATHS = 14 / 60
 const BEATS = 78 / 60
 
@@ -210,6 +222,13 @@ export class Session {
   open = 0
   openGoal = 0
   opensTo = 1
+  /**
+   * `sealed`: no trocar yet, and fluid fills the space to the wall. `fresh`: air comes in as fluid
+   * goes out. `settled`: the lung has already fallen.
+   */
+  chest: 'sealed' | 'fresh' | 'settled' = 'settled'
+  /** A suction catheter lies in the trocar in place of the scope. */
+  catheter: Vec3[] | null = null
   fog = 0
   time = 0
   breath = 0
@@ -245,7 +264,7 @@ export class Session {
   hit: (Hit & { lesion: Lesion | null }) | null = null
   still = false
   /** How fast each control is being driven: degrees or mm a second. */
-  readonly drive = { right: 0, up: 0, push: 0, turn: 0, bend: 0 }
+  readonly drive = { right: 0, up: 0, push: 0, turn: 0, bend: 0, sleeve: 0 }
   private route: ScopePose[] = []
   /** Mean light returned across the picture for a lamp of unit power, for the exposure. */
   brightness = 1 / 2000
@@ -284,17 +303,80 @@ export class Session {
     this.adhesions = seedAdhesions(this.anatomy, chest.adhesions ?? [], this.port.p)
     this.fluid = chest.fluid?.ml ?? 0
     this.fluidLook = chest.fluid ?? this.fluidLook
-    this.level = this.anatomy.level(this.fluid)
+    this.chest = 'settled'
+    this.catheter = null
     this.pockets = chest.pockets
       ? new Pockets(this.anatomy, chest.pockets.septa, [...chest.pockets.ml])
       : null
     this.sheet = null
-    if (this.pockets) this.fluid = this.pockets.total
     this.drained = 0
     this.opensTo = chest.opensTo ?? 1
     this.open = 0
     this.openGoal = 0
+    this.find()
+    if (this.pockets) this.fluid = this.pockets.total
+    this.pour()
     this.changed()
+  }
+
+  /** Which pocket the port opens into. */
+  private find() {
+    if (this.pockets) this.pockets.home = this.pockets.at(add(this.port.p, this.port.inward, 8))
+  }
+  /** Settles the fluid round the lung as it lies now. */
+  private pour() {
+    const sealed = this.chest === 'sealed'
+    this.level = sealed
+      ? this.anatomy.info.origin[0]
+      : this.anatomy.space.level(this.fluid, this.open)
+    this.pockets?.settle(this.open, sealed)
+  }
+
+  /** The chest before the trocar: no air, and fluid to the wall round a lung of this size. */
+  seal(open: number) {
+    this.chest = 'sealed'
+    this.open = open
+    this.openGoal = 0
+    this.drained = 0
+    this.pockets?.fill(open)
+    this.fluid = this.pockets ? this.pockets.total : this.anatomy.space.capacity(open)
+    this.pour()
+    this.changed()
+  }
+  /** The trocar is in: air follows it, and the lung starts to fall. */
+  enter() {
+    if (this.chest === 'sealed') this.chest = 'fresh'
+    this.changed()
+  }
+
+  /** Swaps the scope for a suction catheter that runs down the wall to the gutter, or back. */
+  setCatheter(on: boolean) {
+    this.route = []
+    this.active = false
+    this.catheter = on ? this.lay() : null
+    if (on) this.tool = 'suction'
+    this.survey()
+    this.changed()
+  }
+  private lay(): Vec3[] {
+    const { p, inward } = this.port
+    const low = this.anatomy.samples
+      .filter(
+        (s) =>
+          s.part !== 'lung' &&
+          s.part !== 'diaphragm' &&
+          s.p[2] < -30 &&
+          Math.abs(s.p[1] - p[1]) < 40 &&
+          (!this.pockets || this.pockets.at(s.p) === this.pockets.home),
+      )
+      .reduce((a, b) => (b.p[0] > a.p[0] ? b : a))
+    const line: Vec3[] = [add(p, inward, -94), add(p, inward, 10)]
+    // It lies against the chest wall, behind the lung.
+    for (let i = 1; i <= 10; i += 1) {
+      const on = this.anatomy.onWall(add(p, sub(low.p, p), i / 10))
+      line.push(add(on, this.anatomy.inward(on), 5))
+    }
+    return line
   }
 
   subscribe = (listener: () => void) => {
@@ -331,6 +413,7 @@ export class Session {
   // ------------------------------------------------------------ what the hands do
 
   private go(next: ScopePose) {
+    if (this.catheter) return
     this.route = []
     const { pose, contact } = moveScope(
       this.anatomy,
@@ -384,6 +467,18 @@ export class Session {
   bend(degrees: number) {
     this.go({ ...this.pose, flex: this.pose.flex + degrees })
   }
+  /** Moves the trocar along the scope: positive goes in. */
+  slide(mm: number) {
+    const { shaftDirection } = this.optics()
+    const end = add(this.port.p, shaftDirection, this.pose.sleeve + mm)
+    if (mm > 0 && this.anatomy.lung(end, this.open) < 7) {
+      this.held = 'lung'
+      this.heldFor = 0.5
+      this.contact = this.held
+      return
+    }
+    this.go({ ...this.pose, sleeve: this.pose.sleeve + mm })
+  }
   /** Draws back into the port, swings, and goes in again along the new line. */
   fly(pose: ScopePose) {
     if (this.still) {
@@ -392,7 +487,7 @@ export class Session {
     }
     const out = Math.min(this.pose.depth, 24)
     this.route = [
-      { ...this.pose, depth: out, flex: 0 },
+      { ...this.pose, depth: out, flex: 0, sleeve: pose.sleeve },
       { ...pose, depth: Math.min(pose.depth, 24), flex: 0 },
       { ...pose, flex: 0 },
       { ...pose },
@@ -424,6 +519,7 @@ export class Session {
       depth: pose.depth + (goal.depth - pose.depth) * t,
       roll: pose.roll + turn * t,
       flex: pose.flex + (goal.flex - pose.flex) * t,
+      sleeve: goal.sleeve,
     }
   }
 
@@ -438,13 +534,17 @@ export class Session {
 
   setKind(kind: ScopeKind) {
     this.route = []
+    this.catheter = null
     this.kind = kind
-    this.pose = { ...START_POSE }
+    // The trocar stays where it is while the scope is changed.
+    this.pose = { ...START_POSE, sleeve: this.pose.sleeve }
     this.changed()
   }
   setPort(port: Port) {
     this.route = []
     this.port = port
+    this.catheter = null
+    this.find()
     this.pose = { ...START_POSE }
     this.changed()
   }
@@ -453,6 +553,7 @@ export class Session {
     this.active = on
   }
   setTool(tool: Tool) {
+    if (tool !== 'suction') this.catheter = null
     this.tool = tool
     this.active = false
     this.jaws = 1
@@ -590,12 +691,38 @@ export class Session {
   get walled() {
     return this.snapshot().pockets.some(({ open }) => !open)
   }
+  /** Fluid, and not the lung itself, is what keeps it from coming up. */
+  get flooded() {
+    return this.fluid > 0 && this.anatomy.space.fit(this.fluid) < this.opensTo - 0.05
+  }
   /** How far the lung can come up as things stand. */
   get rises() {
-    return this.walled ? Math.min(0.3, this.opensTo) : this.opensTo
+    return Math.min(this.walled ? 0.3 : 1, this.opensTo, this.anatomy.space.fit(this.fluid))
   }
   setOpen(goal: number) {
-    this.openGoal = Math.min(goal, this.rises)
+    this.openGoal = goal
+  }
+
+  /** Air lets the lung fall, suction draws it up a little, and a cough brings it up. */
+  private inflate(step: number) {
+    if (this.chest === 'sealed') return
+    const air = this.chest === 'fresh' ? AIR.entry + AIR.per * this.drained : Infinity
+    const rest = Math.min(this.opensTo, this.anatomy.space.fit(this.fluid + air))
+    const drawn = this.active && this.tool === 'suction' && this.opensTo > TRAPPED
+    const cough = Math.min(this.openGoal, this.rises)
+    let goal = Math.max(rest, cough)
+    if (drawn && goal < rest + LIFT) {
+      goal = Math.min(rest + LIFT, this.rises)
+      // It stops against the scope.
+      if (
+        goal > this.open &&
+        !this.catheter &&
+        clearance(this.anatomy, this.port, this.kind, this.pose, this.open).lung < 4
+      )
+        goal = this.open
+    }
+    this.open += clamp(goal - this.open, -step * 0.22, step * 0.16)
+    this.pour()
   }
 
   // ------------------------------------------------------------ time
@@ -610,23 +737,27 @@ export class Session {
       this.beat =
         1.5 * Math.exp(-(((b - 0.16) / 0.09) ** 2)) + 0.5 * Math.exp(-(((b - 0.42) / 0.1) ** 2))
     }
-    const { right, up, push, turn, bend } = this.drive
+    const { right, up, push, turn, bend, sleeve } = this.drive
     if (right || up) this.aim(right * step, up * step)
     if (push) this.push(push * step)
     if (turn) this.turn(turn * step)
     if (bend) this.bend(bend * step)
+    if (sleeve) this.slide(sleeve * step)
     this.followRoute(step)
     this.heldFor -= step
     if (this.heldFor <= 0) this.held = 'none'
     this.contact = this.held
-    this.open += clamp(this.openGoal - this.open, -step * 0.22, step * 0.16)
+    const before = this.open
+    this.inflate(step)
     // A lung on its way up pushes the scope back into the port.
-    if (this.open > 0.02) {
+    if (this.open > before) {
       let { depth } = this.pose
       const limit = depth - step * 160
       while (depth > Math.max(4, limit) && this.anatomy.lung(this.optics().p, this.open) < 7) {
         depth -= 1
-        this.pose = { ...this.pose, depth: Math.max(4, depth) }
+        depth = Math.max(4, depth)
+        // The trocar comes back with it, or it would stand in the lung.
+        this.pose = { ...this.pose, depth, sleeve: clamp(depth, TROCAR.min, this.pose.sleeve) }
       }
     }
     this.jaws = Math.min(1, this.jaws + step * 0.9)
@@ -645,7 +776,6 @@ export class Session {
     if (this.pain) this.breath += 5 * Math.sin(this.time * 9) * Math.max(0, Math.sin(this.time * 2))
     if (this.bleeding > 0) {
       this.fluid += this.bleeding * step
-      this.level = this.anatomy.level(this.fluid)
       if (this.bleedAt && Math.floor(this.time * 3) !== Math.floor((this.time - step) * 3))
         this.trickle(this.bleedAt, this.anatomy.partAt(this.bleedAt), 26)
     }
@@ -660,7 +790,7 @@ export class Session {
   private suck(step: number) {
     const { p, forward } = this.optics()
     const ahead = add(p, forward, 12)
-    const tip = this.pockets?.between(p, ahead) ? p : ahead
+    const tip = this.catheter?.at(-1) ?? (this.pockets?.between(p, ahead) ? p : ahead)
     if (tip[0] < this.levelAt(tip) - 3 || this.fluid <= 0) return
     if (this.pockets) {
       const taken = this.pockets.drain(this.pockets.at(tip), 170 * step)
@@ -672,7 +802,6 @@ export class Session {
     const taken = Math.min(this.fluid, 170 * step)
     this.fluid = this.fluid - taken < 6 ? 0 : this.fluid - taken
     this.drained += taken
-    this.level = this.anatomy.level(this.fluid)
     this.stir = 1
   }
 
@@ -764,8 +893,15 @@ export class Session {
     const v = sub(at, o.p)
     const d = Math.hypot(...v)
     if (d > 115 || d < 3 || at[0] > this.levelAt(at) + 2) return false
+    if (inTrocar(o, this.pose, unit(v))) return false
     if (dot(v, o.forward) < d * edge || -dot(v, s.n) < d * 0.17) return false
     return this.clear(o.p, add(at, s.n, 1.5))
+  }
+
+  private get capped() {
+    const { angle, field } = SCOPES[this.kind]
+    const widest = Math.min(angle + field / 2, 80) * (Math.PI / 180)
+    return Math.tan(widest) * (this.pose.sleeve - this.pose.depth) > TROCAR.bore * 1.6
   }
 
   /** What the lens can see now, and what lies in the middle of the picture. */
@@ -774,7 +910,10 @@ export class Session {
     const { field } = SCOPES[this.kind]
     const edge = Math.cos(((field / 2) * 0.92 * Math.PI) / 180)
     const under = o.p[0] > this.levelAt(o.p)
-    const hit = this.anatomy.cast(o.p, o.forward, this.open)
+    const hit =
+      this.catheter || inTrocar(o, this.pose, o.forward)
+        ? null
+        : this.anatomy.cast(o.p, o.forward, this.open)
     if (hit) {
       const met = castLesions(this.lesions, o.p, o.forward, hit.distance + 3)
       this.hit = {
@@ -800,6 +939,7 @@ export class Session {
     const wide = Math.tan((field * 0.3 * Math.PI) / 180)
     for (const [x, y] of METER) {
       const d = unit(add(add(o.forward, o.right, x * wide), o.up, y * wide))
+      if (inTrocar(o, this.pose, d)) continue
       const met = x || y ? this.anatomy.cast(o.p, d, this.open, 200) : hit
       const w = x || y ? 1 : 1.6
       const far = met?.distance ?? 120
@@ -813,9 +953,8 @@ export class Session {
       weight += w
     }
     // Squares, so the nearest and brightest part of the picture sets the exposure.
-    this.brightness = Math.sqrt(light / weight)
-    if (this.fog > 0.55) return
-    if (under) return
+    this.brightness = weight ? Math.sqrt(light / weight) : 1 / 500
+    if (this.fog > 0.55 || under || this.catheter) return
     this.anatomy.samples.forEach((s, i) => {
       if (this.seen[i] < 2 && this.sees(o, s, edge)) this.seen[i] += 1
     })
@@ -865,7 +1004,9 @@ export class Session {
 
   /** The pose that puts a point of the surface in the middle of the picture. */
   poseFor(target: { p: Vec3; n: Vec3 }, want = 48): ScopePose | null {
-    const pose = findView(this.anatomy, this.port, this.kind, target, this.open, want)
+    // A tip that bends needs the trocar drawn back first.
+    const sleeve = SCOPES[this.kind].bends ? TROCAR.min : this.pose.sleeve
+    const pose = findView(this.anatomy, this.port, this.kind, target, this.open, want, sleeve)
     if (!pose) return null
     const middle = centre(this.anatomy, this.port, this.kind, pose, target.p, this.open)
     const from = optics(this.port, this.kind, middle).p
@@ -964,6 +1105,8 @@ export class Session {
       fluid: this.fluid,
       drained: this.drained,
       submerged: o.p[0] > level,
+      capped: this.capped,
+      catheter: this.catheter !== null,
       open: this.open,
       fog: this.fog,
       looking,

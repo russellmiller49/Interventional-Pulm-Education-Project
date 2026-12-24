@@ -32,7 +32,7 @@ import {
 } from 'three'
 
 import { type Anatomy, ASSETS, type Sample } from '../engine/anatomy'
-import { SCOPES } from '../engine/scope'
+import { SCOPES, TROCAR } from '../engine/scope'
 import type { Session } from '../engine/session'
 import { clamp, type Vec3 } from '../engine/vec'
 import { adhesionGeometry } from './adhesions'
@@ -75,6 +75,15 @@ function prepare(textures: Record<keyof typeof TEXTURES, Texture>, anisotropy: n
 }
 
 const v3 = (v: Vec3) => new Vector3(v[0], v[1], v[2])
+
+const UP = new Vector3(0, 1, 0)
+/** A rod between two points. */
+export function stretch(mesh: Mesh, a: Vector3, b: Vector3) {
+  const d = b.clone().sub(a)
+  mesh.position.copy(a).addScaledVector(d, 0.5)
+  mesh.scale.set(1, Math.max(d.length(), 0.01), 1)
+  mesh.quaternion.setFromUnitVectors(UP, d.normalize())
+}
 
 function white(geometry: BufferGeometry) {
   const count = geometry.attributes.position.count
@@ -303,6 +312,38 @@ function talcCloud() {
   }
 }
 
+/** How far up the pericardium a breath is felt, in m. */
+const RIDES = 0.034
+
+/**
+ * The mediastinum rests on the diaphragm, so its lower edge goes up and down with it. Without this
+ * the two come apart where they meet.
+ */
+function rideDiaphragm(mediastinum: BufferGeometry, diaphragm: BufferGeometry) {
+  const geometry = mediastinum.clone()
+  const p = geometry.attributes.position
+  const color = geometry.attributes.color
+  const floor = diaphragm.attributes.position
+  const moves = diaphragm.attributes.color
+  for (let i = 0; i < p.count; i += 1) {
+    let near = RIDES
+    let at = -1
+    for (let j = 0; j < floor.count; j += 1) {
+      const dy = p.getY(i) - floor.getY(j)
+      if (dy > near || dy < -near) continue
+      const d = Math.hypot(dy, p.getX(i) - floor.getX(j), p.getZ(i) - floor.getZ(j))
+      if (d < near) {
+        near = d
+        at = j
+      }
+    }
+    if (at < 0) continue
+    const t = 1 - Math.max(0, near - 0.001) / RIDES
+    color.setY(i, moves.getY(at) * t * t * (3 - 2 * t))
+  }
+  return geometry
+}
+
 /** Everything inside the chest, lit by the scope and drawn through its camera. */
 export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: number }) {
   const { gl, size, viewport } = useThree()
@@ -333,7 +374,14 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
             bump: textures[`${part}Bump` as 'wallBump'],
             mask: paint[part].texture,
           })
-      const geometry = lung ? node.geometry.clone() : node.geometry
+      const geometry = lung
+        ? node.geometry.clone()
+        : part === 'mediastinum'
+          ? rideDiaphragm(
+              node.geometry,
+              (nodes as unknown as Record<string, Mesh>).diaphragm.geometry,
+            )
+          : node.geometry
       if (lung) dusts.push(lungDust(geometry, session.anatomy))
       const mesh = new Mesh(geometry, material)
       mesh.frustumCulled = false
@@ -365,6 +413,18 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
       o.frustumCulled = false
     })
     scene.add(hand)
+    // The trocar round the lens, and the shaft behind it for a tip that looks back.
+    const tube = toolMaterial(shared, '#17444d', 0.5)
+    const sleeve = new Mesh(
+      white(new CylinderGeometry(TROCAR.bore, TROCAR.bore, 1, 48, 24, true)),
+      tube,
+    )
+    const cover = toolMaterial(shared, '#39444f', 0.1)
+    const shaft = Array.from({ length: 9 }, () => new Mesh(white(new CylinderGeometry(3.5, 3.5, 1, 24, 4)), cover)) // prettier-ignore
+    for (const mesh of [sleeve, ...shaft]) {
+      mesh.frustumCulled = false
+      scene.add(mesh)
+    }
     const cloud = talcCloud()
     scene.add(cloud.mesh)
     const strands = new Group()
@@ -390,7 +450,7 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
     sheet.frustumCulled = false
     film.add(sheet)
     return {
-      shared, scene, paint, dusts, pools, septa, tools, hand, cloud, strands, cordMaterial, veilMaterial, camera, film, post,
+      shared, scene, paint, dusts, pools, septa, sleeve, shaft, tools, hand, cloud, strands, cordMaterial, veilMaterial, camera, film, post,
       flat: new OrthographicCamera(-1, 1, 1, -1, 0, 1),
       lesions: null as ReturnType<typeof lesionMesh>,
       drawnTalc: 0,
@@ -506,6 +566,15 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
       pool.visible = pockets ? (pockets.ml[k] ?? 0) > 0 : k === 0 && session.fluid > 0
       pool.position.x = pockets ? (pockets.levels[k] ?? 999) : session.level
       ;(pool.material as ShaderMaterial).uniforms.uStir.value = session.stir
+    })
+    const down = v3(o.shaftDirection)
+    const along = (s: number) => v3(session.port.p).addScaledVector(down, s)
+    const { sleeve } = session.pose
+    stretch(world.sleeve, along(sleeve - TROCAR.long), along(sleeve))
+    // Drawn only for the bending scope: a straight one never sees itself.
+    world.shaft.forEach((rod, i) => {
+      rod.visible = i + 3 < o.shaft.length
+      if (rod.visible) stretch(rod, v3(o.shaft[i]), v3(o.shaft[i + 1]))
     })
     camera.fov = SCOPES[session.kind].field
     camera.up.set(...o.up)

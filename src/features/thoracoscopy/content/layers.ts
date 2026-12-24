@@ -53,7 +53,7 @@ export const entrySteps: EntryStep[] = [
   {
     id: 'trocar',
     title: 'Turn the trocar in at a right angle',
-    text: 'A gentle twist, with a finger on the shaft as a stop. You feel it give. Take out the obturator: air goes in, the lung falls, and the pressure inside equals room air.',
+    text: 'A gentle twist, with a finger on the shaft as a stop. You feel it give. Take out the obturator: a little air goes in and the lung starts to fall. It falls further as the fluid comes out. The pressure inside equals room air.',
     depth: 50,
     tool: 'trocar',
     label: 'Pleural space',

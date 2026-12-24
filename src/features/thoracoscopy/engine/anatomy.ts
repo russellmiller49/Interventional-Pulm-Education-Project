@@ -11,6 +11,7 @@ import {
   unit,
   type Vec3,
 } from './vec'
+import { SIZES, Space } from './space'
 
 export const ASSETS = '/medical-thoracoscopy/v1'
 
@@ -90,8 +91,8 @@ export type Open = number
 export class Anatomy {
   readonly samples: Sample[]
   readonly reach: Float32Array
-  /** mm³ of open space (outside the fallen lung) at or below each x, on the grid's x planes. */
-  private readonly below: number[]
+  /** The whole of the room around the lung. */
+  readonly space: Space
   private readonly wallGrid: Int8Array
   private readonly lungGrid: Int8Array
 
@@ -112,27 +113,43 @@ export class Anatomy {
       part: data.parts[s[9]],
       rib: s[10],
     }))
-    this.below = this.basin()
+    this.space = this.spaces()[0]
   }
 
-  /** Room for fluid at or below each x plane of the grid, in the part of the space asked for. */
-  basin(inside?: (p: Vec3) => boolean): number[] {
-    const { origin, spacing, size } = this.info
-    const [nx, ny] = size
-    const planes = new Array<number>(nx).fill(0)
+  /** Both distance grids side by side, as a graphics card takes them: 128 is the surface itself. */
+  packed() {
+    const both = new Uint8Array(this.wallGrid.length * 2)
     for (let i = 0; i < this.wallGrid.length; i += 1) {
-      if (this.wallGrid[i] >= 0 || this.lungGrid[i] <= 0) continue
-      const x = i % nx
-      if (inside) {
-        const y = Math.floor(i / nx) % ny
-        const z = Math.floor(i / (nx * ny))
-        const p: Vec3 = [origin[0] + x * spacing, origin[1] + y * spacing, origin[2] + z * spacing]
-        if (!inside(p)) continue
-      }
-      planes[x] += spacing ** 3
+      both[i * 2] = this.wallGrid[i] + 128
+      both[i * 2 + 1] = this.lungGrid[i] + 128
     }
-    for (let i = nx - 2; i >= 0; i -= 1) planes[i] += planes[i + 1]
-    return planes
+    return both
+  }
+
+  /** Room around the lung at each lung size, divided into `n` parts by `part`. */
+  spaces(part: (p: Vec3) => number = () => 0, n = 1): Space[] {
+    const { origin, spacing, size } = this.info
+    const sums = Array.from({ length: n }, () => SIZES.map(() => new Float64Array(size[0])))
+    // Every second row and slab is plenty for a volume.
+    const cell = spacing ** 3 * 4
+    for (let k = 0; k < size[2]; k += 2)
+      for (let j = 0; j < size[1]; j += 2)
+        for (let i = 0; i < size[0]; i += 1) {
+          if (this.wallGrid[i + size[0] * (j + size[1] * k)] >= 0) continue
+          const p: Vec3 = [origin[0] + i * spacing, origin[1] + j * spacing, origin[2] + k * spacing] // prettier-ignore
+          const sum = sums[part(p)]
+          const ratio = this.ratio(p)
+          for (let o = 0; o < SIZES.length; o += 1) {
+            // A lung that covers a point goes on covering it as it grows.
+            if (this.field(this.lungGrid, this.toFallen(p, mix(1, ratio, SIZES[o]))) <= 0) break
+            sum[o][i] += cell
+          }
+        }
+    return sums.map((sizes) => {
+      for (const planes of sizes)
+        for (let i = planes.length - 2; i >= 0; i -= 1) planes[i] += planes[i + 1]
+      return new Space(origin[0], spacing, sizes)
+    })
   }
 
   private field(grid: Int8Array, p: Vec3) {
@@ -358,26 +375,6 @@ export class Anatomy {
       s += Math.max(d * 0.95, 1)
     }
     return true
-  }
-
-  /** mL of fluid when its surface stands at x = level, with the lung fallen. */
-  volume(level: number, below = this.below) {
-    const s = clamp((level - this.info.origin[0]) / this.info.spacing, 0, below.length - 1.001)
-    const i = Math.floor(s)
-    return mix(below[i], below[i + 1], s - i) / 1000
-  }
-
-  /** Where the surface of this many mL of fluid stands. */
-  level(ml: number, below = this.below) {
-    if (ml <= 0) return this.info.origin[0] + this.info.spacing * below.length
-    let lo = this.info.origin[0]
-    let hi = lo + this.info.spacing * (below.length - 1)
-    for (let i = 0; i < 24; i += 1) {
-      const mid = (lo + hi) / 2
-      if (this.volume(mid, below) > ml) lo = mid
-      else hi = mid
-    }
-    return (lo + hi) / 2
   }
 
   port(space: number, line: Port['line']) {

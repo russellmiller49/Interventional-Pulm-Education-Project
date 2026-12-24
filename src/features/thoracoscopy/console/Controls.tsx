@@ -11,7 +11,7 @@ import {
   RotateCcw,
   RotateCw,
 } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { type ReactNode, useRef } from 'react'
 
 import { Segmented } from '@/features/tracheostomy/lessons/controls'
 import { cn } from '@/lib/cn'
@@ -22,7 +22,7 @@ import { useSnapshot } from './useSession'
 
 type Drive = keyof Session['drive']
 
-/** Drives one movement for as long as it is held; a key press gives a single nudge. */
+/** Drives one movement for as long as it is held; a key press or a quick tap gives a single nudge. */
 function Hold({
   session,
   drive,
@@ -44,6 +44,16 @@ function Hold({
     // eslint-disable-next-line react-hooks/immutability -- the session is a mutable simulation
     session.drive[drive] = value
   }
+  const pressed = useRef(0)
+  const nudge = () => {
+    const by = rate * 0.16
+    if (drive === 'right') session.aim(by, 0)
+    if (drive === 'up') session.aim(0, by)
+    if (drive === 'push') session.push(by)
+    if (drive === 'turn') session.turn(by)
+    if (drive === 'bend') session.bend(by)
+    if (drive === 'sleeve') session.slide(by)
+  }
   return (
     <button
       type="button"
@@ -51,19 +61,18 @@ function Hold({
       title={label}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId)
+        pressed.current = event.timeStamp
         set(rate)
       }}
-      onPointerUp={() => set(0)}
+      onPointerUp={(event) => {
+        set(0)
+        // Too short a press to have moved anything yet.
+        if (event.timeStamp - pressed.current < 100) nudge()
+      }}
       onPointerCancel={() => set(0)}
       onLostPointerCapture={() => set(0)}
       onClick={(event) => {
-        if (event.detail !== 0) return
-        const nudge = rate * 0.16
-        if (drive === 'right') session.aim(nudge, 0)
-        if (drive === 'up') session.aim(0, nudge)
-        if (drive === 'push') session.push(nudge)
-        if (drive === 'turn') session.turn(nudge)
-        if (drive === 'bend') session.bend(nudge)
+        if (event.detail === 0) nudge()
       }}
       className={cn(
         'inline-flex h-9 touch-none select-none items-center justify-center gap-1.5 rounded-lg border border-white/20 px-2.5 text-xs font-medium text-slate-100 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 active:border-cyan-300 active:bg-cyan-300/25',
@@ -81,110 +90,142 @@ export function ScopeControls({ session }: { session: Session }) {
   const shot = useSnapshot(session)
   const bends = SCOPES[shot.kind].bends > 0
   return (
-    <div className="flex items-stretch gap-4">
-      <div>
-        <p className="mb-1 text-xs text-slate-300">Swing</p>
-        <div className="grid grid-cols-[repeat(3,2.25rem)] gap-1">
-          <Hold
-            session={session}
-            drive="up"
-            rate={26}
-            label="Look up"
-            icon={ArrowUp}
-            className="col-start-2 px-0"
-          />
-          <Hold
-            session={session}
-            drive="right"
-            rate={-26}
-            label="Look left"
-            icon={ArrowLeft}
-            className="col-start-1 px-0"
-          />
-          <Hold
-            session={session}
-            drive="up"
-            rate={-26}
-            label="Look down"
-            icon={ArrowDown}
-            className="px-0"
-          />
-          <Hold
-            session={session}
-            drive="right"
-            rate={26}
-            label="Look right"
-            icon={ArrowRight}
-            className="px-0"
-          />
+    <div className="space-y-2">
+      <div className="flex items-stretch gap-4">
+        <div>
+          <p className="mb-1 text-xs text-slate-300">Swing</p>
+          <div className="grid grid-cols-[repeat(3,2.25rem)] gap-1">
+            <Hold
+              session={session}
+              drive="up"
+              rate={26}
+              label="Look up"
+              icon={ArrowUp}
+              className="col-start-2 px-0"
+            />
+            <Hold
+              session={session}
+              drive="right"
+              rate={-26}
+              label="Look left"
+              icon={ArrowLeft}
+              className="col-start-1 px-0"
+            />
+            <Hold
+              session={session}
+              drive="up"
+              rate={-26}
+              label="Look down"
+              icon={ArrowDown}
+              className="px-0"
+            />
+            <Hold
+              session={session}
+              drive="right"
+              rate={26}
+              label="Look right"
+              icon={ArrowRight}
+              className="px-0"
+            />
+          </div>
         </div>
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="mb-1 flex justify-between text-xs text-slate-300">
-          <span>Depth</span>
-          <span className="tabular-nums text-cyan-200">{Math.round(shot.pose.depth / 10)} cm</span>
-        </p>
-        <div className="grid grid-cols-2 gap-1">
-          <Hold
-            session={session}
-            drive="push"
-            rate={42}
-            label="Advance the scope"
-            icon={ChevronsUp}
-          >
-            In
-          </Hold>
-          <Hold
-            session={session}
-            drive="push"
-            rate={-42}
-            label="Withdraw the scope"
-            icon={ChevronsDown}
-          >
-            Out
-          </Hold>
-          <Hold
-            session={session}
-            drive="turn"
-            rate={-70}
-            label="Turn the scope left"
-            icon={RotateCcw}
-          >
-            Turn
-          </Hold>
-          <Hold
-            session={session}
-            drive="turn"
-            rate={70}
-            label="Turn the scope right"
-            icon={RotateCw}
-          >
-            Turn
-          </Hold>
-        </div>
-      </div>
-      {bends && (
-        <div className="w-24">
+        <div className="min-w-0 flex-1">
           <p className="mb-1 flex justify-between text-xs text-slate-300">
-            <span>Tip</span>
-            <span className="tabular-nums text-cyan-200">{Math.round(shot.pose.flex)}°</span>
+            <span>Depth</span>
+            <span className="tabular-nums text-cyan-200">
+              {Math.round(shot.pose.depth / 10)} cm
+            </span>
           </p>
-          <div className="grid gap-1">
-            <Hold session={session} drive="bend" rate={60} label="Bend the tip up" icon={ArrowUp}>
-              Bend up
+          <div className="grid grid-cols-2 gap-1">
+            <Hold
+              session={session}
+              drive="push"
+              rate={42}
+              label="Advance the scope"
+              icon={ChevronsUp}
+            >
+              In
             </Hold>
             <Hold
               session={session}
-              drive="bend"
-              rate={-60}
-              label="Bend the tip down"
-              icon={ArrowDown}
+              drive="push"
+              rate={-42}
+              label="Withdraw the scope"
+              icon={ChevronsDown}
             >
-              Down
+              Out
+            </Hold>
+            <Hold
+              session={session}
+              drive="turn"
+              rate={-70}
+              label="Turn the scope left"
+              icon={RotateCcw}
+            >
+              Turn
+            </Hold>
+            <Hold
+              session={session}
+              drive="turn"
+              rate={70}
+              label="Turn the scope right"
+              icon={RotateCw}
+            >
+              Turn
             </Hold>
           </div>
         </div>
-      )}
+        {bends && (
+          <div className="w-24">
+            <p className="mb-1 flex justify-between text-xs text-slate-300">
+              <span>Tip</span>
+              <span className="tabular-nums text-cyan-200">{Math.round(shot.pose.flex)}°</span>
+            </p>
+            <div className="grid gap-1">
+              <Hold session={session} drive="bend" rate={60} label="Bend the tip up" icon={ArrowUp}>
+                Bend up
+              </Hold>
+              <Hold
+                session={session}
+                drive="bend"
+                rate={-60}
+                label="Bend the tip down"
+                icon={ArrowDown}
+              >
+                Down
+              </Hold>
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="flex items-center gap-2 text-xs text-slate-300">
+        <span className="flex-1">
+          Trocar{' '}
+          <span className="tabular-nums text-cyan-200">
+            {(shot.pose.sleeve / 10).toFixed(1)} cm in
+          </span>
+        </span>
+        <Hold
+          session={session}
+          drive="sleeve"
+          rate={-20}
+          label="Pull back the trocar"
+          icon={ChevronsDown}
+          className="h-8"
+        >
+          Pull back
+        </Hold>
+        <Hold
+          session={session}
+          drive="sleeve"
+          rate={20}
+          label="Advance the trocar"
+          icon={ChevronsUp}
+          className="h-8"
+        >
+          Advance
+        </Hold>
+      </div>
     </div>
   )
 }
@@ -281,6 +322,17 @@ export function ToolControls({
           value={shot.tool}
           options={tools.map((id) => ({ id, label: TOOL_NAMES[id] }))}
           onChange={(tool) => session.setTool(tool)}
+        />
+      )}
+      {held && (
+        <Segmented
+          label="Suction with"
+          value={shot.catheter ? 'catheter' : 'scope'}
+          options={[
+            { id: 'scope', label: 'The scope' },
+            { id: 'catheter', label: 'A catheter, scope out' },
+          ]}
+          onChange={(way) => session.setCatheter(way === 'catheter')}
         />
       )}
       <div className="flex items-center gap-2">

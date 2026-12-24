@@ -49,11 +49,13 @@ export function LungTest({
         {settled &&
           (session.walled
             ? 'Fluid still walled off in pockets holds it down. Open them first.'
-            : session.opensTo > 0.6
-              ? plain
-                ? 'It comes up to the chest wall.'
-                : 'It comes up to the chest wall. Talc has two surfaces to join.'
-              : 'A peel holds it down, well short of the chest wall.')}
+            : session.flooded
+              ? 'Fluid still holds it down. Drain it first.'
+              : session.opensTo > 0.6
+                ? plain
+                  ? 'It comes up to the chest wall.'
+                  : 'It comes up to the chest wall. Talc has two surfaces to join.'
+                : 'A peel holds it down, well short of the chest wall.')}
       </p>
     </div>
   )

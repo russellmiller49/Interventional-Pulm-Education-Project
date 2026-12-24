@@ -11,7 +11,7 @@ import { ChestView } from './ChestView'
 
 type Choice = 'rigid' | 'flexible'
 
-const VIEW: ChestViewpoint = { from: [-0.5, -0.2, 1], target: [-158, -20, 0], width: 400 }
+const VIEW: ChestViewpoint = { from: [-0.5, -0.2, 1], target: [-148, -16, 0], width: 310 }
 
 const CARDS: { id: Choice; name: string; line: string; facts: [string, string][] }[] = [
   {
@@ -53,7 +53,15 @@ export function ScopeChoice({
   const [choice, setChoice] = useState<Choice>('rigid')
   useEffect(() => {
     session.setKind(choice === 'rigid' ? 'rigid-30' : 'semi-rigid')
-    session.place({ along: 0, across: 0, depth: 62, roll: 0, flex: choice === 'rigid' ? 0 : 115 })
+    session.place({
+      sleeve: 12,
+      along: 0,
+      across: 0,
+      // Between the chest wall and the lung, which has not fallen yet.
+      depth: choice === 'rigid' ? 26 : 45,
+      roll: 0,
+      flex: choice === 'rigid' ? 0 : 115,
+    })
   }, [choice, session])
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 p-3 lg:p-4">

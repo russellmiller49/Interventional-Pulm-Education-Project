@@ -96,6 +96,12 @@ function Inside({
             : 'none given'}
         </Item>
       </ul>
+      {shot.submerged && shot.fluid > 0 && !shot.catheter && (
+        <p className="text-sm leading-6">
+          The lens is under the fluid. Choose Suction and drain, through the scope or with a
+          catheter, until the air-fluid level shows. Then follow it down.
+        </p>
+      )}
       {session.pockets?.met && session.walled && (
         <p className="text-sm leading-6">
           Suction empties only the pocket the tip is in. Bring the closed forceps up to the septum,
@@ -460,14 +466,18 @@ function Patient({
                     return ''
                   }
                   s.setPort(port)
-                  s.open = 0
-                  s.setOpen(0)
                   setRun({ ...run, site: siteName(port), phase: 'scope' })
                   return ''
                 }}
               />
             ) : run.phase === 'scope' ? (
-              <ScopeChoice session={s} onChoose={() => setRun({ ...run, phase: 'inside' })} />
+              <ScopeChoice
+                session={s}
+                onChoose={() => {
+                  s.enter()
+                  setRun({ ...run, phase: 'inside' })
+                }}
+              />
             ) : (
               <Console
                 session={s}

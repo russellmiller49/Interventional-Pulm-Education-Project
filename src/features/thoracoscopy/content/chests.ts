@@ -76,7 +76,7 @@ export const chests = {
         { y: 28, tilt: -0.12, bulge: 7, seed: 1.3 },
         { y: -62, tilt: 0.2, bulge: 6, seed: 4.1 },
       ],
-      ml: [480, 640, 260],
+      ml: [500, 840, 360],
     },
     opensTo: 0.9,
     seed: 6,

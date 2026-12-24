@@ -50,7 +50,7 @@ export const patients: SimPatient[] = [
       { label: 'SpO₂', value: '94% on room air' },
     ],
     scan: { open: 0.42 },
-    chest: { ...chests.metastases, fluid: { ml: 1500, ...FLUID.bloody } },
+    chest: { ...chests.metastases, fluid: { ml: 1640, ...FLUID.bloody } },
     needs: { samples: 1, onDeposit: true },
     scope: {
       better: 'either',
@@ -80,7 +80,7 @@ export const patients: SimPatient[] = [
       { label: 'SpO₂', value: '93% on room air' },
     ],
     scan: { open: 0.35 },
-    chest: { ...chests.mesothelioma, fluid: { ml: 1300, ...FLUID.bloody } },
+    chest: { ...chests.mesothelioma, fluid: { ml: 1730, ...FLUID.bloody } },
     needs: { samples: 3, deep: 2, onDeposit: false },
     scope: {
       better: 'rigid',
@@ -109,7 +109,7 @@ export const patients: SimPatient[] = [
       { label: 'SpO₂', value: '96% on room air' },
     ],
     scan: { open: 0.45, strands: true },
-    chest: { ...chests.tuberculosis, fluid: { ml: 1000, ...FLUID.green } },
+    chest: { ...chests.tuberculosis, fluid: { ml: 1590, ...FLUID.green } },
     needs: { samples: 2, onDeposit: false },
     scope: {
       better: 'either',
@@ -135,7 +135,7 @@ export const patients: SimPatient[] = [
       { label: 'SpO₂', value: '95% on room air' },
     ],
     scan: { open: 0.46 },
-    chest: { ...chests.sparse, fluid: { ml: 900, ...FLUID.straw } },
+    chest: { ...chests.sparse, fluid: { ml: 1570, ...FLUID.straw } },
     needs: { samples: 1, onDeposit: true },
     scope: {
       better: 'either',
@@ -163,7 +163,7 @@ export const patients: SimPatient[] = [
       { label: 'SpO₂', value: '97% on room air' },
     ],
     scan: { open: 0.48 },
-    chest: { look: { plaque: 0.75, redness: 0.5 }, fluid: { ml: 800, ...FLUID.straw } },
+    chest: { look: { plaque: 0.75, redness: 0.5 }, fluid: { ml: 1540, ...FLUID.straw } },
     needs: { samples: 5, small: 8, onDeposit: false },
     scope: {
       better: 'either',
@@ -205,7 +205,7 @@ export const patients: SimPatient[] = [
         { at: { space: 7, line: 'mid-axillary' }, weight: 0.45, width: 26, seed: 12 },
         { at: { space: 6, line: 'anterior axillary' }, weight: 0.3, width: 32, seed: 2 },
       ],
-      fluid: { ml: 1100, ...FLUID.bloody },
+      fluid: { ml: 1720, ...FLUID.bloody },
       seed: 9,
     },
     needs: { samples: 5, small: 10, onDeposit: true },
@@ -230,7 +230,7 @@ export const patients: SimPatient[] = [
       'Age 71, severe COPD. A week into treatment for pleural infection: a chest tube, antibiotics and six doses of tPA with DNase, and still 38.6 °C.',
     facts: [
       { label: 'Fluid', value: 'pH 7.04, glucose 22 mg/dL, culture negative' },
-      { label: 'CT', value: 'Fluid remains around the lung, no thick peel' },
+      { label: 'CT', value: 'A large collection remains around the lung, no thick peel' },
       { label: 'Thoracic surgery', value: 'Too frail for VATS under general anesthesia' },
       { label: 'SpO₂', value: '92% on 2 L/min' },
     ],

@@ -13,7 +13,10 @@ let errors: string[]
 
 test.beforeEach(async ({ page }) => {
   errors = []
-  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('pageerror', ({ message }) => {
+    // The development server's own profiler trips over a page that answers 404.
+    if (!/'measure' on 'Performance'.*negative time stamp/.test(message)) errors.push(message)
+  })
   await page.route('**/api/analytics', (route) => route.fulfill({ status: 204 }))
   await page.route('**/api/guest-visits', (route) => route.fulfill({ status: 204 }))
 })
@@ -100,6 +103,28 @@ test('the flex-rigid scope bends, and talc without analgesia stops for pain', as
   await expect(page.getByText(/^3\.\d g left$/)).toBeVisible()
   await button(page, 'Rigid, 0°').click()
   await expect(button(page, 'Bend the tip up')).toHaveCount(0)
+})
+
+test('fluid fills the chest until suction brings out an air-fluid level', async ({ page }) => {
+  await page.goto(`${HOME}/simulator`)
+  await page.getByLabel('Interspace').selectOption('5', { timeout: 30_000 })
+  await button(page, 'Enter here').click()
+  await button(page, 'Go in with the rigid scope').click()
+  await expect(page.getByText('Under the fluid', { exact: true })).toBeVisible()
+  await button(page, 'Suction').click()
+  await button(page, 'A catheter, scope out').click()
+  await expect(page.getByText(/The scope is out/)).toBeVisible()
+  await button(page, 'Hold to suction').hover()
+  await page.mouse.down()
+  await expect(page.getByText(/^0\.[5-9] L out$/)).toBeVisible({ timeout: 20_000 })
+  await page.mouse.up()
+  await button(page, 'The scope').click()
+  await expect(page.getByText(/The scope is out/)).toHaveCount(0)
+  await expect(page.getByText('Under the fluid', { exact: true })).toHaveCount(0)
+  const trocar = page.getByText(/^1\.2 cm in$/)
+  await expect(trocar).toBeVisible()
+  await button(page, 'Pull back the trocar').click()
+  await expect(trocar).toHaveCount(0)
 })
 
 test('fluid in pockets has to be opened before it can all be drained', async ({ page }) => {

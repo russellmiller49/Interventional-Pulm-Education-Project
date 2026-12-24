@@ -1,3 +1,4 @@
+import type { Space } from './space'
 import type { Anatomy, Open } from './anatomy'
 import { add, clamp, distance, sub, unit, type Vec3 } from './vec'
 
@@ -78,9 +79,15 @@ export class Pockets {
   readonly torn: number[]
   /** How far each septum has come down, 0 to 1. */
   readonly down: number[]
+  /** Where the surface of each pocket is seen: at the very top until air can reach it. */
   readonly levels: number[]
-  private readonly first: number[]
-  private readonly basins: number[][]
+  /** The pocket under the port. */
+  home = 0
+  private readonly real: number[]
+  private open = 0
+  private sealed = false
+  private first: number[]
+  private readonly basins: Space[]
   private readonly cells: { p: Vec3; area: number }[][]
 
   constructor(
@@ -89,8 +96,9 @@ export class Pockets {
     readonly ml: number[],
   ) {
     this.first = [...ml]
-    this.basins = ml.map((_, k) => anatomy.basin((p) => pocketAt(septa, p) === k))
-    this.levels = ml.map((v, k) => anatomy.level(v, this.basins[k]))
+    this.basins = anatomy.spaces((p) => pocketAt(septa, p), ml.length)
+    this.real = ml.map((v, k) => this.basins[k].level(v))
+    this.levels = [...this.real]
     this.torn = septa.map(() => 0)
     this.down = septa.map(() => 0)
     this.cells = septa.map((septum) => {
@@ -120,7 +128,32 @@ export class Pockets {
 
   private set(k: number, ml: number) {
     this.ml[k] = ml < 6 ? 0 : ml
-    this.levels[k] = this.anatomy.level(this.ml[k], this.basins[k])
+    this.real[k] = this.basins[k].level(this.ml[k], this.open)
+    this.show(k)
+  }
+
+  /** Air reaches a pocket through the port, or through a hole in every septum on the way to it. */
+  private show(k: number) {
+    let vented = !this.sealed
+    for (let i = Math.min(k, this.home); i < Math.max(k, this.home); i += 1)
+      if (!this.torn[i]) vented = false
+    this.levels[k] = vented || !this.ml[k] ? this.real[k] : this.anatomy.info.origin[0]
+  }
+
+  /** Fits the fluid round a lung of this size. */
+  settle(open: number, sealed: boolean) {
+    this.open = open
+    this.sealed = sealed
+    this.ml.forEach((ml, k) => this.set(k, ml))
+  }
+
+  /** Fills every pocket to the wall round a lung of this size. */
+  fill(open: number) {
+    this.basins.forEach((basin, k) => {
+      this.ml[k] = basin.capacity(open)
+    })
+    this.first = [...this.ml]
+    this.settle(open, true)
   }
 
   /** Has this part of a septum been torn away? */
@@ -188,10 +221,11 @@ export class Pockets {
         this.down[k] > 0.5
           ? 999
           : Math.max(...this.tears.filter((t) => t.septum === k).map((t) => t.p[0] + t.r * 0.6))
-      const [high, low] = this.levels[k] < this.levels[k + 1] ? [k, k + 1] : [k + 1, k]
-      const head = Math.min(this.levels[low], lip) - this.levels[high]
+      const { real } = this
+      const [high, low] = real[k] < real[k + 1] ? [k, k + 1] : [k + 1, k]
+      const head = Math.min(real[low], lip) - real[high]
       if (!(head > 0.6) || this.ml[high] <= 0) return
-      const spare = this.ml[high] - this.anatomy.volume(this.levels[high] + head, this.basins[high])
+      const spare = this.ml[high] - this.basins[high].volume(real[high] + head, this.open)
       const run = Math.min(spare * 0.5, 260 * step * clamp(head / 12, 0.1, 1))
       this.set(high, this.ml[high] - run)
       this.set(low, this.ml[low] + run)

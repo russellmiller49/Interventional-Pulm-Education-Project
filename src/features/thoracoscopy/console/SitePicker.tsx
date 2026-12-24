@@ -74,9 +74,7 @@ export function SitePicker({
   const [port, setPort] = useState<Port>(() => anatomy.port(7, 'mid-axillary'))
   const [said, setSaid] = useState('')
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/immutability -- the session is a mutable simulation
-    session.open = scan.open
-    session.changed()
+    session.seal(scan.open)
   }, [scan, session])
   const reading = readSite(anatomy, scan, port)
   const site = siteName(port)

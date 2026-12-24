@@ -113,6 +113,8 @@ const KEYS: Record<string, [keyof Session['drive'], number]> = {
   q: ['turn', -70],
   r: ['bend', 60],
   f: ['bend', -60],
+  t: ['sleeve', 20],
+  g: ['sleeve', -20],
 }
 
 const CONTACT = {
@@ -121,6 +123,7 @@ const CONTACT = {
   rib: 'Levering on the rib: no further',
   end: 'Fully in',
   septum: 'A septum is in the way: open it first',
+  trocar: 'No further back: the trocar would come out of the pleural space',
 }
 
 interface ScopePictureProps {
@@ -162,7 +165,7 @@ export function ScopePicture({
   }, [session])
 
   const stop = useCallback(() => {
-    Object.assign(session.drive, { right: 0, up: 0, push: 0, turn: 0, bend: 0 })
+    Object.assign(session.drive, { right: 0, up: 0, push: 0, turn: 0, bend: 0, sleeve: 0 })
   }, [session])
   useEffect(() => {
     window.addEventListener('blur', stop)
@@ -197,14 +200,20 @@ export function ScopePicture({
       describes what each step shows.
     </p>
   )
-  const note = shot.contact === 'none' ? null : CONTACT[shot.contact]
+  const note = shot.catheter
+    ? null
+    : shot.contact !== 'none'
+      ? CONTACT[shot.contact]
+      : shot.capped
+        ? 'Lens inside the trocar: advance the scope or pull the trocar back'
+        : null
   return (
     <div className={cn('relative aspect-square', className)}>
       <div
         ref={root}
         tabIndex={0}
         role="application"
-        aria-label="Scope picture. Arrow keys swing the scope, W and S move it in and out, Q and E turn it, R and F bend a tip that bends, and the space bar uses the instrument."
+        aria-label="Scope picture. Arrow keys swing the scope, W and S move it in and out, Q and E turn it, R and F bend a tip that bends, T and G move the trocar in and back, and the space bar uses the instrument."
         onKeyDown={(event) => key(event, true)}
         onKeyUp={(event) => key(event, false)}
         onBlur={stop}
@@ -241,8 +250,16 @@ export function ScopePicture({
           </CanvasErrorBoundary>
         )}
       </div>
-      {compass && <Rim session={session} target={target} />}
-      {names && !shot.submerged && (
+      {shot.catheter && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-full bg-black p-12 text-center ring-1 ring-white/15">
+          <p className="max-w-[17rem] text-sm leading-6 text-slate-200">
+            The scope is out. A suction catheter runs down the posterior wall to the gutter. Keep
+            the trocar open around it so air can enter. Watch the level in the chest view.
+          </p>
+        </div>
+      )}
+      {compass && !shot.catheter && <Rim session={session} target={target} />}
+      {names && !shot.submerged && !shot.catheter && (
         <span
           className="pointer-events-none absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70 mix-blend-difference"
           aria-hidden
@@ -257,13 +274,13 @@ export function ScopePicture({
             {note}
           </span>
         )}
-        {names && (
+        {names && !shot.catheter && (
           <span className="rounded-full bg-black/75 px-3 py-1 text-sm font-medium text-white ring-1 ring-white/20">
             {shot.submerged
               ? 'Under the fluid'
               : shot.fog > 0.4
                 ? 'Lens soiled'
-                : (shot.looking?.name ?? 'Open space')}
+                : (shot.looking?.name ?? (shot.capped ? 'Trocar' : 'Open space'))}
           </span>
         )}
       </div>

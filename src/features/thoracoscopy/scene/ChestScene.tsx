@@ -1,6 +1,7 @@
 import { Html, OrbitControls, useGLTF, useTexture } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
+import type { ShaderMaterial } from 'three'
 import {
   AdditiveBlending,
   BoxGeometry,
@@ -11,33 +12,27 @@ import {
   Color,
   ConeGeometry,
   CylinderGeometry,
-  DataTexture,
   DoubleSide,
   Group,
   InstancedMesh,
-  LinearFilter,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
   type PerspectiveCamera,
-  PlaneGeometry,
   Quaternion,
-  RedFormat,
-  ShaderMaterial,
   SphereGeometry,
   TubeGeometry,
-  UnsignedByteType,
   Vector3,
 } from 'three'
 import type { OrbitControls as Orbit } from 'three-stdlib'
 
 import { ASSETS, type Port } from '../engine/anatomy'
-import { optics, SCOPES } from '../engine/scope'
+import { optics, SCOPES, TROCAR } from '../engine/scope'
 import { type Session, TALC } from '../engine/session'
 import type { Vec3 } from '../engine/vec'
-import { CHEST_MODEL, DRACO, TEXTURES } from './ScopeScene'
+import { CHEST_MODEL, DRACO, stretch, TEXTURES } from './ScopeScene'
 import { septumGeometry } from './septa'
-import { setLook, sharedUniforms, studioMaterial } from './tissue'
+import { fluidBodyMaterial, setLook, setPockets, sharedUniforms, studioMaterial } from './tissue'
 
 export const BODY_MODEL = `${ASSETS}/body.glb`
 
@@ -76,7 +71,6 @@ interface ChestProps {
 }
 
 const v3 = (v: Vec3) => new Vector3(v[0], v[1], v[2])
-const Y = new Vector3(0, 1, 0)
 
 function white<T extends { attributes: Record<string, unknown> }>(geometry: T) {
   const g = geometry as unknown as CylinderGeometry
@@ -85,14 +79,6 @@ function white<T extends { attributes: Record<string, unknown> }>(geometry: T) {
     new BufferAttribute(new Float32Array(g.attributes.position.count * 4).fill(1), 4),
   )
   return geometry
-}
-
-/** A rod between two points. */
-function stretch(mesh: Mesh, a: Vector3, b: Vector3) {
-  const d = b.clone().sub(a)
-  mesh.position.copy(a).addScaledVector(d, 0.5)
-  mesh.scale.set(1, Math.max(d.length(), 0.01), 1)
-  mesh.quaternion.setFromUnitVectors(Y, d.normalize())
 }
 
 type Paint = ShaderMaterial
@@ -200,32 +186,12 @@ export function ChestScene({
       else if (node.name.startsWith('rib-right')) ribs.push(put(node, ghost, 6))
       else put(node, bone)
     }
-    // Fluid: a sheet cut to the shape of the chest at its level.
-    const [, ny, nz] = anatomy.info.size
-    const pools = [0, 1, 2].map(() => {
-      const mask = new DataTexture(new Uint8Array(ny * nz), nz, ny, RedFormat, UnsignedByteType)
-      mask.magFilter = LinearFilter
-      mask.minFilter = LinearFilter
-      const pool = new Mesh(
-        new PlaneGeometry((nz - 1) * anatomy.info.spacing, (ny - 1) * anatomy.info.spacing),
-        new ShaderMaterial({
-          transparent: true,
-          side: DoubleSide,
-          depthWrite: false,
-          uniforms: { uMask: { value: mask }, uTint: { value: new Color('#c58a3a') } },
-          vertexShader:
-            'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-          fragmentShader: `varying vec2 vUv; uniform sampler2D uMask; uniform vec3 uTint;
-          void main(){ float m=texture2D(uMask,vUv).r; if(m<.45) discard; float rim=smoothstep(.62,.46,m);
-          gl_FragColor=vec4(mix(uTint,vec3(1.,.93,.78),rim*.6),mix(.80,.95,rim));
-          #include <colorspace_fragment>
-          }`,
-        }),
-      )
-      pool.renderOrder = 4
-      root.add(pool)
-      return { pool, mask, level: Infinity }
-    })
+    const { origin, size, spacing } = anatomy.info
+    const wide = size.map((n) => (n - 1) * spacing) as Vec3
+    const fluid = new Mesh(new BoxGeometry(...wide), fluidBodyMaterial(shared, anatomy))
+    fluid.position.set(...(origin.map((o, a) => o + wide[a] / 2) as Vec3))
+    fluid.renderOrder = 4
+    root.add(fluid)
     const septa = [0, 1].map(() => {
       const mesh = new Mesh(
         new BufferGeometry(),
@@ -272,10 +238,33 @@ export function ChestScene({
     )
     beam.renderOrder = 7
     scope.add(beam)
+    // Drawn again, faintly, over the fluid, so the tip can be followed inside it.
+    const ghosts = {
+      steel: studioMaterial(shared, { tint: '#c4ccd4', alpha: 0.6 }),
+      sheath: studioMaterial(shared, { tint: '#39444f', alpha: 0.6 }),
+      green: studioMaterial(shared, { tint: '#3aa6b9', alpha: 0.6 }),
+    }
+    const [trail, balls] = [rods, joints, [trocar]].map((list) =>
+      list.map((mesh) => {
+        const ghost = new Mesh(mesh.geometry, list[0] === trocar ? ghosts.green : ghosts.steel)
+        ghost.renderOrder = 5
+        mesh.add(ghost)
+        return ghost
+      }),
+    )
     scope.traverse((o) => {
       o.frustumCulled = false
     })
     root.add(scope)
+    const catheter = new Mesh(
+      new BufferGeometry(),
+      studioMaterial(shared, { tint: '#e8f1f5', alpha: 0.9 }),
+    )
+    // Drawn over the fluid it lies in, so its course can be followed.
+    catheter.renderOrder = 5
+    catheter.frustumCulled = false
+    catheter.visible = false
+    root.add(catheter)
     // Coverage: one disc for each point of the pleura that has to be seen or dusted.
     const points = anatomy.samples
       .map((s, i) => ({ s, i }))
@@ -302,7 +291,7 @@ export function ChestScene({
     })
     discs.frustumCulled = false
     root.add(discs)
-    return { shared, root, parts, ribs, skinMesh, pools, septa, tears: null as unknown, scope, rods, joints, steel, sheath, trocar, flange, handles, beam, discs, points, walls } // prettier-ignore
+    return { shared, root, parts, ribs, skinMesh, fluid, septa, tears: null as unknown, ghosts, trail, balls, catheter, laid: null as unknown, scope, rods, joints, steel, sheath, trocar, flange, handles, beam, discs, points, walls } // prettier-ignore
   }, [anatomy, body, chest, textures])
 
   useEffect(() => {
@@ -323,8 +312,10 @@ export function ChestScene({
         const mesh = o as Mesh
         if (mesh.isMesh) (mesh.material as ShaderMaterial).dispose()
       })
-      world.pools.forEach(({ mask }) => mask.dispose())
+      world.fluid.geometry.dispose()
+      world.fluid.material.uniforms.uFields.value.dispose()
       world.septa.forEach(({ geometry }) => geometry.dispose())
+      world.catheter.geometry.dispose()
       world.shared.uReach.value.dispose()
     },
     [world],
@@ -337,31 +328,11 @@ export function ChestScene({
     shared.uOpen.value = session.open
     shared.uBreath.value = 0
     const { pockets } = session
-    world.pools.forEach((sheet, k) => {
-      const { pool, mask } = sheet
-      const level = pockets ? (pockets.levels[k] ?? 999) : session.level
-      pool.visible = pockets ? (pockets.ml[k] ?? 0) > 0 : k === 0 && session.fluid > 0
-      if (!pool.visible || Math.abs(sheet.level - level) <= 0.4) return
-      sheet.level = level
-      const { origin, spacing, size } = anatomy.info
-      const data = mask.image.data as Uint8Array
-      for (let j = 0; j < size[1]; j += 1)
-        for (let i = 0; i < size[2]; i += 1) {
-          const p: Vec3 = [level, origin[1] + j * spacing, origin[2] + i * spacing]
-          const d = pockets && pockets.at(p) !== k ? 9 : anatomy.wall(p)
-          data[j * size[2] + i] = Math.max(0, Math.min(255, 128 - d * 26))
-        }
-      mask.needsUpdate = true
-      pool.matrixAutoUpdate = false
-      // Columns: image across = z, image up = y, normal = -x.
-      pool.matrix.makeBasis(new Vector3(0, 0, 1), new Vector3(0, 1, 0), new Vector3(-1, 0, 0))
-      pool.matrix.setPosition(
-        level,
-        origin[1] + ((size[1] - 1) * spacing) / 2,
-        origin[2] + ((size[2] - 1) * spacing) / 2,
-      )
-      ;(pool.material as ShaderMaterial).uniforms.uTint.value.set(session.fluidLook.colour)
-    })
+    world.fluid.visible = session.fluid > 0
+    shared.uFluid.value = session.level
+    shared.uFluidColour.value.set(session.fluidLook.colour)
+    shared.uFluidClear.value = session.fluidLook.clear
+    setPockets(shared, pockets)
     if (pockets && world.tears !== pockets.tears) {
       world.tears = pockets.tears
       world.septa.forEach((mesh, k) => {
@@ -370,38 +341,45 @@ export function ChestScene({
         if (mesh.visible) mesh.geometry = septumGeometry(session, k, (p) => !pockets.gone(k, p))
       })
     }
+    if (world.laid !== session.catheter) {
+      world.laid = session.catheter
+      world.catheter.geometry.dispose()
+      if (session.catheter)
+        world.catheter.geometry = white(
+          new TubeGeometry(new CatmullRomCurve3(session.catheter.map(v3)), 90, 2.6, 12),
+        )
+    }
+    world.catheter.visible = showScope && session.catheter !== null
     if (showScope) {
       const o = optics(session.port, session.kind, session.pose, 96)
       const line = o.shaft.map(v3)
       world.rods.forEach((rod, i) => {
-        rod.visible = i + 1 < line.length
+        rod.visible = !session.catheter && i + 1 < line.length
         if (rod.visible) stretch(rod, line[i], line[i + 1])
       })
       world.joints.forEach((ball, i) => {
-        ball.visible = i < line.length
+        ball.visible = !session.catheter && i < line.length
         if (ball.visible) ball.position.copy(line[i])
       })
       const d = v3(o.shaftDirection)
       const port = v3(session.port.p)
       const at = (s: number) => port.clone().addScaledVector(d, s)
-      const inward = v3(session.port.inward)
-      stretch(
-        world.trocar,
-        port.clone().addScaledVector(inward, -44),
-        port.clone().addScaledVector(inward, 12),
-      )
-      stretch(
-        world.flange,
-        port.clone().addScaledVector(inward, -47),
-        port.clone().addScaledVector(inward, -42),
-      )
+
+      // The trocar pivots at the chest wall with the scope inside it.
+      const outer = session.pose.sleeve - TROCAR.long
+      stretch(world.trocar, at(outer), at(session.pose.sleeve))
+      stretch(world.flange, at(outer - 3), at(outer + 2))
       const flexible = SCOPES[session.kind].bends > 0
       world.rods.forEach((rod, i) => {
         rod.material = flexible ? world.sheath : world.steel
         world.joints[i].material = flexible && i !== line.length - 1 ? world.sheath : world.steel
+        world.trail[i].material = flexible ? world.ghosts.sheath : world.ghosts.steel
+        world.balls[i].material =
+          flexible && i !== line.length - 1 ? world.ghosts.sheath : world.ghosts.steel
       })
-      world.handles.rigid.visible = !flexible
-      world.handles.flexible.visible = flexible
+      world.handles.rigid.visible = !session.catheter && !flexible
+      world.handles.flexible.visible = !session.catheter && flexible
+      world.beam.visible = !session.catheter
       const handle = flexible ? world.handles.flexible : world.handles.rigid
       const side = v3(o.right)
       handle.position.copy(at(-94))

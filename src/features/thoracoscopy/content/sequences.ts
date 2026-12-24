@@ -24,7 +24,7 @@ export const procedureSequence: StepSequence = {
     {
       id: 'trocar',
       label: 'Turn the trocar in and take out its core',
-      detail: 'Air enters and the lung falls away.',
+      detail: 'Air enters and the lung starts to fall.',
     },
     {
       id: 'drain',

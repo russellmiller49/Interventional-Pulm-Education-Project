@@ -1,5 +1,7 @@
 import {
+  BackSide,
   Color,
+  Data3DTexture,
   DataTexture,
   DoubleSide,
   FrontSide,
@@ -8,6 +10,7 @@ import {
   LinearFilter,
   ClampToEdgeWrapping,
   RGBAFormat,
+  RGFormat,
   RedFormat,
   RepeatWrapping,
   ShaderMaterial,
@@ -113,7 +116,8 @@ void main(){
   p += vec3(0,1,0) * uBreath * .35;
 #endif
 #ifdef WALL
-  p.y += uBreath * color.g;
+  // The lens holds the tissue it rests on.
+  p.y += uBreath * color.g * smoothstep(2., 24., distance(p, cameraPosition));
   p -= n * uBeat * color.b;
 #endif
   vWorld = p; vN = n;
@@ -446,6 +450,99 @@ void main(){
   #include <colorspace_fragment>
 }
 `
+
+/**
+ * Fluid with depth, for the view from outside: each line of sight is followed through the space
+ * between the chest wall and the lung, and the more fluid it crosses the denser it looks.
+ */
+const BODY_FRAGMENT = /* glsl */ `
+#include <common>
+varying vec3 vWorld;
+uniform mat4 projectionMatrix;
+uniform sampler3D uFields; uniform vec3 uOrigin, uExtent, uCentre, uFluidColour, uKey; uniform float uStep, uFluidClear, uFluid, uOpen;
+uniform sampler2D uReach;
+${POCKETS}
+float levelAt(vec3 p){ if (uWalls == 0) return uFluid; int k = pocketAt(p); return k == 0 ? uLevels.x : k == 1 ? uLevels.y : uLevels.z; }
+vec2 grid(vec3 p){
+  vec3 size = vec3(textureSize(uFields, 0));
+  return (texture(uFields, ((p - uOrigin)/uExtent*(size-1.) + .5)/size).rg*255. - 128.)*uStep;
+}
+// Distance to the chest wall and to the lung.
+vec2 space(vec3 p){
+  vec2 d = grid(p); if (uOpen < .001) return d;
+  vec3 out3 = p - uCentre, u = normalize(out3);
+  float m = mix(1., texture(uReach, vec2(atan(u.z,u.x)/6.2831853, acos(clamp(u.y,-1.,1.))/3.1415927)).r, uOpen);
+  return vec2(d.x, grid(uCentre + out3/m).y*m);
+}
+void main(){
+  vec3 ray = normalize(vWorld - cameraPosition);
+  vec3 a = (uOrigin - cameraPosition)/ray, b = (uOrigin + uExtent - cameraPosition)/ray;
+  vec3 lo = min(a,b), hi = max(a,b);
+  float t = max(max(max(lo.x,lo.y),lo.z), 0.), end = min(min(hi.x,hi.y),hi.z);
+  float run = 0.; bool inside = false, wet = false; vec3 first = vec3(0.);
+  for (int i=0;i<150;i++){
+    if (t > end) break;
+    vec3 p = cameraPosition + ray*t; vec2 d = space(p); float top = levelAt(p) - p.x;
+    if (d.x < 0.) inside = true;
+    if (inside && (d.y < 0. || d.x > .6)) break; // Lung, or out through the far wall.
+    float f = max(max(d.x, -d.y), top);
+    float go = max(abs(f)*.9, .5);
+    if (f < 0.) { if (!wet) { wet = true; first = p; } run += go; }
+    t += go;
+  }
+  if (!wet) discard;
+  vec2 d = space(first); float deep = first.x - levelAt(first);
+  bool onTop = deep < -d.x && ray.x > 0.;
+  const vec2 e = vec2(3.,0.);
+  vec3 n = onTop ? vec3(-1.,0.,0.) : normalize(vec3(
+    grid(first+e.xyy).x-grid(first-e.xyy).x, grid(first+e.yxy).x-grid(first-e.yxy).x, grid(first+e.yyx).x-grid(first-e.yyx).x) + 1e-5);
+  float key = max(dot(n, normalize(uKey)), 0.), edge = 1. - abs(dot(n, ray));
+  float body = 1. - exp(-run*uFluidClear*1.4);
+  // Shallow fluid is pale and deep fluid takes its full color.
+  vec3 c = mix(mix(uFluidColour, vec3(1.,.90,.72), .12), uFluidColour*.70, body)*(.74 + .42*key);
+  float alpha = mix(.36, .80, body);
+  if (onTop) {
+    // The surface catches the light, most of all where it meets the wall and the lung.
+    float rim = smoothstep(3.2, .4, min(-d.x, d.y));
+    c = mix(c*1.16, vec3(1.,.95,.84), .06 + .30*rim + .25*pow(edge,4.)); alpha = max(alpha, mix(.42,.70,rim));
+  } else {
+    float line = smoothstep(2.4, .6, deep);
+    c = mix(c, vec3(1.,.95,.84), .40*line + .22*pow(edge,3.)); alpha = max(alpha, .75*line);
+  }
+  vec4 clip = projectionMatrix*viewMatrix*vec4(first,1.);
+  gl_FragDepth = clip.z/clip.w*.5 + .5;
+  gl_FragColor = vec4(c, alpha);
+  #include <colorspace_fragment>
+}
+`
+
+/** The fluid as one body. Its mesh is a box around the pleural space. */
+export function fluidBodyMaterial(shared: SharedUniforms, anatomy: Anatomy) {
+  const { origin, size, spacing, step } = anatomy.info
+  const fields = new Data3DTexture(anatomy.packed(), ...size)
+  fields.format = RGFormat
+  fields.type = UnsignedByteType
+  fields.magFilter = LinearFilter
+  fields.minFilter = LinearFilter
+  fields.unpackAlignment = 1
+  fields.needsUpdate = true
+  return new ShaderMaterial({
+    vertexShader:
+      'varying vec3 vWorld; void main(){ vec4 w = modelMatrix*vec4(position,1.); vWorld = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
+    fragmentShader: BODY_FRAGMENT,
+    transparent: true,
+    depthWrite: false,
+    side: BackSide,
+    uniforms: {
+      ...shared,
+      uFields: { value: fields },
+      uOrigin: { value: new Vector3(...origin) },
+      uExtent: { value: new Vector3(...size).subScalar(1).multiplyScalar(spacing) },
+      uStep: { value: step },
+      uKey: { value: new Vector3(-0.8, 0.35, 0.65) },
+    },
+  })
+}
 
 /** Plain studio light, for the view of the chest from outside. */
 export function studioMaterial(
