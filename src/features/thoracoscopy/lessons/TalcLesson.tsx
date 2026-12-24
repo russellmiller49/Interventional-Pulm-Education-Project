@@ -15,10 +15,19 @@ import { Item } from './Item'
 import { LessonFrame } from './LessonFrame'
 import { TalcProgress, useTalcGuide } from './SurveyLesson'
 
-export function LungTest({ session, onAsk }: { session: Session; onAsk?: () => void }) {
+export function LungTest({
+  session,
+  onAsk,
+  plain,
+}: {
+  session: Session
+  onAsk?: () => void
+  /** Say only what is seen, and leave the talc decision to the learner. */
+  plain?: boolean
+}) {
   const shot = useSnapshot(session)
   const [asked, setAsked] = useState(false)
-  const settled = asked && shot.open > session.opensTo - 0.05
+  const settled = asked && shot.open > session.rises - 0.05
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -38,9 +47,15 @@ export function LungTest({ session, onAsk }: { session: Session; onAsk?: () => v
       </div>
       <p className="text-sm text-slate-200" aria-live="polite">
         {settled &&
-          (session.opensTo > 0.6
-            ? 'It comes up to the chest wall. Talc has two surfaces to join.'
-            : 'A peel holds it down, well short of the chest wall.')}
+          (session.walled
+            ? 'Fluid still walled off in pockets holds it down. Open them first.'
+            : session.flooded
+              ? 'Fluid still holds it down. Drain it first.'
+              : session.opensTo > 0.6
+                ? plain
+                  ? 'It comes up to the chest wall.'
+                  : 'It comes up to the chest wall. Talc has two surfaces to join.'
+                : 'A peel holds it down, well short of the chest wall.')}
       </p>
     </div>
   )

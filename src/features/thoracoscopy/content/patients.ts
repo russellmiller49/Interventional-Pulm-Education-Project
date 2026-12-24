@@ -6,6 +6,7 @@ import { chests } from './chests'
 const FLUID = {
   straw: { colour: '#c79a45', clear: 0.03 },
   bloody: { colour: '#8d2f1d', clear: 0.055 },
+  turbid: { colour: '#c4a457', clear: 0.085 },
   green: { colour: '#b59a4a', clear: 0.05 },
 }
 
@@ -25,6 +26,8 @@ export interface SimPatient {
     deep?: number
     onDeposit: boolean
   }
+  /** Set when the pleura is infected: good samples to aim for, and why. */
+  infected?: { samples: number; why: string }
   scope: { better: 'rigid' | 'either'; why: string }
   result: string
   /** What the report says if the samples miss it. */
@@ -47,7 +50,7 @@ export const patients: SimPatient[] = [
       { label: 'SpO₂', value: '94% on room air' },
     ],
     scan: { open: 0.42 },
-    chest: { ...chests.metastases, fluid: { ml: 1500, ...FLUID.bloody } },
+    chest: { ...chests.metastases, fluid: { ml: 1640, ...FLUID.bloody } },
     needs: { samples: 1, onDeposit: true },
     scope: {
       better: 'either',
@@ -77,7 +80,7 @@ export const patients: SimPatient[] = [
       { label: 'SpO₂', value: '93% on room air' },
     ],
     scan: { open: 0.35 },
-    chest: { ...chests.mesothelioma, fluid: { ml: 1300, ...FLUID.bloody } },
+    chest: { ...chests.mesothelioma, fluid: { ml: 1730, ...FLUID.bloody } },
     needs: { samples: 3, deep: 2, onDeposit: false },
     scope: {
       better: 'rigid',
@@ -106,7 +109,7 @@ export const patients: SimPatient[] = [
       { label: 'SpO₂', value: '96% on room air' },
     ],
     scan: { open: 0.45, strands: true },
-    chest: { ...chests.tuberculosis, fluid: { ml: 1000, ...FLUID.green } },
+    chest: { ...chests.tuberculosis, fluid: { ml: 1590, ...FLUID.green } },
     needs: { samples: 2, onDeposit: false },
     scope: {
       better: 'either',
@@ -132,7 +135,7 @@ export const patients: SimPatient[] = [
       { label: 'SpO₂', value: '95% on room air' },
     ],
     scan: { open: 0.46 },
-    chest: { ...chests.sparse, fluid: { ml: 900, ...FLUID.straw } },
+    chest: { ...chests.sparse, fluid: { ml: 1570, ...FLUID.straw } },
     needs: { samples: 1, onDeposit: true },
     scope: {
       better: 'either',
@@ -160,7 +163,7 @@ export const patients: SimPatient[] = [
       { label: 'SpO₂', value: '97% on room air' },
     ],
     scan: { open: 0.48 },
-    chest: { look: { plaque: 0.75, redness: 0.5 }, fluid: { ml: 800, ...FLUID.straw } },
+    chest: { look: { plaque: 0.75, redness: 0.5 }, fluid: { ml: 1540, ...FLUID.straw } },
     needs: { samples: 5, small: 8, onDeposit: false },
     scope: {
       better: 'either',
@@ -202,7 +205,7 @@ export const patients: SimPatient[] = [
         { at: { space: 7, line: 'mid-axillary' }, weight: 0.45, width: 26, seed: 12 },
         { at: { space: 6, line: 'anterior axillary' }, weight: 0.3, width: 32, seed: 2 },
       ],
-      fluid: { ml: 1100, ...FLUID.bloody },
+      fluid: { ml: 1720, ...FLUID.bloody },
       seed: 9,
     },
     needs: { samples: 5, small: 10, onDeposit: true },
@@ -219,6 +222,41 @@ export const patients: SimPatient[] = [
     },
     drain: { choice: 'tube', why: 'After talc the tube keeps the lung against the wall.' },
     next: 'Treatment follows the molecular result. When molecular tests are wanted, the Indian guideline asks for 10 to 12 samples.',
+  },
+  {
+    id: 'septated',
+    title: 'Still febrile with a tube in',
+    story:
+      'Age 71, severe COPD. A week into treatment for pleural infection: a chest tube, antibiotics and six doses of tPA with DNase, and still 38.6 °C.',
+    facts: [
+      { label: 'Fluid', value: 'pH 7.04, glucose 22 mg/dL, culture negative' },
+      { label: 'CT', value: 'A large collection remains around the lung, no thick peel' },
+      { label: 'Thoracic surgery', value: 'Too frail for VATS under general anesthesia' },
+      { label: 'SpO₂', value: '92% on 2 L/min' },
+    ],
+    scan: { open: 0.38, strands: true, septa: chests.septated.pockets.septa },
+    chest: { ...chests.septated, fluid: { ml: 0, ...FLUID.turbid } },
+    needs: { samples: 2, onDeposit: false },
+    infected: {
+      samples: 2,
+      why: 'Send tissue for culture as well as histology. The question is which organism, and whether anything else lies beneath.',
+    },
+    scope: {
+      better: 'either',
+      why: 'Fresh fibrin gives way to either. The large closed forceps open a wider hole with each pass. A tip that bends looks around the edge into the next pocket.',
+    },
+    result:
+      'Acute fibrinopurulent pleuritis, no malignancy. Streptococcus intermedius grew from the pleural tissue, though the fluid had grown nothing.',
+    missed: 'Fibrin and neutrophils only. Too little tissue for both culture and histology.',
+    talc: {
+      give: false,
+      why: 'This pleura is infected. The treatment is drainage and antibiotics, and talc has no part in it.',
+    },
+    drain: {
+      choice: 'tube',
+      why: 'A new chest tube, placed under vision across the opened pockets, and the old one comes out. An indwelling catheter is for drainage at home, not for an infected space that must empty now.',
+    },
+    next: 'Antibiotics matched to the organism, and ultrasound again within a day or two. If the fever stays or fluid collects again, ask thoracic surgery to look again. A peel needs decortication, which medical thoracoscopy cannot offer.',
   },
 ]
 

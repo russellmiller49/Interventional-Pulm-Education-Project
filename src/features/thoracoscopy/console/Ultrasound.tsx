@@ -6,6 +6,7 @@ import { useReducedMotion } from '@/features/tracheostomy/scene/useReducedMotion
 
 import type { Anatomy, Port } from '../engine/anatomy'
 import { portFrame } from '../engine/scope'
+import { type SeptumSpec, septumHeight } from '../engine/pockets'
 import { add, clamp, distance, type Vec3 } from '../engine/vec'
 
 export interface Scan {
@@ -15,6 +16,8 @@ export interface Scan {
   stuck?: { space: number; line: Port['line']; radius: number }[]
   /** Fibrin strands in the fluid. */
   strands?: boolean
+  /** Septa that divide the fluid into pockets. */
+  septa?: SeptumSpec[]
 }
 
 /** Chest wall in front of the parietal pleura, mm. */
@@ -142,8 +145,21 @@ function scanLine(
         const web = scan.strands
           ? Math.abs(Math.sin(across * 0.13 + Math.sin(depth * 0.11) * 1.7))
           : 1
-        v =
-          wall > -1.3 ? 0.9 : web < 0.06 ? 0.45 : 0.035 + 0.05 * speckle(across * 0.8, depth * 0.8)
+        // A septum: a bright line that waves a little as the patient breathes.
+        const sheet = scan.septa?.some(
+          (septum) =>
+            Math.abs(
+              p[1] - septumHeight(septum, p[0], p[2]) - slide * 0.35 * Math.sin(depth * 0.06),
+            ) <
+            0.8 + 0.7 * speckle(depth * 0.3, 4),
+        )
+        v = sheet
+          ? 0.5 + 0.4 * speckle(depth * 0.5, across * 0.5)
+          : wall > -1.3
+            ? 0.9
+            : web < 0.06
+              ? 0.45
+              : 0.035 + 0.05 * speckle(across * 0.8, depth * 0.8)
       }
     }
     out[row + g] = v * shadow * (shadow < 0.5 && v === 1 ? 20 : 1)

@@ -56,7 +56,8 @@ export function Console({
   const action = (down: boolean) => {
     if (session.tool === 'suction' || session.tool === 'talc') session.trigger(down)
     else if (session.tool === 'forceps' && down) {
-      if (onBite) onBite()
+      if (session.canTear) session.tear()
+      else if (onBite) onBite()
       else session.bite()
     }
   }
@@ -104,7 +105,7 @@ export function Console({
           {tools.length > 0 && <ToolControls session={session} tools={tools} onBite={onBite} />}
           <p className="hidden text-xs leading-5 text-slate-400 lg:block">
             Drag the picture to look around, scroll to go in and out. Keys: arrows, W S, Q E
-            {SCOPES[shot.kind].bends > 0 && ', R F to bend'}
+            {SCOPES[shot.kind].bends > 0 && ', R F to bend'}, T G for the trocar
             {shot.tool !== 'none' && ', space to use the instrument'}.
           </p>
         </div>

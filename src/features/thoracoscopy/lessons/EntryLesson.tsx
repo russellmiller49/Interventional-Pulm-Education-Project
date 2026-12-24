@@ -177,12 +177,15 @@ function WallPicture({ step, x }: { step: EntryStep; x: number }) {
       </defs>
       <g clipPath="url(#frame)">
         <rect width="760" height="560" fill="#12283b" />
-        <rect y={y(0)} width="760" height={560} fill={open ? '#1a2f42' : '#b98434'} />
-        {!open && <rect y={y(34)} width="760" height="300" fill="#8a5a1c" opacity={0.25} />}
-        {/* Lung: high while fluid holds it, fallen once air is in */}
+        <rect y={y(0)} width="760" height={560} fill="#b98434" />
+        <rect y={y(34)} width="760" height="300" fill="#8a5a1c" opacity={0.25} />
+        {/* The first air to come in lies on top of the fluid. */}
+        {open && <rect y={y(34)} width="760" height={y(43) - y(34)} fill="#1a2f42" />}
+        {open && <rect y={y(43)} width="760" height={2.5} fill="#f0c983" />}
+        {/* Lung: it starts to fall once air is in */}
         <path
           d={
-            open ? 'M0 540Q190 505 380 522T760 512V560H0Z' : 'M0 452Q200 416 390 434T760 424V560H0Z'
+            open ? 'M0 486Q200 450 390 468T760 458V560H0Z' : 'M0 452Q200 416 390 434T760 424V560H0Z'
           }
           fill="#d98982"
           stroke="#f0b4aa"
@@ -214,7 +217,7 @@ function WallPicture({ step, x }: { step: EntryStep; x: number }) {
             ['Skin', 1.5],
             ['Fat', 8.5],
             ['Muscle', 18],
-            [open ? 'Air' : 'Fluid', 46],
+            ['Fluid', 46],
           ] as const
         ).map(([name, mm]) => (
           <text
@@ -229,6 +232,11 @@ function WallPicture({ step, x }: { step: EntryStep; x: number }) {
             {name}
           </text>
         ))}
+        {open && (
+          <text x={16} y={y(39) + 6} fontSize={17} fontWeight={600} fill="#fff">
+            Air
+          </text>
+        )}
         <path d={`M600 ${y(39.5)}L584 ${y(34)}`} stroke="#fff" strokeWidth={2} />
         <text x={606} y={y(40) + 6} fontSize={17} fontWeight={600} fill="#fff">
           Parietal pleura
@@ -289,7 +297,10 @@ function DrainStage({ session }: { session: Session }) {
 }
 
 export function EntryLesson() {
-  const state = useSession('entry', chests.effusion, { pose: { depth: 34 } })
+  const state = useSession('entry', chests.effusion, {
+    pose: { depth: 26 },
+    sealed: 0.42,
+  })
   const [part, setPart] = useState<'wall' | 'drain'>('wall')
   const [index, setIndex] = useState(0)
   const [x, setX] = useState(340)
@@ -402,12 +413,15 @@ export function EntryLesson() {
       ) : (
         <>
           <p>
-            Choose <strong>Suction</strong>, put the tip under the fluid and hold the button. Follow
-            the fluid down toward the floor of the picture.
+            The effusion still reaches almost to the chest wall, so the lens starts under it. Choose{' '}
+            <strong>Suction</strong> and hold the button, through the scope or with a catheter. An
+            air-fluid level appears. Follow it down toward the floor of the picture.
           </p>
           <p>
-            The port is open to the room, so air takes the place of the fluid and the lung is not
-            dragged open. That is why the whole effusion can come out in one sitting.
+            The port is open to the room, so air takes the place of the fluid. The lung falls as air
+            comes in. It rises a little toward the suction and drops back when you stop. It is not
+            held open under negative pressure, which is why the whole effusion can come out in one
+            sitting.
           </p>
           <p>
             Re-expansion edema belongs to a later moment: when the tube is in and the lung comes up.

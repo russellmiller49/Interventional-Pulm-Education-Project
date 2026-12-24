@@ -140,6 +140,14 @@ export function DrivingLesson() {
           ? 'All four reached. The last one is the reason angled and bending scopes exist.'
           : `${reached.length} of ${TARGETS.length} reached.`}
       </p>
+      <h2>The trocar moves too</h2>
+      <p>
+        It pivots at the chest wall with the scope. If its end crowds the picture, pull it back
+        along the scope. The lens can then work close to the chest wall, and a flex-rigid tip can
+        bend sooner. About 1 to 3 cm inside the pleural space is usual. Pulled back further than
+        that, hold it in place: if it slips out you lose your access, and air tracks into the chest
+        wall.
+      </p>
       <h2>Which scope</h2>
       <ul>
         <li>

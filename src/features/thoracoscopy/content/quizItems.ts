@@ -170,7 +170,7 @@ export const assessmentQuestions: AssessmentQuestion[] = [
       'Why can you take off 3 L at once through an open port, but not through a closed chest tube?',
     options: [
       {
-        text: 'Air comes in as the fluid leaves, so the lung is not pulled open',
+        text: 'Air comes in as the fluid leaves, so the lung is not held open under negative pressure',
         why: 'Pleural pressure stays near that of the room. A closed tube turns it steeply negative.',
       },
       {

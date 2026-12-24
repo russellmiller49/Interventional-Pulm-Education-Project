@@ -1,5 +1,7 @@
 import {
+  BackSide,
   Color,
+  Data3DTexture,
   DataTexture,
   DoubleSide,
   FrontSide,
@@ -8,16 +10,19 @@ import {
   LinearFilter,
   ClampToEdgeWrapping,
   RGBAFormat,
+  RGFormat,
   RedFormat,
   RepeatWrapping,
   ShaderMaterial,
   type Texture,
   UnsignedByteType,
   Vector3,
+  Vector4,
 } from 'three'
 
 import type { Anatomy, Part } from '../engine/anatomy'
 import type { Look } from '../engine/disease'
+import type { Pockets } from '../engine/pockets'
 import type { Vec3 } from '../engine/vec'
 
 export function sharedUniforms(anatomy: Anatomy) {
@@ -44,6 +49,10 @@ export function sharedUniforms(anatomy: Anatomy) {
     uPower: { value: 1 },
     uAmbient: { value: 1 },
     uFluid: { value: 999 },
+    /** Fluid in pockets: height, tilt, bulge and seed of each septum, and the level in each pocket. */
+    uWalls: { value: 0 },
+    uSepta: { value: [new Vector4(), new Vector4()] },
+    uLevels: { value: new Vector3(999, 999, 999) },
     uFluidColour: { value: new Color('#b98a35') },
     uFluidClear: { value: 0.03 },
     uRedness: { value: 0 },
@@ -107,7 +116,8 @@ void main(){
   p += vec3(0,1,0) * uBreath * .35;
 #endif
 #ifdef WALL
-  p.y += uBreath * color.g;
+  // The lens holds the tissue it rests on.
+  p.y += uBreath * color.g * smoothstep(2., 24., distance(p, cameraPosition));
   p -= n * uBeat * color.b;
 #endif
   vWorld = p; vN = n;
@@ -115,9 +125,21 @@ void main(){
 }
 `
 
+/** Which pocket a point lies in. The same line as `septumHeight` in `engine/pockets.ts`. */
+const POCKETS = /* glsl */ `
+uniform vec4 uSepta[2]; uniform vec3 uLevels; uniform int uWalls;
+int pocketAt(vec3 p){
+  int k = 0;
+  for (int i=0;i<2;i++){ vec4 s = uSepta[i]; if (i < uWalls && p.y < s.x + s.y*p.z + s.z*sin(p.x/23.+s.w)*cos(p.z/27.+s.w*2.)) k++; }
+  return k;
+}
+`
+
 /** Light, fluid and output shared by tissue and instruments. */
 const LIGHT = /* glsl */ `
 uniform vec3 uLight, uAxis, uFluidColour; uniform float uPower, uAmbient, uFluid, uFluidClear, uTime;
+${POCKETS}
+float levelAt(vec3 p){ if (uWalls == 0) return uFluid; int k = pocketAt(p); return k == 0 ? uLevels.x : k == 1 ? uLevels.y : uLevels.z; }
 float ggx(float nh, float a){ float a2=a*a; float d=nh*nh*(a2-1.)+1.; return a2/(3.1416*d*d); }
 vec3 lit(vec3 albedo, vec3 n, vec3 wetN, float rough, float wet, float ao, float metal){
   vec3 toL = uLight - vWorld; float d2 = dot(toL,toL); vec3 L = toL/sqrt(d2);
@@ -146,8 +168,12 @@ vec3 lit(vec3 albedo, vec3 n, vec3 wetN, float rough, float wet, float ao, float
   return c;
 }
 vec3 underFluid(vec3 c){
-  float deep = vWorld.x - uFluid;
-  float camDeep = cameraPosition.x - uFluid;
+  float near0 = levelAt(cameraPosition);
+  // A septum belongs to the pocket it is seen from.
+  float far0 = levelAt(vWorld + normalize(cameraPosition - vWorld)*2.);
+  float level = vWorld.x > far0 ? far0 : near0;
+  float deep = vWorld.x - level;
+  float camDeep = cameraPosition.x - near0 > 0. ? cameraPosition.x - near0 : min(cameraPosition.x - level, 0.);
   if (deep <= 0. && camDeep <= 0.) return c;
   float whole = distance(vWorld, cameraPosition);
   float run = deep > 0. && camDeep > 0. ? whole : whole * (deep > 0. ? deep/(deep-camDeep) : camDeep/(camDeep-deep));
@@ -168,6 +194,9 @@ varying vec3 vLook;
 #endif
 #ifdef DUST
 varying float vTalc;
+#endif
+#ifdef SEPTUM
+uniform vec4 uTears[TEARS]; uniform int uTorn; uniform float uDown;
 #endif
 uniform sampler2D uMap, uBump, uMask; uniform vec2 uBumpSize; uniform float uFlip;
 uniform float uRedness, uPlaque, uRind, uFibrin, uPeel, uCarbon, uOpen;
@@ -234,6 +263,29 @@ void main(){
   tum = mix(tum, vec3(.50,.09,.08), ves*.18);
   albedo = mix(vec3(.60,.22,.17), tum, smoothstep(.02,.42,vSeat));
   ao = mix(.35,1.,smoothstep(0.,.5,vSeat)); rough=.30;
+#elif defined(SEPTUM)
+  // Fibrin: a soft, wet, yellow sheet of matted strands, torn where the forceps went through.
+  float hole = 99.;
+  for (int i=0;i<TEARS;i++){ if (i >= uTorn) break; hole = min(hole, distance(vRest,uTears[i].xyz) - uTears[i].w); }
+  hole += (fbm(vRest/3.2)-.5)*8. + (vnoise(vRest/.9)-.5)*1.6;
+  // Opened wide, it comes down and leaves a fringe on the lung and the wall.
+  float inset = min(vTint.g, 1.-vTint.g)*2.;
+  hole = min(hole, 30.*(.24 - inset + (fbm(vRest/7.)-.5)*.5 + 1.2*(1.-uDown)));
+  if (hole < 0.) discard;
+  float rag = smoothstep(3.6,.0,hole);
+  // Fibres run from the lung to the wall and cross one another at a slant.
+  vec2 at = vUv2 + 7.*vec2(vnoise(vRest/16.), vnoise(vRest/16.+7.));
+  #define RIDGE(a,b,s) (1.-abs(2.*vnoise(vec3(dot(at,a),dot(at,b),s))-1.))
+  float strand = pow(RIDGE(vec2(.030,.012),vec2(-.05,.21),2.), 9.);
+  strand = max(strand, .55*pow(RIDGE(vec2(.040,-.030),vec2(.10,.24),9.), 10.));
+  strand = max(strand, .28*pow(RIDGE(vec2(.09,.05),vec2(-.20,.55),17.), 5.));
+  float thick = fbm(vRest/12.+3.), mat = fbm(vRest/3.4+11.);
+  albedo = mix(vec3(.47,.29,.15), vec3(.73,.56,.31), smoothstep(.22,.72,thick*.7+mat*.3));
+  albedo = mix(albedo, vec3(.86,.74,.49), clamp(strand*.6+rag*.55+smoothstep(.5,.8,mat)*.4,0.,1.));
+  albedo = mix(albedo, vec3(.50,.13,.08), .4*smoothstep(.70,.86,vnoise(vRest/8.+20.)));
+  if (dot(n, cameraPosition - vWorld) < 0.) n = -n;
+  fine = ripple(ripple(ripple(n, vRest, 9., .7), vRest, 3., .45), vRest, 1., .2);
+  ao = mix(.62,1.,clamp(thick*.8+strand*.5,0.,1.)); rough = .24;
 #elif defined(CORD)
   // Collagen: every fibre and vessel runs from one surface to the other. vUv2: mm along, place across.
   float seed = vTint.b*91.;
@@ -316,6 +368,12 @@ void main(){
   }
   vec3 c = lit(albedo, normalize(mix(n,fine,.75)), fine, rough, wet, ao, 0.);
   float solid = 1.;
+#ifdef SEPTUM
+  solid = mix(.80, 1., clamp(strand + thick*.7 + rag, 0., 1.)) * smoothstep(2.,8.,distance(cameraPosition, vWorld));
+  // Over the pleura it thins out into separate strands.
+  solid *= smoothstep(0., .45, vTint.r*1.5 - .75 + mat*.7 + strand*.5);
+  if (solid < .03) discard;
+#endif
 #ifdef NODULE
   solid = smoothstep(.0,.20,vSeat); if (solid < .03) discard;
 #endif
@@ -352,9 +410,11 @@ void main(){
 const FLUID_FRAGMENT = /* glsl */ `
 #include <common>
 varying vec3 vWorld, vN, vRest, vTint; varying vec2 vUv2; varying float vSeat;
-uniform vec3 uLight, uAxis, uFluidColour; uniform float uPower, uAmbient, uTime, uStir;
+uniform vec3 uLight, uAxis, uFluidColour; uniform float uPower, uAmbient, uTime, uStir; uniform int uPocket;
 ${NOISE}
+${POCKETS}
 void main(){
+  if (uWalls > 0 && pocketAt(vWorld) != uPocket) discard;
   vec3 q = vec3(vWorld.yz/9., uTime*.35);
   float a = vnoise(q), e=.12;
   vec2 g = vec2(vnoise(q+vec3(e,0,0))-a, vnoise(q+vec3(0,e,0))-a)/e;
@@ -391,6 +451,99 @@ void main(){
 }
 `
 
+/**
+ * Fluid with depth, for the view from outside: each line of sight is followed through the space
+ * between the chest wall and the lung, and the more fluid it crosses the denser it looks.
+ */
+const BODY_FRAGMENT = /* glsl */ `
+#include <common>
+varying vec3 vWorld;
+uniform mat4 projectionMatrix;
+uniform sampler3D uFields; uniform vec3 uOrigin, uExtent, uCentre, uFluidColour, uKey; uniform float uStep, uFluidClear, uFluid, uOpen;
+uniform sampler2D uReach;
+${POCKETS}
+float levelAt(vec3 p){ if (uWalls == 0) return uFluid; int k = pocketAt(p); return k == 0 ? uLevels.x : k == 1 ? uLevels.y : uLevels.z; }
+vec2 grid(vec3 p){
+  vec3 size = vec3(textureSize(uFields, 0));
+  return (texture(uFields, ((p - uOrigin)/uExtent*(size-1.) + .5)/size).rg*255. - 128.)*uStep;
+}
+// Distance to the chest wall and to the lung.
+vec2 space(vec3 p){
+  vec2 d = grid(p); if (uOpen < .001) return d;
+  vec3 out3 = p - uCentre, u = normalize(out3);
+  float m = mix(1., texture(uReach, vec2(atan(u.z,u.x)/6.2831853, acos(clamp(u.y,-1.,1.))/3.1415927)).r, uOpen);
+  return vec2(d.x, grid(uCentre + out3/m).y*m);
+}
+void main(){
+  vec3 ray = normalize(vWorld - cameraPosition);
+  vec3 a = (uOrigin - cameraPosition)/ray, b = (uOrigin + uExtent - cameraPosition)/ray;
+  vec3 lo = min(a,b), hi = max(a,b);
+  float t = max(max(max(lo.x,lo.y),lo.z), 0.), end = min(min(hi.x,hi.y),hi.z);
+  float run = 0.; bool inside = false, wet = false; vec3 first = vec3(0.);
+  for (int i=0;i<150;i++){
+    if (t > end) break;
+    vec3 p = cameraPosition + ray*t; vec2 d = space(p); float top = levelAt(p) - p.x;
+    if (d.x < 0.) inside = true;
+    if (inside && (d.y < 0. || d.x > .6)) break; // Lung, or out through the far wall.
+    float f = max(max(d.x, -d.y), top);
+    float go = max(abs(f)*.9, .5);
+    if (f < 0.) { if (!wet) { wet = true; first = p; } run += go; }
+    t += go;
+  }
+  if (!wet) discard;
+  vec2 d = space(first); float deep = first.x - levelAt(first);
+  bool onTop = deep < -d.x && ray.x > 0.;
+  const vec2 e = vec2(3.,0.);
+  vec3 n = onTop ? vec3(-1.,0.,0.) : normalize(vec3(
+    grid(first+e.xyy).x-grid(first-e.xyy).x, grid(first+e.yxy).x-grid(first-e.yxy).x, grid(first+e.yyx).x-grid(first-e.yyx).x) + 1e-5);
+  float key = max(dot(n, normalize(uKey)), 0.), edge = 1. - abs(dot(n, ray));
+  float body = 1. - exp(-run*uFluidClear*1.4);
+  // Shallow fluid is pale and deep fluid takes its full color.
+  vec3 c = mix(mix(uFluidColour, vec3(1.,.90,.72), .12), uFluidColour*.70, body)*(.74 + .42*key);
+  float alpha = mix(.36, .80, body);
+  if (onTop) {
+    // The surface catches the light, most of all where it meets the wall and the lung.
+    float rim = smoothstep(3.2, .4, min(-d.x, d.y));
+    c = mix(c*1.16, vec3(1.,.95,.84), .06 + .30*rim + .25*pow(edge,4.)); alpha = max(alpha, mix(.42,.70,rim));
+  } else {
+    float line = smoothstep(2.4, .6, deep);
+    c = mix(c, vec3(1.,.95,.84), .40*line + .22*pow(edge,3.)); alpha = max(alpha, .75*line);
+  }
+  vec4 clip = projectionMatrix*viewMatrix*vec4(first,1.);
+  gl_FragDepth = clip.z/clip.w*.5 + .5;
+  gl_FragColor = vec4(c, alpha);
+  #include <colorspace_fragment>
+}
+`
+
+/** The fluid as one body. Its mesh is a box around the pleural space. */
+export function fluidBodyMaterial(shared: SharedUniforms, anatomy: Anatomy) {
+  const { origin, size, spacing, step } = anatomy.info
+  const fields = new Data3DTexture(anatomy.packed(), ...size)
+  fields.format = RGFormat
+  fields.type = UnsignedByteType
+  fields.magFilter = LinearFilter
+  fields.minFilter = LinearFilter
+  fields.unpackAlignment = 1
+  fields.needsUpdate = true
+  return new ShaderMaterial({
+    vertexShader:
+      'varying vec3 vWorld; void main(){ vec4 w = modelMatrix*vec4(position,1.); vWorld = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
+    fragmentShader: BODY_FRAGMENT,
+    transparent: true,
+    depthWrite: false,
+    side: BackSide,
+    uniforms: {
+      ...shared,
+      uFields: { value: fields },
+      uOrigin: { value: new Vector3(...origin) },
+      uExtent: { value: new Vector3(...size).subScalar(1).multiplyScalar(spacing) },
+      uStep: { value: step },
+      uKey: { value: new Vector3(-0.8, 0.35, 0.65) },
+    },
+  })
+}
+
 /** Plain studio light, for the view of the chest from outside. */
 export function studioMaterial(
   shared: SharedUniforms,
@@ -424,7 +577,10 @@ export function studioMaterial(
   })
 }
 
-export type TissueKind = 'wall' | 'lung' | 'nodule' | 'cord' | 'veil'
+export type TissueKind = 'wall' | 'lung' | 'nodule' | 'cord' | 'veil' | 'septum'
+
+/** The most holes one septum is drawn with. */
+export const TEARS = 40
 
 export function tissueMaterial(
   kind: TissueKind,
@@ -438,9 +594,10 @@ export function tissueMaterial(
       [kind.toUpperCase()]: 1,
       ...(kind === 'lung' && { DUST: 1 }),
       ...(kind === 'veil' && { CORD: 1 }),
+      ...(kind === 'septum' && { TEARS }),
     },
-    side: kind === 'veil' ? DoubleSide : FrontSide,
-    transparent: kind === 'nodule' || kind === 'cord' || kind === 'veil',
+    side: kind === 'veil' || kind === 'septum' ? DoubleSide : FrontSide,
+    transparent: kind !== 'wall' && kind !== 'lung',
     depthWrite: kind !== 'veil',
     uniforms: {
       ...shared,
@@ -448,6 +605,11 @@ export function tissueMaterial(
       uBump: { value: maps.bump ?? null },
       uMask: { value: maps.mask ?? null },
       uFlip: { value: maps.flip ? -1 : 1 },
+      ...(kind === 'septum' && {
+        uTears: { value: Array.from({ length: TEARS }, () => new Vector4()) },
+        uTorn: { value: 0 },
+        uDown: { value: 0 },
+      }),
     },
   })
 }
@@ -462,14 +624,14 @@ export function toolMaterial(shared: SharedUniforms, tint: string, metal = 1) {
   })
 }
 
-export function fluidMaterial(shared: SharedUniforms) {
+export function fluidMaterial(shared: SharedUniforms, pocket = 0) {
   return new ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FLUID_FRAGMENT,
     transparent: true,
     depthWrite: false,
     side: DoubleSide,
-    uniforms: { ...shared, uStir: { value: 0 } },
+    uniforms: { ...shared, uStir: { value: 0 }, uPocket: { value: pocket } },
   })
 }
 
@@ -523,6 +685,15 @@ export function setLook(shared: SharedUniforms, look: Look) {
   shared.uFibrin.value = look.fibrin
   shared.uPeel.value = look.peel
   shared.uCarbon.value = look.carbon
+}
+
+/** Tells the shaders where the septa stand and how full each pocket is. */
+export function setPockets(shared: SharedUniforms, pockets: Pockets | null) {
+  shared.uWalls.value = pockets?.septa.length ?? 0
+  pockets?.septa.forEach(({ y, tilt, bulge, seed }, i) =>
+    shared.uSepta.value[i].set(y, tilt, bulge, seed),
+  )
+  if (pockets) shared.uLevels.value.fromArray([...pockets.levels, 999, 999])
 }
 
 export const toVector = (v: Vec3) => new Vector3(...v)

@@ -421,7 +421,7 @@
       "pleuroscopy": {
         "badge": "Pleural",
         "title": "Medical Thoracoscopy",
-        "description": "Drive a thoracoscope through a 3D chest: choose the port with ultrasound, survey the pleura, biopsy over bone, decide on talc, and take six patients from port to chest tube.",
+        "description": "Drive a thoracoscope through a 3D chest: choose the port with ultrasound, survey the pleura, biopsy over bone, decide on talc, and take seven patients from port to chest tube.",
         "cta": "Open Medical Thoracoscopy"
       },
       "pleural": {

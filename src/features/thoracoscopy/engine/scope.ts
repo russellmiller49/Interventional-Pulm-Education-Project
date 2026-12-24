@@ -74,9 +74,21 @@ export interface ScopePose {
   roll: number
   /** Tip deflection of the flex-rigid scope: positive up. */
   flex: number
+  /** How far the trocar stands inside the parietal pleura, mm. */
+  sleeve: number
 }
 
-export const START_POSE: ScopePose = { along: 0, across: 0, depth: 26, roll: 0, flex: 0 }
+/** The trocar: how far in it can stand, and the radius of its bore, mm. */
+export const TROCAR = { min: 4, max: 24, bore: 5, long: 60 }
+
+export const START_POSE: ScopePose = {
+  along: 0,
+  across: 0,
+  depth: 26,
+  roll: 0,
+  flex: 0,
+  sleeve: 12,
+}
 
 /** The most the shaft can lean before it levers on a rib or on the edge of the port. */
 export const LEAN = { along: 62, across: 50 }
@@ -119,8 +131,8 @@ export function optics(port: Port, kind: ScopeKind, pose: ScopePose, outside = 9
     const top = rotate(up, side, spec.angle * RAD)
     return { p, forward, up: top, right: cross(forward, top), shaft: [start, p], shaftDirection: d }
   }
-  // The bending part can only bend once it has left the port.
-  const free = clamp(pose.depth - 4, 0.01, spec.bends)
+  // The bending part can only bend once it has left the trocar.
+  const free = clamp(pose.depth - pose.sleeve, 0.01, spec.bends)
   const total = (clamp(pose.flex, -spec.down, spec.up) * RAD * free) / spec.bends
   const base = add(port.p, d, pose.depth - free)
   const shaft: Vec3[] = [start, base]
@@ -136,7 +148,15 @@ export function optics(port: Port, kind: ScopeKind, pose: ScopePose, outside = 9
   return { p: at(1), forward, up: top, right: cross(forward, top), shaft, shaftDirection: d }
 }
 
-export type Contact = 'none' | 'wall' | 'lung' | 'rib' | 'end'
+export type Contact = 'none' | 'wall' | 'lung' | 'rib' | 'end' | 'septum' | 'trocar'
+
+/** Is this line of sight stopped by the inside of the trocar? */
+export function inTrocar(o: Optics, pose: ScopePose, direction: Vec3) {
+  const left = pose.sleeve - pose.depth
+  if (left <= 0) return false
+  const c = dot(o.shaftDirection, direction)
+  return c <= 0 || (Math.sqrt(Math.max(0, 1 - c * c)) / c) * left > TROCAR.bore
+}
 
 /** Free space round the part of the scope inside the chest. */
 export function clearance(
@@ -178,8 +198,10 @@ export function moveScope(
     depth: clamp(next.depth, 4, spec.reach),
     roll: ((((next.roll + 180) % 360) + 360) % 360) - 180,
     flex: spec.bends ? clamp(next.flex, -spec.down, spec.up) : 0,
+    sleeve: clamp(next.sleeve, TROCAR.min, TROCAR.max),
   }
-  let contact: Contact = next.depth > spec.reach ? 'end' : 'none'
+  let contact: Contact =
+    next.depth > spec.reach ? 'end' : next.sleeve < TROCAR.min ? 'trocar' : 'none'
   const lean = Math.hypot(goal.along / LEAN.along, goal.across / LEAN.across)
   if (lean > 1) {
     goal.along /= lean
@@ -194,9 +216,10 @@ export function moveScope(
     depth: from.depth + (goal.depth - from.depth) * t,
     roll: from.roll + turn * t,
     flex: from.flex + (goal.flex - from.flex) * t,
+    sleeve: from.sleeve + (goal.sleeve - from.sleeve) * t,
   })
   const size =
-    Math.abs(goal.depth - from.depth) / 3 +
+    (Math.abs(goal.depth - from.depth) + Math.abs(goal.sleeve - from.sleeve)) / 3 +
     (Math.hypot(goal.along - from.along, goal.across - from.across) + Math.abs(turn) * 0.3) / 2 +
     Math.abs(goal.flex - from.flex) / 4
   const steps = clamp(Math.ceil(size), 1, 40)
@@ -287,6 +310,7 @@ export function findView(
   target: { p: Vec3; n: Vec3 },
   open: Open,
   want = 48,
+  sleeve = START_POSE.sleeve,
 ): ScopePose | null {
   const spec = SCOPES[kind]
   let best: ScopePose | null = null
@@ -318,9 +342,9 @@ export function findView(
         if (Math.hypot(along / LEAN.along, across / LEAN.across) > 1) continue
         for (let z = -deep; z <= deep; z += stride) {
           const depth = from.depth + z
-          if (depth < 10 || depth > spec.reach) continue
+          if (depth < Math.max(10, sleeve) || depth > spec.reach) continue
           for (const roll of rolls)
-            for (const flex of bends) consider({ along, across, depth, roll, flex })
+            for (const flex of bends) consider({ along, across, depth, roll, flex, sleeve })
         }
       }
   }

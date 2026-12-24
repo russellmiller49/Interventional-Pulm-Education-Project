@@ -28,6 +28,8 @@ export interface SessionOptions {
   kind?: ScopeKind
   port?: { space: number; line: 'anterior axillary' | 'mid-axillary' | 'posterior axillary' }
   pose?: Partial<ScopePose>
+  /** Starts with fluid to the wall round a lung of this size, and the trocar just in. */
+  sealed?: number
 }
 
 /** One chest for as long as `key` stays the same. */
@@ -36,11 +38,16 @@ export function useSession(key: string, chest: ChestState, options: SessionOptio
   const still = useReducedMotion()
   const session = useMemo(() => {
     if (!anatomy) return null
-    const { port, ...rest } = options
-    return new Session(anatomy, chest, {
+    const { port, sealed, ...rest } = options
+    const made = new Session(anatomy, chest, {
       ...rest,
       ...(port && { port: anatomy.port(port.space, port.line) }),
     })
+    if (sealed !== undefined) {
+      made.seal(sealed)
+      made.enter()
+    }
+    return made
     // The key stands for the chest and its options.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anatomy, key])

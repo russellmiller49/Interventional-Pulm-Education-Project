@@ -7,7 +7,7 @@ import { ModuleTabs } from '@/features/thoracoscopy/components/ModuleTabs'
 export const metadata: Metadata = {
   title: 'Medical thoracoscopy',
   description:
-    'Drive a thoracoscope through a 3D pleural space: port choice, survey, pleural biopsy, talc and complications, with six patients to take from port to chest tube.',
+    'Drive a thoracoscope through a 3D pleural space: port choice, survey, pleural biopsy, talc and complications, with seven patients to take from port to chest tube.',
 }
 
 interface PageProps {
