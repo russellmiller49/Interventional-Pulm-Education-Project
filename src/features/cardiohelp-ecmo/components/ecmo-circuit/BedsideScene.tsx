@@ -252,6 +252,8 @@ export function BedsideScene({
   const drainageChattering = drainageChatterActive(state)
   const drainageCollapse = drainageChattering ? 1 : 0
 
+  const clampLabelled = (id: string) => labelsVisible && (!onlyLabelId || onlyLabelId === id)
+
   return (
     <>
       <color attach="background" args={[PALETTE.background]} />
@@ -385,6 +387,7 @@ export function BedsideScene({
         curve={layout.drainageLine}
         curvePosition={layout.drainageClampU}
         closed={state.circuit.drainageClampClosed}
+        labelled={clampLabelled('drainage-clamp')}
         controlsEnabled={controlsEnabled}
         reduceMotion={reduceMotion}
         onToggle={() => dispatch({ type: 'TOGGLE_CIRCUIT_CLAMP', limb: 'drainage' })}
@@ -394,6 +397,7 @@ export function BedsideScene({
         curve={layout.returnLine}
         curvePosition={layout.returnClampU}
         closed={state.circuit.returnClampClosed}
+        labelled={clampLabelled('return-clamp')}
         controlsEnabled={controlsEnabled}
         reduceMotion={reduceMotion}
         onToggle={() => dispatch({ type: 'TOGGLE_CIRCUIT_CLAMP', limb: 'return' })}
@@ -401,6 +405,10 @@ export function BedsideScene({
 
       <SceneLabels
         emphasisIds={emphasisSceneLabelIds}
+        closedClampIds={[
+          ...(state.circuit.drainageClampClosed ? ['drainage-clamp'] : []),
+          ...(state.circuit.returnClampClosed ? ['return-clamp'] : []),
+        ]}
         layout={
           onlyLabelId
             ? { ...layout, labels: layout.labels.filter((label) => label.id === onlyLabelId) }

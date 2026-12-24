@@ -29,11 +29,14 @@ export function SceneLabels({
   visible,
   dimmed,
   emphasisIds = null,
+  closedClampIds = [],
 }: {
   layout: CircuitLayout
   visible: boolean
   dimmed: boolean
   emphasisIds?: readonly string[] | null
+  /** Clamps that are closed: their labels say so and turn red. */
+  closedClampIds?: readonly string[]
 }) {
   const pills = useRef(new Map<string, HTMLSpanElement>())
   const applied = useRef(new Map<string, string>())
@@ -71,12 +74,12 @@ export function SceneLabels({
     const rails = boxes.length > 1
     const placements = rails
       ? placeSceneLabelsOnRails(boxes, {
-          priorityIds: emphasisIds ?? [],
+          priorityIds: [...closedClampIds, ...(emphasisIds ?? [])],
           obstacles,
           bounds: size,
         })
       : placeSceneLabels(boxes, {
-          priorityIds: emphasisIds ?? [],
+          priorityIds: [...closedClampIds, ...(emphasisIds ?? [])],
           obstacles,
           bounds: size,
           restingLeader,
@@ -142,9 +145,10 @@ export function SceneLabels({
               className={styles.circuit3dSceneLabel}
               data-dimmed={dimmed || undefined}
               data-emphasis={state}
+              data-clamped={closedClampIds.includes(label.id) || undefined}
               data-scene-label-id={label.id}
             >
-              {label.text}
+              {closedClampIds.includes(label.id) ? `${label.text} — closed` : label.text}
             </span>
           </Html>
         )

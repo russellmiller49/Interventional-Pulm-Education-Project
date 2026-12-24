@@ -11,7 +11,7 @@ import styles from '../cardiohelp-ecmo.module.css'
 // The interactive tubing clamp: GLB instrument aligned to the limb at its
 // station, damped jaw close synchronized with the tube's shader pinch (the
 // parent drives both from one value), hover emissive affordance, and a small
-// in-scene "FLOW ISOLATED" chip when closed. The DOM ClampControl buttons in
+// in-scene tag when closed, unless the clamp's own label is showing and says so. The DOM ClampControl buttons in
 // the shell remain the canonical accessible control.
 
 export function InteractiveClamp({
@@ -19,6 +19,7 @@ export function InteractiveClamp({
   curve,
   curvePosition,
   closed,
+  labelled,
   controlsEnabled,
   reduceMotion,
   onToggle,
@@ -27,6 +28,8 @@ export function InteractiveClamp({
   curve: THREE.CatmullRomCurve3
   curvePosition: number
   closed: boolean
+  /** The clamp's own label is on screen and already says it is closed. */
+  labelled: boolean
   controlsEnabled: boolean
   reduceMotion: boolean
   onToggle: () => void
@@ -126,16 +129,19 @@ export function InteractiveClamp({
       </group>
       {closed ? (
         <>
-          <Html
-            center
-            position={[0, 0.16, 0]}
-            zIndexRange={[50, 0]}
-            wrapperClass={styles.sceneHtml}
-          >
-            <span className={styles.circuit3dSceneChip} data-limb={limb}>
-              FLOW ISOLATED
-            </span>
-          </Html>
+          {labelled ? null : (
+            // The clamps lie close together, so one tag goes above its clamp and one below.
+            <Html
+              center
+              position={[0, limb === 'return' ? 0.22 : -0.22, 0]}
+              zIndexRange={[50, 0]}
+              wrapperClass={styles.sceneHtml}
+            >
+              <span className={styles.circuit3dSceneChip} data-limb={limb}>
+                {limb === 'return' ? 'Return clamp closed' : 'Drainage clamp closed'}
+              </span>
+            </Html>
+          )}
           <pointLight color="#ff645f" intensity={0.55} distance={0.35} />
         </>
       ) : null}
