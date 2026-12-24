@@ -18,10 +18,12 @@ import {
   CONSOLE_MODEL_BOUNDS,
   CONSOLE_PLACEMENT,
   FLOOR_Y,
+  FURNITURE_ASSET,
   PALETTE,
   PATIENT_ASSET,
   PATIENT_POSITION,
   PATIENT_SCALE,
+  ROOM_FLOOR_Y,
   SENSOR_ASSET,
   TUBE_RADII,
 } from './constants'
@@ -38,6 +40,8 @@ import { InteractiveClamp } from './InteractiveClamp'
 import { SceneLabels } from './SceneLabels'
 
 const SWEEP_TINT = new THREE.Color(PALETTE.sweepGas)
+const FLOOR_RADIUS = 4.2
+const FLOOR_CENTRE = [0.1, 0.1] as const
 
 /**
  * Clone a GLB so the *transformed* asset rests on the floor.
@@ -68,26 +72,37 @@ function GroundedAsset({
   )
 }
 
-function ContactShadow({
-  position,
-  radius,
-  opacity,
-}: {
-  position: [number, number, number]
-  radius: number
-  opacity: number
-}) {
+/** A pool of light on the floor that fades into the background, with soft shade under the furniture. */
+function RoomFloor() {
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas')
-    canvas.width = 128
-    canvas.height = 128
+    canvas.width = 512
+    canvas.height = 512
     const context = canvas.getContext('2d')
     if (context) {
-      const gradient = context.createRadialGradient(64, 64, 6, 64, 64, 64)
-      gradient.addColorStop(0, 'rgba(0, 0, 0, 0.55)')
-      gradient.addColorStop(1, 'rgba(0, 0, 0, 0)')
-      context.fillStyle = gradient
-      context.fillRect(0, 0, 128, 128)
+      const size = FLOOR_RADIUS * 2
+      const px = (metres: number) => ((metres + FLOOR_RADIUS) / size) * 512
+      const pool = context.createRadialGradient(256, 256, 60, 256, 256, 256)
+      pool.addColorStop(0, 'rgba(255, 255, 255, 1)')
+      pool.addColorStop(0.55, 'rgba(255, 255, 255, 0.8)')
+      pool.addColorStop(1, 'rgba(255, 255, 255, 0)')
+      context.fillStyle = pool
+      context.fillRect(0, 0, 512, 512)
+      context.globalCompositeOperation = 'source-atop'
+      context.filter = 'blur(12px)'
+      context.fillStyle = 'rgba(8, 22, 27, 0.62)'
+      context.fillRect(
+        px(-1.9 - FLOOR_CENTRE[0]),
+        px(-1.3 - FLOOR_CENTRE[1]),
+        px(1.1) - px(0),
+        px(2) - px(0),
+      )
+      context.translate(
+        px(CONSOLE_PLACEMENT.x - FLOOR_CENTRE[0]),
+        px(CONSOLE_PLACEMENT.z - FLOOR_CENTRE[1]),
+      )
+      context.rotate(-CONSOLE_PLACEMENT.rotation[1])
+      context.fillRect(px(-0.4) - 256, px(-0.4) - 256, px(1.28) - 256, px(0.85) - 256)
     }
     const canvasTexture = new THREE.CanvasTexture(canvas)
     canvasTexture.colorSpace = THREE.SRGBColorSpace
@@ -97,9 +112,20 @@ function ContactShadow({
   useEffect(() => () => texture.dispose(), [texture])
 
   return (
-    <mesh position={position} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-1}>
-      <planeGeometry args={[radius * 2, radius * 2]} />
-      <meshBasicMaterial map={texture} transparent opacity={opacity} depthWrite={false} />
+    <mesh
+      position={[FLOOR_CENTRE[0], ROOM_FLOOR_Y, FLOOR_CENTRE[1]]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      receiveShadow
+      renderOrder={-1}
+    >
+      <circleGeometry args={[FLOOR_RADIUS, 64]} />
+      <meshStandardMaterial
+        map={texture}
+        color={PALETTE.floor}
+        roughness={0.7}
+        transparent
+        depthWrite={false}
+      />
     </mesh>
   )
 }
@@ -114,6 +140,8 @@ export interface BedsideSceneProps {
   emphasisSceneLabelIds?: readonly string[] | null
   onlyLabelId?: string | null
   overviewRequest?: number
+  /** No graphics card: sky light instead of reflections, and no cast shadows. */
+  plainLight?: boolean
 }
 
 export function BedsideScene({
@@ -125,6 +153,7 @@ export function BedsideScene({
   emphasisSceneLabelIds = null,
   onlyLabelId = null,
   overviewRequest = 0,
+  plainLight = false,
 }: BedsideSceneProps) {
   const layout = useMemo(() => buildCircuitLayout(state.supportMode), [state.supportMode])
   const [orbiting, setOrbiting] = useState(false)
@@ -187,6 +216,7 @@ export function BedsideScene({
     lockBedsidePanOnNewInstance(lockedControls, instance)
   }
   const patient = useGLTF(PATIENT_ASSET)
+  const furniture = useGLTF(FURNITURE_ASSET)
   const sensor = useGLTF(SENSOR_ASSET)
   const sensorAlignment = useMemo(
     () =>
@@ -222,42 +252,55 @@ export function BedsideScene({
   const drainageChattering = drainageChatterActive(state)
   const drainageCollapse = drainageChattering ? 1 : 0
 
+  const clampLabelled = (id: string) => labelsVisible && (!onlyLabelId || onlyLabelId === id)
+
   return (
     <>
       <color attach="background" args={[PALETTE.background]} />
-      {/* Fog opens at 6.6 so the patient (≈6.3 m from the default camera) sits
-          in front of the band instead of dimmed inside it. */}
-      <fog attach="fog" args={[PALETTE.background, 6.6, 10]} />
-      <ambientLight intensity={0.25} />
-      <hemisphereLight args={['#b5e6e8', '#0c191c', 0.45]} />
+      <hemisphereLight args={['#e9f3f5', '#4a5a5e', plainLight ? 1.7 : 0.75]} />
       <directionalLight
-        castShadow
-        color="#eaffff"
-        intensity={1.6}
-        position={[3.5, 5, 4]}
+        castShadow={!plainLight}
+        color="#fff4e6"
+        intensity={2.1}
+        position={[2.6, 5.4, 3.2]}
         shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0004}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.012}
+        shadow-radius={4}
         shadow-camera-left={-3}
         shadow-camera-right={3}
         shadow-camera-top={3}
         shadow-camera-bottom={-3}
       />
-      <directionalLight color="#9fb4ff" intensity={0.4} position={[-4, 2.5, -3]} />
-      <directionalLight color="#71e1e5" intensity={0.5} position={[-2, 3, 5]} />
+      <directionalLight color="#a9cfe6" intensity={0.7} position={[-4, 2.5, -3]} />
 
-      {/* Bed and patient */}
-      <mesh position={[-1.35, -0.67, -0.3]} receiveShadow castShadow>
-        <boxGeometry args={[1.22, 0.12, 2.08]} />
-        <meshStandardMaterial color={PALETTE.bedFrame} roughness={0.82} metalness={0.08} />
-      </mesh>
-      <mesh position={[-1.35, -0.56, -0.3]} receiveShadow castShadow>
-        <boxGeometry args={[1.08, 0.13, 1.98]} />
-        <meshStandardMaterial color={PALETTE.mattress} roughness={0.88} />
-      </mesh>
+      {/* Bed, cart and patient */}
+      <Clone object={furniture.scene} castShadow receiveShadow />
       <group position={PATIENT_POSITION} scale={PATIENT_SCALE}>
         <Clone object={patient.scene} castShadow receiveShadow />
       </group>
-      <PatientAccessSite layout={layout} />
+      <PatientAccessSite layout={layout} returnTint={returnTint} />
+      {(
+        [
+          ['drainage', layout.drainageCannula, drainageTint],
+          ['return', layout.returnCannula, returnTint],
+        ] as const
+      ).map(([limb, curve, tint]) => (
+        <FlowTube
+          key={limb}
+          curve={curve}
+          wallRadius={TUBE_RADII.cannulaWall}
+          coreRadius={TUBE_RADII.cannulaCore}
+          tint={tint}
+          flowTarget={flowTarget}
+          speed={flowSpeed}
+          direction={flowDirection}
+          pinchTarget={0}
+          pinchU={0.5}
+          reduceMotion={reduceMotion}
+          cacheKey={`${limb}-cannula`}
+        />
+      ))}
 
       {/* Equipment */}
       <GroundedAsset
@@ -344,6 +387,7 @@ export function BedsideScene({
         curve={layout.drainageLine}
         curvePosition={layout.drainageClampU}
         closed={state.circuit.drainageClampClosed}
+        labelled={clampLabelled('drainage-clamp')}
         controlsEnabled={controlsEnabled}
         reduceMotion={reduceMotion}
         onToggle={() => dispatch({ type: 'TOGGLE_CIRCUIT_CLAMP', limb: 'drainage' })}
@@ -353,6 +397,7 @@ export function BedsideScene({
         curve={layout.returnLine}
         curvePosition={layout.returnClampU}
         closed={state.circuit.returnClampClosed}
+        labelled={clampLabelled('return-clamp')}
         controlsEnabled={controlsEnabled}
         reduceMotion={reduceMotion}
         onToggle={() => dispatch({ type: 'TOGGLE_CIRCUIT_CLAMP', limb: 'return' })}
@@ -360,6 +405,10 @@ export function BedsideScene({
 
       <SceneLabels
         emphasisIds={emphasisSceneLabelIds}
+        closedClampIds={[
+          ...(state.circuit.drainageClampClosed ? ['drainage-clamp'] : []),
+          ...(state.circuit.returnClampClosed ? ['return-clamp'] : []),
+        ]}
         layout={
           onlyLabelId
             ? { ...layout, labels: layout.labels.filter((label) => label.id === onlyLabelId) }
@@ -369,28 +418,7 @@ export function BedsideScene({
         dimmed={orbiting}
       />
 
-      {/* Floor + soft contact shadows */}
-      <mesh position={[0, FLOOR_Y, 0]} receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[5.6, 4.2]} />
-        <meshStandardMaterial color={PALETTE.floor} roughness={0.92} />
-      </mesh>
-      <gridHelper args={[5.5, 22, '#1f555d', '#102f35']} position={[0, FLOOR_Y + 0.008, 0]} />
-      <ContactShadow position={[-1.35, FLOOR_Y + 0.012, -0.3]} radius={1.35} opacity={0.55} />
-      <ContactShadow
-        position={[layout.consoleOrigin.x, FLOOR_Y + 0.012, layout.consoleOrigin.z]}
-        radius={0.65}
-        opacity={0.5}
-      />
-      <ContactShadow
-        position={[layout.hlsModulePosition.x, FLOOR_Y + 0.012, layout.hlsModulePosition.z]}
-        radius={0.5}
-        opacity={0.45}
-      />
-      <ContactShadow
-        position={[BLENDER_PLACEMENT.x, FLOOR_Y + 0.012, BLENDER_PLACEMENT.z]}
-        radius={0.3}
-        opacity={0.4}
-      />
+      <RoomFloor />
 
       <OrbitControls
         ref={attachControls}
