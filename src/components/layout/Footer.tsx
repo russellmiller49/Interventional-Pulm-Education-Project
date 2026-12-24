@@ -15,6 +15,7 @@ type InternalFooterHref =
   | '/intro-bronchoscopy'
   | '/journal-club-podcasts'
   | '/learn/anatomy'
+  | '/medical-thoracoscopy'
   | '/pleural-procedures'
   | '/resources'
   | '/resources/creative-commons'
@@ -109,6 +110,11 @@ export async function Footer() {
           label: nav('items.tracheostomy.title'),
           href: '/tracheostomy',
           route: '/tracheostomy',
+        },
+        {
+          label: nav('items.medicalThoracoscopy.title'),
+          href: '/medical-thoracoscopy',
+          route: '/medical-thoracoscopy',
         },
         {
           label: nav('items.pleuralProcedures.title'),

@@ -43,6 +43,9 @@ describe('main site auth access helpers', () => {
       '/thermal-ablation',
       '/tnm-9-staging',
       '/tracheostomy/practice',
+      '/medical-thoracoscopy',
+      '/medical-thoracoscopy/learn/survey',
+      '/medical-thoracoscopy/simulator',
       '/xr',
     ]) {
       for (const localized of [path, `/en${path === '/' ? '' : path}`, `/zh-CN${path}`]) {
@@ -543,6 +546,13 @@ describe('main site auth access helpers', () => {
     expect(resolveSiteModuleId('/pccm-intro-course/assessments/pleural_post')).toBe(
       'pccm-intro-course:assessments',
     )
+  })
+
+  it('tracks the medical thoracoscopy sections and keeps the manufacturer preview apart', () => {
+    expect(resolveSiteModuleId('/medical-thoracoscopy/simulator')).toBe(
+      'medical-thoracoscopy:simulator',
+    )
+    expect(isPublicListedPath('/medical-thoracoscopy/wolf-preview')).toBe(false)
   })
 
   it('tracks tracheostomy section routes as one site module family', () => {

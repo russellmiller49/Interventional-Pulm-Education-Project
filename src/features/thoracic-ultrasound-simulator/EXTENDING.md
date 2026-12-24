@@ -1,9 +1,11 @@
 # Extending the thoracic ultrasound simulator
 
+> The live simulator no longer uses this engine. It was rebuilt in
+> `src/features/pleural-ultrasound-simulator` with its own anatomy build
+> (`scripts/pleural-ultrasound-simulator`); see `.claude/skills/thoracic-us-cases/SKILL.md`.
+
 How to add a **new patient case** (different segmentation) or **new structure
-types** to `src/features/thoracic-ultrasound-simulator`. The matching Claude
-Code skill is `.claude/skills/thoracic-us-cases/SKILL.md` — say "add a new
-ultrasound case" and it will walk through this.
+types** to `src/features/thoracic-ultrasound-simulator`.
 
 ## What you need to provide for a new patient case
 
