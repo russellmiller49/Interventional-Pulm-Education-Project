@@ -56,7 +56,8 @@ export function Console({
   const action = (down: boolean) => {
     if (session.tool === 'suction' || session.tool === 'talc') session.trigger(down)
     else if (session.tool === 'forceps' && down) {
-      if (onBite) onBite()
+      if (session.canTear) session.tear()
+      else if (onBite) onBite()
       else session.bite()
     }
   }

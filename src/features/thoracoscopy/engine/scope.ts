@@ -136,7 +136,7 @@ export function optics(port: Port, kind: ScopeKind, pose: ScopePose, outside = 9
   return { p: at(1), forward, up: top, right: cross(forward, top), shaft, shaftDirection: d }
 }
 
-export type Contact = 'none' | 'wall' | 'lung' | 'rib' | 'end'
+export type Contact = 'none' | 'wall' | 'lung' | 'rib' | 'end' | 'septum'
 
 /** Free space round the part of the scope inside the chest. */
 export function clearance(

@@ -36,6 +36,7 @@ import { SCOPES } from '../engine/scope'
 import type { Session } from '../engine/session'
 import { clamp, type Vec3 } from '../engine/vec'
 import { adhesionGeometry } from './adhesions'
+import { septumGeometry } from './septa'
 import {
   fluidMaterial,
   PaintLayer,
@@ -43,9 +44,11 @@ import {
   POST_FRAGMENT,
   POST_VERTEX,
   setLook,
+  setPockets,
   sharedUniforms,
   type SharedUniforms,
   tissueMaterial,
+  TEARS,
   toolMaterial,
 } from './tissue'
 
@@ -337,12 +340,24 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
       chest.add(mesh)
     }
     scene.add(chest)
-    const pool = new Mesh(white(new PlaneGeometry(330, 330)), fluidMaterial(shared))
-    pool.rotation.y = -Math.PI / 2
-    pool.position.set(0, -20, 0)
-    pool.renderOrder = 5
-    pool.frustumCulled = false
-    scene.add(pool)
+    // One surface for each pocket; a chest without septa uses the first.
+    const pools = [0, 1, 2].map((k) => {
+      const pool = new Mesh(white(new PlaneGeometry(330, 330)), fluidMaterial(shared, k))
+      pool.rotation.y = -Math.PI / 2
+      pool.position.set(0, -20, 0)
+      pool.renderOrder = 5
+      pool.frustumCulled = false
+      scene.add(pool)
+      return pool
+    })
+    const septa = [0, 1].map(() => {
+      const mesh = new Mesh(new BufferGeometry(), tissueMaterial('septum', shared))
+      mesh.frustumCulled = false
+      mesh.renderOrder = 3
+      mesh.visible = false
+      scene.add(mesh)
+      return mesh
+    })
     const tools = buildTools(shared)
     const hand = new Group()
     hand.add(tools.forceps, tools.suction, tools.talc)
@@ -375,13 +390,16 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
     sheet.frustumCulled = false
     film.add(sheet)
     return {
-      shared, scene, paint, dusts, pool, tools, hand, cloud, strands, cordMaterial, veilMaterial, camera, film, post,
+      shared, scene, paint, dusts, pools, septa, tools, hand, cloud, strands, cordMaterial, veilMaterial, camera, film, post,
       flat: new OrthographicCamera(-1, 1, 1, -1, 0, 1),
       lesions: null as ReturnType<typeof lesionMesh>,
       drawnTalc: 0,
       drawnLesions: null as unknown,
       drawnOpen: -1,
       drawnStrands: null as unknown,
+      drawnSepta: null as unknown,
+      drawnTears: null as unknown,
+      septaOpen: -1,
       exposure: 1,
     } // prettier-ignore
   }, [gl, nodes, session, textures])
@@ -452,6 +470,30 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
       world.drawnStrands = session.adhesions
       world.drawnOpen = session.open
     }
+    const { pockets } = session
+    if (world.drawnSepta !== pockets || Math.abs(world.septaOpen - session.open) > 0.03) {
+      world.septa.forEach((mesh, k) => {
+        mesh.visible = k < (pockets?.septa.length ?? 0)
+        mesh.geometry.dispose()
+        if (mesh.visible) mesh.geometry = septumGeometry(session, k)
+      })
+      world.drawnSepta = pockets
+      world.septaOpen = session.open
+      world.drawnTears = null
+    }
+    if (pockets && world.drawnTears !== pockets.tears) {
+      world.septa.forEach((mesh, k) => {
+        const { uTears, uTorn } = (mesh.material as ShaderMaterial).uniforms
+        const tears = pockets.tears.filter(({ septum }) => septum === k).slice(-TEARS)
+        tears.forEach(({ p, r }, i) => uTears.value[i].set(...p, r))
+        uTorn.value = tears.length
+      })
+      world.drawnTears = pockets.tears
+    }
+    world.septa.forEach((mesh, k) => {
+      ;(mesh.material as ShaderMaterial).uniforms.uDown.value = pockets?.down[k] ?? 0
+    })
+    setPockets(shared, pockets)
     setLook(shared, session.look)
     shared.uOpen.value = session.open
     shared.uBreath.value = session.breath
@@ -460,9 +502,11 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
     shared.uFluid.value = session.level
     shared.uFluidColour.value.set(session.fluidLook.colour)
     shared.uFluidClear.value = session.fluidLook.clear
-    world.pool.visible = session.fluid > 0
-    world.pool.position.x = session.level
-    ;(world.pool.material as ShaderMaterial).uniforms.uStir.value = session.stir
+    world.pools.forEach((pool, k) => {
+      pool.visible = pockets ? (pockets.ml[k] ?? 0) > 0 : k === 0 && session.fluid > 0
+      pool.position.x = pockets ? (pockets.levels[k] ?? 999) : session.level
+      ;(pool.material as ShaderMaterial).uniforms.uStir.value = session.stir
+    })
     camera.fov = SCOPES[session.kind].field
     camera.up.set(...o.up)
     camera.position.set(...o.p)

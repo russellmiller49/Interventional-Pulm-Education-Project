@@ -92,7 +92,9 @@ export function useGuide(session: Session | null) {
     setNote(
       missed
         ? `Follow the arrow to the part of this region you have not seen.`
-        : 'The rest of this region is out of reach from this port with this scope. Try another scope. Some ports never show it all.',
+        : session.walled
+          ? 'The rest of this region lies behind a septum you have not opened.'
+          : 'The rest of this region is out of reach from this port with this scope. Try another scope. Some ports never show it all.',
     )
   }
   const clear = () => {

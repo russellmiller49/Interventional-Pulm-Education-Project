@@ -14,10 +14,12 @@ import {
   type Texture,
   UnsignedByteType,
   Vector3,
+  Vector4,
 } from 'three'
 
 import type { Anatomy, Part } from '../engine/anatomy'
 import type { Look } from '../engine/disease'
+import type { Pockets } from '../engine/pockets'
 import type { Vec3 } from '../engine/vec'
 
 export function sharedUniforms(anatomy: Anatomy) {
@@ -44,6 +46,10 @@ export function sharedUniforms(anatomy: Anatomy) {
     uPower: { value: 1 },
     uAmbient: { value: 1 },
     uFluid: { value: 999 },
+    /** Fluid in pockets: height, tilt, bulge and seed of each septum, and the level in each pocket. */
+    uWalls: { value: 0 },
+    uSepta: { value: [new Vector4(), new Vector4()] },
+    uLevels: { value: new Vector3(999, 999, 999) },
     uFluidColour: { value: new Color('#b98a35') },
     uFluidClear: { value: 0.03 },
     uRedness: { value: 0 },
@@ -115,9 +121,21 @@ void main(){
 }
 `
 
+/** Which pocket a point lies in. The same line as `septumHeight` in `engine/pockets.ts`. */
+const POCKETS = /* glsl */ `
+uniform vec4 uSepta[2]; uniform vec3 uLevels; uniform int uWalls;
+int pocketAt(vec3 p){
+  int k = 0;
+  for (int i=0;i<2;i++){ vec4 s = uSepta[i]; if (i < uWalls && p.y < s.x + s.y*p.z + s.z*sin(p.x/23.+s.w)*cos(p.z/27.+s.w*2.)) k++; }
+  return k;
+}
+`
+
 /** Light, fluid and output shared by tissue and instruments. */
 const LIGHT = /* glsl */ `
 uniform vec3 uLight, uAxis, uFluidColour; uniform float uPower, uAmbient, uFluid, uFluidClear, uTime;
+${POCKETS}
+float levelAt(vec3 p){ if (uWalls == 0) return uFluid; int k = pocketAt(p); return k == 0 ? uLevels.x : k == 1 ? uLevels.y : uLevels.z; }
 float ggx(float nh, float a){ float a2=a*a; float d=nh*nh*(a2-1.)+1.; return a2/(3.1416*d*d); }
 vec3 lit(vec3 albedo, vec3 n, vec3 wetN, float rough, float wet, float ao, float metal){
   vec3 toL = uLight - vWorld; float d2 = dot(toL,toL); vec3 L = toL/sqrt(d2);
@@ -146,8 +164,12 @@ vec3 lit(vec3 albedo, vec3 n, vec3 wetN, float rough, float wet, float ao, float
   return c;
 }
 vec3 underFluid(vec3 c){
-  float deep = vWorld.x - uFluid;
-  float camDeep = cameraPosition.x - uFluid;
+  float near0 = levelAt(cameraPosition);
+  // A septum belongs to the pocket it is seen from.
+  float far0 = levelAt(vWorld + normalize(cameraPosition - vWorld)*2.);
+  float level = vWorld.x > far0 ? far0 : near0;
+  float deep = vWorld.x - level;
+  float camDeep = cameraPosition.x - near0 > 0. ? cameraPosition.x - near0 : min(cameraPosition.x - level, 0.);
   if (deep <= 0. && camDeep <= 0.) return c;
   float whole = distance(vWorld, cameraPosition);
   float run = deep > 0. && camDeep > 0. ? whole : whole * (deep > 0. ? deep/(deep-camDeep) : camDeep/(camDeep-deep));
@@ -168,6 +190,9 @@ varying vec3 vLook;
 #endif
 #ifdef DUST
 varying float vTalc;
+#endif
+#ifdef SEPTUM
+uniform vec4 uTears[TEARS]; uniform int uTorn; uniform float uDown;
 #endif
 uniform sampler2D uMap, uBump, uMask; uniform vec2 uBumpSize; uniform float uFlip;
 uniform float uRedness, uPlaque, uRind, uFibrin, uPeel, uCarbon, uOpen;
@@ -234,6 +259,29 @@ void main(){
   tum = mix(tum, vec3(.50,.09,.08), ves*.18);
   albedo = mix(vec3(.60,.22,.17), tum, smoothstep(.02,.42,vSeat));
   ao = mix(.35,1.,smoothstep(0.,.5,vSeat)); rough=.30;
+#elif defined(SEPTUM)
+  // Fibrin: a soft, wet, yellow sheet of matted strands, torn where the forceps went through.
+  float hole = 99.;
+  for (int i=0;i<TEARS;i++){ if (i >= uTorn) break; hole = min(hole, distance(vRest,uTears[i].xyz) - uTears[i].w); }
+  hole += (fbm(vRest/3.2)-.5)*8. + (vnoise(vRest/.9)-.5)*1.6;
+  // Opened wide, it comes down and leaves a fringe on the lung and the wall.
+  float inset = min(vTint.g, 1.-vTint.g)*2.;
+  hole = min(hole, 30.*(.24 - inset + (fbm(vRest/7.)-.5)*.5 + 1.2*(1.-uDown)));
+  if (hole < 0.) discard;
+  float rag = smoothstep(3.6,.0,hole);
+  // Fibres run from the lung to the wall and cross one another at a slant.
+  vec2 at = vUv2 + 7.*vec2(vnoise(vRest/16.), vnoise(vRest/16.+7.));
+  #define RIDGE(a,b,s) (1.-abs(2.*vnoise(vec3(dot(at,a),dot(at,b),s))-1.))
+  float strand = pow(RIDGE(vec2(.030,.012),vec2(-.05,.21),2.), 9.);
+  strand = max(strand, .55*pow(RIDGE(vec2(.040,-.030),vec2(.10,.24),9.), 10.));
+  strand = max(strand, .28*pow(RIDGE(vec2(.09,.05),vec2(-.20,.55),17.), 5.));
+  float thick = fbm(vRest/12.+3.), mat = fbm(vRest/3.4+11.);
+  albedo = mix(vec3(.47,.29,.15), vec3(.73,.56,.31), smoothstep(.22,.72,thick*.7+mat*.3));
+  albedo = mix(albedo, vec3(.86,.74,.49), clamp(strand*.6+rag*.55+smoothstep(.5,.8,mat)*.4,0.,1.));
+  albedo = mix(albedo, vec3(.50,.13,.08), .4*smoothstep(.70,.86,vnoise(vRest/8.+20.)));
+  if (dot(n, cameraPosition - vWorld) < 0.) n = -n;
+  fine = ripple(ripple(ripple(n, vRest, 9., .7), vRest, 3., .45), vRest, 1., .2);
+  ao = mix(.62,1.,clamp(thick*.8+strand*.5,0.,1.)); rough = .24;
 #elif defined(CORD)
   // Collagen: every fibre and vessel runs from one surface to the other. vUv2: mm along, place across.
   float seed = vTint.b*91.;
@@ -316,6 +364,12 @@ void main(){
   }
   vec3 c = lit(albedo, normalize(mix(n,fine,.75)), fine, rough, wet, ao, 0.);
   float solid = 1.;
+#ifdef SEPTUM
+  solid = mix(.80, 1., clamp(strand + thick*.7 + rag, 0., 1.)) * smoothstep(2.,8.,distance(cameraPosition, vWorld));
+  // Over the pleura it thins out into separate strands.
+  solid *= smoothstep(0., .45, vTint.r*1.5 - .75 + mat*.7 + strand*.5);
+  if (solid < .03) discard;
+#endif
 #ifdef NODULE
   solid = smoothstep(.0,.20,vSeat); if (solid < .03) discard;
 #endif
@@ -352,9 +406,11 @@ void main(){
 const FLUID_FRAGMENT = /* glsl */ `
 #include <common>
 varying vec3 vWorld, vN, vRest, vTint; varying vec2 vUv2; varying float vSeat;
-uniform vec3 uLight, uAxis, uFluidColour; uniform float uPower, uAmbient, uTime, uStir;
+uniform vec3 uLight, uAxis, uFluidColour; uniform float uPower, uAmbient, uTime, uStir; uniform int uPocket;
 ${NOISE}
+${POCKETS}
 void main(){
+  if (uWalls > 0 && pocketAt(vWorld) != uPocket) discard;
   vec3 q = vec3(vWorld.yz/9., uTime*.35);
   float a = vnoise(q), e=.12;
   vec2 g = vec2(vnoise(q+vec3(e,0,0))-a, vnoise(q+vec3(0,e,0))-a)/e;
@@ -424,7 +480,10 @@ export function studioMaterial(
   })
 }
 
-export type TissueKind = 'wall' | 'lung' | 'nodule' | 'cord' | 'veil'
+export type TissueKind = 'wall' | 'lung' | 'nodule' | 'cord' | 'veil' | 'septum'
+
+/** The most holes one septum is drawn with. */
+export const TEARS = 40
 
 export function tissueMaterial(
   kind: TissueKind,
@@ -438,9 +497,10 @@ export function tissueMaterial(
       [kind.toUpperCase()]: 1,
       ...(kind === 'lung' && { DUST: 1 }),
       ...(kind === 'veil' && { CORD: 1 }),
+      ...(kind === 'septum' && { TEARS }),
     },
-    side: kind === 'veil' ? DoubleSide : FrontSide,
-    transparent: kind === 'nodule' || kind === 'cord' || kind === 'veil',
+    side: kind === 'veil' || kind === 'septum' ? DoubleSide : FrontSide,
+    transparent: kind !== 'wall' && kind !== 'lung',
     depthWrite: kind !== 'veil',
     uniforms: {
       ...shared,
@@ -448,6 +508,11 @@ export function tissueMaterial(
       uBump: { value: maps.bump ?? null },
       uMask: { value: maps.mask ?? null },
       uFlip: { value: maps.flip ? -1 : 1 },
+      ...(kind === 'septum' && {
+        uTears: { value: Array.from({ length: TEARS }, () => new Vector4()) },
+        uTorn: { value: 0 },
+        uDown: { value: 0 },
+      }),
     },
   })
 }
@@ -462,14 +527,14 @@ export function toolMaterial(shared: SharedUniforms, tint: string, metal = 1) {
   })
 }
 
-export function fluidMaterial(shared: SharedUniforms) {
+export function fluidMaterial(shared: SharedUniforms, pocket = 0) {
   return new ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FLUID_FRAGMENT,
     transparent: true,
     depthWrite: false,
     side: DoubleSide,
-    uniforms: { ...shared, uStir: { value: 0 } },
+    uniforms: { ...shared, uStir: { value: 0 }, uPocket: { value: pocket } },
   })
 }
 
@@ -523,6 +588,15 @@ export function setLook(shared: SharedUniforms, look: Look) {
   shared.uFibrin.value = look.fibrin
   shared.uPeel.value = look.peel
   shared.uCarbon.value = look.carbon
+}
+
+/** Tells the shaders where the septa stand and how full each pocket is. */
+export function setPockets(shared: SharedUniforms, pockets: Pockets | null) {
+  shared.uWalls.value = pockets?.septa.length ?? 0
+  pockets?.septa.forEach(({ y, tilt, bulge, seed }, i) =>
+    shared.uSepta.value[i].set(y, tilt, bulge, seed),
+  )
+  if (pockets) shared.uLevels.value.fromArray([...pockets.levels, 999, 999])
 }
 
 export const toVector = (v: Vec3) => new Vector3(...v)

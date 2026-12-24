@@ -19,7 +19,7 @@ export function ModuleHub() {
           <p className="max-w-xl text-base leading-7 text-muted-foreground">
             Learn the pleural space from the inside. Choose the port with ultrasound, let the lung
             fall, drive the scope into every corner, biopsy over bone, and decide on talc. Then take
-            six patients from port to chest tube yourself.
+            seven patients from port to chest tube yourself.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <Link
@@ -97,7 +97,7 @@ export function ModuleHub() {
             href: '/medical-thoracoscopy/simulator',
             icon: Video,
             title: 'Simulator',
-            text: 'Six patients, from the ultrasound to the chest tube, with a review of what you did.',
+            text: 'Seven patients, from the ultrasound to the chest tube, with a review of what you did.',
           },
           {
             href: '/medical-thoracoscopy/practice',

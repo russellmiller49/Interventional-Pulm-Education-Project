@@ -308,10 +308,20 @@ export function ToolControls({
           <button
             type="button"
             className={action}
-            aria-disabled={!session.canBite}
-            onClick={() => (onBite ? onBite() : session.bite())}
+            aria-disabled={!session.canBite && !session.canTear}
+            onClick={() => {
+              if (session.canTear) session.tear()
+              else if (onBite) onBite()
+              else session.bite()
+            }}
           >
-            {session.canBite ? 'Take the biopsy' : 'Move closer to biopsy'}
+            {session.canTear
+              ? 'Open the septum'
+              : session.canBite
+                ? 'Take the biopsy'
+                : session.barred
+                  ? 'Go around the adhesion'
+                  : 'Move closer'}
           </button>
         )}
         {shot.fog > 0.12 && (
@@ -322,6 +332,11 @@ export function ToolControls({
           >
             Wipe the lens
           </button>
+        )}
+        {session.canTear && shot.opening !== null && (
+          <span className="whitespace-nowrap text-sm tabular-nums text-slate-200">
+            {Math.round(shot.opening * 100)}% of the way through
+          </span>
         )}
         {shot.tool === 'suction' && (
           <span className="text-sm tabular-nums text-slate-200">

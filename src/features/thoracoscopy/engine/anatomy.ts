@@ -112,13 +112,27 @@ export class Anatomy {
       part: data.parts[s[9]],
       rib: s[10],
     }))
-    const [nx] = info.size
+    this.below = this.basin()
+  }
+
+  /** Room for fluid at or below each x plane of the grid, in the part of the space asked for. */
+  basin(inside?: (p: Vec3) => boolean): number[] {
+    const { origin, spacing, size } = this.info
+    const [nx, ny] = size
     const planes = new Array<number>(nx).fill(0)
-    for (let i = 0; i < count; i += 1) {
-      if (this.wallGrid[i] < 0 && this.lungGrid[i] > 0) planes[i % nx] += info.spacing ** 3
+    for (let i = 0; i < this.wallGrid.length; i += 1) {
+      if (this.wallGrid[i] >= 0 || this.lungGrid[i] <= 0) continue
+      const x = i % nx
+      if (inside) {
+        const y = Math.floor(i / nx) % ny
+        const z = Math.floor(i / (nx * ny))
+        const p: Vec3 = [origin[0] + x * spacing, origin[1] + y * spacing, origin[2] + z * spacing]
+        if (!inside(p)) continue
+      }
+      planes[x] += spacing ** 3
     }
     for (let i = nx - 2; i >= 0; i -= 1) planes[i] += planes[i + 1]
-    this.below = planes
+    return planes
   }
 
   private field(grid: Int8Array, p: Vec3) {
@@ -347,20 +361,20 @@ export class Anatomy {
   }
 
   /** mL of fluid when its surface stands at x = level, with the lung fallen. */
-  volume(level: number) {
-    const s = clamp((level - this.info.origin[0]) / this.info.spacing, 0, this.below.length - 1.001)
+  volume(level: number, below = this.below) {
+    const s = clamp((level - this.info.origin[0]) / this.info.spacing, 0, below.length - 1.001)
     const i = Math.floor(s)
-    return mix(this.below[i], this.below[i + 1], s - i) / 1000
+    return mix(below[i], below[i + 1], s - i) / 1000
   }
 
   /** Where the surface of this many mL of fluid stands. */
-  level(ml: number) {
-    if (ml <= 0) return this.info.origin[0] + this.info.spacing * this.below.length
+  level(ml: number, below = this.below) {
+    if (ml <= 0) return this.info.origin[0] + this.info.spacing * below.length
     let lo = this.info.origin[0]
-    let hi = lo + this.info.spacing * (this.below.length - 1)
+    let hi = lo + this.info.spacing * (below.length - 1)
     for (let i = 0; i < 24; i += 1) {
       const mid = (lo + hi) / 2
-      if (this.volume(mid) > ml) lo = mid
+      if (this.volume(mid, below) > ml) lo = mid
       else hi = mid
     }
     return (lo + hi) / 2

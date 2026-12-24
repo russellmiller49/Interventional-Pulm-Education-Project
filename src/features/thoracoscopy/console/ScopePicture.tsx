@@ -120,6 +120,7 @@ const CONTACT = {
   wall: 'On the wall: draw back',
   rib: 'Levering on the rib: no further',
   end: 'Fully in',
+  septum: 'A septum is in the way: open it first',
 }
 
 interface ScopePictureProps {

@@ -286,6 +286,15 @@ export const thoracoscopyReferences: ThoracoscopyReference[] = [
     'How many nonspecific results turn out to be malignant.',
   ),
   ref(
+    'audio-2018',
+    'AUDIO',
+    'findings',
+    'A Pilot Feasibility Study in Establishing the Role of Ultrasound-Guided Pleural Biopsies in Pleural Infection (The AUDIO Study)',
+    'Psallidas I, Kanellakis NI, Bhatnagar R, et al. Chest. 2018;154(4):766-772.',
+    doi('10.1016/j.chest.2018.02.031'),
+    'Pilot of 20 patients: culture of pleural tissue positive in 45%, of fluid in 20%.',
+  ),
+  ref(
     'tapps-2020',
     'TAPPS',
     'talc',

@@ -53,10 +53,12 @@ type Guides = { survey: ReturnType<typeof useGuide>; talc: ReturnType<typeof use
 
 function Inside({
   session,
+  patient,
   guides,
   onFinish,
 }: {
   session: Session
+  patient: SimPatient
   guides: Guides
   onFinish: () => void
 }) {
@@ -66,6 +68,7 @@ function Inside({
   const good = shot.bites.filter((bite) => judgeBite(bite).good).length
   const last = shot.bites.at(-1)
   const verdict = last && judgeBite(last)
+  const aim = patient.infected?.samples ?? 5
   return (
     <>
       <ul className="space-y-1 text-sm leading-6">
@@ -74,10 +77,15 @@ function Inside({
             ? `Drained: ${(shot.drained / 1000).toFixed(1)} L`
             : `Drain: ${(shot.fluid / 1000).toFixed(1)} L left`}
         </Item>
+        {session.pockets?.met && (
+          <Item done={!session.walled}>
+            Pockets open: {shot.pockets.filter(({ open }) => open).length} of {shot.pockets.length}
+          </Item>
+        )}
         <Item done={seen === SURVEY.length}>
           Survey: {seen} of {SURVEY.length} regions
         </Item>
-        <Item done={good >= 5}>
+        <Item done={good >= aim}>
           Biopsies: {good} good
           {shot.bites.length > good ? `, ${shot.bites.length - good} not usable` : ''}
         </Item>
@@ -88,6 +96,12 @@ function Inside({
             : 'none given'}
         </Item>
       </ul>
+      {session.pockets?.met && session.walled && (
+        <p className="text-sm leading-6">
+          Suction empties only the pocket the tip is in. Bring the closed forceps up to the septum,
+          clear of the lung, and open it with several passes until it comes down.
+        </p>
+      )}
       {shot.tool !== 'talc' && <SampleTray bites={shot.bites} />}
       {verdict && shot.tool !== 'talc' && (
         <p
@@ -124,6 +138,9 @@ function Inside({
 
 function Debrief({ session, patient, run }: { session: Session; patient: SimPatient; run: Run }) {
   const shot = useSnapshot(session)
+  const aim = patient.infected?.samples ?? 5
+  const { pockets } = session
+  const opened = shot.pockets.filter(({ open }) => open).length
   const missed = SURVEY.filter((zone) => surveyed(shot.seen, zone) < 1)
   const good = shot.bites.filter((bite) => judgeBite(bite).good)
   const empty = shot.bites.filter(({ mm }) => mm === 0).length
@@ -152,8 +169,43 @@ function Debrief({ session, patient, run }: { session: Session; patient: SimPati
       text:
         shot.fluid === 0
           ? 'All of the pleura could be seen.'
-          : 'Pleura under fluid is pleura you did not see, and talc will not reach it.',
+          : patient.infected
+            ? 'Fluid left behind is infected fluid left behind.'
+            : 'Pleura under fluid is pleura you did not see, and talc will not reach it.',
     },
+    ...(pockets
+      ? [
+          {
+            fine: opened === shot.pockets.length,
+            title: `Pockets: ${opened} of ${shot.pockets.length} open to the tube`,
+            text:
+              opened === shot.pockets.length
+                ? 'One space again, so one tube can drain it.'
+                : 'What is still walled off cannot reach the tube, and the infection goes on there.',
+          },
+          ...(pockets.tears.length
+            ? [
+                {
+                  fine: pockets.close === 0,
+                  title: pockets.close
+                    ? `Close to the lung: ${pockets.close} of ${pockets.tears.length} passes`
+                    : 'Clear of the lung',
+                  text: pockets.close
+                    ? 'Fibrin pulled off the lung can tear it and leave an air leak. Open a septum near its middle.'
+                    : 'You opened the septa away from the lung, where nothing but fibrin gives way.',
+                },
+              ]
+            : []),
+          {
+            fine: pockets.at(session.port.p) === pockets.largest,
+            title: 'Pocket under the port',
+            text:
+              pockets.at(session.port.p) === pockets.largest
+                ? 'Over the largest pocket, with the most room to work.'
+                : 'Over one of the smaller pockets. The largest one gives more room to work, and a clear view of the septa on both sides.',
+          },
+        ]
+      : []),
     {
       fine: missed.length === 0,
       title: `Survey: ${SURVEY.length - missed.length} of ${SURVEY.length} regions`,
@@ -167,17 +219,19 @@ function Debrief({ session, patient, run }: { session: Session; patient: SimPati
       text: patient.scope.why,
     },
     {
-      fine: good.length >= 5 && poor.length === 0,
+      fine: good.length >= aim && poor.length === 0,
       title: `Biopsies: ${good.length} good, ${poor.length} from a poor site${empty ? `, ${empty} empty` : ''}`,
       text: `${
         poor.length
           ? `Avoid: ${[...new Set(poor.map((bite) => judgeBite(bite).title.toLowerCase()))].join(', ')}.`
-          : good.length >= 5
+          : good.length >= aim
             ? 'All on rib, and enough of them.'
             : good.length
-              ? 'Safe, but fewer than five.'
-              : 'Without tissue there is no diagnosis. Take at least five.'
-      }${good.length ? ` ${good.filter(({ fat }) => fat).length} of ${good.length} good samples held fat.` : ''}`,
+              ? `Safe, but fewer than ${aim === 2 ? 'two' : 'five'}.`
+              : patient.infected
+                ? 'Without tissue there is nothing to culture but fluid. Take at least two.'
+                : 'Without tissue there is no diagnosis. Take at least five.'
+      }${good.length && !patient.infected ? ` ${good.filter(({ fat }) => fat).length} of ${good.length} good samples held fat.` : ''}${patient.infected ? ` ${patient.infected.why}` : ''}`,
     },
     ...(shot.bites.length
       ? [
@@ -195,7 +249,7 @@ function Debrief({ session, patient, run }: { session: Session; patient: SimPati
     {
       fine: talc === patient.talc.give || (patient.talc.either === true && counted),
       title: talc ? `Talc: ${shot.talcUsed.toFixed(1)} g` : 'No talc',
-      text: `${patient.talc.why}${run.tested ? '' : ' You did not test whether the lung comes up.'}`,
+      text: `${patient.talc.why}${run.tested || patient.infected ? '' : ' You did not test whether the lung comes up.'}`,
     },
     ...(talc
       ? [
@@ -329,6 +383,7 @@ function Patient({
         {session && run.phase === 'inside' && (
           <Inside
             session={session}
+            patient={patient}
             guides={guides}
             onFinish={() => {
               session.setTool('none')
@@ -429,7 +484,7 @@ function Patient({
                     <div
                       onClickCapture={() => setRun((r) => (r.tested ? r : { ...r, tested: true }))}
                     >
-                      <LungTest session={s} />
+                      <LungTest session={s} plain />
                     </div>
                   )
                 }

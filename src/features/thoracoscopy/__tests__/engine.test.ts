@@ -10,7 +10,14 @@ import { scanPatients } from '../content/scans'
 import { Anatomy } from '../engine/anatomy'
 import { castAdhesions, onPlaque } from '../engine/disease'
 import { BARE, nameAt } from '../engine/naming'
-import type { ScopeKind } from '../engine/scope'
+import { OPENED, pocketAt, septumHeight, septumSheet } from '../engine/pockets'
+import {
+  findView,
+  optics,
+  type ScopeKind,
+  type ScopePose,
+  START_POSE as START,
+} from '../engine/scope'
 import {
   type Bite,
   coated,
@@ -21,7 +28,7 @@ import {
   TALC,
   TALC_ZONES,
 } from '../engine/session'
-import { add, distance, scale } from '../engine/vec'
+import { add, cross, distance, dot, scale, sub, unit, type Vec3 } from '../engine/vec'
 
 const assets = path.join(process.cwd(), 'public/medical-thoracoscopy/v1')
 const json = (name: string) => JSON.parse(readFileSync(path.join(assets, name), 'utf8'))
@@ -335,4 +342,139 @@ describe('adhesions', () => {
     expect(met!).toBeLessThan(42)
     expect(castAdhesions(anatomy, adhesions, 0, from, [0, 1, 0], 5)).toBeNull()
   })
+})
+
+describe('fluid in pockets', () => {
+  const septated = patients.find(({ id }) => id === 'septated')!
+  const { septa, ml } = septated.chest.pockets!
+  const enter = (kind: ScopeKind) => {
+    const port = anatomy.port(5, 'mid-axillary')
+    const session = new Session(anatomy, septated.chest, { kind, port })
+    session.still = true
+    session.setTool('forceps')
+    return session
+  }
+  /** Works along a septum from the port until it gives way. */
+  const open = (session: Session, k: number) => {
+    const pockets = session.pockets!
+    const rows = septumSheet(anatomy, septa[k], 0)
+    let passes = 0
+    for (const j of [9, 7, 5, 3])
+      for (let i = 0; i + 1 < rows.length && pockets.torn[k] < OPENED; i += 4) {
+        const p = rows[i][j]
+        if (p[0] > session.levelAt(session.port.p) - 4 || pockets.gone(k, p)) continue
+        const n = unit(cross(sub(rows[i + 1][j], p), sub(rows[i][j + 1], p)))
+        const facing = dot(n, sub(session.port.p, p)) < 0 ? scale(n, -1) : n
+        const pose = findView(anatomy, session.port, session.kind, { p, n: facing }, 0, 32)
+        if (!pose) continue
+        session.place(pose)
+        if (!session.canTear) continue
+        session.tear()
+        passes += 1
+      }
+    return passes
+  }
+
+  /** Suction at the lowest point the scope can reach in the pocket under the port. */
+  const suckDeep = (session: Session) => {
+    const { port, kind } = session
+    const inside = add(port.p, port.inward, 6)
+    const tip = (pose: ScopePose) => optics(port, kind, pose).p
+    let deepest = START
+    for (let along = -48; along <= 48; along += 8)
+      for (let across = -40; across <= 40; across += 8)
+        for (let depth = 40; depth <= 190; depth += 8) {
+          const pose = { ...START, along, across, depth }
+          const at = tip(pose)
+          if (at[0] < tip(deepest)[0] || anatomy.wall(at) > -4 || anatomy.lung(at, 0) < 4) continue
+          if (!anatomy.clear(inside, at, 0) || session.pockets!.between(inside, at)) continue
+          deepest = pose
+        }
+    session.setTool('suction')
+    session.place(deepest)
+    session.trigger(true)
+    run(session, 14)
+    session.trigger(false)
+  }
+
+  it('scans as septa in the same places as in the chest', () => {
+    expect(septated.scan.septa).toBe(septa)
+    for (const [k, septum] of septa.entries())
+      for (const p of septumSheet(anatomy, septum, 0).flat()) {
+        expect(p[1]).toBeCloseTo(septumHeight(septum, p[0], p[2]))
+        expect(pocketAt(septa, add(p, [0, 1, 0]))).toBe(k)
+        expect(pocketAt(septa, add(p, [0, -1, 0]))).toBe(k + 1)
+      }
+  })
+
+  it('counts passes made against the lung', () => {
+    const { pockets } = enter('rigid-0')
+    const wide = (line: Vec3[]) => distance(line[0], line.at(-1)!)
+    const [row] = septumSheet(anatomy, septa[0], 0).sort((a, b) => wide(b) - wide(a))
+    pockets!.tear(0, row[6], 16)
+    expect(pockets!.close).toBe(0)
+    pockets!.tear(0, row[0], 16)
+    expect(pockets!.close).toBe(1)
+  })
+
+  it('has room for its fluid in every pocket', () => {
+    ml.forEach((share, k) =>
+      expect(
+        anatomy.volume(
+          anatomy.info.origin[0],
+          anatomy.basin((p) => pocketAt(septa, p) === k),
+        ),
+      ).toBeGreaterThan(share),
+    )
+  })
+
+  it('empties only the pocket the suction is in', () => {
+    const session = enter('rigid-0')
+    const home = session.pockets!.at(session.port.p)
+    expect(home).toBe(session.pockets!.largest)
+    suckDeep(session)
+    expect(session.pockets!.ml[home]).toBe(0)
+    ml.forEach((share, k) => k !== home && expect(session.pockets!.ml[k]).toBe(share))
+    expect(session.walled).toBe(true)
+  })
+
+  it('keeps the scope out of a closed pocket, and its pleura unseen', () => {
+    const session = enter('rigid-0')
+    for (let i = 0; i < 60; i += 1) {
+      session.aim(0, 2)
+      session.push(2)
+      expect(session.pockets!.at(session.optics().p)).toBe(1)
+    }
+    run(session, 0.3)
+    expect(session.snapshot().seen.apex).toBe(0)
+    expect(session.pockets!.met).toBe(true)
+  })
+
+  it.each(['rigid-30', 'semi-rigid'] as const)(
+    'opens, drains and shows all of the pleura with the %s scope',
+    (kind) => {
+      const session = enter(kind)
+      session.setOpen(1)
+      expect(session.openGoal).toBeLessThan(0.4)
+      const passes = septa.map((_, k) => open(session, k))
+      for (const n of passes) {
+        expect(n).toBeGreaterThan(1)
+        expect(n).toBeLessThan(12)
+      }
+      expect(session.pockets!.met).toBe(true)
+      expect(session.pockets!.close).toBe(0)
+      expect(session.walled).toBe(false)
+      session.setOpen(0)
+      run(session, 4)
+      suckDeep(session)
+      expect(session.fluid).toBe(0)
+      for (const zone of SURVEY)
+        for (let i = 0; i < 12 && surveyed(session.snapshot().seen, zone) < 1; i += 1) {
+          const next = session.missed(zone)
+          if (!next) break
+          session.place(next.pose)
+        }
+      expect(SURVEY.filter((zone) => surveyed(session.snapshot().seen, zone) < 1)).toEqual([])
+    },
+  )
 })

@@ -6,7 +6,7 @@ import { SimulatorLoader } from '@/features/thoracoscopy/components/SimulatorLoa
 export const metadata: Metadata = {
   title: 'Simulator · Medical thoracoscopy',
   description:
-    'Take six patients from ultrasound to chest tube: choose the port, drain, survey, biopsy, and decide on talc.',
+    'Take seven patients from ultrasound to chest tube: choose the port, drain, survey, biopsy, and decide on talc.',
 }
 
 interface PageProps {

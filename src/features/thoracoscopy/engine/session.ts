@@ -14,6 +14,7 @@ import {
   castAdhesions,
 } from './disease'
 import { BARE, bundleGap, nameAt, type Named, nearLine } from './naming'
+import { OPENED, Pockets, type SeptumSpec, TEAR } from './pockets'
 import {
   centre,
   type Contact,
@@ -38,6 +39,8 @@ export interface ChestState {
   lesions?: LesionSpec[]
   adhesions?: AdhesionSpec[]
   fluid?: { ml: number; colour: string; clear: number }
+  /** Septa that hold the fluid in pockets, from the head down, with the mL in each pocket. */
+  pockets?: { septa: SeptumSpec[]; ml: number[] }
   /** The most the lung can open again: 1 unless it is trapped. */
   opensTo?: number
   seed?: number
@@ -160,6 +163,10 @@ export interface Snapshot {
   /** Talc went in before analgesia. */
   hurt: boolean
   bleeding: number
+  /** From the head down. `open` means the way to it from the port is wide. */
+  pockets: { ml: number; open: boolean; here: boolean }[]
+  /** How much of the work on the septum in view is done, 0 to 1. */
+  opening: number | null
   version: number
 }
 
@@ -227,6 +234,9 @@ export class Session {
   adhesions: Adhesion[] = []
   /** How far off the adhesion in the middle of the picture is, if there is one. */
   private strung: number | null = null
+  pockets: Pockets | null = null
+  /** The septum in the middle of the picture. */
+  private sheet: ReturnType<Pockets['between']> = null
   look: Look = HEALTHY
   fluidLook = { colour: '#b98a35', clear: 0.03 }
   bites: Bite[] = []
@@ -275,6 +285,11 @@ export class Session {
     this.fluid = chest.fluid?.ml ?? 0
     this.fluidLook = chest.fluid ?? this.fluidLook
     this.level = this.anatomy.level(this.fluid)
+    this.pockets = chest.pockets
+      ? new Pockets(this.anatomy, chest.pockets.septa, [...chest.pockets.ml])
+      : null
+    this.sheet = null
+    if (this.pockets) this.fluid = this.pockets.total
     this.drained = 0
     this.opensTo = chest.opensTo ?? 1
     this.open = 0
@@ -325,6 +340,13 @@ export class Session {
       next,
       this.open,
     )
+    if (this.stopped(pose) && !this.stopped(this.pose)) {
+      this.held = 'septum'
+      this.heldFor = 0.5
+      this.contact = this.held
+      if (this.pockets) this.pockets.met = true
+      return
+    }
     this.pose = pose
     if (contact !== 'none') {
       this.held = contact
@@ -332,6 +354,22 @@ export class Session {
       if (contact === 'lung' || contact === 'wall') this.fog = Math.min(0.75, this.fog + 0.02)
     }
     this.contact = this.held
+  }
+
+  /** Would this pose put the scope through a septum that has not been opened? */
+  private stopped(pose: ScopePose) {
+    if (!this.pockets) return false
+    const { shaft, p } = optics(this.port, this.kind, pose)
+    const line = [add(this.port.p, this.port.inward, 2), ...shaft.slice(1, -1), p]
+    return line.some((q, i) => i > 0 && this.pockets!.between(line[i - 1], q, 3) !== null)
+  }
+  /** Height of the fluid in the pocket that holds this point. */
+  levelAt(p: Vec3) {
+    return this.pockets ? this.pockets.levelAt(p) : this.level
+  }
+  /** Is there a clear line between two points? */
+  private clear(from: Vec3, to: Vec3) {
+    return this.anatomy.clear(from, to, this.open) && !this.pockets?.between(from, to)
   }
 
   aim(right: number, up: number) {
@@ -436,8 +474,30 @@ export class Session {
       this.tool === 'forceps' &&
       this.toolGap < 46 &&
       this.hit !== null &&
-      this.level > this.hit.p[0]
+      !this.sheet &&
+      this.strung === null &&
+      this.levelAt(this.hit.p) > this.hit.p[0]
     )
+  }
+  /** An adhesion lies between the forceps and the pleura. */
+  get barred() {
+    return this.tool === 'forceps' && this.strung !== null && this.strung < 46
+  }
+  get canTear() {
+    return (
+      this.tool === 'forceps' &&
+      this.sheet !== null &&
+      this.sheet.distance < 46 &&
+      this.sheet.p[0] < this.levelAt(this.optics().p)
+    )
+  }
+  /** Opens the septum in front of the closed forceps. */
+  tear() {
+    if (!this.canTear || !this.sheet || !this.pockets) return
+    this.pockets.tear(this.sheet.septum, this.sheet.p, TEAR[SCOPES[this.kind].forceps])
+    this.jaws = 0
+    this.survey()
+    this.changed()
   }
 
   bite(): Bite | null {
@@ -526,8 +586,16 @@ export class Session {
     return null
   }
 
+  /** Is there still a pocket walled off from the port? */
+  get walled() {
+    return this.snapshot().pockets.some(({ open }) => !open)
+  }
+  /** How far the lung can come up as things stand. */
+  get rises() {
+    return this.walled ? Math.min(0.3, this.opensTo) : this.opensTo
+  }
   setOpen(goal: number) {
-    this.openGoal = Math.min(goal, this.opensTo)
+    this.openGoal = Math.min(goal, this.rises)
   }
 
   // ------------------------------------------------------------ time
@@ -568,6 +636,10 @@ export class Session {
       if (this.tool === 'suction') this.suck(step)
       if (this.tool === 'talc') this.spray(step)
     }
+    if (this.pockets) {
+      this.pockets.flow(step)
+      this.fluid = this.pockets.total
+    }
     this.settle(step)
     // Talc on bare pleura hurts: the patient moves until something is given for it.
     if (this.pain) this.breath += 5 * Math.sin(this.time * 9) * Math.max(0, Math.sin(this.time * 2))
@@ -586,8 +658,17 @@ export class Session {
   }
 
   private suck(step: number) {
-    const tip = add(this.optics().p, this.optics().forward, 12)
-    if (tip[0] < this.level - 3 || this.fluid <= 0) return
+    const { p, forward } = this.optics()
+    const ahead = add(p, forward, 12)
+    const tip = this.pockets?.between(p, ahead) ? p : ahead
+    if (tip[0] < this.levelAt(tip) - 3 || this.fluid <= 0) return
+    if (this.pockets) {
+      const taken = this.pockets.drain(this.pockets.at(tip), 170 * step)
+      this.drained += taken
+      this.fluid = this.pockets.total
+      if (taken > 0) this.stir = 1
+      return
+    }
     const taken = Math.min(this.fluid, 170 * step)
     this.fluid = this.fluid - taken < 6 ? 0 : this.fluid - taken
     this.drained += taken
@@ -631,7 +712,7 @@ export class Session {
   private strike(grams: number) {
     const { p, forward } = this.optics()
     const from = add(p, forward, 8)
-    if (from[0] > this.level) {
+    if (from[0] > this.levelAt(from)) {
       this.stir = 1
       return
     }
@@ -665,12 +746,12 @@ export class Session {
   private dust(from: Vec3, amount: (v: Vec3, d: number, n: Vec3) => number) {
     this.anatomy.samples.forEach((s, i) => {
       const at = s.part === 'lung' ? this.anatomy.opened(s.p, this.open) : s.p
-      if (at[0] > this.level) return
+      if (at[0] > this.levelAt(at)) return
       const v = sub(at, from)
       const d = Math.hypot(...v)
       if (d < 2) return
       const dose = amount(v, d, s.n)
-      if (dose < 0.002 || !this.anatomy.clear(from, add(at, s.n, 1.5), this.open)) return
+      if (dose < 0.002 || !this.clear(from, add(at, s.n, 1.5))) return
       this.talc[i] = Math.min(6, this.talc[i] + dose)
       if (s.part !== 'lung') this.paint(s.part, s.uv, 0, 11, dose * 0.3)
     })
@@ -682,9 +763,9 @@ export class Session {
     const at = s.part === 'lung' ? this.anatomy.opened(s.p, this.open) : s.p
     const v = sub(at, o.p)
     const d = Math.hypot(...v)
-    if (d > 115 || d < 3 || at[0] > this.level + 2) return false
+    if (d > 115 || d < 3 || at[0] > this.levelAt(at) + 2) return false
     if (dot(v, o.forward) < d * edge || -dot(v, s.n) < d * 0.17) return false
-    return this.anatomy.clear(o.p, add(at, s.n, 1.5), this.open)
+    return this.clear(o.p, add(at, s.n, 1.5))
   }
 
   /** What the lens can see now, and what lies in the middle of the picture. */
@@ -692,7 +773,7 @@ export class Session {
     const o = this.optics()
     const { field } = SCOPES[this.kind]
     const edge = Math.cos(((field / 2) * 0.92 * Math.PI) / 180)
-    const under = o.p[0] > this.level
+    const under = o.p[0] > this.levelAt(o.p)
     const hit = this.anatomy.cast(o.p, o.forward, this.open)
     if (hit) {
       const met = castLesions(this.lesions, o.p, o.forward, hit.distance + 3)
@@ -712,14 +793,22 @@ export class Session {
           this.hit?.distance ?? 120,
         )
       : null
+    this.sheet = this.pockets?.between(o.p, add(o.p, o.forward, this.hit?.distance ?? 120)) ?? null
     let light = 0
+
     let weight = 0
     const wide = Math.tan((field * 0.3 * Math.PI) / 180)
     for (const [x, y] of METER) {
       const d = unit(add(add(o.forward, o.right, x * wide), o.up, y * wide))
       const met = x || y ? this.anatomy.cast(o.p, d, this.open, 200) : hit
       const w = x || y ? 1 : 1.6
-      const back = Math.max(0.35, met ? -dot(met.n, d) : 1) / ((met?.distance ?? 120) ** 2 + 90)
+      const far = met?.distance ?? 120
+      const sheet = this.pockets?.between(o.p, add(o.p, d, far))
+      // It counts as met once it is anywhere in good view.
+      if (sheet && sheet.distance < 70) this.pockets!.met = true
+      const back = sheet
+        ? 0.8 / (sheet.distance ** 2 + 90)
+        : Math.max(0.35, met ? -dot(met.n, d) : 1) / (far ** 2 + 90)
       light += w * back * back
       weight += w
     }
@@ -802,7 +891,9 @@ export class Session {
     wanted: (s: Sample, i: number) => boolean,
     want?: number,
   ): { sample: Sample; pose: ScopePose } | null {
-    const left = this.anatomy.samples.filter((s, i) => s.p[0] < this.level - 4 && wanted(s, i))
+    const left = this.anatomy.samples.filter(
+      (s, i) => s.p[0] < this.levelAt(s.p) - 4 && wanted(s, i),
+    )
     if (!left.length) return null
     const inside = add(this.port.p, this.port.inward, 22)
     // The point with the most unseen pleura round it comes first.
@@ -812,7 +903,7 @@ export class Session {
         n:
           left.filter((o) => distance(o.p, sample.p) < 26).length +
           // Pleura in a straight line from the port is the most likely to be within reach.
-          (this.anatomy.clear(inside, add(sample.p, sample.n, 1.5), this.open) ? 1000 : 0),
+          (this.clear(inside, add(sample.p, sample.n, 1.5)) ? 1000 : 0),
       }))
       .sort((a, b) => b.n - a.n)
     const { field } = SCOPES[this.kind]
@@ -824,7 +915,11 @@ export class Session {
       if (tried.length > 24) break
       const pose = this.poseFor(sample, want)
       // Only a view that will count.
-      if (pose && this.sees(optics(this.port, this.kind, pose), sample, edge))
+      if (
+        pose &&
+        !this.stopped(pose) &&
+        this.sees(optics(this.port, this.kind, pose), sample, edge)
+      )
         return { sample, pose }
     }
     return null
@@ -832,10 +927,16 @@ export class Session {
 
   snapshot = (): Snapshot => {
     if (this.cached) return this.cached
+    const o = this.optics()
+    const level = this.levelAt(o.p)
+    const dry = this.sheet !== null && this.sheet.p[0] < level
     const looking = this.hit
       ? {
           ...nameAt(this.anatomy, this.hit, this.open),
-          ...(this.hit.p[0] > this.level + 1 && { id: 'fluid' as const, name: 'Pleural fluid' }),
+          ...(this.hit.p[0] > this.levelAt(this.hit.p) + 1 && {
+            id: 'fluid' as const,
+            name: 'Pleural fluid',
+          }),
           distance: this.hit.distance,
           lesion: this.hit.lesion,
           ...(this.strung !== null && {
@@ -844,8 +945,17 @@ export class Session {
             distance: this.strung,
             lesion: null,
           }),
+          ...(this.sheet && {
+            ...(dry || o.p[0] > level
+              ? { id: 'septum' as const, name: 'Septum' }
+              : { id: 'fluid' as const, name: 'Pleural fluid' }),
+            distance: this.sheet.distance,
+            lesion: null,
+          }),
         }
       : null
+    const { pockets } = this
+    const home = pockets?.at(add(this.port.p, this.port.inward, 8)) ?? 0
     this.cached = {
       kind: this.kind,
       pose: this.pose,
@@ -853,7 +963,7 @@ export class Session {
       tool: this.tool,
       fluid: this.fluid,
       drained: this.drained,
-      submerged: this.optics().p[0] > this.level,
+      submerged: o.p[0] > level,
       open: this.open,
       fog: this.fog,
       looking,
@@ -865,6 +975,14 @@ export class Session {
       analgesia: this.analgesia,
       hurt: this.hurt,
       bleeding: this.bleeding,
+      opening:
+        dry && pockets && this.sheet ? clamp(pockets.torn[this.sheet.septum] / OPENED) : null,
+      pockets:
+        pockets?.ml.map((ml, k) => ({
+          ml,
+          open: pockets.joined(home, k),
+          here: pockets.at(o.p) === k,
+        })) ?? [],
       version: this.version,
     }
     return this.cached

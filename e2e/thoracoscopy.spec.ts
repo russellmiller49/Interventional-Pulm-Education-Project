@@ -102,6 +102,21 @@ test('the flex-rigid scope bends, and talc without analgesia stops for pain', as
   await expect(button(page, 'Bend the tip up')).toHaveCount(0)
 })
 
+test('fluid in pockets has to be opened before it can all be drained', async ({ page }) => {
+  await page.goto(`${HOME}/simulator`)
+  await button(page, /^Patient 7/).click({ timeout: 30_000 })
+  await page.getByLabel('Interspace').selectOption('5', { timeout: 30_000 })
+  await button(page, 'Enter here').click()
+  await button(page, 'Go in with the rigid scope').click()
+  await expect(page.getByText(/^Pockets open/)).toHaveCount(0)
+  await button(page, 'Ask for a deep breath and cough').click()
+  await expect(page.getByText(/still walled off in pockets/)).toBeVisible({ timeout: 20_000 })
+  await button(page, 'Finish inside').click()
+  await button(page, /^An indwelling pleural catheter/).click()
+  await expect(page.getByText(/Pockets: 1 of 3 open to the tube/)).toBeVisible()
+  await expect(page.getByText(/Take at least two/)).toBeVisible()
+})
+
 test('a bleeding biopsy site is managed to its rule', async ({ page }) => {
   await openLesson(page, 'trouble')
   const [first] = troubles

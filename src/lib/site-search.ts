@@ -567,7 +567,7 @@ const allStaticResults: SiteSearchResult[] = [
   {
     title: 'Medical Thoracoscopy (Pleuroscopy)',
     description:
-      'Drive a thoracoscope through a 3D pleural space: ultrasound-guided port, rigid and semi-rigid scopes, complete survey, pleural biopsy, talc, chest tube and complications, with six patients to take from port to chest tube.',
+      'Drive a thoracoscope through a 3D pleural space: ultrasound-guided port, rigid and semi-rigid scopes, complete survey, pleural biopsy, talc, chest tube and complications, with seven patients to take from port to chest tube.',
     href: '/medical-thoracoscopy',
     section: 'Pleural Procedures',
     type: 'page',

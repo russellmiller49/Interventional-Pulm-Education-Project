@@ -68,6 +68,19 @@ export const chests = {
     ],
     seed: 11,
   },
+  /** Fibrin sheets hold the fluid in three pockets. */
+  septated: {
+    look: { redness: 0.9, fibrin: 0.95 },
+    pockets: {
+      septa: [
+        { y: 28, tilt: -0.12, bulge: 7, seed: 1.3 },
+        { y: -62, tilt: 0.2, bulge: 6, seed: 4.1 },
+      ],
+      ml: [480, 640, 260],
+    },
+    opensTo: 0.9,
+    seed: 6,
+  },
 } satisfies Record<string, ChestState>
 
 export type ChestId = keyof typeof chests
