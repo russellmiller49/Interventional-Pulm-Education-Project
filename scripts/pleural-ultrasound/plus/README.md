@@ -4,9 +4,9 @@
 > `/Users/russellmiller/Projects/Interventional-Pulm-Local-Data` unless the variable is set.
 > The scripts below resolve it through `scripts/local_data.py`; see `docs/local-authoring-assets.md`.
 
-This is the practical path from a 3D Slicer segmentation to more anatomically realistic ultrasound frames for the browser simulator.
+This is the practical path from a 3D Slicer segmentation to more anatomically realistic ultrasound frames.
 
-The key idea: use 3D Slicer for patient anatomy, use PLUS Toolkit as an offline frame generator, and let the web app load cached frames. PLUS is native C++/PlusServer software, not a browser package.
+The key idea: use 3D Slicer for patient anatomy, and use PLUS Toolkit as an offline frame generator. PLUS is native C++/PlusServer software, not a browser package.
 
 ## 1. Export surfaces from 3D Slicer
 
@@ -389,36 +389,30 @@ PLUS, delete it and reconnect so OpenIGTLink can create a fresh live node:
 exec(open("/Users/russellmiller/Projects/Interventional-Pulm-Education-Project/scripts/pleural-ultrasound/plus/slicer-reset-plus-live-image.py").read())
 ```
 
-## 5. Generate frame cache for the web module
+## 5. Capture a frame
 
-The browser simulator should consume reviewed cached frames, not run PLUS at
-runtime. With the transform sender and PlusServer already streaming, capture a
-single settled frame with:
+The website does not read these frames. Its simulator computes the image in the
+browser (`src/features/pleural-ultrasound-simulator`), so a PLUS frame is only a
+reference to compare with. With the transform sender and PlusServer already
+streaming, capture a single settled frame with:
 
 ```bash
 python3 scripts/pleural-ultrasound/plus/capture-plus-atlas-frame.py \
   --atlas-id largest-pocket \
-  --output public/module-assets/v1/pleural-ultrasound-simulator/pleural-effusion-001/frame-atlas/plus-largest-pocket.png
+  --output "$IP_LOCAL_DATA/raw-assets/pleural-effusion-simulation/plus/frames/plus-largest-pocket.png"
 ```
 
 The helper connects to `localhost:18944`, skips the first few IMAGE messages,
 writes a PNG, and writes a JSON sidecar with the current pose from
 `$IP_LOCAL_DATA/raw-assets/pleural-effusion-simulation/plus/current-probe-pose.json`. Review the image in
-Slicer/web before adding or replacing a `case.json` `frameAtlas.entries[]`
-record.
+Slicer before relying on it.
 
-For a useful atlas:
+For a useful set:
 
 1. Select or nudge a pose with `set-probe-pose.py`.
 2. Capture the frame with `capture-plus-atlas-frame.py`.
-3. Add the frame URL, exact probe pose, metrics, and review status to
-   `public/module-assets/v1/pleural-ultrasound-simulator/pleural-effusion-001/case.json`.
-4. Repeat for best window, rib shadow, diaphragm hazard, solid-organ hazard,
+3. Repeat for best window, rib shadow, diaphragm hazard, solid-organ hazard,
    shallow/deep depth, and off-axis fluid miss.
-
-The browser simulator prefers reviewed PLUS/manual atlas frames and falls back
-to the educational ray-march image when no cached frame matches the current
-probe pose.
 
 ## Troubleshooting: black or empty fan
 

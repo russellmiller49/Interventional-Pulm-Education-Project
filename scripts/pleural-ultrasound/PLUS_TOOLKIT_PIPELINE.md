@@ -1,5 +1,9 @@
 # PLUS Toolkit pipeline for pleural ultrasound frames
 
+> **Superseded plan.** The simulator that would have loaded cached PLUS frames through `case.json`
+> was removed on 2026-12-23 (last in commit `b4c42739`). The current one computes its image in the
+> browser and reads no frames. The tools in `plus/` still work offline.
+
 PLUS is best used here as an offline or sidecar frame generator, not as code that runs directly in the Next.js browser app. The browser module should keep the current interaction model and load cached PLUS-generated images or atlases when they exist.
 
 ## Why PLUS
