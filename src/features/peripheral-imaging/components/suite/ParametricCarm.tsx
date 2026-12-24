@@ -3,15 +3,18 @@ import { useEffect, useMemo } from 'react'
 import { RoundedBox } from '@react-three/drei'
 import {
   BufferGeometry,
+  CatmullRomCurve3,
   DoubleSide,
   ExtrudeGeometry,
   Float32BufferAttribute,
   Path,
   Quaternion,
   Shape,
+  TubeGeometry,
   Vector3,
 } from 'three'
 import { clamp, radians, type Point3 } from '../../lib/physics'
+import { loftGeometry, sectionRing } from './loft'
 import { coneFrustum, type SuiteFrame } from './suiteModel'
 import type { SuiteVariant } from './types'
 
@@ -53,10 +56,23 @@ export function BeamCone({
   )
 }
 
-const SHELL = '#d4dee1'
-const SHELL_SHADE = '#9db0b7'
-const DARK = '#2f434c'
+const SHELL = '#e4eaec'
+const SHELL_SHADE = '#c2ced2'
+const DARK = '#2b363c'
 const ACCENT = '#3fb6b0'
+
+/** Enamelled housing, as on any imaging system: a smooth coat over a matt color. */
+export function Paint({ color }: { color: string }) {
+  return (
+    <meshPhysicalMaterial
+      color={color}
+      metalness={0}
+      roughness={0.48}
+      clearcoat={0.55}
+      clearcoatRoughness={0.28}
+    />
+  )
+}
 
 /**
  * The dimensions the C-arm is drawn from. Authored proportions around the shared imaging geometry:
@@ -161,6 +177,24 @@ function frameGeometry(outer: number, inner: number, height: number): ExtrudeGeo
   return geometry
 }
 
+/** A square housing with rounded corners: half-widths at heights along the beam, bottom to top. */
+function housingGeometry(profile: readonly (readonly [number, number])[], squareness = 9) {
+  return loftGeometry(
+    [...profile].map(([y, half]) =>
+      sectionRing((x, z) => [x, y, -z], half, -half, half, { segments: 96, squareness }),
+    ),
+  )
+}
+
+function tubeGeometry(points: readonly Point3[], radius: number, segments = 48) {
+  return new TubeGeometry(
+    new CatmullRomCurve3(points.map((point) => new Vector3(...point))),
+    segments,
+    radius,
+    10,
+  )
+}
+
 /** A solid bar between two points of the room. */
 export function Strut({
   start,
@@ -192,7 +226,7 @@ export function Strut({
       position={a.clone().add(b).multiplyScalar(0.5)}
       quaternion={quaternion}
     >
-      <meshStandardMaterial color={color} metalness={0.2} roughness={0.5} />
+      <Paint color={color} />
     </RoundedBox>
   )
 }
@@ -212,7 +246,7 @@ function MobileStand({ frame }: { frame: SuiteFrame }) {
         smoothness={4}
         position={[d.standX - f * 0.2, chassisTop - f * 0.23, 0]}
       >
-        <meshStandardMaterial color={SHELL} metalness={0.12} roughness={0.5} />
+        <Paint color={SHELL} />
       </RoundedBox>
       {/* Low legs toward the table carry the front wheels under the tube's travel. */}
       {[-1, 1].map((side) => (
@@ -274,7 +308,7 @@ function MobileStand({ frame }: { frame: SuiteFrame }) {
         smoothness={4}
         position={[d.standX, (columnTop + chassisTop) / 2, 0]}
       >
-        <meshStandardMaterial color={SHELL_SHADE} metalness={0.2} roughness={0.5} />
+        <Paint color={SHELL_SHADE} />
       </RoundedBox>
       <Strut
         start={[d.standX, columnTop, 0]}
@@ -302,7 +336,7 @@ function FixedStand({ frame }: { frame: SuiteFrame }) {
       </mesh>
       <mesh position={[x, d.floorY + f * 0.1, 0]}>
         <cylinderGeometry args={[f * 0.4, f * 0.44, f * 0.07, 48]} />
-        <meshStandardMaterial color={SHELL_SHADE} metalness={0.25} roughness={0.45} />
+        <Paint color={SHELL_SHADE} />
       </mesh>
       <RoundedBox
         args={[f * 0.42, shoulderY - d.floorY, f * 0.5]}
@@ -310,11 +344,11 @@ function FixedStand({ frame }: { frame: SuiteFrame }) {
         smoothness={4}
         position={[x, (shoulderY + d.floorY) / 2 + f * 0.05, 0]}
       >
-        <meshStandardMaterial color={SHELL} metalness={0.12} roughness={0.5} />
+        <Paint color={SHELL} />
       </RoundedBox>
       <mesh position={[x, shoulderY, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[f * 0.27, f * 0.27, f * 0.56, 40]} />
-        <meshStandardMaterial color={SHELL_SHADE} metalness={0.25} roughness={0.45} />
+        <Paint color={SHELL_SHADE} />
       </mesh>
       <mesh position={[x, shoulderY, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[f * 0.2, f * 0.2, f * 0.58, 40]} />
@@ -365,6 +399,71 @@ export function ParametricCarm({
   )
   const collimator = useDisposable(() => frameGeometry(f * 0.24, f * 0.19, f * 0.1), [f])
   const collimatorRim = useDisposable(() => frameGeometry(f * 0.25, f * 0.19, f * 0.012), [f])
+  const panel = useDisposable(
+    () =>
+      housingGeometry(
+        (
+          [
+            [0.006, 0.53],
+            [0.014, 0.545],
+            [0.085, 0.545],
+            [0.1, 0.536],
+            [0.112, 0.51],
+            [0.15, 0.36],
+            [0.168, 0.3],
+            [0.19, 0.265],
+            [0.232, 0.25],
+            [0.245, 0.236],
+            [0.25, 0.2],
+          ] as const
+        ).map(([y, half]) => [y * f, half * f] as const),
+      ),
+    [f],
+  )
+  const bumper = useDisposable(
+    () =>
+      housingGeometry(
+        (
+          [
+            [0.022, 0.546],
+            [0.028, 0.558],
+            [0.05, 0.558],
+            [0.056, 0.546],
+          ] as const
+        ).map(([y, half]) => [y * f, half * f] as const),
+      ),
+    [f],
+  )
+  const handle = useDisposable(
+    () =>
+      tubeGeometry(
+        (
+          [
+            [-0.17, 0.085, 0.54],
+            [-0.165, 0.09, 0.6],
+            [-0.1, 0.092, 0.625],
+            [0.1, 0.092, 0.625],
+            [0.165, 0.09, 0.6],
+            [0.17, 0.085, 0.54],
+          ] as const
+        ).map(([x, y, z]) => [x * f, y * f, z * f] as Point3),
+        f * 0.013,
+      ),
+    [f],
+  )
+  // Power and image cables run down both flanks of the C and disappear into the holder's sleeve.
+  const cables = useDisposable(
+    () =>
+      tubeGeometry(
+        Array.from({ length: 25 }, (_, i) => {
+          const at = Math.PI / 2 + 0.16 + ((Math.PI - 0.32) * i) / 24
+          return [d.radius * Math.cos(at), d.radius * Math.sin(at), d.channelDepth * 0.56] as Point3
+        }),
+        f * 0.012,
+        96,
+      ),
+    [d.radius, d.channelDepth, f],
+  )
   const angle = holderAngle(roomOrbit)
   const detectorY = sid - sod
   return (
@@ -373,11 +472,16 @@ export function ParametricCarm({
         <group rotation={[radians(frame.tilt), 0, 0]}>
           <group position={[0, d.centreY, 0]} visible={housing}>
             <mesh geometry={channel} name="c-arm-channel">
-              <meshStandardMaterial color={SHELL} metalness={0.22} roughness={0.42} />
+              <Paint color={SHELL} />
             </mesh>
             <mesh geometry={rail}>
               <meshStandardMaterial color={ACCENT} metalness={0.2} roughness={0.5} />
             </mesh>
+            {[0, 1].map((side) => (
+              <mesh key={side} geometry={cables} position={[0, 0, -side * d.channelDepth * 1.12]}>
+                <meshStandardMaterial color={DARK} roughness={0.6} />
+              </mesh>
+            ))}
             {/* The holder the C slides through; the stand carries this, not the C itself. */}
             <group rotation={[0, 0, angle]}>
               <RoundedBox
@@ -392,31 +496,23 @@ export function ParametricCarm({
           </group>
 
           {/* Flat-panel detector: the image plane is its lower face, toward the patient. */}
-          <RoundedBox
-            args={[f * 1.09, f * 0.1, f * 1.09]}
-            radius={f * 0.03}
-            smoothness={4}
-            position={[0, detectorY + f * 0.052, 0]}
-            name="flat-panel-detector"
-          >
-            <meshStandardMaterial color={SHELL} metalness={0.15} roughness={0.5} />
-          </RoundedBox>
-          <RoundedBox
-            args={[f * 1.13, f * 0.035, f * 1.13]}
-            radius={f * 0.015}
-            smoothness={3}
-            position={[0, detectorY + f * 0.03, 0]}
-          >
-            <meshStandardMaterial color={DARK} metalness={0.2} roughness={0.6} />
-          </RoundedBox>
-          <RoundedBox
-            args={[f * 0.34, f * 0.2, f * 0.4]}
-            radius={f * 0.05}
-            smoothness={4}
-            position={[-f * 0.03, detectorY + f * 0.16, 0]}
-          >
-            <meshStandardMaterial color={SHELL_SHADE} metalness={0.2} roughness={0.5} />
-          </RoundedBox>
+          <group position={[0, detectorY, 0]} name="flat-panel-detector">
+            <mesh geometry={panel}>
+              <Paint color={SHELL} />
+            </mesh>
+            <mesh geometry={bumper}>
+              <meshStandardMaterial color={DARK} roughness={0.75} />
+            </mesh>
+            {[-1, 1].map((side) => (
+              <mesh key={side} geometry={handle} rotation={[0, side === 1 ? 0 : Math.PI, 0]}>
+                <meshStandardMaterial color={DARK} metalness={0.2} roughness={0.5} />
+              </mesh>
+            ))}
+            <mesh position={[0, f * 0.13, f * 0.452]} rotation={[0.42, 0, 0]}>
+              <boxGeometry args={[f * 0.2, f * 0.006, f * 0.02]} />
+              <meshStandardMaterial color={ACCENT} emissive={ACCENT} emissiveIntensity={0.5} />
+            </mesh>
+          </group>
 
           {/* X-ray tube: the focal spot is at the source; the collimator stands between it and the patient. */}
           <mesh position={[0, -sod, 0]} visible={housing}>
@@ -429,22 +525,33 @@ export function ParametricCarm({
           </mesh>
           {housing && (
             <group name="x-ray-tube">
-              <mesh position={[0, -sod - f * 0.105, 0]} rotation={[Math.PI / 2, 0, 0]}>
-                <cylinderGeometry args={[f * 0.092, f * 0.092, f * 0.5, 36]} />
-                <meshStandardMaterial color={SHELL} metalness={0.2} roughness={0.45} />
-              </mesh>
+              <RoundedBox
+                args={[f * 0.3, f * 0.21, f * 0.5]}
+                radius={f * 0.055}
+                smoothness={5}
+                position={[0, -sod - f * 0.125, 0]}
+              >
+                <Paint color={SHELL} />
+              </RoundedBox>
               {[-1, 1].map((side) => (
-                <mesh
-                  key={side}
-                  position={[0, -sod - f * 0.105, side * f * 0.245]}
-                  rotation={[Math.PI / 2, 0, 0]}
-                >
-                  <cylinderGeometry args={[f * 0.097, f * 0.097, f * 0.03, 36]} />
-                  <meshStandardMaterial color={DARK} metalness={0.3} roughness={0.5} />
-                </mesh>
+                <group key={side} position={[0, -sod - f * 0.125, side * f * 0.235]}>
+                  <RoundedBox
+                    args={[f * 0.24, f * 0.16, f * 0.06]}
+                    radius={f * 0.028}
+                    smoothness={4}
+                  >
+                    <meshStandardMaterial color={DARK} metalness={0.2} roughness={0.55} />
+                  </RoundedBox>
+                  {[-1, 0, 1].map((row) => (
+                    <mesh key={row} position={[0, row * f * 0.032, side * f * 0.031]}>
+                      <boxGeometry args={[f * 0.16, f * 0.009, f * 0.004]} />
+                      <meshStandardMaterial color="#11191d" roughness={0.9} />
+                    </mesh>
+                  ))}
+                </group>
               ))}
               <mesh geometry={collimator} position={[0, -sod - f * 0.02, 0]}>
-                <meshStandardMaterial color={SHELL_SHADE} metalness={0.25} roughness={0.5} />
+                <Paint color={SHELL_SHADE} />
               </mesh>
               {/* The rim lights with each exposure, so a pulse can be seen from across the room. */}
               <mesh geometry={collimatorRim} position={[0, -sod + f * 0.08, 0]}>

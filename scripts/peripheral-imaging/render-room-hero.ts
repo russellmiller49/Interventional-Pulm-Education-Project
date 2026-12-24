@@ -46,6 +46,34 @@ async function main() {
       reducedMotion: 'reduce',
       colorScheme: 'dark',
     })
+    // The display shows a projection of this CT at the room's own C-arm angle.
+    if (process.argv.includes('--screen')) {
+      const suite = await browser.newPage({ viewport: { width: 1320, height: 900 } })
+      await suite.goto(
+        new URL('scripts/peripheral-imaging/suite-harness.html', server.resolvedUrls!.local[0])
+          .href,
+      )
+      await suite.locator('canvas[data-three-state=ready]').waitFor({ timeout: 60_000 })
+      await suite.locator('input[type=range]').first().fill(String(ROOM_FIXTURE.defaults.orbit))
+      await suite.getByText(`C-arm obliquity ${ROOM_FIXTURE.defaults.orbit}°`).first().waitFor()
+      await suite.waitForTimeout(5000)
+      const data = await suite.evaluate(() => {
+        const canvas = [...document.querySelectorAll('canvas')].find(
+          (item) => !item.dataset.threeState && item.width === item.height,
+        )!
+        return canvas.toDataURL('image/png')
+      })
+      const screen = await sharp(Buffer.from(data.split(',')[1], 'base64'))
+        .resize(512, 512)
+        .grayscale()
+        .png({ compressionLevel: 9 })
+        .toBuffer()
+      writeFileSync(
+        path.join(root, 'public/peripheral-imaging/anatomy/suite-v1/screen.png'),
+        screen,
+      )
+      await suite.close()
+    }
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     page.on('requestfailed', (request) =>
@@ -127,7 +155,10 @@ async function main() {
       }
     const sources = [
       'package-lock.json',
-      'public/peripheral-imaging/anatomy/thorax.glb',
+      'public/peripheral-imaging/anatomy/suite-v1/chest.glb',
+      'public/peripheral-imaging/anatomy/suite-v1/patient.glb',
+      'public/peripheral-imaging/anatomy/suite-v1/staff.glb',
+      'public/peripheral-imaging/anatomy/suite-v1/screen.png',
       'scripts/peripheral-imaging/room-fixture.ts',
       'scripts/peripheral-imaging/render-room-hero.ts',
       'scripts/peripheral-imaging/suite-harness.tsx',
@@ -138,6 +169,10 @@ async function main() {
         'CameraRig.tsx',
         'Room.tsx',
         'PatientBody.tsx',
+        'StaffFigure.tsx',
+        'Studio.tsx',
+        'softwareRenderer.ts',
+        'tissueMaterials.ts',
         'loft.ts',
         'cameraPose.ts',
         'ChainPins.tsx',
@@ -155,15 +190,15 @@ async function main() {
     ].map((file) => ({ path: file, sha256: sha256(readFileSync(path.join(root, file))) }))
     const provenance = {
       schema: 'peripheral-imaging-room-render/v1',
-      authoredOn: '2026-11-10',
+      authoredOn: '2026-12-23',
       source:
-        'Repository-authored room, C-arm, table and patient figure with the Slicer-derived thorax; actual room mode, without DOM overlays or a DRR',
+        'Repository-authored room, C-arm, table, patient and staff figures with the CT-derived chest, and a saved projection on the display; actual room mode, without DOM overlays or a live DRR',
       sourceSha256: sha256(JSON.stringify(sources)),
       ctSourceSha256: anatomy.sourceSha256,
       airwaySourceSha256: anatomy.airwaySourceSha256,
       sources,
       output: {
-        path: 'room-suite.png',
+        path: 'imaging-suite.png',
         width: info.width,
         height: info.height,
         bytes: png.length,

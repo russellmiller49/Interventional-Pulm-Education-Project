@@ -1,16 +1,49 @@
 'use client'
 import { useEffect, useMemo } from 'react'
-import { RoundedBox } from '@react-three/drei'
-import { Color, ExtrudeGeometry, Shape } from 'three'
+import { RoundedBox, useTexture } from '@react-three/drei'
+import {
+  Color,
+  DoubleSide,
+  ExtrudeGeometry,
+  MeshStandardMaterial,
+  Shape,
+  SRGBColorSpace,
+} from 'three'
 import { DEFAULT_GEOMETRY, type ImagingGeometry, type Point3 } from '../../lib/physics'
 import type { SuiteLayer } from './types'
 import { add, chainStopAnchors, suiteFrame, roomMonitorOffset, type SuiteFrame } from './suiteModel'
-import { carmDimensions, carmToRoom, Strut } from './ParametricCarm'
+import { carmDimensions, carmToRoom, Paint, Strut } from './ParametricCarm'
 import { DetectorImage } from './DetectorImage'
 import type { DrrTextureSource } from './drrTextureSource'
 import { PATIENT_BACK_Y } from './PatientBody'
 
 export const ROOM_BACKGROUND = '#061519'
+
+/** The room at rest shows a projection made at its own C-arm angle, saved by the hub-picture script. */
+const REST_SCREEN = '/peripheral-imaging/anatomy/suite-v1/screen.png'
+
+/** Where the bronchoscopist stands in the room at rest: at the head of the table, facing the patient. */
+export function restingStaff(geometry: ImagingGeometry): { position: Point3; facing: Point3 } {
+  return { position: [-150, carmDimensions(geometry).floorY, 880], facing: [0, 0, 260] }
+}
+
+function RestScreen({ center, size }: { center: Point3; size: number }) {
+  const image = useTexture(REST_SCREEN)
+  const texture = useMemo(() => {
+    const made = image.clone()
+    made.colorSpace = SRGBColorSpace
+    made.anisotropy = 8
+    return made
+  }, [image])
+  useEffect(() => () => texture.dispose(), [texture])
+  return (
+    // The room is drawn reflected, so the picture is turned back to read the right way round.
+    <mesh position={center} scale={[-1, 1, 1]}>
+      <planeGeometry args={[size, size]} />
+      <meshBasicMaterial map={texture} side={DoubleSide} toneMapped={false} />
+    </mesh>
+  )
+}
 
 /**
  * The procedure table, in millimetres of the patient frame. The head end clears the vertex of the
@@ -45,7 +78,13 @@ export function roomBounds(frame: SuiteFrame): Point3[] {
   const cart = cartPlacement(frame.geometry, true)
   const box = ([x0, y0, z0]: Point3, [x1, y1, z1]: Point3): Point3[] =>
     [x0, x1].flatMap((x) => [y0, y1].flatMap((y) => [z0, z1].map((z): Point3 => [x, y, z])))
+  const { position: staff } = restingStaff(frame.geometry)
   const furniture = [
+    // The bronchoscopist at the head of the table, floor to cap.
+    ...box(
+      [staff[0] - 260, d.floorY, staff[2] - 260],
+      [staff[0] + 260, d.floorY + 1770, staff[2] + 160],
+    ),
     // Table and the patient on it, head to mid-thigh: the feet may leave the frame.
     ...box([-TABLE.halfWidth, d.floorY, -f * 1.25], [TABLE.halfWidth, f * 0.28, TABLE.headZ]),
     // C-arm stand.
@@ -122,6 +161,66 @@ function GroundPatch({
   )
 }
 
+/**
+ * The floor: a pool of light that fades into the background, so the room has no edge to it. It
+ * takes the shadows of everything standing on it.
+ */
+function Floor({ y, span, still }: { y: number; span: number; still: boolean }) {
+  const material = useMemo(() => {
+    const made = new MeshStandardMaterial({
+      color: still ? '#33505a' : '#48626e',
+      roughness: 0.62,
+      transparent: true,
+      depthWrite: false,
+    })
+    made.onBeforeCompile = (shader) => {
+      shader.uniforms.floorSpan = { value: span / 2 }
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          '#include <common>\nuniform float floorSpan;\nvarying vec2 vFloor;\nvarying vec4 vClip;',
+        )
+        .replace(
+          '#include <project_vertex>',
+          '#include <project_vertex>\nvFloor = position.xy / floorSpan;\nvClip = gl_Position;',
+        )
+      // The still sits flush in the page, so there the floor also fades before the picture's edge.
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          '#include <common>\nvarying vec2 vFloor;\nvarying vec4 vClip;',
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `diffuseColor.a = 1.0 - smoothstep(0.18, 0.96, length(vFloor));
+          ${
+            still
+              ? `vec2 at = vClip.xy / vClip.w * 0.5 + 0.5;
+          float edge = min(min(at.x, 1.0 - at.x), min(at.y, 1.0 - at.y));
+          diffuseColor.a *= smoothstep(0.015, 0.14, edge);`
+              : ''
+          }
+          #include <opaque_fragment>`,
+        )
+    }
+    made.customProgramCacheKey = () => `suite-floor-${still}`
+    return made
+  }, [span, still])
+  useEffect(() => () => material.dispose(), [material])
+  return (
+    <mesh
+      position={[0, y, 0]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      material={material}
+      renderOrder={-2}
+      receiveShadow
+      name="floor"
+    >
+      <circleGeometry args={[span / 2, 96]} />
+    </mesh>
+  )
+}
+
 function Table({
   floorY,
   shift,
@@ -150,7 +249,7 @@ function Table({
           <meshStandardMaterial
             // Blending is compiled into the material, so a ghosted top is a different material.
             key={ghost ? 'ghost' : 'solid'}
-            color="#27373f"
+            color="#1d272c"
             metalness={0.35}
             roughness={0.42}
             transparent={ghost}
@@ -166,7 +265,7 @@ function Table({
         >
           <meshStandardMaterial
             key={ghost ? 'ghost' : 'solid'}
-            color="#5d7e8a"
+            color="#4d6f7e"
             metalness={0}
             roughness={0.9}
             transparent={ghost}
@@ -205,7 +304,7 @@ function Table({
         smoothness={4}
         position={[shift[0] * 0.5, (columnTop + telescopeBottom) / 2, TABLE.pedestalZ]}
       >
-        <meshStandardMaterial color="#b9c8cc" metalness={0.2} roughness={0.5} />
+        <Paint color="#e3eaec" />
       </RoundedBox>
       <RoundedBox
         args={[f * 0.44, telescopeBottom - columnBottom + f * 0.06, f * 0.52]}
@@ -213,7 +312,7 @@ function Table({
         smoothness={4}
         position={[0, (telescopeBottom + columnBottom) / 2, TABLE.pedestalZ]}
       >
-        <meshStandardMaterial color="#8ea2a9" metalness={0.2} roughness={0.5} />
+        <Paint color="#c2ced2" />
       </RoundedBox>
       <RoundedBox
         args={[f * 0.72, f * 0.1, f * 1.5]}
@@ -295,32 +394,65 @@ function MonitorCart({
         )),
       )}
       <RoundedBox
-        args={[f * 0.5, cabinetTop - cabinetBottom, f * 0.56]}
+        args={[f * 0.44, cabinetTop - cabinetBottom, f * 0.5]}
         radius={f * 0.045}
-        smoothness={4}
+        smoothness={5}
         position={[processor[0], (cabinetTop + cabinetBottom) / 2, processor[2]]}
         name="image-processor"
       >
-        <meshStandardMaterial color="#c6d2d6" metalness={0.12} roughness={0.55} />
+        <Paint color="#eef2f3" />
       </RoundedBox>
-      {/* Vents and a status light on the face toward the operator. */}
+      {/* The dark front door toward the operator, with its vents and a status light. */}
+      <group position={[processor[0], 0, processor[2] + f * 0.25]}>
+        <RoundedBox
+          args={[f * 0.36, (cabinetTop - cabinetBottom) * 0.8, f * 0.014]}
+          radius={f * 0.006}
+          smoothness={3}
+          position={[0, (cabinetTop + cabinetBottom) / 2 - f * 0.03, 0]}
+        >
+          <meshStandardMaterial color="#2b363c" metalness={0.2} roughness={0.5} />
+        </RoundedBox>
+        {Array.from({ length: 7 }, (_, row) => (
+          <mesh key={row} position={[0, cabinetBottom + f * 0.12 + row * f * 0.028, f * 0.008]}>
+            <boxGeometry args={[f * 0.26, f * 0.009, f * 0.004]} />
+            <meshStandardMaterial color="#10181c" roughness={0.9} />
+          </mesh>
+        ))}
+        <mesh position={[-f * 0.12, cabinetTop - f * 0.17, f * 0.009]}>
+          <boxGeometry args={[f * 0.05, f * 0.012, f * 0.004]} />
+          <meshStandardMaterial color="#7df0d8" emissive="#3fd6bd" emissiveIntensity={1.4} />
+        </mesh>
+      </group>
+      {/* Keyboard shelf. */}
+      <RoundedBox
+        args={[f * 0.5, f * 0.022, f * 0.26]}
+        radius={f * 0.01}
+        smoothness={3}
+        position={[processor[0], cabinetTop + f * 0.012, processor[2] + f * 0.17]}
+      >
+        <Paint color="#c2ced2" />
+      </RoundedBox>
+      <RoundedBox
+        args={[f * 0.38, f * 0.012, f * 0.13]}
+        radius={f * 0.005}
+        smoothness={2}
+        position={[processor[0] - f * 0.02, cabinetTop + f * 0.029, processor[2] + f * 0.2]}
+      >
+        <meshStandardMaterial color="#1b2429" roughness={0.6} />
+      </RoundedBox>
       {[0, 1, 2, 3].map((row) => (
         <mesh
           key={row}
           position={[
-            processor[0],
-            cabinetBottom + f * 0.16 + row * f * 0.05,
-            processor[2] + f * 0.283,
+            processor[0] - f * 0.02,
+            cabinetTop + f * 0.036,
+            processor[2] + f * (0.158 + row * 0.028),
           ]}
         >
-          <boxGeometry args={[f * 0.32, f * 0.014, f * 0.006]} />
-          <meshStandardMaterial color="#51666e" roughness={0.6} />
+          <boxGeometry args={[f * 0.35, f * 0.004, f * 0.02]} />
+          <meshStandardMaterial color="#45545c" roughness={0.7} />
         </mesh>
       ))}
-      <mesh position={[processor[0] - f * 0.17, cabinetTop - f * 0.09, processor[2] + f * 0.283]}>
-        <boxGeometry args={[f * 0.05, f * 0.016, f * 0.006]} />
-        <meshStandardMaterial color="#7df0d8" emissive="#3fd6bd" emissiveIntensity={1.4} />
-      </mesh>
       <mesh position={[mast[0], (cabinetTop + display[1]) / 2, mast[2]]}>
         <cylinderGeometry args={[f * 0.035, f * 0.045, display[1] - cabinetTop + f * 0.1, 24]} />
         <meshStandardMaterial color="#8fa4ab" metalness={0.5} roughness={0.35} />
@@ -345,17 +477,21 @@ function MonitorCart({
         <meshBasicMaterial color="#0a2026" toneMapped={false} />
       </mesh>
       {/* The live image, the right way round for someone standing in front of the screen. */}
-      <DetectorImage
-        frame={{
-          center: [display[0], display[1], display[2]],
-          u: [-1, 0, 0],
-          v: [0, 1, 0],
-          field: screenHeight * 0.94,
-        }}
-        source={screen}
-        doubleSided
-        idle="#123138"
-      />
+      {atRest ? (
+        <RestScreen center={display} size={screenHeight * 0.94} />
+      ) : (
+        <DetectorImage
+          frame={{
+            center: [display[0], display[1], display[2]],
+            u: [-1, 0, 0],
+            v: [0, 1, 0],
+            field: screenHeight * 0.94,
+          }}
+          source={screen}
+          doubleSided
+          idle="#123138"
+        />
+      )}
     </group>
   )
 }
@@ -389,27 +525,14 @@ export function Room({
   const cart = cartPlacement(geometry, atRest)
   return (
     <group>
-      <mesh position={[0, floorY, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[floorSpan ?? f * 9, floorSpan ?? f * 9]} />
-        {atRest ? (
-          <meshBasicMaterial color={ROOM_BACKGROUND} toneMapped={false} />
-        ) : (
-          <meshStandardMaterial color="#172a33" roughness={1} />
-        )}
-      </mesh>
+      <Floor y={floorY} span={floorSpan ?? f * 9} still={atRest} />
       <group name="room-grounding">
-        <GroundPatch
-          position={[f * 0.2, floorY + 0.5, -f * 0.5]}
-          size={[f * 7, f * 5]}
-          color={atRest ? '#2c464e' : '#2a434c'}
-          opacity={atRest ? 0.6 : 0.5}
-        />
         {layers.includes('table') && (
           <GroundPatch
             position={[0, floorY + 1, TABLE.pedestalZ + f * 0.1]}
             size={[f * 1.3, f * 2.2]}
             color="#000000"
-            opacity={0.7}
+            opacity={0.5}
           />
         )}
         {layers.includes('gantry') && (
@@ -417,7 +540,7 @@ export function Room({
             position={[d.standX - f * 0.2, floorY + 1, 0]}
             size={[f * 1.9, f * 1.3]}
             color="#000000"
-            opacity={0.7}
+            opacity={0.5}
           />
         )}
         {layers.includes('monitor') && (
@@ -425,7 +548,7 @@ export function Room({
             position={[cart.processor[0], floorY + 1, cart.processor[2]]}
             size={[f * 1.2, f * 1.3]}
             color="#000000"
-            opacity={0.7}
+            opacity={0.5}
           />
         )}
       </group>
