@@ -195,37 +195,139 @@ interface RailItem {
   left: number
 }
 
-/** Lay one rail's pills left to right, each as near its object as the others allow. */
+/**
+ * Lay one rail's pills left to right, each as near its object as the others allow: the least total
+ * squared shift that keeps them in order, apart and inside the canvas.
+ */
 function spreadAlongRail(items: RailItem[], width: number, gap: number): void {
   items.sort((a, b) => a.box.x - b.box.x || a.box.id.localeCompare(b.box.id))
-  let cursor = gap
-  for (const item of items) {
-    const wanted = item.box.x - item.box.width / 2
-    item.left = Math.max(cursor, Math.min(wanted, width - gap - item.box.width))
-    cursor = item.left + item.box.width + gap
+  // In coordinates with every earlier pill's width taken out, "apart" is just "in order", so runs of
+  // pills that collide settle together at their mean.
+  const runs: { sum: number; count: number }[] = []
+  let before = 0
+  for (const { box } of items) {
+    runs.push({ sum: box.x - box.width / 2 - before, count: 1 })
+    before += box.width + gap
+    while (runs.length > 1) {
+      const last = runs[runs.length - 1]
+      const previous = runs[runs.length - 2]
+      if (previous.sum / previous.count <= last.sum / last.count) break
+      previous.sum += last.sum
+      previous.count += last.count
+      runs.pop()
+    }
   }
-  // The pass above only pushes right. Pull back from the right edge whatever ran past it.
-  let limit = width - gap
-  for (let index = items.length - 1; index >= 0; index -= 1) {
-    const item = items[index]
-    item.left = Math.min(item.left, limit - item.box.width)
-    limit = item.left - gap
-  }
+  const furthest = Math.max(gap, width - before)
+  const places = runs.flatMap((run) => Array<number>(run.count).fill(run.sum / run.count))
+  let offset = 0
+  items.forEach((item, index) => {
+    item.left = Math.max(gap, Math.min(places[index], furthest)) + offset
+    offset += item.box.width + gap
+  })
 }
 
 const railWidth = (items: readonly RailItem[], gap: number) =>
   items.reduce((total, item) => total + item.box.width + gap, gap)
+
+type Rows = Record<'above' | 'below', RailItem[][]>
+
+/** The most pills whose every arrangement is compared; beyond it they are dealt out in turn. */
+const MOST_COMPARED = 10
+
+/** What the reader pays, in pixels of leader: a line through a pill or another line, a second row. */
+const COST = { throughPill: 900, crossing: 350, secondRow: 250, pastAnchor: 60 } as const
+
+/** Sum of leader lengths plus the price of every crossing, for one arrangement. */
+function arrangementCost(rows: Rows, bounds: { width: number; height: number }, gap: number) {
+  const pills: { rect: SceneRect; line: Segment }[] = []
+  let cost = 0
+  for (const side of ['above', 'below'] as const) {
+    let edge = gap
+    for (const row of rows[side]) {
+      if (row.length === 0) continue
+      spreadAlongRail(row, bounds.width, gap)
+      for (const { box, left } of row) {
+        const top = side === 'above' ? edge : bounds.height - edge - box.height
+        const rect = { left, right: left + box.width, top, bottom: top + box.height }
+        const line = {
+          x1: left + box.width / 2,
+          y1: side === 'above' ? rect.bottom : rect.top,
+          x2: box.x,
+          y2: box.y,
+        }
+        cost += Math.hypot(line.x2 - line.x1, line.y2 - line.y1)
+        pills.push({ rect, line })
+      }
+      edge += Math.max(...row.map((item) => item.box.height)) + gap
+    }
+    cost += rows[side][1].length * COST.secondRow
+  }
+  for (const [index, a] of pills.entries()) {
+    for (const [other, b] of pills.entries()) {
+      if (index === other) continue
+      if (throughRect(a.line, b.rect)) cost += COST.throughPill
+      if (index < other && crossing(a.line, b.line)) cost += COST.crossing
+      if (distanceToSegment(b.line.x2, b.line.y2, a.line) < 8) cost += COST.pastAnchor
+    }
+  }
+  return cost
+}
+
+function distanceToSegment(x: number, y: number, { x1, y1, x2, y2 }: Segment): number {
+  const length = (x2 - x1) ** 2 + (y2 - y1) ** 2
+  const t = length
+    ? Math.max(0, Math.min(1, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / length))
+    : 0
+  return Math.hypot(x - x1 - t * (x2 - x1), y - y1 - t * (y2 - y1))
+}
+
+/**
+ * The rail for each pill that gives the shortest leaders with the fewest crossings.
+ *
+ * Every split between the rails is compared. A rail that cannot hold its share in one row moves one
+ * pill to a second row. Null when no split fits; the caller then deals the pills out in turn.
+ */
+function bestArrangement(
+  boxes: readonly SceneLabelBox[],
+  bounds: { width: number; height: number },
+  gap: number,
+): Rows | null {
+  if (boxes.length > MOST_COMPARED) return null
+  const items = boxes.map((box) => ({ box, left: 0 }))
+  const fits = (row: RailItem[]) => railWidth(row, gap) <= bounds.width
+  const splits = (share: RailItem[]): RailItem[][][] =>
+    fits(share)
+      ? [[share, []]]
+      : share
+          .map((moved) => [share.filter((item) => item !== moved), [moved]])
+          .filter(([first]) => fits(first))
+  let best: { cost: number; above: RailItem[][]; below: RailItem[][] } | null = null
+  for (let mask = 0; mask < 2 ** items.length; mask += 1) {
+    const above = splits(items.filter((_, index) => mask & (1 << index)))
+    const below = splits(items.filter((_, index) => !(mask & (1 << index))))
+    for (const a of above) {
+      for (const b of below) {
+        const cost = arrangementCost({ above: a, below: b }, bounds, gap)
+        if (!best || cost < best.cost - 1e-6) best = { cost, above: a, below: b }
+      }
+    }
+  }
+  return (
+    best && { above: best.above.map((row) => [...row]), below: best.below.map((row) => [...row]) }
+  )
+}
 
 /**
  * The overview's labels in two rails, along the top and the bottom of the view.
  *
  * Resting on its object, every pill covered part of the model it named: eight pills over a scene
  * that took the middle of the pane hid the patient's groin and the pump head (learner review,
- * November 2026). Here no pill is on the model. Each goes to the rail nearer its object, the pills
- * of a row keep the left-to-right order of their objects so their leaders fan out without
- * crossing, and a thin leader runs from each pill to the object itself.
+ * November 2026). Here no pill is on the model. The pills of a row keep the left-to-right order of
+ * their objects, a thin leader runs from each pill to the object itself, and the pills are shared
+ * between the rails so that leaders are short and do not cross (`bestArrangement`).
  *
- * A row holds what its width holds. When the nearer rail's row is full a pill takes the other
+ * A row holds what its width holds. With more pills than can be compared, each goes to the rail
+ * nearer its object; when that rail's row is full a pill takes the other
  * rail's, and when both are full it starts a second row inside the first (nine names on a 690 px
  * pane need it; eight do not). When all four rows are full the remaining pills are left out, as
  * before, and stay reachable by name in the finder. A pill the current step points at is placed
@@ -252,7 +354,7 @@ export function placeSceneLabelsOnRails(
   })
 
   // Row 0 is against the canvas edge; row 1 is the second row, inside it.
-  const rows = { above: [[], []] as RailItem[][], below: [[], []] as RailItem[][] }
+  let rows: Rows = { above: [[], []], below: [[], []] }
   const middle = bounds.height / 2
   const eligible: SceneLabelBox[] = []
   for (const box of boxes) {
@@ -267,7 +369,9 @@ export function placeSceneLabelsOnRails(
       Math.abs(b.y - middle) - Math.abs(a.y - middle) ||
       a.id.localeCompare(b.id),
   )
-  for (const box of eligible) {
+  const best = bestArrangement(eligible, bounds, gap)
+  if (best) rows = best
+  for (const box of best ? [] : eligible) {
     const near = box.y <= middle ? 'above' : 'below'
     const far = near === 'above' ? 'below' : 'above'
     const row = [rows[near][0], rows[far][0], rows[near][1], rows[far][1]].find(

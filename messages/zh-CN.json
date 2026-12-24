@@ -305,6 +305,11 @@
         "shortTitle": "气管切开",
         "description": "颈部三维解剖、经皮技术、套管护理、急救与拔管"
       },
+      "medicalThoracoscopy": {
+        "title": "内科胸腔镜",
+        "shortTitle": "胸腔镜",
+        "description": "三维胸膜腔、镜体操作、探查、活检、滑石粉，以及六例模拟患者"
+      },
       "ipRegistry": {
         "title": "IP 登记系统",
         "shortTitle": "IP 登记",
@@ -415,9 +420,9 @@
       },
       "pleuroscopy": {
         "badge": "胸膜",
-        "title": "胸膜腔镜",
-        "description": "内科胸腔镜：适应证、入路与活检技术、滑石粉胸膜固定术和并发症处理——仅供模拟。",
-        "cta": "打开胸膜腔镜"
+        "title": "内科胸腔镜",
+        "description": "在三维胸腔中操作胸腔镜：用超声选择入路，探查胸膜，在肋骨上活检，决定是否使用滑石粉，并完成六例患者从入路到引流管的全过程。",
+        "cta": "打开内科胸腔镜模块"
       },
       "pleural": {
         "badge": "胸膜",

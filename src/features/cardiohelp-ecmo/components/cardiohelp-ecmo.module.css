@@ -6866,6 +6866,13 @@
   white-space: nowrap;
 }
 
+.circuit3dSceneLabel[data-clamped] {
+  border-color: rgba(255, 107, 115, 0.85);
+  color: #ffd7d9;
+  background: rgba(72, 14, 18, 0.95);
+  opacity: 1;
+}
+
 .circuit3dHud span[data-mode] {
   /* Cyan on green was unreadable (S2-3): the mode pill is cyan on the HUD's own dark ground. */
   border: 1px solid rgba(113, 225, 229, 0.7);

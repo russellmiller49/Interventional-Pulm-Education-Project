@@ -14,7 +14,7 @@ It does not require Slicer, an external image service or a clinical scanner at r
 | `anatomy/dts-projections.png` | Parallel projections of the derived CT with its baked part-solid target and a straight tool added to the volume; horizontal Gaussian high-pass filtering                                                  | Browser shift-and-add refocusing of 13 views at each of five authored sweeps |
 | `anatomy/airway-tree.json`    | Committed FluoroView airway graph of the same CT (centrelines, radii) and the owner's segment model `Full_airway_segments.glb`; a branch takes the name of the segment surface its centreline runs inside | Named bronchial tree drawn on the projection and in the 3D view (Section 5)  |
 | `sampling-window.glb`         | Original procedural sphere and fictional side-window needle                                                                                                                                               | Download of the geometry used in the sampling exercise                       |
-| `room-suite.png`              | Actual `room` mode: procedural suite, beam cone and patient figure around `anatomy/thorax.glb`; software WebGL capture and lossless PNG compression                                                       | Static 2400 × 1000 hero asset; hub integration remains with the owner        |
+| `imaging-suite.png`           | Actual `room` mode: procedural suite, beam cone and patient figure around `anatomy/thorax.glb`; software WebGL capture and lossless PNG compression                                                       | Static 2400 × 1000 hero asset; hub integration remains with the owner        |
 
 The local source stays in the primary checkout's `fluoro_2/New_patient` directory.
 No raw NRRD, DICOM headers, local absolute path, name, or identifier is copied into
@@ -217,7 +217,7 @@ including the original DRR and detector-frame tests), six scene browser checks
 passed, and type-check and ESLint on the owned TS/TSX files passed. Desktop
 projection/signal and mobile screenshots are local review artifacts at
 `test-results/peripheral-imaging/suite-{projection,signal,mobile}.png`. The whole
-public package is approximately 6.65 MiB by file bytes; its root manifest covers
+public package is approximately 11.8 MiB by file bytes; its root manifest covers
 every binary asset with output hashes, sizes and source provenance.
 
 ## Phase 2 — field
@@ -362,12 +362,13 @@ are absent unless the host requests labels or a chain answer. The existing pinne
 display and container sizing rules are unchanged; the room's goal text has its own
 contrast treatment because there is no light dock behind it.
 
-The delivered still is `public/peripheral-imaging/room-suite.png` (renamed from `room-hero.png`
-when it was re-rendered on 2026-11-10, so no cache serves the earlier picture): 2400 × 1000 RGB PNG
-with background `#061519` across every outer pixel. It shows the procedural C-arm on its fixed
-stand, the table, the patient figure around the existing CT-derived thorax, the beam cone and the
-monitor cart at orbit 20°, tilt 0°. There is no motion, authored tool, target marker, chain pin,
-label or baked text. The monitor is a blank physical screen; no projection renderer is allocated.
+The delivered still is `public/peripheral-imaging/imaging-suite.png` (renamed when it was
+re-rendered on 2026-12-23, so no cache serves the earlier picture): 2400 × 1000 RGB PNG with
+background `#061519` across every outer pixel. It shows the procedural C-arm on its fixed stand, the
+table, the drawn patient around the CT-derived chest, the bronchoscopist at the head of the table,
+the beam cone and the monitor cart at orbit 20°, tilt 0°. There is no motion, tool, target marker,
+chain pin, label or baked text. The display shows a saved projection of the same CT at that angle
+(`--screen` renews it); no projection renderer is allocated.
 Its size and SHA-256 are recorded in `room-hero.json`.
 
 The art-direction revision adds `Thoracic envelope` and `cone` to the script

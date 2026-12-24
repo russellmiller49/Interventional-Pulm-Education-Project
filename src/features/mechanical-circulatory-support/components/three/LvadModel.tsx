@@ -1,13 +1,12 @@
 'use client'
 
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { SkeletonUtils } from 'three-stdlib'
 
 import { CARDIAC_DRACO_PATH } from '@/features/cardiac-anatomy/components/CardiacVesselModels'
-import { CardiacPath } from '@/features/cardiac-anatomy/components/CardiacPath'
-import { SplineFollower } from '@/features/cardiac-anatomy/components/CardiacTrajectory'
+import { cardiacCurve } from '@/features/cardiac-anatomy/components/CardiacTrajectory'
 import {
   CARDIAC_RIG,
   LVAD_MODEL_URL,
@@ -29,21 +28,37 @@ function alignmentQuaternion(
   )
 }
 
-function GraftRing({ points, progress }: { points: readonly CardiacPoint3[]; progress: number }) {
-  const progressRef = useRef(progress)
+const GRAFT_RADIUS = 0.108
+const GRAFT_CRIMPS_PER_UNIT = 26
+
+/** A woven outflow graft: one tube with close circular crimps. */
+function OutflowGraft({ points }: { points: readonly CardiacPoint3[] }) {
+  const geometry = useMemo(() => {
+    const curve = cardiacCurve(points)
+    const crimps = Math.round(curve.getLength() * GRAFT_CRIMPS_PER_UNIT)
+    const tube = new THREE.TubeGeometry(curve, crimps * 8, GRAFT_RADIUS, 28, false)
+    const { position, normal, uv } = tube.attributes
+    const depth = 0.0065
+    const slope = (depth * Math.PI * 2 * crimps) / curve.getLength()
+    const at = new THREE.Vector3()
+    const out = new THREE.Vector3()
+    const along = new THREE.Vector3()
+    for (let index = 0; index < position.count; index += 1) {
+      const turn = uv.getX(index) * crimps * Math.PI * 2
+      out.fromBufferAttribute(normal, index)
+      at.fromBufferAttribute(position, index).addScaledVector(out, depth * Math.cos(turn))
+      position.setXYZ(index, at.x, at.y, at.z)
+      curve.getTangentAt(uv.getX(index), along)
+      out.addScaledVector(along, slope * Math.sin(turn)).normalize()
+      normal.setXYZ(index, out.x, out.y, out.z)
+    }
+    return tube
+  }, [points])
+  useEffect(() => () => geometry.dispose(), [geometry])
   return (
-    <SplineFollower points={points} progress={progressRef} reducedMotion renderOrder={9}>
-      <mesh rotation={[Math.PI / 2, 0, 0]} castShadow renderOrder={9}>
-        <torusGeometry args={[0.104, 0.012, 8, 20]} />
-        <meshStandardMaterial
-          color="#707b7b"
-          emissive="#263334"
-          emissiveIntensity={0.04}
-          metalness={0.12}
-          roughness={0.68}
-        />
-      </mesh>
-    </SplineFollower>
+    <mesh geometry={geometry} frustumCulled={false} renderOrder={9}>
+      <meshStandardMaterial color="#e6e2d8" roughness={0.82} />
+    </mesh>
   )
 }
 
@@ -104,10 +119,6 @@ export default function LvadModel({
     [],
   )
   const visibleOutflowRoute = useMemo(() => CARDIAC_RIG.lvad.outflowRoute.slice(0, -1), [])
-  const graftRings = useMemo(
-    () => Array.from({ length: 15 }, (_, index) => 0.05 + (index / 14) * 0.87),
-    [],
-  )
 
   useEffect(
     () => () => {
@@ -150,17 +161,7 @@ export default function LvadModel({
         </mesh>
       </group>
 
-      <CardiacPath
-        points={visibleOutflowRoute}
-        radius={0.105}
-        color="#aeb8b5"
-        emissiveIntensity={0.025}
-        radialSegments={18}
-        tubularSegments={160}
-      />
-      {graftRings.map((progress) => (
-        <GraftRing key={progress} points={visibleOutflowRoute} progress={progress} />
-      ))}
+      <OutflowGraft points={visibleOutflowRoute} />
 
       <group
         position={CARDIAC_RIG.lvad.ctRegistration.aorticSurfaceAnastomosis}

@@ -420,7 +420,7 @@ export const crrtConstructionGroups: readonly CrrtConstructionGroup[] = Object.f
     id: 'how-the-circuit-is-protected' as const,
     ordinal: 5,
     title: 'How the circuit is protected',
-    causalNote: `Regional citrate is the first choice when nothing contraindicates it. It is followed by two calcium values: post-filter ${N('postfilter-ica')} for the circuit and systemic ${N('systemic-ica')} for the patient.`,
+    causalNote: `Regional citrate is the first choice when nothing contraindicates it. It is followed by two calcium values: post-filter ${N('postfilter-ica')} for the circuit, and systemic for the patient, held at your unit’s protocol target (${N('systemic-ica')}).`,
     fieldIds: Object.freeze(['anticoagulationConcept'] as const),
   }),
   Object.freeze({

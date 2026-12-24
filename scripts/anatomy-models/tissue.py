@@ -72,12 +72,12 @@ def vessel(ctx, base, pale, deep):
     return v, n, c
 
 
-def heart(ctx, base='#8a3a33', deep='#5f2321', fat='#d8b883'):
+def heart(ctx, base='#8a3a33', deep='#5f2321', fat='#d8b883', streak='#b4604f'):
     v, n = ctx['v'], ctx['n']
     c = mix(base, deep, smoothstep(-0.4, 1.0, noise(v, 14, 31, 3)) * 0.7)
-    streak = noise(v, (5, 1.6, 5), 37, 2)
-    c = mix(c, '#b4604f', smoothstep(0.1, 1.0, streak) * 0.3)
-    d = 0.1 * streak
+    grain = noise(v, (5, 1.6, 5), 37, 2)
+    c = mix(c, streak, smoothstep(0.1, 1.0, grain) * 0.3)
+    d = 0.1 * grain
     if ctx.get('fat') is not None:
         lobules, border = cells(v, 3.4, 41)
         w = np.clip(ctx['fat'] + 0.18 * noise(v, 5, 43, 2) * (ctx['fat'] > 0.02), 0, 1)

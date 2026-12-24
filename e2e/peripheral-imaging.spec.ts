@@ -2541,8 +2541,9 @@ test('a vertical touch gesture beginning on the 3D scene scrolls the document', 
     await canvas.scrollIntoViewIfNeeded()
     await settleHelp(page)
     const box = (await canvas.boundingBox())!
-    const x = box.x + box.width * 0.7
-    const y = box.y + box.height * 0.65
+    // The floor in front of the C-arm, clear of the labels.
+    const x = box.x + box.width * 0.85
+    const y = box.y + box.height * 0.88
     expect(
       await canvas.evaluate((node, point) => document.elementFromPoint(point.x, point.y) === node, {
         x,

@@ -11,7 +11,6 @@ import {
   circuitMapGeometry,
 } from '../components/circuit-map/circuitMapGeometry'
 import {
-  PATIENT_ASSET,
   PATIENT_LEFT_AXIS,
   PATIENT_POSITION,
   PATIENT_SCALE,
@@ -19,6 +18,7 @@ import {
 import { buildCircuitLayout } from '../components/ecmo-circuit/layout'
 import { createReferenceSimulationState, ecmoSimulationReducer } from '../engine'
 import type { SupportMode } from '../engine/types'
+import { partBounds, patientModel } from '../test-support/bedsideModel'
 
 /**
  * ECMO-OWNER-12: the pressure-zone map and the bedside 3D scene cannulate the same groins.
@@ -75,39 +75,7 @@ const cross = (a: Vec3, b: Vec3): Vec3 => [
   a[0] * b[1] - a[1] * b[0],
 ]
 
-interface Bounds {
-  readonly min: Vec3
-  readonly max: Vec3
-}
-
-/** Position bounds of each material's primitive in the patient model, read from the GLB's JSON. */
-function patientModelBounds(): Record<string, Bounds> {
-  const file = readFileSync(join(process.cwd(), 'public', PATIENT_ASSET))
-  const jsonLength = file.readUInt32LE(12)
-  const gltf = JSON.parse(file.subarray(20, 20 + jsonLength).toString('utf8')) as {
-    nodes: { rotation?: number[]; scale?: number[]; matrix?: number[] }[]
-    meshes: { primitives: { attributes: { POSITION: number }; material: number }[] }[]
-    materials: { name: string }[]
-    accessors: { min: number[]; max: number[] }[]
-  }
-  // No transform inside the file either: the vertex coordinates are the model's frame.
-  for (const node of gltf.nodes) {
-    expect(node.rotation).toBeUndefined()
-    expect(node.scale).toBeUndefined()
-    expect(node.matrix).toBeUndefined()
-  }
-  const bounds: Record<string, Bounds> = {}
-  for (const mesh of gltf.meshes) {
-    for (const primitive of mesh.primitives) {
-      const accessor = gltf.accessors[primitive.attributes.POSITION]
-      bounds[gltf.materials[primitive.material].name] = {
-        min: accessor.min as unknown as Vec3,
-        max: accessor.max as unknown as Vec3,
-      }
-    }
-  }
-  return bounds
-}
+type Bounds = ReturnType<typeof partBounds>[string]
 
 const centre = (bounds: Bounds, axis: 0 | 1 | 2) => (bounds.min[axis] + bounds.max[axis]) / 2
 
@@ -133,22 +101,30 @@ function renderMap(mode: SupportMode) {
 
 describe('which way the 3D patient’s left points', () => {
   it('is +x: the model lies supine with its head toward −z, and is placed unrotated', () => {
-    const model = patientModelBounds()
+    const patient = patientModel()
+    // No transform inside the file either: the vertex coordinates are the model's frame.
+    for (const node of patient.json.nodes) {
+      expect(node.rotation).toBeUndefined()
+      expect(node.scale).toBeUndefined()
+      expect(node.matrix).toBeUndefined()
+    }
+    const model = partBounds(patient)
     const skin = model.patient_skin
-    const cap = model.surgical_cap
-    const pillow = model.hospital_linen
-    const drape = model.sterile_drape
+    const hair = model.patient_hair
+    const pillow = model.pillow
+    const blanket = model.blanket
 
-    // Head end: the cap and the pillow are at the −z end of the body; the feet reach further +z.
-    expect(cap.max[2]).toBeLessThan(centre(skin, 2))
+    // Head end: the hair and the pillow are at the −z end of the body; the blanket covers the feet at
+    // the +z end.
+    expect(hair.max[2]).toBeLessThan(centre(skin, 2))
     expect(pillow.max[2]).toBeLessThan(centre(skin, 2))
-    expect(Math.abs(skin.max[2])).toBeGreaterThan(Math.abs(cap.min[2]))
+    expect(Math.abs(blanket.max[2])).toBeGreaterThan(Math.abs(hair.min[2]))
     const superior: Vec3 = [0, 0, -1]
 
-    // Supine: the pillow is under the head and the drape lies on top, so the front of the patient
+    // Supine: the pillow is under the head and the blanket lies on top, so the front of the patient
     // faces +y.
-    expect(pillow.max[1]).toBeLessThan(centre(cap, 1))
-    expect(drape.max[1]).toBeGreaterThan(skin.max[1])
+    expect(centre(pillow, 1)).toBeLessThan(centre(hair, 1))
+    expect(blanket.max[1]).toBeGreaterThan(skin.max[1])
     const anterior: Vec3 = [0, 1, 0]
 
     // Standing and facing you, a person's left is on your right: left = superior × anterior.

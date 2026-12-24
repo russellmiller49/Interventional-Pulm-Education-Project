@@ -22,8 +22,8 @@ import {
  * and the manufacturer's speed range rest on Abbott's two-page clinician card, read on 2026-11-18.
  *
  * Fourteen rows are signed, by the owner's written ruling of 2026-11-12 (see
- * `SIGNED_BY_OWNER_DECISION_2026_11_12`); the five he asked to have corrected are not. Unsigned
- * rows: `npm run numbers:signoff -- mechanical-circulatory-support`.
+ * `SIGNED_BY_OWNER_DECISION_2026_11_12`); the five he asked to have corrected were signed on
+ * 2026-12-23, after the corrections. Any unsigned rows: `npm run numbers:signoff -- mechanical-circulatory-support`.
  */
 const CHECK = {
   checkedOn: '2026-10-08',
@@ -164,6 +164,16 @@ const aha2017Algorithm: TeachingNumberCitation = {
     'Consensus-derived guidance for EMS, pp. e1123–e1124, and Figure 6, p. e1124; end-tidal CO₂ as a perfusion marker, p. e1122',
 }
 
+/**
+ * The owner's signature, from his worksheet of 2026-12-23. He pressed Sign on each row that spreads
+ * this, one row at a time; `checkedBy` still says who read the source. Never spread it into a
+ * shared check object.
+ */
+const SIGNED_BY_OWNER_DECISION_2026_12_23 = {
+  signedBy: 'Russell Miller, written decision of 2026-12-23 (sources checked by Claude)',
+  signedOn: '2026-12-23',
+} as const
+
 export const MCS_NUMBERS = defineTeachingNumbers('mechanical-circulatory-support', {
   'impella-cp-flow-by-level': {
     label: 'Impella CP mean flow by P-level',
@@ -295,11 +305,13 @@ export const MCS_NUMBERS = defineTeachingNumbers('mechanical-circulatory-support
         'Recommendations for hypertension management with durable support, p. e141: a mean arterial pressure goal of 75 to 90 mm Hg on a continuous-flow LVAD. Also the early postoperative recommendation, Class I, Level C, p. e64, and the text on pp. e83 and e99',
       ),
     ],
-    note: 'Corrected on the owner’s ruling of 2026-11-12: the 2023 ISHLT guideline gives 75 to 90 mm Hg. It read 70–80 mm Hg before, which is one textbook chapter’s narrower target (Steiner and Tran, inpatient chapter, p. 90); the outpatient chapter gives 60–80 for most patients (pp. 96 and 99). Those chapters are no longer cited for the value, because they do not print it. ISHLT notes more stroke and pump thrombosis above 90 mm Hg and more deaths and renal failure below 75 mm Hg on second-generation pumps (p. e82). Returned unsigned for his review.',
+    note: 'Corrected on the owner’s ruling of 2026-11-12: the 2023 ISHLT guideline gives 75 to 90 mm Hg. It read 70–80 mm Hg before, which is one textbook chapter’s narrower target (Steiner and Tran, inpatient chapter, p. 90); the outpatient chapter gives 60–80 for most patients (pp. 96 and 99). Those chapters are no longer cited for the value, because they do not print it. ISHLT notes more stroke and pump thrombosis above 90 mm Hg and more deaths and renal failure below 75 mm Hg on second-generation pumps (p. e82). Returned for his review; signed 2026-12-23.',
     ...CHECK,
     ...MCS_RECHECK,
     checkedBy:
-      'Claude, against the 2023 ISHLT guideline (pp. e64, e82, e83, e99 and e141; the society’s own PDF) and the textbook (p. 90), 2026-11-18',
+      'Claude, second source check: 2023 ISHLT durable MCS guideline, society PDF, full text: pp. e64, e82, e83, e99, e141. Case-Based LVAD textbook pp. 90 and 99 (PDF 93, 102)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'lvad-map-ceiling': {
     label: 'Mean arterial pressure generally avoided on a continuous-flow LVAD',
@@ -314,11 +326,13 @@ export const MCS_NUMBERS = defineTeachingNumbers('mechanical-circulatory-support
       ),
       text('TEXT-CASE-BASED-LVAD-COMPLICATIONS-2021', 'pp. 124 and 126'),
     ],
-    note: 'Corrected on the owner’s ruling of 2026-11-12; it read "below 90 mm Hg" before. The simulator’s afterload alarm fires above the same 90 mm Hg. Returned unsigned for his review.',
+    note: 'Corrected on the owner’s ruling of 2026-11-12; it read "below 90 mm Hg" before. The simulator’s afterload alarm fires above the same 90 mm Hg. Returned for his review; signed 2026-12-23.',
     ...CHECK,
     ...MCS_RECHECK,
     checkedBy:
-      'Claude, against the 2023 ISHLT guideline (p. e82), 2026-11-18; the textbook pages were not re-read',
+      'Claude, second source check: 2023 ISHLT durable MCS guideline, society PDF, full text: p. e82. Textbook pp. 124 and 126 (PDF 127, 129), which the row says were not re-read; I read them. HeartMate 3 IFU, FDA P160054/S008, p. 6-9. Abbott card p. 2',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'lvad-power-elevation': {
     label: 'Power changes that raise suspicion of pump thrombosis',
@@ -332,11 +346,13 @@ export const MCS_NUMBERS = defineTeachingNumbers('mechanical-circulatory-support
         'Pump Parameter Overview, Power: rising power may signal thrombus or aortic insufficiency; report power of 10.0 W or more',
       ),
     ],
-    note: 'Qualified on the owner’s ruling of 2026-11-12; the thresholds are unchanged. The textbook gives both figures as "asymptomatic sustained power elevations". The Abbott card asks for power of 10.0 W or more to be reported and adds that a gradual fall in power may mean obstruction to flow. ISHLT gives no power threshold; for suspected thrombosis it recommends device interrogation with log-file analysis, laboratory tests and echocardiography in the first evaluation (Class I, Level B, pp. e95–e96), so it is not cited for the figures. Returned unsigned for his review.',
+    note: 'Qualified on the owner’s ruling of 2026-11-12; the thresholds are unchanged. The textbook gives both figures as "asymptomatic sustained power elevations". The Abbott card asks for power of 10.0 W or more to be reported and adds that a gradual fall in power may mean obstruction to flow. ISHLT gives no power threshold; for suspected thrombosis it recommends device interrogation with log-file analysis, laboratory tests and echocardiography in the first evaluation (Class I, Level B, pp. e95–e96), so it is not cited for the figures. Returned for his review; signed 2026-12-23.',
     ...CHECK,
     ...MCS_RECHECK,
     checkedBy:
-      'Claude, against the textbook (p. 116), the Abbott card (page 1) and the 2023 ISHLT guideline (pp. e94–e96), 2026-11-18',
+      'Claude, second source check: Textbook p. 116 (PDF 119), page image; Abbott card p. 1, page image; 2023 ISHLT durable MCS guideline, society PDF, full text: pp. e95-e96; HeartMate 3 IFU, FDA P160054/S008 (10/2018), p. 1-21',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'lvad-hemolysis-markers': {
     label: 'Hemolysis markers that raise suspicion of pump thrombosis',
@@ -352,11 +368,13 @@ export const MCS_NUMBERS = defineTeachingNumbers('mechanical-circulatory-support
       ),
       text('TEXT-CASE-BASED-LVAD-COMPLICATIONS-2021', 'p. 116'),
     ],
-    note: 'Corrected on the owner’s ruling of 2026-11-12; it read "LDH above 3 times the upper limit of normal, or plasma free hemoglobin above 40 mg/dL" before, the textbook’s figures. ISHLT ties the 2.5 times figure to the HeartMate II and says lower thresholds apply to centrifugal pumps, the HeartMate 3 among them; it gives no number for those and none for plasma free hemoglobin, which stays on the textbook. No screen prints this row yet. Returned unsigned for his review.',
+    note: 'Corrected on the owner’s ruling of 2026-11-12; it read "LDH above 3 times the upper limit of normal, or plasma free hemoglobin above 40 mg/dL" before, the textbook’s figures. ISHLT ties the 2.5 times figure to the HeartMate II and says lower thresholds apply to centrifugal pumps, the HeartMate 3 among them; it gives no number for those and none for plasma free hemoglobin, which stays on the textbook. No screen prints this row yet. Returned for his review; signed 2026-12-23.',
     ...CHECK,
     ...MCS_RECHECK,
     checkedBy:
-      'Claude, against the 2023 ISHLT guideline (pp. e95–e96) and the textbook (p. 116), 2026-11-18',
+      'Claude, second source check: 2023 ISHLT durable MCS guideline, society PDF, full text: p. e95. Textbook p. 116 (PDF 119), page image',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'lvad-pulsatility-index': {
     label: 'Pulsatility index on a HeartMate 3',
@@ -366,15 +384,28 @@ export const MCS_NUMBERS = defineTeachingNumbers('mechanical-circulatory-support
       'The HeartMate 3. Patient-specific: read it against the patient’s own baseline and with speed, power and flow.',
     class: 'expert-reference',
     sources: [
-      abbottCard(
-        'Pump Parameter Overview, Pulsatility Index: flow pulses measured and averaged over 15-second intervals; observed clinical range 1–10. Flow: an estimate calculated from speed, power and hematocrit',
-      ),
+      {
+        sourceId: 'abbott-heartmate3-pump-parameters-card',
+        year: 2025,
+        grade: null,
+        locator:
+          'Pump Parameter Overview, Pulsatility Index: flow pulses measured and averaged over 15-second intervals; observed clinical range 1–10. Flow: an estimate calculated from speed, power and hematocrit',
+      },
+      {
+        sourceId: 'fda-heartmate3-ifu',
+        year: 2018,
+        grade: null,
+        locator:
+          'Explanation of Parameters, Pulsatility Index, p. 1-22; Flow (estimated, based on power), p. 1-21',
+      },
     ],
-    note: 'Corrected on the owner’s ruling of 2026-11-12; it read "(maximum flow − minimum flow) ÷ average flow × 10" before, the textbook’s formula (p. 113), which is no longer given as the HeartMate 3 calculation or cited. The Abbott card says the flow pulses “are measured” and averaged over 15-second intervals, and the same card says the flow is an estimate calculated from speed, power and hematocrit; “flow estimate” in the value joins those two statements and is this register’s wording, not the card’s. ISHLT 2023 also calls pulsatility the size of the flow pulse (p. e89). The owner describes the index as normalized fluctuations in pump power over about 15 seconds; no document read here says power or normalized, and the instructions for use, which would settle it, were not available. The range 1–10 is the card’s observed clinical range, which he asked for in his model-constants ruling; the simulator can display values below 1. A clinician card, not the instructions for use. Returned unsigned for his review.',
+    note: 'Corrected on the owner’s ruling of 2026-11-12; it read "(maximum flow − minimum flow) ÷ average flow × 10" before, the textbook’s formula (p. 113), which is no longer given as the HeartMate 3 calculation or cited. The instructions for use and the Abbott card agree: the pulses in pump flow are measured and averaged over 15-second intervals, and flow itself is an estimate, based on power. “Flow estimate” in the value joins those two statements. The instructions for use give no equation and do not call the index normalized or a measure of power. They give a typical range of 1 to 10, say higher values mean more ventricular filling and less pump support, and ask for the manufacturer to be contacted for values near 10 or above. ISHLT 2023 also calls pulsatility the size of the flow pulse (p. e89). The simulator can display values below 1. Returned for his review; signed 2026-12-23.',
     ...CHECK,
     ...MCS_RECHECK,
     checkedBy:
-      'Claude, against the Abbott card (page 1, read on the manufacturer’s site), the 2023 ISHLT guideline (p. e89) and the textbook (p. 113), 2026-11-18',
+      'Claude, second source check: against the HeartMate 3 instructions for use (FDA P160054/S008, 10/2018, pp. 1-21 and 1-22), the Abbott card (page 1), the 2023 ISHLT guideline (p. e89) and the textbook (p. 113)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'lvad-adequate-capillary-refill': {
     label: 'Capillary refill in an adequate circulation',

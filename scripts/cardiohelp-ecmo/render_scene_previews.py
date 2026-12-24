@@ -208,22 +208,13 @@ def main() -> None:
     floor_z = layout["floorY"]
 
     # Floor
-    bpy.ops.mesh.primitive_plane_add(size=6.4, location=(0, 0, floor_z))
+    bpy.ops.mesh.primitive_plane_add(size=6.4, location=(0, 0, layout["roomFloorY"]))
     floor = bpy.context.active_object
     floor.data.materials.append(make_material("floor", layout["palette"]["floor"], roughness=0.92))
 
-    # Bed
-    bpy.ops.mesh.primitive_cube_add(location=t2b((-1.35, -0.67, -0.3)))
-    frame = bpy.context.active_object
-    frame.scale = (0.61, 1.04, 0.06)
-    frame.data.materials.append(make_material("bed-frame", layout["palette"]["bedFrame"], roughness=0.82))
-    bpy.ops.mesh.primitive_cube_add(location=t2b((-1.35, -0.56, -0.3)))
-    mattress = bpy.context.active_object
-    mattress.scale = (0.54, 0.99, 0.065)
-    mattress.data.materials.append(make_material("mattress", layout["palette"]["mattress"], roughness=0.88))
-
-    # Patient GLB
-    patient_objects = import_glb(assets_dir / "patient-femoral-access.glb")
+    # Bed and equipment cart, authored in world coordinates; the patient in their own frame
+    import_glb(assets_dir / "bedside-v1" / "furniture.glb")
+    patient_objects = import_glb(assets_dir / "bedside-v1" / "patient.glb")
     patient = group_objects(patient_objects, "patient-root")
     patient.location = t2b(layout["patient"]["position"])
     patient.scale = (layout["patient"]["scale"],) * 3
@@ -282,7 +273,7 @@ def main() -> None:
         "venous": layout["bloodTints"]["venous"],
         "arterial": layout["bloodTints"]["arterial"],
         "sweep": layout["bloodTints"]["sweep"],
-        "cannula": layout["palette"]["cannulaShaft"],
+        "cannula": layout["bloodTints"]["venous"],
         "dpc": layout["palette"]["dpcLine"],
     }
     for tube in layout["tubes"]:

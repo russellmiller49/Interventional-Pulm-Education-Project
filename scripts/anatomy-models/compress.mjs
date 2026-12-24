@@ -17,6 +17,10 @@ if (!input || !output) {
     'Usage: compress.mjs <in.glb> <out.glb> [errorMm] [colourMm] [normalMm] [--quantize]',
   )
 }
+/** Attributes the builder writes as offsets; they leave here as morph targets. */
+const MORPH = '_MORPH_'
+/** Optional change in the normals of the morph target just written. */
+const MORPH_NORMAL = '_MORPHNORMAL_'
 const COMPONENTS = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }
 const ARRAYS = { 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }
 
@@ -69,7 +73,7 @@ function compact(array, size, used) {
 }
 
 /** Integer copy of one attribute. Positions take the node transform that `rebuild` writes. */
-function quantized(name, data, bounds) {
+function quantized(name, data, bounds, half) {
   if (name === 'NORMAL') {
     // Padded to four bytes so every vertex starts on a word.
     const out = new Int8Array((data.length / 3) * 4)
@@ -80,7 +84,6 @@ function quantized(name, data, bounds) {
   }
   if (name !== 'POSITION') return null
   const center = bounds.min.map((low, k) => (low + bounds.max[k]) / 2)
-  const half = Math.max(...bounds.max.map((high, k) => high - center[k]))
   const out = new Int16Array((data.length / 3) * 4)
   const min = [Infinity, Infinity, Infinity]
   const max = [-Infinity, -Infinity, -Infinity]
@@ -97,6 +100,35 @@ function quantized(name, data, bounds) {
     byteStride: 8,
     node: { translation: center, scale: [half, half, half] },
   }
+}
+
+/** Half the largest side of a mesh: the scale its quantized positions are stored at. */
+function halfExtent(position) {
+  let half = 0
+  for (let k = 0; k < 3; k += 1) {
+    let low = Infinity
+    let high = -Infinity
+    for (let i = k; i < position.length; i += 3) {
+      low = Math.min(low, position[i])
+      high = Math.max(high, position[i])
+    }
+    half = Math.max(half, (high - low) / 2)
+  }
+  return half
+}
+
+/** A morph target is an offset, so it shares the position scale but not its translation. */
+function quantizedOffset(data, half) {
+  const out = new Int16Array((data.length / 3) * 4)
+  const min = [Infinity, Infinity, Infinity]
+  const max = [-Infinity, -Infinity, -Infinity]
+  data.forEach((value, i) => {
+    const step = Math.round((value / half) * 32767)
+    out[Math.floor(i / 3) * 4 + (i % 3)] = step
+    min[i % 3] = Math.min(min[i % 3], step)
+    max[i % 3] = Math.max(max[i % 3], step)
+  })
+  return { data: out, info: { componentType: 5122, normalized: true, min, max } }
 }
 
 function rebuild(source) {
@@ -142,9 +174,41 @@ function rebuild(source) {
     after += next.length / 3
     const used = [...new Set(next)].sort((a, b) => a - b)
     const remap = new Map(used.map((from, to) => [from, to]))
+    // The scale positions are stored at: it has to cover the largest morph offset too.
+    const half = Object.entries(attributes).reduce(
+      (largest, [name, { data }]) =>
+        name.startsWith(MORPH)
+          ? data.reduce((most, value) => Math.max(most, Math.abs(value)), largest)
+          : largest,
+      quantize ? halfExtent(compact(attributes.POSITION.data, 3, used)) : 1,
+    )
     for (const [name, { info, data }] of Object.entries(attributes)) {
       const size = COMPONENTS[info.type]
       const packed = compact(data, size, used)
+      if (name.startsWith(MORPH)) {
+        if (!quantize) throw new Error('Morph targets need --quantize')
+        delete primitive.attributes[name]
+        const target = quantizedOffset(packed, half)
+        accessors.push({
+          ...info,
+          ...target.info,
+          bufferView: addView(target.data, 34962, 8),
+          count: used.length,
+        })
+        primitive.targets = [...(primitive.targets ?? []), { POSITION: accessors.length - 1 }]
+        mesh.weights = [...(mesh.weights ?? []), 0]
+        mesh.extras = {
+          ...mesh.extras,
+          targetNames: [...(mesh.extras?.targetNames ?? []), name.slice(MORPH.length)],
+        }
+        continue
+      }
+      if (name.startsWith(MORPH_NORMAL)) {
+        delete primitive.attributes[name]
+        accessors.push({ ...info, bufferView: addView(packed, 34962), count: used.length })
+        primitive.targets.at(-1).NORMAL = accessors.length - 1
+        continue
+      }
       const bounds = {}
       if (name === 'POSITION') {
         bounds.min = [Infinity, Infinity, Infinity]
@@ -154,7 +218,7 @@ function rebuild(source) {
           bounds.max[i % 3] = Math.max(bounds.max[i % 3], value)
         })
       }
-      const small = quantize ? quantized(name, packed, bounds) : null
+      const small = quantize ? quantized(name, packed, bounds, half) : null
       if (small?.node) {
         Object.assign(
           json.nodes.find((node) => node.mesh === meshIndex),

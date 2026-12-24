@@ -17,7 +17,7 @@ export type BronchSourceId =
   | 'S1'
   | 'S2'
   | 'S3'
-  | `U${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25}`
+  | `U${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30}`
   | `T${'01' | '02' | '03' | '04' | '05' | '06' | '07' | '08' | '09' | '10' | '11' | '12' | '13' | '14' | '15' | '16'}`
 
 /**
@@ -182,6 +182,11 @@ const LIMITATIONS: Readonly<Record<string, string>> = {
   U23: 'A critical care protocols handbook, used only for where and how a tension pneumothorax is decompressed and the drain that follows.',
   U24: 'A review of the pig as a model for lung research, used only for how brushes and forceps are built and handled; it is not a clinical guideline.',
   U25: 'Anesthesia fasting guidance written for healthy patients having elective procedures; it says it may not apply, or may need modifying, when gastric emptying is altered or the airway may be difficult.',
+  U26: 'A narrative review of methemoglobinemia, used for the levels at which acute methemoglobinemia is treated; it is not a guideline.',
+  U27: 'Dimensions of one manufacturer’s single-use bronchoscopes, from its specification sheet; the model names give the insertion cord, not the tip.',
+  U28: 'The label for one form of lidocaine, the 4% topical solution, in healthy adults; it is not written for bronchoscopy.',
+  U29: 'The prasugrel label, used only for how long to stop it before a procedure; it speaks of surgery, not bronchoscopy.',
+  U30: 'A narrative review of antithrombotic drugs around flexible bronchoscopy; it is not a guideline.',
 }
 
 /**
@@ -263,15 +268,15 @@ export const SUPPLEMENTAL_SOURCES: readonly ManifestSource[] = [
     id: 'U19',
     kind: 'manufacturer product specifications',
     title:
-      'Olympus bronchoscope specifications: EVIS X1 BF-H1100 and BF-1TH1100; EVIS EXERA III BF-P190, BF-1TH190 and BF-XT190',
+      'Olympus bronchoscope specifications: EVIS X1 BF-H1100 and BF-1TH1100; EVIS EXERA III BF-H190, BF-Q190, BF-P190, BF-XP190, BF-MP190F, BF-1TH190 and BF-XT190',
     authors: null,
     organization: 'Olympus',
     year: 2026,
     doi: null,
-    url: 'https://medical.olympusamerica.com/products/bronchoscopes',
+    url: 'https://www.accessdata.fda.gov/cdrh_docs/pdf22/K222861.pdf',
     reviewedScope:
-      'Distal-end outer diameter and instrument-channel diameter, as recorded in the device catalog from the FDA device database, the product pages and the manufacturer flyer',
-    accessedDate: '2026-10-08',
+      'Distal-end and insertion-tube outer diameters and instrument-channel diameter, from the FDA 510(k) summaries K222861 and K250862, the product pages and the manufacturer lineup chart',
+    accessedDate: '2026-12-23',
     transcript: null,
   },
   {
@@ -356,6 +361,73 @@ export const SUPPLEMENTAL_SOURCES: readonly ManifestSource[] = [
     reviewedScope:
       'Fasting intervals for clear liquids, a light meal, and fried or fatty food or meat before elective procedures under general anesthesia, regional anesthesia or procedural sedation; the population the guideline is written for',
     accessedDate: '2026-11-14',
+    transcript: null,
+  },
+  {
+    id: 'U26',
+    kind: 'narrative review',
+    title: 'Methaemoglobinaemia: From pathophysiology to contemporary clinical management',
+    authors: 'Twine AJ, Rees DC',
+    organization: null,
+    year: 2026,
+    doi: '10.1111/bjh.70647',
+    url: 'https://doi.org/10.1111/bjh.70647',
+    reviewedScope:
+      'Methemoglobin levels at which acute methemoglobinemia is treated, with and without symptoms, and the pulse-oximetry plateau',
+    accessedDate: '2026-12-23',
+    transcript: null,
+  },
+  {
+    id: 'U27',
+    kind: 'manufacturer product specifications',
+    title: 'Ambu aScope 5 Broncho 4.2/2.2 and 2.7/1.2 specification sheet',
+    authors: null,
+    organization: 'Ambu',
+    year: 2026,
+    doi: null,
+    url: 'https://www.ambuusa.com/Files/Files/Downloads/Ambu%20USA/aScope-5-Broncho-42-22-27-12.pdf',
+    reviewedScope:
+      'Insertion-cord, distal-tip and instrument-channel diameters of the two smaller single-use scopes; the sheet is undated, so the year is the year it was read',
+    accessedDate: '2026-12-23',
+    transcript: null,
+  },
+  {
+    id: 'U28',
+    kind: 'manufacturer prescribing information',
+    title: 'Lidocaine hydrochloride topical solution, USP, 4%: prescribing information',
+    authors: null,
+    organization: 'The J. Molner Company',
+    year: 2026,
+    doi: null,
+    url: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=17880468-873f-6465-e063-6294a90a9c73',
+    reviewedScope: 'Maximum recommended dose of topical lidocaine in healthy adults',
+    accessedDate: '2026-12-23',
+    transcript: null,
+  },
+  {
+    id: 'U29',
+    kind: 'manufacturer prescribing information',
+    title: 'Prasugrel tablets: prescribing information',
+    authors: null,
+    organization: 'American Health Packaging',
+    year: 2025,
+    doi: null,
+    url: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=35aa7f3e-bbd8-4eae-b61f-29d1abca2224',
+    reviewedScope: 'How long to stop prasugrel before surgery',
+    accessedDate: '2026-12-23',
+    transcript: null,
+  },
+  {
+    id: 'U30',
+    kind: 'narrative review',
+    title: 'Management of antithrombotic agents in patients undergoing flexible bronchoscopy',
+    authors: 'Abuqayyas S, Raju S, Bartholomew JR, Abu Hweij R, Mehta AC',
+    organization: null,
+    year: 2017,
+    doi: '10.1183/16000617.0001-2017',
+    url: 'https://doi.org/10.1183/16000617.0001-2017',
+    reviewedScope: 'How long to stop each antiplatelet drug before bronchoscopic sampling',
+    accessedDate: '2026-12-23',
     transcript: null,
   },
 ]

@@ -10,6 +10,10 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { CanvasErrorBoundary } from '@/components/airway-anatomy-lesson/CanvasErrorBoundary'
 import { CardiacHeartModel } from '@/features/cardiac-anatomy/components/CardiacHeartModel'
 import {
+  applyCardiacStudio,
+  CardiacLights,
+} from '@/features/cardiac-anatomy/components/CardiacStudio'
+import {
   ProgressiveSplineTube,
   SplineFollower,
   useTrajectoryPlayback,
@@ -41,7 +45,7 @@ import {
 import styles from './icu-hemodynamics.module.css'
 
 function setupRenderer({ gl, scene }: RootState, onLost: () => void) {
-  scene.background = new THREE.Color('#071c26')
+  applyCardiacStudio({ gl, scene }, '#071c26')
   gl.domElement.addEventListener(
     'webglcontextlost',
     (event) => {
@@ -617,15 +621,11 @@ export function HemodynamicHeart3D({ state }: { state: HemodynamicSimulationStat
             <Canvas
               key={epoch}
               dpr={[1, 1.5]}
-              shadows
               camera={{ position: camera.position, fov: camera.fov, near: 0.1, far: 50 }}
               gl={{ antialias: true, powerPreference: 'high-performance' }}
               onCreated={(root) => setupRenderer(root, () => setContextLost(true))}
             >
-              <ambientLight intensity={1.3} />
-              <directionalLight position={[4, 6, 6]} intensity={2.3} castShadow />
-              <directionalLight position={[-4, 1, 3]} intensity={0.72} color="#8ddbd5" />
-              <pointLight position={[0, -1, 4]} intensity={0.75} color="#ffd9cf" />
+              <CardiacLights />
               <Suspense fallback={null}>
                 <CardiacHeartModel
                   heartRateBpm={state.parameters.heartRateBpm}

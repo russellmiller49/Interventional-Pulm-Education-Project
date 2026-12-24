@@ -6,7 +6,7 @@ const hash = (path: string) => createHash('sha256').update(readFileSync(path)).d
 const root = 'public/peripheral-imaging/'
 const entries = [
   {
-    path: 'room-suite.png',
+    path: 'imaging-suite.png',
     sourceSha256: room.sourceSha256,
     source: room.source,
     provenance: 'room-hero.json',
@@ -17,6 +17,28 @@ const entries = [
     secondarySourceSha256: anatomy.airwaySourceSha256,
     source:
       'Existing teaching CT and segmented airway surface; Slicer thresholding and Draco compression',
+  },
+  {
+    path: 'anatomy/suite-v1/chest.glb',
+    sourceSha256: anatomy.sourceSha256,
+    secondarySourceSha256: anatomy.airwaySourceSha256,
+    source:
+      'Existing teaching CT segmented with TotalSegmentator, and the segmented airways; smoothed surfaces with drawn tissue color and cartilage rings, Draco compression',
+  },
+  {
+    path: 'anatomy/suite-v1/patient.glb',
+    sourceSha256: hash('scripts/peripheral-imaging/build-suite-figures.py'),
+    source: 'Repository-authored patient figure; source SHA identifies geometry code, not a CT',
+  },
+  {
+    path: 'anatomy/suite-v1/staff.glb',
+    sourceSha256: hash('scripts/peripheral-imaging/build-suite-figures.py'),
+    source: 'Repository-authored staff figure; source SHA identifies geometry code, not a CT',
+  },
+  {
+    path: 'anatomy/suite-v1/screen.png',
+    sourceSha256: anatomy.sourceSha256,
+    source: 'Projection of the derived CT atlas at the C-arm angle of the hub picture',
   },
   {
     path: 'anatomy/ct-atlas.png',

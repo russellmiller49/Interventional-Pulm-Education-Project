@@ -36,6 +36,8 @@ describe('sitemap', () => {
       '/fluoroview',
       '/journal-club-podcasts',
       '/learn/anatomy',
+      '/medical-thoracoscopy/learn/survey',
+      '/medical-thoracoscopy/simulator',
       '/peripheral-ablation',
       '/resources/creative-commons',
       '/rigid-bronchoscopy/learn',

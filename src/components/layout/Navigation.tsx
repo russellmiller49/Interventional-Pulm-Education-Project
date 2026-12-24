@@ -145,6 +145,12 @@ export function Navigation() {
         description: nav('items.tracheostomy.description'),
       },
       {
+        title: nav('items.medicalThoracoscopy.title'),
+        shortTitle: nav('items.medicalThoracoscopy.shortTitle'),
+        href: '/medical-thoracoscopy' as Route,
+        description: nav('items.medicalThoracoscopy.description'),
+      },
+      {
         title: nav('items.pleuralProcedures.title'),
         shortTitle: nav('items.pleuralProcedures.shortTitle'),
         href: '/pleural-procedures' as Route,

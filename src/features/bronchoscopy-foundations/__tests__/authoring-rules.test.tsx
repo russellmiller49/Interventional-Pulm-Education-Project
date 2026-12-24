@@ -139,10 +139,16 @@ describe('the numbers register', () => {
       ...REWRITTEN_FIXTURE,
       ...withBlock({ body: `Biopsy needs at least ${num('platelets-biopsy')}.` }),
     }
-    expect(publishBlockers('unlisted-preview', [authored])).toEqual([])
-    expect(publishBlockers('published', [authored])).toContain(
-      'right-side uses "platelets-biopsy", which faculty has not signed.',
-    )
+    const unsigned = 'right-side uses "platelets-biopsy", which faculty has not signed.'
+    // The row is signed (2026-12-23), so the test takes the signature away to see the gate close.
+    expect(publishBlockers('published', [authored])).not.toContain(unsigned)
+    const row = jest.replaceProperty(NUMBER_REGISTER['platelets-biopsy'], 'signedBy', null)
+    try {
+      expect(publishBlockers('unlisted-preview', [authored])).toEqual([])
+      expect(publishBlockers('published', [authored])).toContain(unsigned)
+    } finally {
+      row.restore()
+    }
     expect(publishBlockers(BRONCHOSCOPY_FOUNDATIONS_RELEASE_STAGE, BRONCH_SECTIONS)).toEqual([])
   })
 

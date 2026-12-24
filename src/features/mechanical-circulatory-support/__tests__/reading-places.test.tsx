@@ -10,6 +10,8 @@ jest.mock('../components/McsAnatomy3D', () =>
   jest.requireActual('../test-support/mcsWorkbenchStubs').anatomyModule(),
 )
 
+import { REALISTIC_HEART_MODEL_URL } from '@/features/cardiac-anatomy/content/paths'
+
 import {
   MCS_SEGMENT_HEART_MESHES,
   mcsHeartMeshesFor,
@@ -48,7 +50,7 @@ const READINGS: readonly McsReadingId[] = [
 
 /** The mesh names in the CT heart model, read from the file the scene loads. */
 function heartMeshNames(): ReadonlySet<string> {
-  const glb = readFileSync(join(process.cwd(), 'public/models/cardiac/heart-ct-animated-v1.glb'))
+  const glb = readFileSync(join(process.cwd(), 'public', REALISTIC_HEART_MODEL_URL))
   const jsonLength = glb.readUInt32LE(12)
   const json = JSON.parse(glb.subarray(20, 20 + jsonLength).toString('utf8')) as {
     nodes: { name?: string; mesh?: number }[]

@@ -29,6 +29,14 @@ const HEMODYNAMICS_NUMBER_SOURCE_NAMES: Readonly<Record<string, string>> = {
   'TEXT-GIRAUD-ICU-2016-CH3': 'Giraud and Bendjelid, Hemodynamic Monitoring in the ICU',
   'LIT-MONNET-2015-PLR-RULES': 'Monnet and Teboul',
   'LIT-MONNET-2016-PLR-META': 'Monnet, Marik and Teboul',
+  'LIT-HADIAN-2006-PAC': 'Hadian and Pinsky',
+  'LIT-KEARNEY-1995-PA-RUPTURE': 'Kearney and Shabot',
+  'TEXT-ESICM-HM-2019-CH30-VASOPRESSOR': 'Fiorini, Hemodynamic Monitoring',
+  'fda-label-norepinephrine': 'U.S. prescribing information',
+  'fda-label-vasopressin': 'U.S. prescribing information',
+  'fda-label-epinephrine': 'U.S. prescribing information',
+  'fda-label-dobutamine': 'U.S. prescribing information',
+  'fda-label-milrinone': 'U.S. prescribing information',
 }
 
 function citation(sources: readonly { readonly sourceId: string; readonly year: number }[]) {
@@ -210,7 +218,7 @@ export function HemodynamicsShockProfiles({
             ids={['plr-position', 'plr-response', 'plr-timing', 'cco-response-time']}
           />
           <HemodynamicsReferenceValues
-            title="Vasoactive drugs: usual dose ranges"
+            title="Vasoactive drugs: reference dose ranges"
             ids={[
               'norepinephrine-dose',
               'vasopressin-dose',
@@ -218,7 +226,11 @@ export function HemodynamicsShockProfiles({
               'dobutamine-dose',
               'milrinone-dose',
             ]}
-          />
+          >
+            <p className="mt-1">
+              For orientation, not orders. Titrate to effect by your unit’s protocol.
+            </p>
+          </HemodynamicsReferenceValues>
         </>
       ) : null}
     </section>

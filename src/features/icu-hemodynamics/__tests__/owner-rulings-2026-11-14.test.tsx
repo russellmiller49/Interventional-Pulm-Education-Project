@@ -29,14 +29,14 @@ const shown = [overwedging, stop, deflate].join(' ')
 const LIMIT = 'two respiratory cycles, or 10 to 15 seconds'
 
 describe('wedge duration (hd-363-unsourced-lines, point 2)', () => {
-  it('holds the limit as a device row cited to the Edwards instructions, unsigned', () => {
+  it('holds the limit as a device row cited to the Edwards instructions, signed on 2026-12-23', () => {
     const row = HEMODYNAMICS_NUMBERS.rows.find((entry) => entry.id === 'wedge-inflation-limit')!
     expect(row.value).toBe(LIMIT)
     expect(row.class).toBe('device')
     expect(row.sources.map((source) => source.sourceId)).toEqual(['edwards-swan-ganz-ifu-2023'])
     expect(row.sources[0].locator).toMatch(/§12\.3 .*§14\.1 /)
     expect(row.note).toMatch(/An upper limit, not a time to aim for/)
-    expect(row.signedBy).toBeNull()
+    expect(row.signedOn).toBe('2026-12-23')
   })
 
   it('teaches it in the wedge step as the named manufacturer’s upper limit, never as a target', () => {

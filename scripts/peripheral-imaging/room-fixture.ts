@@ -31,7 +31,7 @@ export const ROOM_HERO = {
   width: 2400,
   height: 1000,
   background: '#061519',
-  // Renamed with the 2026-11-10 re-render so no cache serves the earlier picture under new labels.
-  output: 'public/peripheral-imaging/room-suite.png',
-  maximumBytes: 400_000,
+  // Renamed with the 2026-12-23 re-render so no cache serves the earlier picture under new labels.
+  output: 'public/peripheral-imaging/imaging-suite.png',
+  maximumBytes: 700_000,
 } as const

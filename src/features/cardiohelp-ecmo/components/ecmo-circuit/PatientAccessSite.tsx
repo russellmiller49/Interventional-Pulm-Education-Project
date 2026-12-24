@@ -7,54 +7,35 @@ import { PALETTE, TUBE_RADII } from './constants'
 import type { AccessSite, CircuitLayout } from './layout'
 import { buildFlowTubeGeometry } from './tubeGeometry'
 
-function AccessDressing({ site }: { site: AccessSite }) {
+/** The entry point: a clear film on the skin and a coloured collar where the cannula goes in. */
+function AccessDressing({ site, along }: { site: AccessSite; along: THREE.CatmullRomCurve3 }) {
   const ringColor = PALETTE[site.ringColorKey]
+  const alignment = useMemo(() => {
+    const u = site.site === 'drainage' ? 0.03 : 0.97
+    const tangent = along.getTangentAt(u).normalize()
+    return {
+      point: along.getPointAt(u),
+      quaternion: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), tangent),
+    }
+  }, [along, site.site])
   return (
-    <group position={site.position} userData={{ site: site.site }}>
-      {/* Film radius fits inside the drape's access window (r ≈ 0.082 local);
-          the old 0.105 disc clipped through the window's raised rim. */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0]} receiveShadow>
-        <circleGeometry args={[0.078, 32]} />
+    <group userData={{ site: site.site }}>
+      <mesh position={site.position} rotation={[-Math.PI / 2 + 0.08, 0, 0]} receiveShadow>
+        <circleGeometry args={[0.044, 32]} />
         <meshPhysicalMaterial
           color={PALETTE.dressingFilm}
           transparent
-          opacity={0.45}
-          roughness={0.3}
-          clearcoat={0.35}
-          clearcoatRoughness={0.4}
+          opacity={0.32}
+          roughness={0.25}
+          clearcoat={0.5}
           depthWrite={false}
         />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.011, 0]}>
-        <torusGeometry args={[0.034, 0.008, 10, 32]} />
+      <mesh position={alignment.point} quaternion={alignment.quaternion} castShadow>
+        <torusGeometry args={[0.02, 0.0055, 12, 32]} />
         <meshStandardMaterial color={ringColor} roughness={0.36} />
       </mesh>
-      <mesh position={[-0.062, 0.008, 0]}>
-        <boxGeometry args={[0.065, 0.012, 0.038]} />
-        <meshStandardMaterial color="#e8efeb" roughness={0.68} />
-      </mesh>
-      <mesh position={[0.062, 0.008, 0]}>
-        <boxGeometry args={[0.065, 0.012, 0.038]} />
-        <meshStandardMaterial color="#e8efeb" roughness={0.68} />
-      </mesh>
     </group>
-  )
-}
-
-function CannulaShaft({ curve }: { curve: THREE.CatmullRomCurve3 }) {
-  const geometry = useMemo(() => buildFlowTubeGeometry(curve, TUBE_RADII.cannulaWall, 14), [curve])
-  return (
-    <mesh geometry={geometry} castShadow receiveShadow>
-      <meshPhysicalMaterial
-        color={PALETTE.cannulaShaft}
-        transparent
-        opacity={0.85}
-        roughness={0.3}
-        metalness={0}
-        clearcoat={0.4}
-        clearcoatRoughness={0.35}
-      />
-    </mesh>
   )
 }
 
@@ -79,7 +60,7 @@ function ConnectorHub({
   return (
     <group position={point} quaternion={alignment}>
       <mesh rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.047, 0.047, 0.14, 24]} />
+        <cylinderGeometry args={[0.036, 0.024, 0.12, 24]} />
         <meshPhysicalMaterial
           color="#d8e5e5"
           transparent
@@ -91,44 +72,54 @@ function ConnectorHub({
         />
       </mesh>
       <mesh position={[-0.065, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.059, 0.059, 0.022, 24]} />
+        <cylinderGeometry args={[0.041, 0.041, 0.018, 24]} />
         <meshStandardMaterial color="#eef3ef" roughness={0.42} />
       </mesh>
       <mesh position={[0.055, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.052, 0.052, 0.026, 24]} />
+        <cylinderGeometry args={[0.04, 0.04, 0.024, 24]} />
         <meshStandardMaterial color={color} roughness={0.32} />
       </mesh>
     </group>
   )
 }
 
-function DistalPerfusionCatheter({ curve }: { curve: THREE.CatmullRomCurve3 }) {
+function DistalPerfusionCatheter({
+  curve,
+  tint,
+}: {
+  curve: THREE.CatmullRomCurve3
+  tint: THREE.Color
+}) {
   const geometry = useMemo(() => buildFlowTubeGeometry(curve, TUBE_RADII.dpc, 10), [curve])
   return (
     <group>
       <mesh geometry={geometry} castShadow>
-        <meshStandardMaterial color={PALETTE.dpcLine} roughness={0.4} />
+        <meshPhysicalMaterial color={tint} roughness={0.3} clearcoat={0.6} />
       </mesh>
       <mesh position={curve.getPointAt(0)}>
-        <sphereGeometry args={[0.014, 12, 12]} />
+        <sphereGeometry args={[0.013, 16, 12]} />
         <meshStandardMaterial color={PALETTE.returnArteryRing} roughness={0.4} />
       </mesh>
     </group>
   )
 }
 
-export function PatientAccessSite({ layout }: { layout: CircuitLayout }) {
+export function PatientAccessSite({
+  layout,
+  returnTint,
+}: {
+  layout: CircuitLayout
+  returnTint: THREE.Color
+}) {
   const drainageRing = PALETTE[layout.drainageSite.ringColorKey]
   const returnRing = PALETTE[layout.returnSite.ringColorKey]
   return (
     <group>
-      <AccessDressing site={layout.drainageSite} />
-      <AccessDressing site={layout.returnSite} />
-      <CannulaShaft curve={layout.drainageCannula} />
-      <CannulaShaft curve={layout.returnCannula} />
+      <AccessDressing site={layout.drainageSite} along={layout.drainageCannula} />
+      <AccessDressing site={layout.returnSite} along={layout.returnCannula} />
       <ConnectorHub curve={layout.drainageCannula} curvePosition={1} color={drainageRing} />
       <ConnectorHub curve={layout.returnCannula} curvePosition={0} color={returnRing} />
-      {layout.dpc ? <DistalPerfusionCatheter curve={layout.dpc} /> : null}
+      {layout.dpc ? <DistalPerfusionCatheter curve={layout.dpc} tint={returnTint} /> : null}
     </group>
   )
 }

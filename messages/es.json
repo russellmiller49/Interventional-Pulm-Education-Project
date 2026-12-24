@@ -305,6 +305,11 @@
         "shortTitle": "Traqueostomía",
         "description": "Anatomía 3D del cuello, técnica percutánea, cuidados, rescate y decanulación"
       },
+      "medicalThoracoscopy": {
+        "title": "Toracoscopia médica",
+        "shortTitle": "Toracoscopia",
+        "description": "Espacio pleural en 3D, manejo del toracoscopio, exploración, biopsia, talco y seis pacientes simulados"
+      },
       "ipRegistry": {
         "title": "Registro de IP",
         "shortTitle": "Registro de IP",
@@ -415,9 +420,9 @@
       },
       "pleuroscopy": {
         "badge": "Pleura",
-        "title": "Pleuroscopia",
-        "description": "Toracoscopia médica: indicaciones, técnica de acceso y biopsia, pleurodesis con talco y gestión de complicaciones — solo simulación.",
-        "cta": "Abrir pleuroscopia"
+        "title": "Toracoscopia médica",
+        "description": "Conduce un toracoscopio por un tórax en 3D: elige el puerto con ecografía, explora la pleura, biopsia sobre hueso, decide sobre el talco y lleva a seis pacientes del puerto al drenaje.",
+        "cta": "Abrir toracoscopia médica"
       },
       "pleural": {
         "badge": "PLEURAL",

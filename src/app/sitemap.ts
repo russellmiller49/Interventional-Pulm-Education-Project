@@ -2,6 +2,10 @@ import type { MetadataRoute } from 'next'
 
 import { boardReviewChapters } from '@/data/board-review'
 import { publicEbusTrainingModules } from '@/data/ebus-training'
+import {
+  lessonHref as thoracoscopyLessonHref,
+  lessons as thoracoscopyLessons,
+} from '@/features/thoracoscopy/content/lessons'
 import { lessonHref, lessons as tracheostomyLessons } from '@/features/tracheostomy/content/lessons'
 import { activeLocales, defaultLocale } from '@/i18n/locale'
 import { localizePath } from '@/i18n/path'
@@ -33,6 +37,12 @@ const candidatePaths = [
   '/tracheostomy/practice',
   '/tracheostomy/assessment',
   '/tracheostomy/references',
+  '/medical-thoracoscopy',
+  ...thoracoscopyLessons.map(({ id }) => thoracoscopyLessonHref(id)),
+  '/medical-thoracoscopy/simulator',
+  '/medical-thoracoscopy/practice',
+  '/medical-thoracoscopy/assessment',
+  '/medical-thoracoscopy/references',
   '/journal-club-podcasts',
   '/resources/creative-commons',
   ...listCreativeCommonsCategories().map(
