@@ -35,7 +35,7 @@ export type HeartTransparency = 'catheter' | 'device' | 'lvad'
 /** [opacity facing the viewer, opacity at grazing angles, falloff]. */
 const RIM: Record<HeartTransparency, readonly [number, number, number]> = {
   catheter: [0.62, 0.96, 1.5],
-  device: [0.4, 0.94, 1.5],
+  device: [0.3, 0.94, 1.4],
   lvad: [0.55, 0.96, 1.5],
 }
 

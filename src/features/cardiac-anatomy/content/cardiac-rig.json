@@ -6,9 +6,9 @@
     "heartGreatVessels": "/models/cardiac-devices/heart-great-vessels.glb",
     "iabpAorta": "/anatomy-models/heart-v1/iabp-aorta.glb",
     "iabpBalloon": "/anatomy-models/heart-v1/iabp-balloon.glb",
-    "impellaCp": "/models/cardiac-devices/impella-cp-v1.glb",
-    "impella55": "/models/cardiac-devices/impella-55-v1.glb",
-    "impellaRp": "/models/cardiac-devices/impella-rp-v1.glb",
+    "impellaCp": "/anatomy-models/heart-v1/impella-cp.glb",
+    "impella55": "/anatomy-models/heart-v1/impella-55.glb",
+    "impellaRp": "/anatomy-models/heart-v1/impella-rp.glb",
     "lvad": "/models/cardiac-devices/lvad-v2.glb"
   },
   "cameras": {

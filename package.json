@@ -27,6 +27,7 @@
     "cardiac:ct-rig": "node scripts/cardiac-assets/build-ct-centerlines.mjs",
     "cardiac:ct-heart": "bash scripts/cardiac-assets/build-heart.sh",
     "cardiac:iabp": "bash scripts/cardiac-assets/build-iabp.sh",
+    "cardiac:impella": "bash scripts/cardiac-assets/build-impella.sh",
     "cardiac:ct-assets": "npm run cardiac:ct-rig && npm run cardiac:ct-heart",
     "cardiac:assets": "npm run cardiac:ct-assets && '/Applications/Blender.app/Contents/MacOS/Blender' --background --python scripts/cardiac-assets/build-runtime-assets.py",
     "validate:cardiac-assets": "node scripts/cardiac-assets/validate-runtime-assets.mjs",

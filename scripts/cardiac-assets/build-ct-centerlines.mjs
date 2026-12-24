@@ -406,7 +406,7 @@ impella.add([[19.922, -186.328, -219.5]]).mark('deep')
 const impellaRoute = {
   ...impella.finish(),
   deviceRegistration: {
-    modelUrl: '/models/cardiac-devices/impella-cp-v1.glb',
+    modelUrl: '/anatomy-models/heart-v1/impella-cp.glb',
     localForwardAxis: '+Y',
     inletLocal: [0, 0, 0],
     outletLocal: [0, -1.128, 0],
@@ -448,7 +448,7 @@ const impella55Route = {
     surgicalAccessEnd: 0.26895,
   },
   deviceRegistration: {
-    modelUrl: '/models/cardiac-devices/impella-55-v1.glb',
+    modelUrl: '/anatomy-models/heart-v1/impella-55.glb',
     localForwardAxis: '+Y',
     // Replaced from generated named anchors during runtime-asset validation when the facsimile
     // geometry changes.  The inlet is intentionally the registration origin.
@@ -519,7 +519,7 @@ const impellaRpRoute = {
     correct: rpCorrectProgress,
   },
   deviceRegistration: {
-    modelUrl: '/models/cardiac-devices/impella-rp-v1.glb',
+    modelUrl: '/anatomy-models/heart-v1/impella-rp.glb',
     localForwardAxis: '+Y',
     // The generated facsimile is rooted at its PA outlet center; its IVC inlet is proximal.
     inletLocal: [0, -4.92, 0],

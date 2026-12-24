@@ -57,7 +57,7 @@ class Glb:
             self.tex[key] = len(self.j['textures']) - 1
         return self.tex[key]
 
-    def add(self, name, v_mm, faces, n, colour, *, swatch, roughness, normal_scale=0, tile=20, detail=None, opacity=1.0, rim=None, two_sided=False, simplify_mm=None, morphs=None, morph_normals=None):
+    def add(self, name, v_mm, faces, n, colour, *, swatch, roughness, normal_scale=0, tile=20, detail=None, opacity=1.0, rim=None, metallic=0, two_sided=False, simplify_mm=None, morphs=None, morph_normals=None):
         attrs = {}
         if detail:
             vi, faces, uv = box_uv(v_mm, faces, n, tile)
@@ -73,7 +73,7 @@ class Glb:
             attrs[f'_MORPH_{key}'] = self.accessor((offset * 0.001).astype(np.float32), 'VEC3', 5126, 34962)
         for key, offset in (morph_normals or {}).items():
             attrs[f'_MORPHNORMAL_{key}'] = self.accessor(offset.astype(np.float32), 'VEC3', 5126, 34962)
-        mat = dict(name=name, pbrMetallicRoughness=dict(baseColorFactor=[1, 1, 1, opacity], metallicFactor=0, roughnessFactor=roughness))
+        mat = dict(name=name, pbrMetallicRoughness=dict(baseColorFactor=[1, 1, 1, opacity], metallicFactor=metallic, roughnessFactor=roughness))
         if detail:
             attrs['TEXCOORD_0'] = self.accessor(uv, 'VEC2', 5126, 34962)
             kind, normal, orm = detail

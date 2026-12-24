@@ -396,6 +396,20 @@ for (const [assetId, limits] of Object.entries({
     bytes: 500_000,
     nodes: ['IABP_Balloon', 'IABP_CentralCatheter', 'IABP_CranialMarker', 'IABP_CaudalMarker'],
   },
+  ...Object.fromEntries(
+    [
+      ['impellaCp', 'impella-cp-v1.glb'],
+      ['impella55', 'impella-55-v1.glb'],
+      ['impellaRp', 'impella-rp-v1.glb'],
+    ].map(([assetId, contract]) => [
+      assetId,
+      {
+        triangles: 60000,
+        bytes: 1_200_000,
+        nodes: proceduralImpellaContracts[contract].components,
+      },
+    ]),
+  ),
 })) {
   const buffer = await readFile(path.join(root, 'public', rig.assets[assetId]))
   const { document } = readGlb(buffer, assetId)
