@@ -2,7 +2,7 @@
   "version": 2,
   "assetBaseUrl": "/models/cardiac-devices",
   "assets": {
-    "heart": "/models/cardiac/heart-ct-animated-v1.glb",
+    "heart": "/anatomy-models/heart-v1/heart-tissue.glb",
     "heartGreatVessels": "/models/cardiac-devices/heart-great-vessels.glb",
     "iabpAorta": "/models/cardiac-devices/iabp-aorta-cutaway.glb",
     "iabpBalloon": "/models/cardiac-devices/iabp-balloon.glb",

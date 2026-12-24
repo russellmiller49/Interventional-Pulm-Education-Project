@@ -57,16 +57,19 @@ class Glb:
             self.tex[key] = len(self.j['textures']) - 1
         return self.tex[key]
 
-    def add(self, name, v_mm, faces, n, colour, *, swatch, roughness, normal_scale=0, tile=20, detail=None, opacity=1.0, rim=None, two_sided=False, simplify_mm=None):
+    def add(self, name, v_mm, faces, n, colour, *, swatch, roughness, normal_scale=0, tile=20, detail=None, opacity=1.0, rim=None, two_sided=False, simplify_mm=None, morphs=None):
         attrs = {}
         if detail:
             vi, faces, uv = box_uv(v_mm, faces, n, tile)
             v_mm, n, colour = v_mm[vi], n[vi], colour[vi]
+            morphs = {k: d[vi] for k, d in (morphs or {}).items()}
         pos = (v_mm * 0.001).astype(np.float32)
         attrs['POSITION'] = self.accessor(pos, 'VEC3', 5126, 34962, min=pos.min(0).tolist(), max=pos.max(0).tolist())
         attrs['NORMAL'] = self.accessor((n / np.linalg.norm(n, axis=1, keepdims=True)).astype(np.float32), 'VEC3', 5126, 34962)
         rgba = np.concatenate([np.clip(colour, 0, 1), np.ones((len(colour), 1))], 1)
         attrs['COLOR_0'] = self.accessor((rgba * 65535 + 0.5).astype(np.uint16), 'VEC4', 5123, 34962, normalized=True)
+        for key, offset in (morphs or {}).items():  # carried as attributes; the finishing step makes them morph targets
+            attrs[f'_MORPH_{key}'] = self.accessor((offset * 0.001).astype(np.float32), 'VEC3', 5126, 34962)
         mat = dict(name=name, pbrMetallicRoughness=dict(baseColorFactor=[1, 1, 1, opacity], metallicFactor=0, roughnessFactor=roughness))
         if detail:
             attrs['TEXCOORD_0'] = self.accessor(uv, 'VEC2', 5126, 34962)

@@ -60,7 +60,7 @@ function expectPointClose(
 
 describe('shared cardiac anatomy landmarks', () => {
   it('uses cache-safe versioned URLs for the CT heart and procedural Impella assets', () => {
-    expect(REALISTIC_HEART_MODEL_URL).toBe('/models/cardiac/heart-ct-animated-v1.glb')
+    expect(REALISTIC_HEART_MODEL_URL).toBe('/anatomy-models/heart-v1/heart-tissue.glb')
     expect(IMPELLA_CP_MODEL_URL).toBe('/models/cardiac-devices/impella-cp-v1.glb')
     expect(IMPELLA_55_MODEL_URL).toBe('/models/cardiac-devices/impella-55-v1.glb')
     expect(IMPELLA_RP_MODEL_URL).toBe('/models/cardiac-devices/impella-rp-v1.glb')

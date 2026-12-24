@@ -390,29 +390,15 @@ for (const [assetId, url] of Object.entries(rig.assets)) {
 }
 
 const ctFilename = path.basename(ctManifest.asset.url)
-const ctPath = path.join(cardiacDirectory, ctFilename)
+const ctPath = path.join(root, 'public', ctManifest.asset.url)
 const ctBuffer = await readFile(ctPath)
 const { document: ctDocument } = readGlb(ctBuffer, ctFilename)
 const ctNames = new Set((ctDocument.nodes ?? []).map((node) => node.name).filter(Boolean))
 const ctTriangles = triangleCount(ctDocument)
 const ctFileStats = await stat(ctPath)
-const expectedCtUrl = '/models/cardiac/heart-ct-animated-v1.glb'
-const expectedCtCompatibilityAlias = '/models/cardiac/heart-ct-animated.glb'
+const expectedCtUrl = '/anatomy-models/heart-v1/heart-tissue.glb'
 if (ctManifest.asset.url !== expectedCtUrl) {
   errors.push(`ct-asset-manifest.json: expected versioned CT heart URL ${expectedCtUrl}`)
-}
-if (
-  ctManifest.asset.compatibilityAliases?.length !== 1 ||
-  ctManifest.asset.compatibilityAliases[0] !== expectedCtCompatibilityAlias
-) {
-  errors.push(`ct-asset-manifest.json: CT heart compatibility alias is missing or inconsistent`)
-} else {
-  const ctCompatibilityBuffer = await readFile(
-    path.join(cardiacDirectory, path.basename(expectedCtCompatibilityAlias)),
-  )
-  if (!ctBuffer.equals(ctCompatibilityBuffer)) {
-    errors.push(`${ctFilename}: compatibility alias bytes differ from the versioned asset`)
-  }
 }
 const requiredCtNodes = [
   'CT_Heart_Root',
@@ -461,8 +447,8 @@ for (const proxyName of [
 if (!ctDocument.animations?.some((animation) => animation.name === 'CardiacCycle')) {
   errors.push(`${ctFilename}: missing named CardiacCycle animation`)
 }
-if (!ctDocument.extensionsUsed?.includes('KHR_draco_mesh_compression')) {
-  errors.push(`${ctFilename}: missing Draco compression`)
+if (!ctDocument.extensionsUsed?.includes('KHR_mesh_quantization')) {
+  errors.push(`${ctFilename}: missing quantized attributes`)
 }
 if (ctTriangles > ctManifest.asset.limits.triangles) {
   errors.push(

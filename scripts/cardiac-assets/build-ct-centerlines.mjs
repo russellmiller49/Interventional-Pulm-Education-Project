@@ -233,6 +233,44 @@ function resampleByArcLength(points, spacing = RESAMPLE_SPACING_WEB_UNITS) {
   return result
 }
 
+/**
+ * Joining separate centerlines leaves corners a catheter could not make. Each pass moves every point
+ * a quarter of the way toward its neighbours, so a corner opens into a curve; landmarks move with
+ * their points.
+ */
+function roundRoute(route, passes) {
+  let points = route.points
+  for (let pass = 0; pass < passes; pass += 1) {
+    points = points.map((point, index) =>
+      index === 0 || index === points.length - 1
+        ? point
+        : point.map(
+            (value, axis) => (points[index - 1][axis] + 2 * value + points[index + 1][axis]) / 4,
+          ),
+    )
+  }
+  const lengths = [0]
+  for (let index = 1; index < points.length; index += 1) {
+    lengths.push(lengths.at(-1) + distance(points[index - 1], points[index]))
+  }
+  const total = lengths.at(-1)
+  const lengthAt = (progress) => {
+    const position = progress * (points.length - 1)
+    const index = Math.min(points.length - 2, Math.floor(position))
+    return lengths[index] + (lengths[index + 1] - lengths[index]) * (position - index)
+  }
+  return {
+    points: resampleByArcLength(points),
+    progress: Object.fromEntries(
+      Object.entries(route.progress).map(([name, progress]) => [
+        name,
+        round(lengthAt(progress) / total),
+      ]),
+    ),
+    lengthWebUnits: round(total),
+  }
+}
+
 class RouteBuilder {
   constructor() {
     this.points = []
@@ -352,7 +390,7 @@ pac.add(pulmonarySegments.get(1)).mark('pa').mark('wedge')
 pac.add(pulmonarySegments.get(4))
 pac.add(pulmonarySegments.get(5))
 pac.add(pulmonarySegments.get(9)).mark('distalBranch')
-const pacRoute = pac.finish()
+const pacRoute = roundRoute(pac.finish(), 40)
 
 // The source extraction has an aortic centerline but no LV-cavity centerline. Reviewed authored LPS
 // landmarks placed within the supplied aortic-valve, LVOT, and LV segmentation surfaces supply the
