@@ -64,9 +64,17 @@ export interface NumberRow {
   readonly isDefinition?: true
 }
 
+/**
+ * The owner's signature, from his worksheet of 2026-12-23. He pressed Sign on each row that spreads
+ * this, one row at a time, and approved five more by message the same day. `checkedBy` still says
+ * who read the source. Never spread it into a shared check object.
+ */
+const SIGNED_BY_OWNER_DECISION_2026_12_23 = {
+  status: 'signed',
+  signedBy: 'Russell Miller, 2026-12-23',
+} as const
+
 const PLAN = { checkedOn: '2026-10-08', checkedBy: 'Rewrite plan register', signedBy: null }
-const BTS = (grade: string | null): NumberCitation => ({ sourceId: 'U14', grade, locator: null })
-const U2 = (grade: string | null): NumberCitation => ({ sourceId: 'U2', grade, locator: null })
 const ATS_BAL: NumberCitation = { sourceId: 'U6', grade: null, locator: null }
 const NASHVILLE: NumberCitation = {
   sourceId: 'U15',
@@ -79,7 +87,7 @@ const NASHVILLE_CHECK = {
   signedBy: 'Russell Miller, 2026-10-08',
   isDefinition: true,
 } as const
-/** A row taken from its source by an agent and spot-checked; it still waits for the signature. */
+/** A row taken from its source by an agent and spot-checked. Unsigned until a row adds its own signature. */
 const EXTRACTED = (copy: string) => ({
   checkedOn: '2026-10-08',
   checkedBy: `Claude, against ${copy}`,
@@ -94,21 +102,13 @@ const ASA_FASTING = (locator: string): NumberCitation => ({
   grade: null,
   locator,
 })
-/** Read from the journal's own full text on 2026-11-14; it waits for the signature. */
+/** Read from the journal's own full text on 2026-11-14. Unsigned until a row adds its own signature. */
 const ASA_FASTING_CHECK = {
   checkedOn: '2026-11-14',
   checkedBy: 'Claude, against the journal full text (Anesthesiology 2017;126:376–393)',
   signedBy: null,
 } as const
 const ASA_COPY = 'a hosted copy of the journal PDF (Anesthesiology 2018;128:437–479)'
-const LAST_GLYPH_NOTE =
-  'The checklist prints this with a combined comparison sign (≥ or ≤) that a text extract flattens; check it against the printed card when signing.'
-const LAST_ROW = {
-  class: 'guideline',
-  status: 'verified',
-  sources: [{ sourceId: 'U4', grade: null, locator: 'Checklist, © 2020, v1.1' }],
-  ...EXTRACTED('the ASRA checklist PDF, v1.1'),
-} as const
 const METHB = (grade: string | null, locator: string): NumberCitation => ({
   sourceId: 'U17',
   grade,
@@ -139,15 +139,14 @@ const METHYLENE_BLUE_ROW = {
   signedBy: 'Russell Miller, 2026-10-08',
   note: 'The product label (U18) gives 1 mg/kg over 5–30 minutes with a repeat at one hour; faculty chose the expert panel’s regimen. Avoid in G6PD deficiency; serotonin syndrome with serotonergic drugs.',
 } as const
-const SCOPE_ROW = (model: string) =>
-  ({
-    class: 'device',
-    status: 'verified',
-    sources: [{ sourceId: 'U19', grade: null, locator: `Olympus ${model}` }],
-    checkedOn: '2026-10-08',
-    checkedBy: 'Claude, against the device catalog record',
-    signedBy: null,
-  }) as const
+const SCOPE_CLASS_ROW = {
+  class: 'device',
+  status: 'verified',
+  checkedOn: '2026-12-23',
+  checkedBy:
+    'Claude, against FDA 510(k) summaries K222861 and K250862, the manufacturers’ product pages and the Ambu specification sheet',
+  signedBy: null,
+} as const
 
 const ROWS = {
   // 1 · Fasting
@@ -162,30 +161,66 @@ const ROWS = {
     value:
       'at least 6 hours after a light meal, and typically 8 hours or more after fried or fatty food or meat',
     class: 'guideline',
-    status: 'verified',
     sources: [ASA_FASTING('Recommendations for Solids and Nonhuman Milk; Table 1')],
     ...ASA_FASTING_CHECK,
     note: 'Written for healthy patients having an elective procedure under general anesthesia, regional anesthesia or procedural sedation. BTS 2013 (grade D) and ICS/NCCP(I)/IAB 2019 (3A) gave 4 hours for food before flexible bronchoscopy, as this row recorded them until 2026-11-14; neither was re-read for this change. That is earlier bronchoscopy guidance and no longer the default taught here.',
+    checkedBy:
+      'Claude, second source check: ASA fasting 2017 journal full text; also BTS 2013 full text (local copy of the BTS PDF) p. i4 and ICS/NCCP(I)/IAB 2019 full text (PMC6681731), fasting section',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'fasting-clear-fluids': {
     row: 1,
     label: 'Fasting before elective sedation or anesthesia: clear liquids',
     value: '2 hours',
     class: 'guideline',
-    status: 'verified',
-    sources: [ASA_FASTING('Recommendations for Clear Liquids; Table 1'), BTS('D'), U2('3A')],
+    sources: [
+      { sourceId: 'U25', grade: null, locator: 'Recommendations for Clear Liquids; Table 1' },
+      {
+        sourceId: 'U14',
+        grade: 'D',
+        locator: 'Summary of recommendations, Patient satisfaction, p. i4',
+      },
+      {
+        sourceId: 'U2',
+        grade: '3A',
+        locator:
+          'Recommendation under "What should be the optimum duration of fasting before flexible bronchoscopy?"',
+      },
+    ],
     ...ASA_FASTING_CHECK,
-    note: 'The same 2 hours is in BTS 2013 and ICS/NCCP(I)/IAB 2019, which were not re-read for this row.',
+    note: 'The same 2 hours is in BTS 2013 and ICS/NCCP(I)/IAB 2019; both were read for this row on 2026-12-23.',
+    checkedBy:
+      'Claude, second source check: ASA fasting 2017 full text; BTS 2013 full text (local copy of the BTS PDF) p. i4; ICS/NCCP(I)/IAB 2019 full text (PMC6681731)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   // 2 · Oxygen trigger
   'oxygen-trigger': {
     row: 2,
-    label: 'When to add oxygen',
+    label: 'The latest point to act on a falling saturation',
     value: 'a fall of more than 4% from baseline, or SpO₂ under 90% for over 1 minute',
     class: 'guideline',
-    status: 'verified',
-    sources: [BTS('D'), U2('3A')],
+    sources: [
+      {
+        sourceId: 'U14',
+        grade: 'D',
+        locator: 'Summary of recommendations, Hypoxaemia, p. i1',
+      },
+      {
+        sourceId: 'U2',
+        grade: '3A',
+        locator:
+          'Recommendation under "Is oxygen supplementation routinely required during flexible bronchoscopy?"',
+      },
+      ASA('Recommendations for supplemental oxygen, p. 444'),
+    ],
+    note: 'The figures are from BTS 2013 and ICS/NCCP(I)/IAB 2019, which use them to start oxygen. ASA 2018 gives oxygen throughout moderate sedation unless it is contraindicated and prints no trigger. Faculty decision, 2026-12-23: teach oxygen from the start, and keep these figures as the latest point to act.',
     ...PLAN,
+    checkedBy:
+      'Claude, second source check: BTS 2013 full text (local copy of the BTS PDF) p. i1; ICS/NCCP(I)/IAB 2019 full text (PMC6681731); ASA sedation 2018 full text pp. 443, 444 and 451',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   // 3 · Spray-as-you-go
   'lidocaine-spray-concentration': {
@@ -193,9 +228,24 @@ const ROWS = {
     label: 'Lidocaine concentration for spray-as-you-go',
     value: '1%',
     class: 'guideline',
-    status: 'verified',
-    sources: [BTS('A'), U2('1A')],
+    sources: [
+      {
+        sourceId: 'U14',
+        grade: 'A',
+        locator: 'Summary of recommendations, Topical anaesthesia, p. i2',
+      },
+      {
+        sourceId: 'U2',
+        grade: '1A',
+        locator:
+          'Recommendation under "What is the optimum lignocaine concentration for "spray-as-you-go" technique?"',
+      },
+    ],
     ...PLAN,
+    checkedBy:
+      'Claude, second source check: BTS 2013 full text (local copy of the BTS PDF) p. i2; ICS/NCCP(I)/IAB 2019 full text (PMC6681731)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   // 4 · Nebulized lidocaine
   'nebulized-lidocaine': {
@@ -203,29 +253,63 @@ const ROWS = {
     label: 'Nebulized lidocaine',
     value: 'not recommended',
     class: 'guideline',
-    status: 'verified',
-    sources: [BTS('B'), U2('1A')],
+    sources: [
+      {
+        sourceId: 'U14',
+        grade: 'B',
+        locator: 'Summary of recommendations, Topical anaesthesia, p. i2',
+      },
+      {
+        sourceId: 'U2',
+        grade: '1A',
+        locator:
+          'Recommendation under "Should nebulized lignocaine be administered for topical anesthesia during flexible bronchoscopy?"',
+      },
+    ],
     ...PLAN,
+    checkedBy:
+      'Claude, second source check: BTS 2013 full text (local copy of the BTS PDF) p. i2; ICS/NCCP(I)/IAB 2019 full text (PMC6681731)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   // 5 · Lidocaine ceiling
   'lidocaine-ceiling': {
     row: 5,
-    label: 'Suggested upper limit for total lidocaine',
+    label: 'Total lidocaine: the upper limit one bronchoscopy guideline suggests',
     value: '8.0 mg/kg',
     class: 'guideline',
-    status: 'verified',
-    sources: [U2('2A'), BTS('D')],
-    note: 'BTS 2013 sets no ceiling: use the lowest dose that controls cough and record the cumulative dose. Older teaching quotes 8.2 mg/kg; cite 8.0 mg/kg from the 2019 guideline.',
+    sources: [
+      {
+        sourceId: 'U2',
+        grade: '2A',
+        locator:
+          'Recommendation under "What is the maximum permissible dose limit of lignocaine to be used?"',
+      },
+    ],
+    note: 'Only the 2019 guideline prints this limit. BTS 2013 sets no ceiling: use the lowest dose that controls cough (p. i2, grade D). The U.S. label for the 4% topical solution is lower (row lidocaine-label-limit). Faculty decision, 2026-12-23: name both, and send the learner to the unit’s limit.',
     ...PLAN,
+    checkedBy:
+      'Claude, second source check: ICS/NCCP(I)/IAB 2019 full text (PMC6681731); BTS 2013 full text (local copy of the BTS PDF) p. i2',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
-  'lidocaine-toxicity-noted': {
+  'lidocaine-label-limit': {
     row: 5,
-    label: 'Lidocaine dose at which symptoms were noted (BTS evidence review)',
-    value: '9.6 mg/kg or more',
+    label: 'Total lidocaine: the U.S. label limit for the 4% topical solution, healthy adults',
+    value: 'no more than 4.5 mg/kg, and under 300 mg in all',
     class: 'guideline',
-    status: 'verified',
-    sources: [BTS('D')],
+    sources: [
+      {
+        sourceId: 'U28',
+        grade: null,
+        locator: 'Dosage and administration: maximum recommended dosages, normal healthy adults',
+      },
+    ],
+    note: 'The label is for the 4% topical solution. It says the dose should be kept below 300 mg and should never exceed 4.5 mg/kg.',
     ...PLAN,
+    checkedBy: 'Claude, against the label text dated 2026-12-01 (openFDA)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   // 6 · Midazolam
   'midazolam-draw-up-under-70': {
@@ -233,27 +317,34 @@ const ROWS = {
     label: 'Midazolam drawn up at the start, patient under 70',
     value: '5 mg',
     class: 'guideline',
-    status: 'verified',
-    sources: [BTS('D')],
+    sources: [
+      {
+        sourceId: 'U14',
+        grade: 'D',
+        locator: 'Summary of recommendations, Benzodiazepines, p. i2',
+      },
+    ],
     ...PLAN,
+    checkedBy: 'Claude, second source check: BTS 2013 full text (local copy of the BTS PDF) p. i2',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'midazolam-draw-up-over-70': {
     row: 6,
     label: 'Midazolam drawn up at the start, patient over 70',
     value: '2 mg',
     class: 'guideline',
-    status: 'verified',
-    sources: [BTS('D')],
+    sources: [
+      {
+        sourceId: 'U14',
+        grade: 'D',
+        locator: 'Summary of recommendations, Benzodiazepines, p. i2',
+      },
+    ],
     ...PLAN,
-  },
-  'midazolam-stock-strength': {
-    row: 6,
-    label: 'Midazolam strength stocked in the suite',
-    value: '1 mg/mL',
-    class: 'guideline',
-    status: 'verified',
-    sources: [BTS('D')],
-    ...PLAN,
+    checkedBy: 'Claude, second source check: BTS 2013 full text (local copy of the BTS PDF) p. i2',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   // 7 · Platelets
   'platelets-bal': {
@@ -261,38 +352,85 @@ const ROWS = {
     label: 'Minimum platelet count for BAL',
     value: '20,000/µL',
     class: 'guideline',
-    status: 'verified',
-    sources: [U2('3B'), BTS('D')],
+    sources: [
+      {
+        sourceId: 'U2',
+        grade: '3B',
+        locator:
+          'Recommendation under "What should be the minimum platelet count for bronchoscopic sampling?"',
+      },
+      {
+        sourceId: 'U14',
+        grade: 'D',
+        locator: 'Summary of recommendations, Bleeding complications, p. i1',
+      },
+    ],
     ...PLAN,
+    checkedBy:
+      'Claude, second source check: BTS 2013 full text (local copy of the BTS PDF) p. i1; ICS/NCCP(I)/IAB 2019 full text (PMC6681731)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'platelets-biopsy': {
     row: 7,
     label: 'Minimum platelet count for endobronchial or transbronchial biopsy',
     value: '50,000/µL',
     class: 'guideline',
-    status: 'verified',
-    sources: [U2('3B')],
+    sources: [
+      {
+        sourceId: 'U2',
+        grade: '3B',
+        locator:
+          'Recommendation under "What should be the minimum platelet count for bronchoscopic sampling?"',
+      },
+    ],
     ...PLAN,
+    checkedBy:
+      'Claude, second source check: ICS/NCCP(I)/IAB 2019 full text (PMC6681731); BTS 2013 full text (local copy of the BTS PDF) p. i1',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   // 8 · P2Y12 inhibitors
   'p2y12-hold': {
     row: 8,
-    label: 'Stop clopidogrel, prasugrel or ticagrelor before biopsy',
+    label: 'Stop clopidogrel or ticagrelor before biopsy',
     value: 'at least 5 days',
     class: 'guideline',
-    status: 'verified',
-    sources: [U2('2A')],
-    note: 'BTS 2013 says stop clopidogrel 7 days before. Both guidelines continue low-dose aspirin.',
+    sources: [
+      {
+        sourceId: 'U2',
+        grade: '2A',
+        locator:
+          'Recommendation under "Should antiplatelet agents be discontinued before bronchoscopy?"',
+      },
+    ],
+    note: 'BTS 2013 says stop clopidogrel 7 days before (grade C, p. i1). Both guidelines continue low-dose aspirin. Prasugrel has its own row.',
     ...PLAN,
+    checkedBy:
+      'Claude, second source check: ICS/NCCP(I)/IAB 2019 full text (PMC6681731); BTS 2013 full text (local copy of the BTS PDF) p. i1; U.S. labels for clopidogrel and ticagrelor (openFDA)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
-  'clopidogrel-hold-bts': {
+  'prasugrel-hold': {
     row: 8,
-    label: 'Stop clopidogrel before biopsy (BTS)',
-    value: '7 days',
+    label: 'Stop prasugrel before biopsy',
+    value: 'at least 7 days',
     class: 'guideline',
-    status: 'verified',
-    sources: [BTS('C')],
+    sources: [
+      {
+        sourceId: 'U29',
+        grade: null,
+        locator:
+          'Dosage and administration; Warnings and precautions: discontinue before any surgery',
+      },
+      { sourceId: 'U30', grade: null, locator: 'Antiplatelet drug table' },
+    ],
+    note: 'The label figure is for any surgery. ICS/NCCP(I)/IAB 2019 gives at least 5 days for all three drugs. Faculty decision, 2026-12-23: teach the hold by drug.',
     ...PLAN,
+    checkedBy:
+      'Claude, against the prasugrel label text dated 2025-03-02 (openFDA) and the Eur Respir Rev 2017 full text (PMC9488780)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   // 9 · Warfarin and NOACs
   'warfarin-hold': {
@@ -300,27 +438,60 @@ const ROWS = {
     label: 'Stop warfarin before biopsy',
     value: 'at least 5 days',
     class: 'guideline',
-    status: 'verified',
-    sources: [U2('3A')],
+    sources: [
+      {
+        sourceId: 'U2',
+        grade: '3A',
+        locator:
+          'Recommendation under "In patients receiving anticoagulation, how should the therapy be modified before flexible bronchoscopy?"',
+      },
+      { sourceId: 'U14', grade: 'good practice point', locator: 'Appendix 7, p. i37' },
+    ],
     ...PLAN,
+    checkedBy:
+      'Claude, second source check: ICS/NCCP(I)/IAB 2019 full text (PMC6681731); BTS 2013 Appendix 7 page image, p. i37',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'inr-before-biopsy': {
     row: 9,
     label: 'INR before biopsy',
     value: 'under 1.5',
     class: 'guideline',
-    status: 'verified',
-    sources: [U2('3A')],
+    sources: [
+      {
+        sourceId: 'U2',
+        grade: '3A',
+        locator:
+          'Recommendation under "In patients receiving anticoagulation, how should the therapy be modified before flexible bronchoscopy?"',
+      },
+      { sourceId: 'U14', grade: 'good practice point', locator: 'Appendix 7, p. i37' },
+    ],
     ...PLAN,
+    checkedBy:
+      'Claude, second source check: ICS/NCCP(I)/IAB 2019 full text (PMC6681731); BTS 2013 Appendix 7 page image, p. i37',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'noac-hold': {
     row: 9,
     label: 'Stop a NOAC before biopsy',
     value: 'at least 2 days',
     class: 'guideline',
-    status: 'verified',
-    sources: [U2('3A')],
+    sources: [
+      {
+        sourceId: 'U2',
+        grade: '3A',
+        locator:
+          'Recommendation under "In patients receiving anticoagulation, how should the therapy be modified before flexible bronchoscopy?"; Appendix 2',
+      },
+    ],
     ...PLAN,
+    note: 'Appendix 2 gives 72 hours for dabigatran in renal failure. BSG/ESGE 2021 and the 2017 European Respiratory Review paper give longer dabigatran holds when clearance is below 50 mL/min.',
+    checkedBy:
+      'Claude, second source check: ICS/NCCP(I)/IAB 2019 full text (PMC6681731) with Appendix 2; BSG/ESGE 2021 (PMC8355884); ERR 2017 (PMC9488780); AFP 2023 summary of CHEST 2022',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   // 10 · After sedation
   'post-sedation-restriction': {
@@ -328,9 +499,17 @@ const ROWS = {
     label: 'No driving, machinery or legal documents after sedation',
     value: '24 hours',
     class: 'guideline',
-    status: 'verified',
-    sources: [BTS('good practice')],
+    sources: [
+      {
+        sourceId: 'U14',
+        grade: 'good practice point',
+        locator: 'Summary of recommendations, Patient satisfaction, p. i4',
+      },
+    ],
     ...PLAN,
+    checkedBy: 'Claude, second source check: BTS 2013 full text (local copy of the BTS PDF) p. i4',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   // 11 · Endobronchial biopsies
   'endobronchial-biopsy-minimum': {
@@ -338,9 +517,15 @@ const ROWS = {
     label: 'Biopsies of a visible endobronchial tumour',
     value: 'at least 5',
     class: 'guideline',
-    status: 'verified',
-    sources: [BTS('D')],
+    sources: [
+      { sourceId: 'U14', grade: 'D', locator: 'Summary of recommendations, Lung cancer, p. i2' },
+    ],
     ...PLAN,
+    note: 'ICS/NCCP(I)/IAB 2019 recommends at least 4–5 specimens (3A). More may be needed for molecular testing.',
+    checkedBy:
+      'Claude, second source check: BTS 2013 full text (local copy of the BTS PDF) p. i2; ICS/NCCP(I)/IAB 2019 full text (PMC6681731)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   // 12 · Imaging after TBLB
   'cxr-after-tblb': {
@@ -348,9 +533,20 @@ const ROWS = {
     label: 'Chest radiograph after transbronchial biopsy',
     value: 'only if the patient is symptomatic or pneumothorax is suspected',
     class: 'guideline',
-    status: 'verified',
-    sources: [BTS('D'), U2('3A')],
+    sources: [
+      { sourceId: 'U14', grade: 'D', locator: 'Summary of recommendations, Pneumothorax, p. i1' },
+      {
+        sourceId: 'U2',
+        grade: '3A',
+        locator:
+          'Recommendation under "Should postprocedure chest radiograph be routinely performed following transbronchial lung biopsy?"',
+      },
+    ],
     ...PLAN,
+    checkedBy:
+      'Claude, second source check: BTS 2013 full text (local copy of the BTS PDF) p. i1; ICS/NCCP(I)/IAB 2019 full text (PMC6681731)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   // 13 · BAL technique
   'bal-total-volume': {
@@ -473,18 +669,37 @@ const ROWS = {
     label: 'Tube inner diameter larger than the scope outer diameter by',
     value: 'at least 2.0 mm',
     class: 'guideline',
-    status: 'verified',
-    sources: [U2('good practice'), BTS('D')],
+    sources: [
+      {
+        sourceId: 'U2',
+        grade: 'UPP (usual practice point)',
+        locator:
+          'Recommendation under "What is the optimum size of bronchoscope and endotracheal tube for performing flexible bronchoscopy in intensive care unit patients?"',
+      },
+    ],
     ...PLAN,
+    checkedBy:
+      'Claude, second source check: ICS/NCCP(I)/IAB 2019 full text (PMC6681731); BTS 2013 full text (local copy of the BTS PDF) p. i23 and Appendix 11, p. i41',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'working-channel-minimum': {
     row: 16,
     label: 'Working channel for bronchoscopy in a ventilated patient',
     value: 'at least 2 mm',
     class: 'guideline',
-    status: 'verified',
-    sources: [U2('good practice')],
+    sources: [
+      {
+        sourceId: 'U2',
+        grade: 'UPP (usual practice point)',
+        locator:
+          'Recommendation under "What is the optimum size of bronchoscope and endotracheal tube for performing flexible bronchoscopy in intensive care unit patients?"',
+      },
+    ],
     ...PLAN,
+    checkedBy: 'Claude, second source check: ICS/NCCP(I)/IAB 2019 full text (PMC6681731)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   // 17 · Ventilator settings
   'vent-fio2': {
@@ -492,25 +707,43 @@ const ROWS = {
     label: 'FiO₂ for bronchoscopy on the ventilator',
     value: '100%',
     class: 'guideline',
-    status: 'verified',
-    sources: [U2('3A')],
+    sources: [
+      {
+        sourceId: 'U2',
+        grade: '3A',
+        locator:
+          'Recommendation under "What changes should be made in ventilator settings during flexible bronchoscopy in mechanically ventilated patients?"',
+      },
+    ],
     ...PLAN,
+    checkedBy:
+      'Claude, second source check: ICS/NCCP(I)/IAB 2019 full text (PMC6681731); BTS 2013 full text (local copy of the BTS PDF) p. i23',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'vent-fio2-lead-time': {
     row: 17,
     label: 'Start the raised FiO₂ before the procedure',
-    value: '5–10 minutes',
+    value: 'at least 5–10 minutes',
     class: 'guideline',
-    status: 'verified',
-    sources: [U2('3A')],
+    sources: [
+      {
+        sourceId: 'U2',
+        grade: '3A',
+        locator:
+          'Recommendation under "What changes should be made in ventilator settings during flexible bronchoscopy in mechanically ventilated patients?"',
+      },
+    ],
     ...PLAN,
+    checkedBy: 'Claude, second source check: ICS/NCCP(I)/IAB 2019 full text (PMC6681731)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'vent-tidal-volume-increase': {
     row: 17,
     label: 'Tidal volume may be raised during the procedure by',
     value: '100–150 mL',
     class: 'guideline',
-    status: 'verified',
     sources: [
       {
         sourceId: 'U2',
@@ -520,9 +753,10 @@ const ROWS = {
       },
     ],
     ...PLAN,
-    checkedOn: '2026-10-31',
-    checkedBy: 'Claude, from the guideline full text (PMC6681731)',
+    checkedOn: '2026-12-23',
+    checkedBy: 'Claude, second source check: ICS/NCCP(I)/IAB 2019 full text (PMC6681731)',
     note: 'Printed as "may be increased", a usual practice point without research evidence. The same passage records a second strategy: limit the pressure and accept a smaller tidal volume to avoid dynamic hyperinflation, at the risk of hypercarbia.',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   // 18 · Bleeding grades (Nashville)
   'nashville-grade-1': {
@@ -570,20 +804,24 @@ const ROWS = {
     label: 'Moderate sedation: how often to check the response to voice and the blood pressure',
     value: 'every 5 minutes',
     class: 'guideline',
-    status: 'verified',
     sources: [ASA('Recommendations for patient monitoring, p. 443')],
     ...EXTRACTED(ASA_COPY),
     note: 'Printed as an example ("e.g., at 5-min intervals"). The same page asks for continuous pulse oximetry with alarms, capnography unless the procedure precludes it, and a designated person other than the operator to watch the patient.',
+    checkedBy: 'Claude, second source check: ASA 2018 full text, p. 443',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'reversal-discharge-wait': {
     row: 19,
     label: 'After the last dose of a reversal agent, wait before discharge',
     value: 'up to 2 hours',
     class: 'guideline',
-    status: 'verified',
     sources: [ASA('Table 5, recovery and discharge criteria')],
     ...EXTRACTED(ASA_COPY),
     note: 'The recommendation itself (p. 448) says "a sufficient time"; the figure is printed only in Table 5.',
+    checkedBy: 'Claude, second source check: ASA 2018 full text, p. 448 and Table 5, p. 465',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'flumazenil-first-dose': {
     row: 19,
@@ -624,111 +862,56 @@ const ROWS = {
     signedBy: 'Russell Miller, 2026-10-08',
     note: 'Titrate to adequate ventilation and alertness; a larger dose than needed reverses analgesia and raises blood pressure. ASA 2018 names the agent and prints no dose.',
   },
-  // 20 · Local anesthetic toxicity
-  'last-lipid-concentration': {
-    row: 20,
-    label: 'Lipid emulsion for local anesthetic toxicity: the concentration',
-    value: '20%',
-    ...LAST_ROW,
-  },
-  'last-weight-cutoff': {
-    row: 20,
-    label: 'Lipid emulsion: the weight that separates the fixed dose from the weight-based dose',
-    value: '70 kg',
-    ...LAST_ROW,
-  },
-  'last-lipid-bolus-over-70': {
-    row: 20,
-    label: 'Lipid emulsion bolus, patient over the weight cut-off',
-    value: 'about 100 mL over 2–3 minutes',
-    ...LAST_ROW,
-  },
-  'last-lipid-infusion-over-70': {
-    row: 20,
-    label: 'Lipid emulsion infusion, patient over the weight cut-off',
-    value: 'about 250 mL over 15–20 minutes',
-    ...LAST_ROW,
-  },
-  'last-lipid-bolus-under-70': {
-    row: 20,
-    label: 'Lipid emulsion bolus, patient under the weight cut-off',
-    value: 'about 1.5 mL/kg over 2–3 minutes',
-    ...LAST_ROW,
-  },
-  'last-lipid-infusion-under-70': {
-    row: 20,
-    label: 'Lipid emulsion infusion, patient under the weight cut-off',
-    value: 'about 0.25 mL/kg/min',
-    ...LAST_ROW,
-    note: 'If the patient stays unstable at either weight: repeat the bolus and double the infusion. The checklist adds "consider using a pump if <40 kg".',
-  },
-  'last-lipid-continue': {
-    row: 20,
-    label: 'Continue lipid emulsion once the patient is hemodynamically stable',
-    value: 'at least 15 minutes',
-    ...LAST_ROW,
-    note: LAST_GLYPH_NOTE,
-  },
-  'last-lipid-maximum': {
-    row: 20,
-    label: 'Lipid emulsion: the maximum dose',
-    value: '12 mL/kg',
-    ...LAST_ROW,
-  },
-  'last-epinephrine-start': {
-    row: 20,
-    label: 'Epinephrine in local anesthetic toxicity: the starting dose',
-    value: '1 mcg/kg or less',
-    ...LAST_ROW,
-    note: `${LAST_GLYPH_NOTE} The checklist also says to avoid local anesthetics, beta-blockers, calcium channel blockers and vasopressin.`,
-  },
-  'last-propofol-increment': {
-    row: 20,
-    label: 'Seizure in local anesthetic toxicity when only propofol is available: the increment',
-    value: '20 mg',
-    ...LAST_ROW,
-    note: 'A benzodiazepine is preferred; propofol is the low-dose alternative.',
-  },
-  'last-observe-seizure': {
-    row: 20,
-    label: 'Observe after a seizure from local anesthetic toxicity',
-    value: '2 hours',
-    ...LAST_ROW,
-  },
-  'last-observe-cardiovascular': {
-    row: 20,
-    label: 'Observe after cardiovascular instability from local anesthetic toxicity',
-    value: '4–6 hours',
-    ...LAST_ROW,
-  },
   // 21 · Methemoglobinemia
   'methb-oximeter-plateau': {
     row: 21,
     label: 'Methemoglobinemia: where the pulse oximeter reading settles',
     value: 'about 85%',
     class: 'guideline',
-    status: 'verified',
-    sources: [METHB(null, 'Question 2, pulse oximetry')],
+    sources: [{ sourceId: 'U17', grade: null, locator: 'Question 1, pulse oximetry' }],
     ...EXTRACTED(METHB_COPY),
     note: 'Confirm with co-oximetry (Question 3). The source does not use the term "saturation gap".',
+    checkedBy:
+      'Claude, second source check: Iolascon 2021 full text (PMC9291883); Br J Haematol 2026 review full text (PMC13570158)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'methb-treat-symptomatic': {
     row: 21,
     label: 'Methemoglobin level at which to treat a patient with symptoms',
     value: '20%',
     class: 'guideline',
-    status: 'verified',
-    sources: [METHB(null, 'Question 4')],
+    sources: [
+      { sourceId: 'U26', grade: null, locator: 'Management, Acute methaemoglobinaemia' },
+      {
+        sourceId: 'U17',
+        grade: null,
+        locator:
+          'Question 4 (neonatal and childhood section); Question 5, acute setting, for adults with symptoms',
+      },
+    ],
     ...EXTRACTED(METHB_COPY),
+    note: 'Sources print "above" this level. The 2021 paper prints the 20%/30% pair in its childhood section; the 2026 review applies it to acute methemoglobinemia in general.',
+    checkedBy:
+      'Claude, second source check: Iolascon 2021 full text; Br J Haematol 2026 review full text (PMC13570158, doi 10.1111/bjh.70647)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'methb-treat-asymptomatic': {
     row: 21,
     label: 'Methemoglobin level at which to treat a patient without symptoms',
     value: '30%',
     class: 'guideline',
-    status: 'verified',
-    sources: [METHB(null, 'Question 4')],
+    sources: [
+      { sourceId: 'U26', grade: null, locator: 'Management, Acute methaemoglobinaemia' },
+      { sourceId: 'U17', grade: null, locator: 'Question 4 (neonatal and childhood section)' },
+    ],
     ...EXTRACTED(METHB_COPY),
+    note: 'Sources print "above" this level. The 2021 panel favored monitoring adults with few or no symptoms; The 2021 paper prints the 20%/30% pair in its childhood section; the 2026 review applies it to acute methemoglobinemia in general.',
+    checkedBy:
+      'Claude, second source check: Iolascon 2021 full text; Br J Haematol 2026 review full text (PMC13570158, doi 10.1111/bjh.70647)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'methylene-blue-dose': {
     row: 21,
@@ -760,77 +943,128 @@ const ROWS = {
     value: '0.1–0.25 mg/kg/hr',
     ...METHYLENE_BLUE_ROW,
   },
-  // 22 · Scope diameters (current Olympus scopes)
-  'scope-diagnostic-od': {
+  // 22 · Scope classes, by the outer diameter of the distal end and the working channel.
+  // The class ranges are Russell Miller's (2026-12-23). The locators name scopes whose published
+  // sizes sit at the ends of each range. Nominal sizes; the insertion tube can be wider.
+  'scope-ultrathin-od': {
     row: 22,
-    label: 'Diagnostic bronchoscope: outer diameter at the distal end',
-    value: '4.9 mm',
-    ...SCOPE_ROW('BF-H1100'),
-  },
-  'scope-diagnostic-channel': {
-    row: 22,
-    label: 'Diagnostic bronchoscope: working channel',
-    value: '2.2 mm',
-    ...SCOPE_ROW('BF-H1100'),
-  },
-  'scope-standard-therapeutic-channel': {
-    row: 22,
-    label: 'Standard therapeutic bronchoscope example: Olympus BF-1TH190 working channel',
-    value: '2.8 mm',
-    ...SCOPE_ROW('BF-1TH190'),
-    checkedOn: '2026-10-12',
-    checkedBy: 'Codex, against Olympus America product specifications',
+    label: 'Ultrathin bronchoscope: outer diameter at the distal end',
+    value: '3.2 mm or less',
+    ...SCOPE_CLASS_ROW,
     sources: [
       {
         sourceId: 'U19',
         grade: null,
-        locator:
-          'BF-1TH190 product specifications: Channel Width; https://medical.olympusamerica.com/products/bronchoscope/therapeutic-bronchoscope-bf-1th190',
+        locator: 'BF-MP190F 3.0 mm (product page); BF-XP190 3.1 mm (K250862)',
+      },
+      {
+        sourceId: 'U27',
+        grade: null,
+        locator: '2.7/1.2: distal tip 3.0 mm, insertion cord 2.7 mm',
       },
     ],
-    note: 'Manufacturer specification, checked 2026-10-12; web page undated. A standard therapeutic example, not a universal class size. The BF-1TH1100 example has a 3.0 mm channel.',
+    note: 'Usually 2.7–3.1 mm. A 2.2 mm neonatal scope has no working channel.',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
-  'scope-large-therapeutic-channel': {
+  'scope-ultrathin-channel': {
     row: 22,
-    label: 'Larger therapeutic bronchoscope example: Olympus BF-XT190 working channel',
-    value: '3.2 mm',
-    ...SCOPE_ROW('BF-XT190'),
-    checkedOn: '2026-10-12',
-    checkedBy: 'Codex, against Olympus product specifications',
+    label: 'Ultrathin bronchoscope: working channel',
+    value: '1.2–1.7 mm',
+    ...SCOPE_CLASS_ROW,
     sources: [
       {
         sourceId: 'U19',
         grade: null,
-        locator:
-          'BF-XT190 product specifications: extra-large working channel; https://medical.olympuscanada.com/products/bronchoscope/bf-xt190-bronchoscope',
+        locator: 'BF-XP190 1.2 mm (K250862); BF-MP190F 1.7 mm (product page)',
       },
     ],
-    note: 'Manufacturer specification, checked 2026-10-12; web page undated. Larger therapeutic example; not the default size of every therapeutic bronchoscope.',
-  },
-  'scope-therapeutic-od': {
-    row: 22,
-    label: 'Therapeutic bronchoscope: outer diameter at the distal end',
-    value: '5.8 mm',
-    ...SCOPE_ROW('BF-1TH1100'),
-  },
-  'scope-therapeutic-channel': {
-    row: 22,
-    label: 'Therapeutic bronchoscope: working channel',
-    value: '3.0 mm',
-    ...SCOPE_ROW('BF-1TH1100'),
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'scope-thin-od': {
     row: 22,
     label: 'Thin bronchoscope: outer diameter at the distal end',
-    value: '4.2 mm',
-    ...SCOPE_ROW('BF-P190'),
-    note: 'The insertion tube is 4.1 mm. The current EVIS X1 line has no thin scope in the device catalog, so this is the EVIS EXERA III model.',
+    value: '3.8–4.2 mm',
+    ...SCOPE_CLASS_ROW,
+    sources: [
+      {
+        sourceId: 'U19',
+        grade: null,
+        locator: 'BF-P190 4.2 mm, insertion tube 4.1 mm (K250862, p. 12)',
+      },
+    ],
+    note: 'The Ambu aScope 5 Broncho 4.2/2.2 is named for its 4.2 mm insertion cord; its tip is 4.4 mm.',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'scope-thin-channel': {
     row: 22,
     label: 'Thin bronchoscope: working channel',
-    value: '2.0 mm',
-    ...SCOPE_ROW('BF-P190'),
+    value: '2.0–2.2 mm',
+    ...SCOPE_CLASS_ROW,
+    sources: [
+      { sourceId: 'U19', grade: null, locator: 'BF-P190 2.0 mm (K250862, p. 12)' },
+      { sourceId: 'U27', grade: null, locator: '4.2/2.2: instrument channel 2.2 mm' },
+    ],
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
+  },
+  'scope-diagnostic-od': {
+    row: 22,
+    label: 'Standard diagnostic bronchoscope: outer diameter at the distal end',
+    value: '4.8–5.5 mm',
+    ...SCOPE_CLASS_ROW,
+    sources: [
+      {
+        sourceId: 'U19',
+        grade: null,
+        locator:
+          'BF-Q190 4.8 mm (product page); BF-H1100 4.9 mm and BF-H190 5.5 mm (K222861, p. 13)',
+      },
+    ],
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
+  },
+  'scope-diagnostic-channel': {
+    row: 22,
+    label: 'Standard diagnostic bronchoscope: working channel',
+    value: '2.0–2.2 mm',
+    ...SCOPE_CLASS_ROW,
+    sources: [
+      {
+        sourceId: 'U19',
+        grade: null,
+        locator: 'BF-H190 2.0 mm and BF-H1100 2.2 mm (K222861, p. 13)',
+      },
+    ],
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
+  },
+  'scope-therapeutic-od': {
+    row: 22,
+    label: 'Therapeutic bronchoscope: outer diameter at the distal end',
+    value: '5.8–6.2 mm',
+    ...SCOPE_CLASS_ROW,
+    sources: [
+      {
+        sourceId: 'U19',
+        grade: null,
+        locator:
+          'BF-1TH1100 5.8 mm and BF-1TH190 6.2 mm (K222861, p. 15); BF-XT190 6.1 mm (K250862)',
+      },
+    ],
+    note: 'The insertion tube is wider than the tip on the BF-1TH1100 (6.1 mm) and the BF-XT190 (6.3 mm).',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
+  },
+  'scope-therapeutic-channel': {
+    row: 22,
+    label: 'Therapeutic bronchoscope: working channel',
+    value: '2.8–3.2 mm',
+    ...SCOPE_CLASS_ROW,
+    sources: [
+      {
+        sourceId: 'U19',
+        grade: null,
+        locator:
+          'BF-1TH190 2.8 mm and BF-1TH1100 3.0 mm (K222861, p. 15); BF-XT190 3.2 mm (K250862)',
+      },
+    ],
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   // 23 · Topical vasoconstrictor
   'topical-vasoconstrictor': {
@@ -920,7 +1154,7 @@ export function numberTokenErrors(where: string, text: string): readonly string[
  */
 const NOTATION = [
   // Device model identifiers are names, not unsourced clinical measurements.
-  /\bBF-(?:1TH|XT|H|P)\d{3,4}\b/g,
+  /\bBF-(?:1TH|XT|H|P|Q|XP|MP)\d{3,4}F?\b/g,
   /\b[RL]?B\d{1,2}(\s?[+–-]\s?\d{1,2})?\b/g,
   /\b\d{1,2}\s+o[’']clock\b/gi,
   /\bgrades?\s+[1-4](\s?(–|-|to|and|or)\s?[1-4])?\b/gi,
@@ -961,6 +1195,11 @@ const SOURCE_SHORT_NAMES: Partial<Readonly<Record<BronchSourceId, string>>> = {
   U20: 'flumazenil label',
   U21: 'naloxone label',
   U25: 'ASA 2017',
+  U26: 'Twine and Rees 2026',
+  U27: 'Ambu aScope 5 specifications',
+  U28: 'U.S. lidocaine topical label',
+  U29: 'U.S. prasugrel label',
+  U30: 'Eur Respir Rev 2017',
 }
 
 export function numberSourceName(sourceId: BronchSourceId): string {

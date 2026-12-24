@@ -449,7 +449,7 @@ export const cardiohelpScenarios: readonly ScenarioDefinition[] = [
         'Hold or make only a goal-directed change, then reassess rather than chase a normal PaCO2.',
       ],
       safetyNotes: [
-        `Hypercapnia is corrected over ${ECMO_NUMBERS.value('paco2-correction-time')}, not at once: a rapid fall in PaCO₂ changes cerebral blood flow.`,
+        `Bring PaCO₂ down gradually, over hours (Taha 2024 suggests ${ECMO_NUMBERS.value('paco2-correction-time')}), not at once: a rapid fall in PaCO₂ changes cerebral blood flow.`,
       ],
     },
     evidenceIds: ['ecmo-book-ch18', 'bounded-educational-model'],

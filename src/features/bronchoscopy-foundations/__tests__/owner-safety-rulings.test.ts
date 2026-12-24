@@ -231,7 +231,7 @@ describe('fasting, aligned with EBUS Guided (r2-554-bf-fasting, 2026-11-15)', ()
     expect(fasting).toMatch(/Your anesthesia and procedural policy sets the fasting interval/)
   })
 
-  it('keeps BTS 2013 as history in the register note, and signs nothing', () => {
+  it('keeps BTS 2013 as history in the register note, with both rows signed on 2026-12-23', () => {
     expect(NUMBER_REGISTER['fasting-solids'].note).toMatch(
       /BTS 2013 \(grade D\) and ICS\/NCCP\(I\)\/IAB 2019 \(3A\) gave 4 hours/,
     )
@@ -240,7 +240,7 @@ describe('fasting, aligned with EBUS Guided (r2-554-bf-fasting, 2026-11-15)', ()
       'U25',
     )
     for (const id of ['fasting-solids', 'fasting-clear-fluids'] as const)
-      expect(NUMBER_REGISTER[id].signedBy).toBeNull()
+      expect(NUMBER_REGISTER[id].signedBy).toBe('Russell Miller, 2026-12-23')
   })
 })
 

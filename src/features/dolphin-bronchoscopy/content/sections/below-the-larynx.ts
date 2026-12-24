@@ -36,9 +36,9 @@ export const belowTheLarynx: DolphinSectionDefinition = {
       kind: 'question',
       role: 'framing',
       heading: 'Past the glottis',
-      body: 'Past the glottis the scope enters the larynx, a pear-shaped cavity 4–5 cm on its long axis. On this CT it measures 40–50 mm. Below it the trachea begins: short, wide, and held open by complete cartilage rings along its length.',
+      body: 'Below the spout the scope enters the larynx, a pear-shaped cavity 4–5 cm on its long axis in Tsang’s dolphins. Below it the trachea begins: short, wide, and held open by complete cartilage rings along its length.',
       numberIds: ['laryngeal-cavity'],
-      sourceIds: ['tsang-2002', 'dolphin-001-ct'],
+      sourceIds: ['tsang-2002'],
     },
     {
       id: 'watching-the-trachea',

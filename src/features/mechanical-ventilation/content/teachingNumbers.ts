@@ -9,7 +9,8 @@ import {
  * Copy and components read a value from here rather than typing it. The rows were checked on
  * 2026-10-08 against the ARDS Network protocol summary card (text extracted from the PDF), the
  * PubMed records of the 2017 guideline and the 2015 driving-pressure analysis, and the supplied
- * copy of Tobin's 3rd edition. None is signed yet: `npm run numbers:signoff -- mechanical-ventilation`.
+ * copy of Tobin's 3rd edition. The owner signed every row on 2026-12-23.
+ * Any unsigned rows: `npm run numbers:signoff -- mechanical-ventilation`.
  * The driving-pressure row was rechecked on 2026-10-31 against the AARC 2024 full text.
  */
 const CHECK = {
@@ -44,6 +45,16 @@ const asthma: TeachingNumberCitation = {
   locator: 'Table 30-2, p. 731',
 }
 
+/**
+ * The owner's signature, from his worksheet of 2026-12-23. He pressed Sign on each row that spreads
+ * this, one row at a time; `checkedBy` still says who read the source. Never spread it into a
+ * shared check object.
+ */
+const SIGNED_BY_OWNER_DECISION_2026_12_23 = {
+  signedBy: 'Russell Miller, written decision of 2026-12-23 (sources checked by Claude)',
+  signedOn: '2026-12-23',
+} as const
+
 export const VENTILATION_NUMBERS = defineTeachingNumbers('mechanical-ventilation', {
   'pbw-male': {
     label: 'Predicted body weight, male',
@@ -52,6 +63,10 @@ export const VENTILATION_NUMBERS = defineTeachingNumbers('mechanical-ventilation
     sources: [card('Part I, step 1')],
     note: 'In centimeters: 50 + 0.91 × (height − 152.4).',
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: ARDS Network ventilator protocol card (ardsnet.org, file dated 2008-07), p. 1, text and page image',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'pbw-female': {
     label: 'Predicted body weight, female',
@@ -60,6 +75,10 @@ export const VENTILATION_NUMBERS = defineTeachingNumbers('mechanical-ventilation
     sources: [card('Part I, step 1')],
     note: 'In centimeters: 45.5 + 0.91 × (height − 152.4).',
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: ARDS Network ventilator protocol card (ardsnet.org, file dated 2008-07), p. 1, text and page image',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'vt-ards-goal': {
     label: 'Tidal volume goal in ARDS',
@@ -68,6 +87,10 @@ export const VENTILATION_NUMBERS = defineTeachingNumbers('mechanical-ventilation
     sources: [card('Part I, steps 3 and 4')],
     note: 'The protocol starts at 8 mL/kg and steps down by 1 mL/kg at intervals of 2 hours or less.',
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: ARDS Network ventilator protocol card (ardsnet.org, file dated 2008-07), p. 1, text and page image',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'vt-ards-range': {
     label: 'Tidal volume range in ARDS',
@@ -75,6 +98,10 @@ export const VENTILATION_NUMBERS = defineTeachingNumbers('mechanical-ventilation
     class: 'guideline',
     sources: [ATS_2017, card('Plateau pressure goal')],
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: ATS/ESICM/SCCM 2017, PubMed abstract (doi:10.1164/rccm.201703-0548ST); ARDS Network ventilator protocol card (ardsnet.org, file dated 2008-07), p. 1, text and page image',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'pplat-limit': {
     label: 'Plateau pressure limit',
@@ -83,6 +110,10 @@ export const VENTILATION_NUMBERS = defineTeachingNumbers('mechanical-ventilation
     sources: [card('Plateau pressure goal'), ATS_2017],
     note: 'The ARDS Network card prints ≤30 cmH₂O; the 2017 guideline says below 30 cmH₂O.',
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: ARDS Network ventilator protocol card (ardsnet.org, file dated 2008-07), p. 1, text and page image; ATS/ESICM/SCCM 2017, PubMed abstract (doi:10.1164/rccm.201703-0548ST)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'pplat-pause': {
     label: 'Inspiratory pause used to read a plateau',
@@ -90,6 +121,10 @@ export const VENTILATION_NUMBERS = defineTeachingNumbers('mechanical-ventilation
     class: 'consensus',
     sources: [card('Plateau pressure goal')],
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: ARDS Network ventilator protocol card (ardsnet.org, file dated 2008-07), p. 1, text and page image',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'driving-pressure-reference': {
     label: 'Driving pressure reference (plateau − total PEEP)',
@@ -131,9 +166,10 @@ export const VENTILATION_NUMBERS = defineTeachingNumbers('mechanical-ventilation
     ],
     note: 'AARC 2024 prints a target of ≤15 cmH₂O under a conditional, low-certainty suggestion to assess driving pressure. Bugedo 2017 reports suggested cutoffs of 14 to 18 and proposes 15 as a safety limit rather than a target. Trials aimed at ≤14 or ≤10; pooled, they have not shown lower mortality.',
     ...CHECK,
-    checkedOn: '2026-10-31',
+    checkedOn: '2026-12-23',
     checkedBy:
-      'Claude, against the AARC 2024, Bugedo 2017 and Agrafiotis 2026 full text and the Amato 2015 and Aoyama 2018 abstracts. The Amato article itself was not available, so its figures and its handling of intrinsic PEEP were not read.',
+      'Claude, second source check: AARC 2024 full text and Table 2 page image (doi:10.4187/respcare.12007); Bugedo 2017 full text (PMC5543756); Agrafiotis 2026 full text (PMC13072659, https://doi.org/10.1186/s13054-026-05876-3); Aoyama 2018 and Amato 2015, abstracts only',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'driving-pressure-aarc-target': {
     label: 'Driving pressure target printed by AARC',
@@ -149,51 +185,77 @@ export const VENTILATION_NUMBERS = defineTeachingNumbers('mechanical-ventilation
     ],
     note: 'The grade belongs to the suggestion to assess driving pressure. Table 2 prints the target beside it, with no separate grade.',
     ...CHECK,
-    checkedOn: '2026-10-31',
-    checkedBy: 'Claude, against the AARC 2024 full text.',
+    checkedOn: '2026-12-23',
+    checkedBy:
+      'Claude, second source check: AARC 2024 PDF, Table 2 page image and Recommendation 5 (doi:10.4187/respcare.12007)',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'oxygenation-pao2': {
-    label: 'Oxygenation goal, PaO₂',
+    label: 'ARDS Network protocol oxygenation goal, PaO₂',
     value: '55–80 mmHg',
     class: 'consensus',
     sources: [card('Oxygenation goal')],
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: ARDS Network ventilator protocol card (ardsnet.org, file dated 2008-07), p. 1, text and page image',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'oxygenation-spo2': {
-    label: 'Oxygenation goal, SpO₂',
+    label: 'ARDS Network protocol oxygenation goal, SpO₂',
     value: '88–95%',
     class: 'consensus',
     sources: [card('Oxygenation goal')],
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: ARDS Network ventilator protocol card (ardsnet.org, file dated 2008-07), p. 1, text and page image',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'peep-minimum': {
-    label: 'Minimum PEEP',
+    label: 'Minimum PEEP in the ARDS Network protocol',
     value: '5 cmH₂O',
     class: 'consensus',
     sources: [card('Oxygenation goal')],
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: ARDS Network ventilator protocol card (ardsnet.org, file dated 2008-07), p. 1, text and page image',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'ph-goal': {
-    label: 'pH goal',
+    label: 'pH goal in the ARDS Network protocol',
     value: '7.30–7.45',
     class: 'consensus',
     sources: [card('pH goal')],
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: ARDS Network ventilator protocol card (ardsnet.org, file dated 2008-07), p. 1, text and page image',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'rate-maximum': {
-    label: 'Maximum set respiratory rate',
+    label: 'Maximum set respiratory rate in the ARDS Network protocol',
     value: '35 breaths/min',
     class: 'consensus',
     sources: [card('Part I, step 5; acidosis management')],
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: ARDS Network ventilator protocol card (ardsnet.org, file dated 2008-07), p. 1, text and page image',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'ph-severe-acidosis': {
-    label: 'pH below which tidal volume may be raised',
+    label: 'pH below which the ARDS Network protocol lets tidal volume rise, once the rate is 35',
     value: '7.15',
     class: 'consensus',
     sources: [card('Acidosis management')],
     note: 'Below 7.15 at a rate of 35, tidal volume may rise in 1 mL/kg steps and the plateau goal may be exceeded.',
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: ARDS Network ventilator protocol card (ardsnet.org, file dated 2008-07), p. 1, text and page image',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'obstruction-vt': {
     label: 'Tidal volume in severe asthma',
@@ -202,6 +264,10 @@ export const VENTILATION_NUMBERS = defineTeachingNumbers('mechanical-ventilation
     sources: [asthma],
     note: ASTHMA_SCOPE,
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: Tobin, Principles and Practice of Mechanical Ventilation 3e, Table 30-2, p. 731 (page image)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'obstruction-rate': {
     label: 'Respiratory rate in severe asthma',
@@ -210,6 +276,10 @@ export const VENTILATION_NUMBERS = defineTeachingNumbers('mechanical-ventilation
     sources: [asthma],
     note: ASTHMA_SCOPE,
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: Tobin, Principles and Practice of Mechanical Ventilation 3e, Table 30-2, p. 731 (page image)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'obstruction-flow': {
     label: 'Inspiratory flow in severe asthma',
@@ -218,6 +288,10 @@ export const VENTILATION_NUMBERS = defineTeachingNumbers('mechanical-ventilation
     sources: [asthma],
     note: ASTHMA_SCOPE,
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: Tobin, Principles and Practice of Mechanical Ventilation 3e, Table 30-2, p. 731 (page image)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'obstruction-peep': {
     label: 'Set PEEP in severe asthma on controlled ventilation',
@@ -225,6 +299,10 @@ export const VENTILATION_NUMBERS = defineTeachingNumbers('mechanical-ventilation
     class: 'expert-reference',
     sources: [asthma],
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: Tobin, Principles and Practice of Mechanical Ventilation 3e, Table 30-2, p. 731 (page image)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'obstruction-pplat': {
     label: 'Plateau pressure goal in dynamic hyperinflation (severe asthma)',
@@ -233,6 +311,10 @@ export const VENTILATION_NUMBERS = defineTeachingNumbers('mechanical-ventilation
     sources: [asthma],
     note: ASTHMA_SCOPE,
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: Tobin, Principles and Practice of Mechanical Ventilation 3e, Table 30-2, p. 731 (page image)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'obstruction-ph': {
     label: 'pH accepted in permissive hypercapnia in severe asthma',
@@ -241,6 +323,10 @@ export const VENTILATION_NUMBERS = defineTeachingNumbers('mechanical-ventilation
     sources: [asthma],
     note: ASTHMA_SCOPE,
     ...CHECK,
+    checkedBy:
+      'Claude, second source check: Tobin, Principles and Practice of Mechanical Ventilation 3e, Table 30-2, p. 731 (page image)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
 })
 

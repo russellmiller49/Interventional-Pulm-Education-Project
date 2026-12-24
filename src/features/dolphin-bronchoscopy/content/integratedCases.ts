@@ -135,7 +135,7 @@ export const DOLPHIN_INTEGRATED_CASES: readonly DolphinIntegratedCase[] = [
             id: 'd',
             label: 'It cannot be used through the blowhole.',
             rationale:
-              'A gastroscope was the instrument Harper used to scope harbor porpoises, and the workshop compares the two for dolphins.',
+              'A bottlenose dolphin’s bony nasal passage is wide enough. The gastroscope Harper found too wide was tried in the smaller harbor porpoise.',
             plausibility: 'incorrect-mechanism',
           },
         ],
@@ -203,7 +203,7 @@ export const DOLPHIN_INTEGRATED_CASES: readonly DolphinIntegratedCase[] = [
             id: 'c',
             label: 'Midazolam 0.02–0.09 mg/kg IM, the range used for CT.',
             rationale:
-              'Ivančić used that range to move dolphins to CT. The workshop gives a bronchoscopy range of its own.',
+              'Ivančić used that range for light sedation before a CT scan. The workshop gives a bronchoscopy range of its own.',
             plausibility: 'reasonable-but-incomplete',
           },
           {
@@ -396,7 +396,7 @@ export const DOLPHIN_INTEGRATED_CASES: readonly DolphinIntegratedCase[] = [
       },
     ],
     debrief:
-      'The opening in the trachea’s right wall was the right tracheal bronchus, normal anatomy about 5 cm above the carina. It goes in the record by name, and when the disease lies in its territory, the lavage belongs there. The workshop scales lavage to 2 mL/kg; Tsang instilled 2 × 50 mL.',
+      'The opening in the trachea’s right wall was the right tracheal bronchus, normal anatomy about 5 cm above the carina. It goes in the record by name, and when the disease lies in its territory, the lavage belongs there. The workshop’s ceiling for lavage is 2 mL/kg; Tsang instilled 2 × 50 mL.',
     numberIds: ['rtb-above-carina', 'bal-volume-nmmp', 'bal-volume-tsang', 'lidocaine-max'],
     sourceIds: ['tsang-2002', 'ivancic-2014', 'nmmp-form-2019', 'nmmp-workshop-2024'],
   },

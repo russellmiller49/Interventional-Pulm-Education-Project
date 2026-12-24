@@ -29,7 +29,7 @@ export const DOSE_QUANTITIES: readonly DoseQuantityRow[] = [
     id: 'reference-air-kerma',
     name: 'Cumulative reference air kerma (Kₐ,r)',
     unit: 'mGy or Gy',
-    tells: `An equipment-reference index of the air kerma accumulated at a defined reference point, across every exposure it includes. AAPM MPPG 12.a states its levels in this quantity: notifications ${n('aapm-first-notification')}, and a substantial radiation dose level of ${n('aapm-substantial-dose')}.`,
+    tells: `An equipment-reference index of the air kerma accumulated at a defined reference point, across every exposure it includes. AAPM MPPG 12.a suggests notifications in this quantity, ${n('aapm-first-notification')}, and a substantial radiation dose level of ${n('aapm-substantial-dose')}. A notification prompts a decision about the rest of the procedure; the substantial dose level prompts review and follow-up. Neither is a dose limit.`,
     doesNot:
       'It is not the highest skin dose: the entrance field moves with the projection, and skin dose needs geometry and corrections.',
     sourceIds: ['aapm12', 'skin', 'wabip'],
@@ -38,7 +38,7 @@ export const DOSE_QUANTITIES: readonly DoseQuantityRow[] = [
     id: 'kap',
     name: 'Kerma–area product (KAP, also called DAP)',
     unit: 'Gy·cm²',
-    tells: `Air kerma integrated over the beam area. For a uniform field in air, it is air kerma multiplied by area, and it is the same at the two planes shown. Published navigation bronchoscopy totals: ${n('mobile-cbct-total-dap')} in one mobile CBCT series and ${n('confirm-dap')} in CONFIRM.`,
+    tells: `Air kerma integrated over the beam area. For a uniform field in air, it is air kerma multiplied by area, and it is the same at the two planes shown. Published guided bronchoscopy totals, each from one study: ${n('mobile-cbct-total-dap')} in one mobile CBCT series and ${n('confirm-dap')} in CONFIRM.`,
     doesNot:
       'It is not skin dose or organ dose, and AAPM MPPG 12.a sets no action level in it. Collimation can lower it while automatic exposure regulation raises the air kerma in the remaining field.',
     sourceIds: ['wabip', 'aapm12', 'tg125'],

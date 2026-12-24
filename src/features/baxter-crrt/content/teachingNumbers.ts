@@ -84,7 +84,7 @@ const UKKA_RECHECK =
  * Russell Miller approved each signed row in writing; Claude checked each against its source and
  * applied the signature to that row alone. `checkedBy` says who read the source; the signature does
  * not claim the owner re-read it. The shared CHECK constants stay unsigned, so no row is signed by
- * inheritance. Rows held for a decision say so in their note and stay unsigned.
+ * inheritance. Rows once held for a decision say so in their note.
  */
 const SIGNED_BY_OWNER_DECISION = {
   signedBy: 'Russell Miller, written decision of 2026-11-13 (sources checked by Claude)',
@@ -120,7 +120,32 @@ export const CRRT_NUMBER_ONLY_SOURCES = [
     title:
       'Neyra JA, Teixeira JP, Tolwani AJ. Critical care nephrology. In: Brenner & Rector’s The Kidney. 12th ed. Elsevier; 2026:1881–1898.',
   },
+  {
+    id: 'TEXT-NUTRITION-KIDNEY-SUPPORT-2024',
+    title:
+      'Cotoia A, De Rosa S, Ferrari F, Pota V, Umbrello M, eds. Nutrition, Metabolism and Kidney Support: A Critical Care Approach. Springer; 2024.',
+  },
+  {
+    id: 'GUIDE-ESPEN-AKI-CKD-2024',
+    title:
+      'Sabatino A, Fiaccadori E, Barazzoni R, et al. ESPEN practical guideline on clinical nutrition in hospitalized patients with acute or chronic kidney disease. Clin Nutr. 2024;43(9):2238–2254. doi:10.1016/j.clnu.2024.08.002.',
+  },
+  {
+    id: 'TRIAL-RICH-2020',
+    title:
+      'Zarbock A, Küllmar M, Kindgen-Milles D, et al. Effect of regional citrate anticoagulation vs systemic heparin anticoagulation during continuous kidney replacement therapy on dialysis filter life span and mortality among critically ill patients with acute kidney injury. JAMA. 2020;324(16):1629–1639. doi:10.1001/jama.2020.18618.',
+  },
 ] as const
+
+/**
+ * The owner's signature, from his worksheet of 2026-12-23. He pressed Sign on each row that spreads
+ * this, one row at a time; `checkedBy` still says who read the source. Never spread it into a
+ * shared check object.
+ */
+const SIGNED_BY_OWNER_DECISION_2026_12_23 = {
+  signedBy: 'Russell Miller, written decision of 2026-12-23 (sources checked by Claude)',
+  signedOn: '2026-12-23',
+} as const
 
 export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
   'dose-delivered': {
@@ -365,8 +390,8 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
     ...SIGNED_BY_OWNER_DECISION,
   },
   'systemic-ica': {
-    label: 'Systemic ionized calcium on citrate: the band the calcium infusion is titrated to',
-    value: '1.0–1.1 mmol/L',
+    label: 'Systemic ionized calcium on citrate: published targets for the calcium infusion',
+    value: '1.0–1.1 mmol/L in one published protocol, up to 1.35 mmol/L in others',
     class: 'expert-reference',
     sources: [
       {
@@ -375,33 +400,58 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
         grade: null,
         locator: 'Table 12.8, p. 163',
       },
-    ],
-    note: 'One handbook’s example protocol, in its table of what to write in CRRT orders: the calcium gluconate infusion is raised below 1.0 and lowered above 1.1 mmol/L. Not a general target. Held for the owner (2026-11-13): the learner copy states it as the band, without saying it is one protocol’s.',
-    ...CHECK,
-    ...RECHECKED,
-    checkedBy: 'Claude, against the handbook (Table 12.8, p. 163), 2026-11-13',
-  },
-  'citrate-monitoring': {
-    label: 'Calcium monitoring on citrate',
-    value: 'ionized calcium every 4 hours until stable, then every 6; total calcium every 12',
-    class: 'expert-reference',
-    sources: [
       {
-        sourceId: 'TEXT-CLINICAL-HANDBOOK-NEPHROLOGY-2024',
+        sourceId: 'TEXT-NUTRITION-KIDNEY-SUPPORT-2024',
         year: 2024,
         grade: null,
-        locator: 'Table 12.8, p. 163',
+        locator: 'Chapter 45, p. 557',
       },
     ],
-    note: 'The handbook pairs this schedule with its own citrate protocol (ACD-A at 150% of the blood flow) and does not say which sample the ionized calcium is drawn from. Other sources differ: Acute Nephrology, systemic ionized and total calcium and a blood gas every 6–8 hours, every 2 hours at first in patients at risk (pp. 196–197); Schneider 2017, post-filter, systemic and total calcium every 6 hours after the start; AJKD 2025, total calcium at least daily. Held for the owner (2026-11-13).',
+    note: 'Protocols differ. The handbook’s example order set raises the calcium gluconate infusion below 1.0 and lowers it above 1.1 mmol/L; Cotoia 2024 (p. 557) says each protocol has its own target, from 1.0 to 1.35 mmol/L. Corrected 2026-12-23; it read "1.0–1.1 mmol/L", stated as the band. Held for the owner on 2026-11-13; he signed the row on 2026-12-23.',
     ...CHECK,
     ...RECHECKED,
     checkedBy:
-      'Claude, against the handbook (Table 12.8, p. 163), Acute Nephrology, Schneider 2017 and AJKD 2025, 2026-11-13',
+      'Claude, second source check: Clinical Handbook of Nephrology 2024 (Dialysis_Chapter.pdf), Table 12.8, printed p. 163 (text layer); Cotoia et al., eds, Nutrition, Metabolism and Kidney Support (Springer 2024), ch. 45, printed p. 557; Heise, Continuous renal replacement procedures in the ICU, printed p. 56; Schneider 2017 full text (PMC5694623, https://doi.org/10.1186/s13054-017-1880-1); AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, pp. 781-784',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
+  },
+  'citrate-monitoring': {
+    label: 'Calcium monitoring on citrate: published schedules',
+    value:
+      'ionized calcium every 4–8 hours, more often at first in patients at risk, and total calcium at least daily',
+    class: 'expert-reference',
+    sources: [
+      {
+        sourceId: 'TEXT-CLINICAL-HANDBOOK-NEPHROLOGY-2024',
+        year: 2024,
+        grade: null,
+        locator: 'Table 12.8, p. 163',
+      },
+      { sourceId: 'TEXT-ACUTE-NEPHROLOGY-2015', year: 2015, grade: null, locator: 'p. 196' },
+      {
+        sourceId: 'TEXT-NUTRITION-KIDNEY-SUPPORT-2024',
+        year: 2024,
+        grade: null,
+        locator: 'Table 38.1, p. 445; Chapter 45, p. 557',
+      },
+      {
+        sourceId: 'REVIEW-CKRT-CORE-2025',
+        year: 2025,
+        grade: null,
+        locator: 'Anticoagulation, p. 781',
+      },
+    ],
+    note: 'Published schedules differ. The handbook: ionized calcium every 4 hours until stable, then every 6, and total calcium every 12. Acute Nephrology: every 6–8 hours, every 2 hours at first in patients at risk (pp. 196–197). Cotoia 2024: circuit and systemic every 6–8 hours, total once a day. Schneider 2017: every 6 hours after the start. AJKD 2025: total calcium at least daily. Corrected 2026-12-23; it gave the handbook’s schedule alone. Held for the owner on 2026-11-13; he signed the row on 2026-12-23.',
+    ...CHECK,
+    ...RECHECKED,
+    checkedBy:
+      'Claude, second source check: Clinical Handbook of Nephrology 2024 (Dialysis_Chapter.pdf), Table 12.8, printed p. 163 (text layer); Acute Nephrology for the Critical Care Physician 2015, p. 196; Cotoia et al., eds, Nutrition, Metabolism and Kidney Support (Springer 2024), Table 38.1, p. 445, and ch. 45, p. 557; Schneider 2017 full text (doi:10.1186/s13054-017-1880-1); AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, p. 781',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'blood-flow-range': {
-    label: 'CRRT blood flow',
-    value: '120–250 mL/min, average 180',
+    label: 'CRRT blood flow: the range one handbook writes in CRRT orders',
+    value: '120–250 mL/min',
     class: 'expert-reference',
     sources: [
       {
@@ -411,10 +461,13 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
         locator: 'Table 12.8, p. 163',
       },
     ],
-    note: 'The blood pump rate in the handbook’s table of what to write in CRRT orders. The table gives no basis for the average of 180. AJKD 2025 gives 120–150 mL/min on regional citrate (citrate-blood-flow) and little filter-life gain above about 250 (blood-flow-plateau). Held for the owner (2026-11-13).',
+    note: 'The blood pump rate in the handbook’s table of what to write in CRRT orders. The table also prints an average of 180 and gives no basis for it, so it is no longer taught (corrected 2026-12-23). AJKD 2025 gives 120–150 mL/min on regional citrate (citrate-blood-flow) and little filter-life gain above about 250 (blood-flow-plateau). Held for the owner on 2026-11-13; he signed the row on 2026-12-23.',
     ...CHECK,
     ...RECHECKED,
-    checkedBy: 'Claude, against the handbook (Table 12.8, p. 163), 2026-11-13',
+    checkedBy:
+      'Claude, second source check: Clinical Handbook of Nephrology 2024 (Dialysis_Chapter.pdf), Table 12.8, printed p. 163 (text layer); AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, Table 2, p. 772 (page image), and pp. 779-780',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'liberation-urine-output': {
     label: 'Urine output above which a trial off CRRT is more likely to succeed: two thresholds',
@@ -432,11 +485,12 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
       },
       ajkd('Timing of CKRT Initiation and Discontinuation, p. 777'),
     ],
-    note: 'Both taught, by the owner’s ruling of 2026-11-14. Acute Nephrology reports a better than 80% probability of sustained weaning above the first pair, from the BEST Kidney study. The primary analysis (Uchino et al., Crit Care Med 2009;37:2576–2582) defines success as no kidney replacement therapy for at least 7 days; its abstract names urine output as the strongest predictor, weaker with diuretics, and gives no cutoffs. Its full text was not read. AJKD 2025 calls the second pair "reasonable criteria for consideration of KRT discontinuation", from observational studies, and says no trial data guide de-escalation. Held for the owner (2026-11-13): unsigned.',
+    note: 'Both taught, by the owner’s ruling of 2026-11-14. Acute Nephrology reports a better than 80% probability of sustained weaning above the first pair, from the BEST Kidney study. The primary analysis (Uchino et al., Crit Care Med 2009;37:2576–2582) defines success as no kidney replacement therapy for at least 7 days; its abstract names urine output as the strongest predictor, weaker with diuretics, and gives no cutoffs. Its full text was not read. AJKD 2025 calls the second pair "reasonable criteria for consideration of KRT discontinuation", from observational studies, and says no trial data guide de-escalation. Held for the owner on 2026-11-13; he signed the row on 2026-12-23.',
     ...CHECK,
-    checkedOn: '2026-11-18',
+    checkedOn: '2026-12-23',
     checkedBy:
-      'Claude, against the textbook (p. 162) and the primary paper’s abstract (PubMed 19623048), 2026-11-13, and the AJKD 2025 full text (p. 777), 2026-11-18',
+      'Claude, second source check: Acute Nephrology 2015, ch. 12, p. 162; AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, p. 777; Katulka 2020 systematic review, full text (PMC7020497, https://doi.org/10.1186/s13054-020-2751-8), diagnostic-accuracy table; Uchino 2009, PubMed abstract only (PMID 19623048, https://doi.org/10.1097/CCM.0b013e3181a38241)',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'gain-loss-window': {
     label: 'PrisMax unintended fluid gain or loss: the sliding window',
@@ -710,6 +764,10 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
     sources: [ajkd('Timing of CKRT Initiation and Discontinuation, pp. 776–777')],
     note: 'Starting earlier gave no benefit in AKIKI, IDEAL-ICU and STARRT-AKI; the single-center ELAIN trial is the exception.',
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, pp. 776-777',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'krt-aki-mortality': {
     label: 'Mortality of critically ill patients with AKI who need kidney replacement therapy',
@@ -717,6 +775,10 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
     class: 'expert-reference',
     sources: [ajkd('Timing of CKRT Initiation and Discontinuation, p. 777')],
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, p. 777 (repeated on p. 785)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'dose-trial-high': {
     label: 'Higher effluent dose that gave no benefit in the ATN and RENAL trials',
@@ -725,6 +787,10 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
     sources: [ajkd('Dose of Solute Clearance With CKRT, p. 777')],
     note: 'ATN compared 35 with 20 mL/kg/h and RENAL 40 with 25. The higher doses brought more hypophosphatemia and hypotension.',
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, p. 777',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'dose-high-lysis': {
     label: 'Effluent dose that may be needed in rhabdomyolysis or tumor lysis syndrome',
@@ -733,6 +799,10 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
     sources: [ajkd('Dose of Solute Clearance With CKRT, p. 778')],
     note: 'The review advises stepping back toward the standard range once metabolic control is achieved and the underlying process has improved.',
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, p. 778',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'lactate-endogenous-clearance': {
     label: 'Endogenous lactate clearance in critical illness (estimate)',
@@ -741,6 +811,10 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
     sources: [ajkd('Dose of Solute Clearance With CKRT, p. 778')],
     note: 'The review’s example of very high-dose CRRT clearance is 50 mL/min, a small fraction of this.',
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, p. 778',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'kpi-delivered-dose': {
     label: 'Proposed CRRT quality benchmark: delivered dose as a share of prescribed',
@@ -749,6 +823,10 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
     sources: [ajkd('Monitoring CKRT Performance, Figure 3, p. 785')],
     note: 'Proposed benchmarks; the review says they need prospective validation and adaptation to local practice.',
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, Figure 3, p. 785 (page image)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'kpi-downtime': {
     label: 'Proposed CRRT quality benchmark: downtime',
@@ -757,6 +835,10 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
     sources: [ajkd('Monitoring CKRT Performance, Figure 3, p. 785')],
     note: 'Proposed benchmarks; the review says they need prospective validation and adaptation to local practice.',
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, Figure 3, p. 785 (page image)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'kpi-filter-life': {
     label: 'Proposed CRRT quality benchmark: filter life',
@@ -765,14 +847,30 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
     sources: [ajkd('Monitoring CKRT Performance, Figure 3, p. 785')],
     note: 'Proposed benchmarks; the review says they need prospective validation and adaptation to local practice.',
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, Figure 3, p. 785 (page image)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'rich-filter-life': {
     label: 'Filter life gained with regional citrate over systemic heparin in the RICH trial',
     value: '15 hours longer',
     class: 'expert-reference',
-    sources: [ajkd('Anticoagulation, p. 781')],
-    note: 'RICH randomized nearly 600 patients; citrate also gave fewer bleeding events, with no significant difference in mortality. The primary paper was not read.',
+    sources: [
+      {
+        sourceId: 'REVIEW-CKRT-CORE-2025',
+        year: 2025,
+        grade: null,
+        locator: 'Anticoagulation, p. 781',
+      },
+      { sourceId: 'TRIAL-RICH-2020', year: 2020, grade: null, locator: 'Abstract, Results' },
+    ],
+    note: 'RICH randomized 596 patients; citrate also gave fewer bleeding events and more new infections (68.0% against 55.4%). It stopped early and was underpowered for mortality. Primary abstract read; full text not read.',
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, p. 781; RICH trial (Zarbock 2020), PubMed abstract (PMID 33095849, https://doi.org/10.1001/jama.2020.18618); full text not read',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'no-anticoagulation-centers': {
     label: 'Share of centers that start CRRT without anticoagulation',
@@ -781,6 +879,10 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
     sources: [ajkd('Anticoagulation, p. 781')],
     note: 'Anticoagulation is added if filters clot early.',
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, p. 781',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'citrate-lactate-risk': {
     label: 'Serum lactate and the risk of citrate accumulation',
@@ -789,6 +891,10 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
     sources: [ajkd('Anticoagulation, p. 781')],
     note: 'Given as a rough guide. Lactate, like citrate, is metabolized mainly by the liver.',
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, p. 781; Schneider 2017 full text (doi:10.1186/s13054-017-1880-1)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'citrate-blood-flow': {
     label: 'Blood flow on regional citrate',
@@ -797,6 +903,10 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
     sources: [ajkd('Blood Flow, p. 779')],
     note: 'Lower than the general CRRT range in blood-flow-range: less citrate is needed, which lowers the metabolic load.',
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, p. 779; Schneider 2017 full text (doi:10.1186/s13054-017-1880-1)',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'blood-flow-plateau': {
     label: 'Blood flow above which filter life gains little',
@@ -805,14 +915,29 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
     sources: [ajkd('Blood Flow, p. 779')],
     note: 'One trial of 100 patients randomized to 150 or 250 mL/min found no difference in filter life.',
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, p. 779',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'calcium-ratio-normal': {
     label: 'Normal total-to-ionized calcium ratio',
     value: 'about 2',
     class: 'physiology',
-    sources: [ajkd('Complications of CKRT, p. 783, and Figure 2, p. 784')],
+    sources: [
+      {
+        sourceId: 'REVIEW-CKRT-CORE-2025',
+        year: 2025,
+        grade: null,
+        locator: 'Complications of CKRT, p. 782, and Figure 2, p. 784',
+      },
+    ],
     note: 'About half of circulating calcium is ionized.',
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, pp. 782-784, including Figure 2',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'hypophosphatemia-onset': {
     label: 'When hypophosphatemia appears on phosphate-free CRRT solutions',
@@ -820,6 +945,10 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
     class: 'expert-reference',
     sources: [ajkd('Complications of CKRT, p. 783')],
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, p. 783',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'amino-acid-loss': {
     label: 'Amino acids lost to the CRRT effluent',
@@ -827,20 +956,74 @@ export const CRRT_NUMBERS = defineTeachingNumbers('baxter-crrt', {
     class: 'expert-reference',
     sources: [ajkd('Nutrition and Physical Rehabilitation, p. 785')],
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, p. 785; Cotoia et al., eds, Nutrition, Metabolism and Kidney Support (Springer 2024), ch. 45',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'nutrition-energy': {
-    label: 'Daily energy target on CRRT',
-    value: '25–35 kcal/kg',
-    class: 'expert-reference',
-    sources: [ajkd('Nutrition and Physical Rehabilitation, p. 785')],
+    label: 'Daily energy on CRRT: the starting point',
+    value: '20–30 kcal/kg',
+    class: 'guideline',
+    sources: [
+      {
+        sourceId: 'GUIDE-ESPEN-AKI-CKD-2024',
+        year: 2024,
+        grade: null,
+        locator: 'Recommendation 10, p. 2243',
+      },
+      {
+        sourceId: 'TEXT-NUTRITION-KIDNEY-SUPPORT-2024',
+        year: 2024,
+        grade: null,
+        locator: 'pp. 255-256 (quoting KDIGO 2012)',
+      },
+    ],
+    note: 'ESPEN measures energy need by indirect calorimetry first, and gives this range where that is not available. Sources differ: AJKD 2025 (p. 785) gives 25–35 kcal/kg. Owner decision, 2026-12-23: teach 20–30 as a starting point.',
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: ESPEN practical guideline 2024, full text, recommendation 10, p. 2243; Cotoia et al., eds, Nutrition, Metabolism and Kidney Support (Springer 2024), pp. 255-256; AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, p. 785',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
   'nutrition-protein': {
-    label: 'Daily protein target on CRRT',
-    value: '1.5–2.5 g/kg',
-    class: 'expert-reference',
-    sources: [ajkd('Nutrition and Physical Rehabilitation, p. 785')],
+    label: 'Daily protein on CRRT',
+    value: '1.5–1.7 g/kg',
+    class: 'guideline',
+    sources: [
+      {
+        sourceId: 'GUIDE-ESPEN-AKI-CKD-2024',
+        year: 2024,
+        grade: null,
+        locator: 'Recommendation 18, p. 2247',
+      },
+    ],
+    note: 'KDIGO 2012 gives up to 1.7 g/kg (as quoted by Cotoia 2024, pp. 255-256). The higher ceiling is in its own row. Owner decision, 2026-12-23: teach 1.5–1.7, and say that some U.S. guidance allows more.',
     ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: ESPEN practical guideline 2024, full text, recommendation 18, p. 2247; Cotoia et al., eds, Nutrition, Metabolism and Kidney Support (Springer 2024), pp. 255-256; AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, p. 785',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
+  },
+  'nutrition-protein-upper': {
+    label: 'Daily protein on CRRT: the upper limit some U.S. guidance allows',
+    value: '2.5 g/kg',
+    class: 'expert-reference',
+    sources: [
+      ajkd('Nutrition and Physical Rehabilitation, p. 785'),
+      {
+        sourceId: 'TEXT-NUTRITION-KIDNEY-SUPPORT-2024',
+        year: 2024,
+        grade: null,
+        locator: 'pp. 255-256 (quoting ASPEN)',
+      },
+    ],
+    note: 'No randomized trial supports going above 1.7 g/kg.',
+    ...CHECK_AJKD,
+    checkedBy:
+      'Claude, second source check: ESPEN practical guideline 2024, full text, recommendation 18, p. 2247; Cotoia et al., eds, Nutrition, Metabolism and Kidney Support (Springer 2024), pp. 255-256; AJKD Core Curriculum 2025 (PIIS027263862401120X.pdf), full text, p. 785',
+    checkedOn: '2026-12-23',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
 })
 

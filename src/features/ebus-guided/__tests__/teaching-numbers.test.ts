@@ -43,12 +43,9 @@ describe('EBUS Guided teaching numbers', () => {
     const cites = (id: Parameters<typeof EBUS_NUMBERS.get>[0]) =>
       row(id).sources.map((citation) => citation.sourceId)
 
-    it('holds 26 rows and signs none of them', () => {
+    it('holds 26 rows, all signed by the owner on 2026-12-23', () => {
       expect(EBUS_NUMBERS.rows).toHaveLength(26)
-      for (const entry of EBUS_NUMBERS.rows) {
-        expect(entry.signedBy).toBeNull()
-        expect(entry.signedOn).toBeNull()
-      }
+      for (const entry of EBUS_NUMBERS.rows) expect(entry.signedOn).toBe('2026-12-23')
     })
 
     it('teaches node size as one feature, never as the size at which sampling starts', () => {

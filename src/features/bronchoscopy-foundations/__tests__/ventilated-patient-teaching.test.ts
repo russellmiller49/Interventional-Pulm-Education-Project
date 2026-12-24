@@ -180,8 +180,8 @@ describe('the ventilated patient, after the owner ruling of 2026-11-13', () => {
     expect(key.label).not.toMatch(/higher set pressure/)
   })
 
-  it('leaves every ventilator number unsigned', () => {
+  it('carries the owner’s signature of 2026-12-23 on every ventilator number', () => {
     for (const id of ['vent-fio2', 'vent-fio2-lead-time', 'vent-tidal-volume-increase'] as const)
-      expect(NUMBER_REGISTER[id].signedBy ?? null).toBeNull()
+      expect(NUMBER_REGISTER[id].signedBy).toBe('Russell Miller, 2026-12-23')
   })
 })

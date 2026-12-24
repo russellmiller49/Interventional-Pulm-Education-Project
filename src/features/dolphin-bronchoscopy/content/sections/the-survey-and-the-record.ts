@@ -332,7 +332,7 @@ export const theSurveyAndTheRecord: DolphinSectionDefinition = {
           },
         ],
         explanation:
-          'The right tracheal bronchus leaves the right wall of the trachea about 5 cm above the carina, in every dolphin mapped. Pull back and look along the right wall before going on.',
+          'In every dolphin mapped, the right tracheal bronchus left the right wall of the trachea above the carina. Tsang and Ivančić place it about 5 cm above. Pull back and look along the right wall before going on.',
         objectiveIds: ['O3', 'O1'],
         numberIds: ['rtb-above-carina'],
         sourceIds: ['tsang-2002', 'ivancic-2014', 'nmmp-mapping-2026'],
