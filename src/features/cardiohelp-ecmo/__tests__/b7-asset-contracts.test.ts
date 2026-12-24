@@ -1,32 +1,43 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import * as THREE from 'three'
+
 import {
   BLENDER_OUTLET_LOCAL,
+  FLOOR_Y,
   PATIENT_POSITION,
   PATIENT_SCALE,
+  ROOM_FLOOR_Y,
   TUBE_RADII,
 } from '../components/ecmo-circuit/constants'
-import { buildCircuitLayout, patientWorldPoint } from '../components/ecmo-circuit/layout'
+import {
+  blenderPlacement,
+  buildCircuitLayout,
+  consolePlacement,
+  patientWorldPoint,
+} from '../components/ecmo-circuit/layout'
+import {
+  furnitureModel,
+  partBounds,
+  partVertices,
+  patientModel,
+  type Vec3,
+} from '../test-support/bedsideModel'
 
 /**
- * B7 asset contracts: the five runtime GLBs stay structurally valid, keep
- * their stable node names and material sets, fit the payload budget, and the
- * patient's access anchors sit ON the mannequin's skin.
+ * Asset contracts for the bedside scene: the equipment GLBs stay structurally valid, keep their
+ * stable node names and material sets and fit the payload budget, and the patient's access anchors
+ * sit ON the patient's skin, inside the openings of the drape.
  *
- * The anchor assertions decode the patient GLB's actual vertex positions
- * rather than restating the numbers in layout.ts — the defect this guards
- * against (B7 baseline audit) was anchors authored 0.16 m above the skin, so
- * cannula tips, dressing rings and the DPC all floated in mid-air. A repeat
- * of the null-material-slot regression (the shipped drape rendered
- * default-white because its material slot exported as null) is asserted
- * against the GLB's own material list.
+ * The anchor assertions decode the patient model's actual vertices rather than restating the
+ * numbers in layout.ts: anchors were once authored 0.16 m above the skin, so cannula tips,
+ * dressings and the perfusion catheter all floated in mid-air (B7 baseline audit).
  */
 
 const MODELS_DIR = join(__dirname, '..', '..', '..', '..', 'public', 'models', 'cardiohelp-ecmo')
 
 const RUNTIME_ASSETS = [
-  'patient-femoral-access.glb',
   'cardiohelp-console.glb',
   'oxygenator.glb',
   'circuit-clamp.glb',
@@ -77,23 +88,6 @@ function readGlb(name: string): GlbDocument {
   return { json, binary }
 }
 
-/** Every POSITION vertex of every primitive, decoded from the binary chunk. */
-function positions(doc: GlbDocument): Float32Array[] {
-  const arrays: Float32Array[] = []
-  for (const mesh of doc.json.meshes) {
-    for (const primitive of mesh.primitives) {
-      const accessor = doc.json.accessors[primitive.attributes.POSITION]
-      expect(accessor.type).toBe('VEC3')
-      expect(accessor.componentType).toBe(5126) // float32
-      const bufferView = doc.json.bufferViews[accessor.bufferView ?? 0]
-      const start =
-        doc.binary.byteOffset + (bufferView.byteOffset ?? 0) + (accessor.byteOffset ?? 0)
-      arrays.push(new Float32Array(doc.binary.buffer.slice(start, start + accessor.count * 12)))
-    }
-  }
-  return arrays
-}
-
 function positionBounds(doc: GlbDocument): { min: number[]; max: number[] } {
   const min = [Infinity, Infinity, Infinity]
   const max = [-Infinity, -Infinity, -Infinity]
@@ -124,7 +118,6 @@ describe('runtime GLB structure', () => {
 
   it('keeps the stable node names the scene and tests reference', () => {
     const expected: Record<string, string> = {
-      'patient-femoral-access.glb': 'patient_femoral_access',
       'cardiohelp-console.glb': 'cardiohelp_console',
       'oxygenator.glb': 'membrane_oxygenator',
       'circuit-clamp.glb': 'circuit_clamp',
@@ -155,91 +148,124 @@ describe('runtime GLB structure', () => {
   })
 })
 
-describe('the B7 patient mannequin', () => {
-  const doc = readGlb('patient-femoral-access.glb')
-
-  it('carries its full material set with no null slot', () => {
-    // Regression: the previous asset exported the drape's faces pointing at a
-    // null slot, so the authored surgical teal rendered as default white.
-    const names = (doc.json.materials ?? []).map((material) => material.name)
-    expect(names).toEqual(
-      expect.arrayContaining(['patient_skin', 'hospital_linen', 'surgical_cap', 'sterile_drape']),
+describe('the patient and the bed', () => {
+  const patient = patientModel()
+  const parts = partBounds(patient)
+  const toLocal = (world: { x: number; y: number; z: number }) => ({
+    x: (world.x - PATIENT_POSITION[0]) / PATIENT_SCALE,
+    y: (world.y - PATIENT_POSITION[1]) / PATIENT_SCALE,
+    z: (world.z - PATIENT_POSITION[2]) / PATIENT_SCALE,
+  })
+  const heightNear = (vertices: readonly Vec3[], x: number, z: number, radius: number) =>
+    Math.max(
+      ...vertices
+        .filter(([vx, , vz]) => (vx - x) ** 2 + (vz - z) ** 2 < radius ** 2)
+        .map(([, y]) => y),
     )
-    for (const mesh of doc.json.meshes) {
-      for (const primitive of mesh.primitives) {
-        expect(primitive.material).toBeDefined()
+
+  it('names every part the scene and the laterality contract rely on, each with a material', () => {
+    expect(Object.keys(parts)).toEqual(
+      expect.arrayContaining([
+        'patient_skin',
+        'patient_head',
+        'patient_hair',
+        'airway_tube',
+        'pillow',
+        'blanket',
+        'sterile_drape',
+        'drape_border',
+      ]),
+    )
+    for (const { json } of [patient, furnitureModel()]) {
+      for (const mesh of json.meshes) {
+        for (const primitive of mesh.primitives) {
+          expect(json.materials[primitive.material]?.name).toBeTruthy()
+        }
       }
     }
   })
 
-  it('lies supine along z and settles onto the mattress', () => {
-    const { min, max } = positionBounds(doc)
-    // Supine: long axis z, thin axis y.
-    expect(max[2] - min[2]).toBeGreaterThan(1.6)
-    expect(max[1] - min[1]).toBeLessThan(0.35)
-    // Dorsal plane vs the bed: PATIENT_POSITION drops the deepest dorsal
-    // point just below the mattress top (-0.495), reading as compression
-    // rather than a hover — the old asset floated 4-6 cm above the bed.
-    const dorsalWorld = PATIENT_POSITION[1] + min[1] * PATIENT_SCALE
-    expect(dorsalWorld).toBeLessThan(-0.48)
-    expect(dorsalWorld).toBeGreaterThan(-0.54)
+  it('lies supine along z with the back settled into the mattress', () => {
+    const min = Math.min(...Object.values(parts).map((part) => part.min[2]))
+    const max = Math.max(...Object.values(parts).map((part) => part.max[2]))
+    expect(max - min).toBeGreaterThan(1.7)
+    // The mattress top is 0.495 below the origin; the back sinks a little way in, never hovers.
+    const mattress = partBounds(furnitureModel()).mattress
+    expect(mattress.max[1]).toBeCloseTo(-0.495, 2)
+    const back = PATIENT_POSITION[1] + parts.patient_skin.min[1] * PATIENT_SCALE
+    expect(back).toBeLessThan(mattress.max[1])
+    expect(back).toBeGreaterThan(mattress.max[1] - 0.045)
+  })
+
+  it('stands the bed and the cart on the floor, with the cart deck under the equipment', () => {
+    const furniture = partBounds(furnitureModel())
+    expect(furniture.rubber.min[1]).toBeCloseTo(ROOM_FLOOR_Y, 2)
+    expect(furniture.cart_deck.max[1]).toBeCloseTo(FLOOR_Y, 2)
+    const deck = furniture.cart_deck
+    for (const bounds of [consolePlacement.worldBounds, blenderPlacement.worldBounds]) {
+      const centre = bounds.getCenter(new THREE.Vector3())
+      expect(centre.x).toBeGreaterThan(deck.min[0])
+      expect(centre.x).toBeLessThan(deck.max[0])
+      expect(centre.z).toBeGreaterThan(deck.min[2])
+      expect(centre.z).toBeLessThan(deck.max[2])
+    }
+  })
+
+  it('downloads less than a megabyte and a half', () => {
+    expect(patient.bytes + furnitureModel().bytes).toBeLessThan(1_500_000)
   })
 
   it.each(['vv', 'va'] as const)(
-    'anchors every %s access site on the skin surface it dresses',
-    (mode) => {
+    'anchors every %s access site on skin that the drape leaves open',
+    async (mode) => {
       const layout = buildCircuitLayout(mode)
-      const vertexArrays = positions(doc)
-      // Anchor world position -> patient-local (invert patientWorldPoint).
-      const toLocal = (world: { x: number; y: number; z: number }) => ({
-        x: (world.x - PATIENT_POSITION[0]) / PATIENT_SCALE,
-        y: (world.y - PATIENT_POSITION[1]) / PATIENT_SCALE,
-        z: (world.z - PATIENT_POSITION[2]) / PATIENT_SCALE,
-      })
-      const skinHeightNear = (x: number, z: number) => {
-        let highest = -Infinity
-        for (const array of vertexArrays) {
-          for (let index = 0; index < array.length; index += 3) {
-            const dx = array[index] - x
-            const dz = array[index + 2] - z
-            if (dx * dx + dz * dz < 0.02 * 0.02) {
-              highest = Math.max(highest, array[index + 1])
-            }
-          }
-        }
-        return highest
-      }
-      for (const site of [layout.drainageSite, layout.returnSite]) {
-        const local = toLocal(site.position)
-        const skin = skinHeightNear(local.x, local.z)
-        expect(skin).toBeGreaterThan(-Infinity)
-        // On the skin: a few millimetres proud so the dressing film sits on
-        // top, never buried below the surface, never floating.
-        // The 0.02 m sample disc can catch the raised drape-window rim beside
-        // the site, so the ceiling is rim-height, not bare-skin height.
-        expect(local.y - skin).toBeGreaterThan(-0.04)
-        expect(local.y - skin).toBeLessThan(0.02)
+      const skin = await partVertices(patient, 'patient_skin')
+      const drape = await partVertices(patient, 'sterile_drape')
+      const sites = [layout.drainageSite.position, layout.returnSite.position]
+      if (layout.dpc) sites.push(layout.dpc.getPointAt(0))
+      for (const site of sites) {
+        const local = toLocal(site)
+        const height = heightNear(skin, local.x, local.z, 0.02)
+        expect(local.y - height).toBeGreaterThan(-0.004)
+        expect(local.y - height).toBeLessThan(0.012)
+        expect(heightNear(drape, local.x, local.z, 0.012)).toBe(-Infinity)
       }
     },
   )
 
-  it('keeps the VA distal perfusion catheter over the thigh, not in the air', () => {
+  it('runs the VA perfusion catheter from below the arterial cannula to that cannula', async () => {
     const layout = buildCircuitLayout('va')
-    expect(layout.dpc).not.toBeNull()
-    const points = layout.dpc!.getSpacedPoints(24)
-    for (const point of points) {
-      const localX = (point.x - PATIENT_POSITION[0]) / PATIENT_SCALE
-      const localY = (point.y - PATIENT_POSITION[1]) / PATIENT_SCALE
-      const localZ = (point.z - PATIENT_POSITION[2]) / PATIENT_SCALE
-      // Right thigh corridor, between skin and ~7 cm above it.
-      expect(localX).toBeGreaterThan(0.1)
-      expect(localX).toBeLessThan(0.23)
-      expect(localZ).toBeGreaterThan(0.05)
-      expect(localZ).toBeLessThan(0.5)
-      expect(localY).toBeGreaterThan(0.05)
-      expect(localY).toBeLessThan(0.16)
-    }
+    const start = toLocal(layout.dpc!.getPointAt(0))
+    const artery = toLocal(layout.returnInsertion)
+    expect(start.z).toBeGreaterThan(artery.z + 0.04)
+    // It is fed by the return cannula: its far end lies on that cannula.
+    const end = layout.dpc!.getPointAt(1)
+    const gap = Math.min(
+      ...layout.returnCannula.getSpacedPoints(200).map((point) => point.distanceTo(end)),
+    )
+    expect(gap).toBeLessThan(TUBE_RADII.cannulaWall)
   })
+
+  it.each(['vv', 'va'] as const)(
+    'lays the %s cannulas over the bedclothes, never through them',
+    async (mode) => {
+      const layout = buildCircuitLayout(mode)
+      const cloth = [
+        ...(await partVertices(patient, 'sterile_drape')),
+        ...(await partVertices(patient, 'blanket')),
+      ]
+      const curves = [layout.drainageCannula, layout.returnCannula, layout.dpc]
+      for (const curve of curves) {
+        for (const point of curve?.getSpacedPoints(48) ?? []) {
+          const local = toLocal(point)
+          const height = heightNear(cloth, local.x, local.z, 0.008)
+          if (height === -Infinity) continue // over an opening, or past the edge of the bed
+          expect(local.y).toBeGreaterThan(height)
+          expect(local.y - height).toBeLessThan(0.5)
+        }
+      }
+    },
+  )
 })
 
 describe('the B7 HLS module and sweep-gas blender', () => {

@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three-stdlib'
 
 import { CanvasErrorBoundary } from '@/components/airway-anatomy-lesson/CanvasErrorBoundary'
+import { drawsInSoftware } from '@/features/peripheral-imaging/components/suite/softwareRenderer'
 
 import type { EcmoSimulationState, GuidedControlId, SimulationAction } from '../engine'
 import {
@@ -15,6 +16,8 @@ import {
   CAMERA_POSITION,
   CLAMP_ASSET,
   CONSOLE_ASSET,
+  DRACO_PATH,
+  FURNITURE_ASSET,
   OXYGENATOR_ASSET,
   PATIENT_ASSET,
   SENSOR_ASSET,
@@ -26,7 +29,11 @@ import { WebGLContextGuard } from './ecmo-circuit/WebGLContextGuard'
 import styles from './cardiohelp-ecmo.module.css'
 import { EcmoCircuitControls } from './EcmoCircuitControls'
 
+// Every model here, compressed or not, goes through one loader: a call without this path would point
+// it at drei's external decoder, which the site's security policy blocks.
+useGLTF.setDecoderPath(DRACO_PATH)
 useGLTF.preload(PATIENT_ASSET)
+useGLTF.preload(FURNITURE_ASSET)
 useGLTF.preload(CONSOLE_ASSET)
 useGLTF.preload(OXYGENATOR_ASSET)
 useGLTF.preload(CLAMP_ASSET)
@@ -49,9 +56,10 @@ const RoomEnvironmentScene = RoomEnvironment as unknown as new () => THREE.Scene
 
 /** One-time PMREM room environment: zero network payload, gives the PVC
  * clearcoat its speculars. Deliberate, called-out deviation from the repo's
- * manual-rig-only house style. Runs in onCreated (once per canvas mount);
+ * manual-rig-only house style. Skipped where the browser has no graphics card. Runs in onCreated (once per canvas mount);
  * the generated texture's GPU lifetime ends with the canvas context. */
 function applyRoomEnvironment({ gl, scene }: RootState) {
+  if (drawsInSoftware(gl.getContext())) return
   const pmrem = new THREE.PMREMGenerator(gl)
   scene.environment = pmrem.fromScene(new RoomEnvironmentScene()).texture
   scene.environmentIntensity = 0.35
@@ -116,6 +124,7 @@ export function EcmoCircuit3D({
   const [viewportVisible, setViewportVisible] = useState(true)
   const [contextLost, setContextLost] = useState(false)
   const [canvasEpoch, setCanvasEpoch] = useState(0)
+  const [plainLight, setPlainLight] = useState(false)
   const [labelsOn, setLabelsOn] = useState(true)
   // Scope a manual selection to its track and teaching emphasis. A new step restores its own cue.
   const finderScope = `${state.supportMode}:${(emphasisSceneLabelIds ?? []).join(',')}`
@@ -187,7 +196,10 @@ export function EcmoCircuit3D({
               frameloop={viewportVisible ? 'always' : 'never'}
               camera={{ position: CAMERA_POSITION, fov: CAMERA_FOV, near: 0.05, far: 50 }}
               gl={{ antialias: true, powerPreference: 'high-performance' }}
-              onCreated={applyRoomEnvironment}
+              onCreated={(root) => {
+                applyRoomEnvironment(root)
+                setPlainLight(drawsInSoftware(root.gl.getContext()))
+              }}
             >
               <WebGLContextGuard onContextLost={() => setContextLost(true)} />
               <Suspense fallback={null}>
@@ -200,6 +212,7 @@ export function EcmoCircuit3D({
                   emphasisSceneLabelIds={shownEmphasis}
                   onlyLabelId={foundLabelId}
                   overviewRequest={overviewRequest}
+                  plainLight={plainLight}
                 />
               </Suspense>
             </Canvas>

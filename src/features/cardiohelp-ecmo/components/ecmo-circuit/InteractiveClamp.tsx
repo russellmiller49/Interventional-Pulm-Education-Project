@@ -5,7 +5,7 @@ import { Clone, Html, useGLTF } from '@react-three/drei'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 
-import { CLAMP_ASSET } from './constants'
+import { CLAMP_ASSET, TUBE_RADII } from './constants'
 import styles from '../cardiohelp-ecmo.module.css'
 
 // The interactive tubing clamp: GLB instrument aligned to the limb at its
@@ -116,7 +116,13 @@ export function InteractiveClamp({
         }}
         onPointerOut={() => setHovered(false)}
       >
-        <Clone object={scene} castShadow receiveShadow />
+        {/* The instrument was modeled on 0.08 m tubing; the circuit's is 0.066 m. */}
+        <Clone
+          object={scene}
+          scale={(TUBE_RADII.circuitWall * 2) / 0.08}
+          castShadow
+          receiveShadow
+        />
       </group>
       {closed ? (
         <>

@@ -111,7 +111,8 @@ describe('the fitted view', () => {
     // Authored: more of the content below and right of the view axis than above and left of it.
     expect(BEDSIDE_VIEW_EXTENT.down).toBeGreaterThan(BEDSIDE_VIEW_EXTENT.up * 2)
     expect(BEDSIDE_VIEW_EXTENT.right).toBeGreaterThan(BEDSIDE_VIEW_EXTENT.left)
-    expect(bedsideViewWindow(692, 560).zoom).toBeGreaterThan(1.2)
+    // The room now runs down to the floor under the bed and the cart, so there is more to hold.
+    expect(bedsideViewWindow(692, 560).zoom).toBeGreaterThan(1.1)
   })
 
   it('leaves the camera rig alone: the same position, target and lens', () => {

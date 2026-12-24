@@ -108,15 +108,12 @@ const vec = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
 // (+x): left and right of the model's x axis, not of the patient. Only the
 // names changed (ECMO-OWNER-12, 2026-11-10); every coordinate is as it was.
 //
-// The y values are raycast-measured skin-surface heights of the B7 mannequin
-// (build_fidelity_assets.py prints them) plus ~4 mm so the runtime dressing
-// film sits proud of the skin. The previous anchors (y 0.258–0.265) were
-// authored to the old drape-window height, 0.16 m above even the old skin —
-// which is why cannula tips, dressing rings and the DPC visibly floated.
-const GROIN_VEIN_PATIENT_RIGHT = patientWorldPoint(-0.135, 0.102, 0.09)
-const GROIN_VEIN_PATIENT_LEFT = patientWorldPoint(0.135, 0.103, 0.09)
-const GROIN_ARTERY_PATIENT_LEFT = patientWorldPoint(0.175, 0.068, 0.055)
-const DPC_ENTRY = patientWorldPoint(0.165, 0.075, 0.125)
+// Each y is the skin height the builder prints for that point (build-bedside.py), a few millimetres
+// proud so the dressing sits on the skin. `b7-asset-contracts.test.ts` measures them on the model.
+const GROIN_VEIN_PATIENT_RIGHT = patientWorldPoint(-0.085, 0.109, 0.09)
+const GROIN_VEIN_PATIENT_LEFT = patientWorldPoint(0.085, 0.109, 0.09)
+const GROIN_ARTERY_PATIENT_LEFT = patientWorldPoint(0.112, 0.101, 0.085)
+const DPC_ENTRY = patientWorldPoint(0.108, 0.077, 0.154)
 
 // Line hubs where cannulas meet circuit tubing, on the near bed edge.
 const DRAINAGE_HUB = vec(-0.73, -0.08, 0.08)
@@ -127,13 +124,13 @@ const RETURN_HUB = vec(-0.71, -0.1, -0.13)
 // (the B7 console's holder plate faces −X/−Z under its −0.35 yaw); the old
 // (0.9, −0.05, 0.3) sat 0.65 m from the console body, so the disposable read
 // as floating on a pedestal in mid-air rather than carried by the console.
-const HLS_MODULE = vec(0.92, -0.05, 0.33)
-const PUMP_INLET = vec(0.92, -0.3, 0.37)
-const OXYGENATOR_OUTLET = vec(0.78, 0.1, 0.23)
+const HLS_MODULE = vec(0.57, -0.05, 0.33)
+const PUMP_INLET = vec(0.57, -0.3, 0.37)
+const OXYGENATOR_OUTLET = vec(0.43, 0.1, 0.23)
 // The sweep line now leaves a MODELED gas source: the pole-mounted air/O2
 // blender's outlet stub (see BLENDER_PLACEMENT). Its floor-origin predecessor
 // existed only because nothing represented the source.
-const SWEEP_CAP = vec(0.95, 0.24, 0.44)
+const SWEEP_CAP = vec(0.6, 0.24, 0.44)
 
 function curve(points: THREE.Vector3[]): THREE.CatmullRomCurve3 {
   return new THREE.CatmullRomCurve3(points, false, 'centripetal', 0.5)
@@ -143,41 +140,42 @@ export function buildCircuitLayout(supportMode: SupportMode): CircuitLayout {
   const drainageInsertion = GROIN_VEIN_PATIENT_RIGHT
   const returnInsertion = supportMode === 'va' ? GROIN_ARTERY_PATIENT_LEFT : GROIN_VEIN_PATIENT_LEFT
 
-  // Owner-approved re-route (B7 follow-up): both cannulae used to rise from
-  // the groin and cross in an X over the abdomen on their way to the hubs.
-  // The drainage limb now runs caudally over the drape and crosses low over
-  // the legs; the return limb hugs the near bed edge at flank level. Heights
-  // sit ~3-5 cm above the measured drape/leg surfaces.
+  // Both cannulas enter toward the head, so outside the skin they run toward the feet first. The
+  // drainage cannula then lies across the thighs to the near bed edge and the return cannula goes
+  // straight to it, so they never cross over the abdomen (owner-approved routing, B7 follow-up).
   const drainageCannula = curve([
     drainageInsertion,
-    vec(-1.44, -0.24, 0.05),
-    vec(-1.28, -0.28, 0.35),
-    vec(-1.0, -0.3, 0.45),
-    vec(-0.8, -0.2, 0.3),
+    patientWorldPoint(-0.088, 0.13, 0.15),
+    patientWorldPoint(-0.05, 0.106, 0.31),
+    patientWorldPoint(0.09, 0.1, 0.46),
+    patientWorldPoint(0.3, 0.1, 0.55),
+    patientWorldPoint(0.52, 0.2, 0.51),
     DRAINAGE_HUB,
   ])
   const returnCannula = curve([
     RETURN_HUB,
-    vec(-0.85, -0.22, -0.24),
-    vec(-1.05, -0.3, -0.26),
+    patientWorldPoint(0.57, 0.24, 0.26),
+    patientWorldPoint(0.4, 0.13, 0.31),
+    patientWorldPoint(0.22, 0.118, 0.25),
+    returnInsertion.clone().add(vec(0.022, 0.024, 0.062)),
     returnInsertion,
   ])
 
   const drainageLine = curve([
     DRAINAGE_HUB,
-    vec(-0.5, 0.02, 0.28),
-    vec(-0.16, 0.1, 0.46),
-    vec(0.3, -0.02, 0.44),
-    vec(0.68, -0.22, 0.4),
+    vec(-0.52, 0.02, 0.28),
+    vec(-0.24, 0.08, 0.44),
+    vec(0.08, -0.03, 0.44),
+    vec(0.36, -0.22, 0.4),
     PUMP_INLET,
   ])
   const returnLine = curve([
     OXYGENATOR_OUTLET,
-    vec(0.98, 0.16, -0.02),
-    vec(1.24, 0.02, -0.3),
-    vec(0.6, -0.06, -0.52),
-    vec(-0.14, 0.0, -0.4),
-    vec(-0.5, -0.05, -0.26),
+    vec(0.5, 0.2, 0.0),
+    vec(0.44, 0.1, -0.28),
+    vec(0.14, -0.03, -0.46),
+    vec(-0.24, 0.0, -0.4),
+    vec(-0.53, -0.05, -0.26),
     RETURN_HUB,
   ])
   // From the blender outlet, drooping toward the floor and rounding the
@@ -185,26 +183,26 @@ export function buildCircuitLayout(supportMode: SupportMode): CircuitLayout {
   // oxygenator's sweep cap.
   const sweepLine = curve([
     blenderOutlet.clone(),
-    vec(2.0, -0.3, 1.25),
-    vec(1.4, -0.55, 1.25),
-    vec(0.95, -0.3, 0.85),
-    vec(0.8, -0.02, 0.55),
+    vec(1.62, -0.3, 1.2),
+    vec(1.05, -0.55, 1.22),
+    vec(0.6, -0.3, 0.85),
+    vec(0.45, -0.02, 0.55),
     SWEEP_CAP,
   ])
 
-  // DPC path lies ON the drape over the thigh: each y is the measured skin
-  // surface plus the drape's ~25 mm and the catheter's ~12 mm clearance.
-  // Hugging bare skin would slide the line UNDER the drape sheet, which
-  // renders as the catheter piercing the cloth at the window rim.
+  // The perfusion catheter enters below the arterial cannula and points down the leg. Its line
+  // loops back over the drape and is fed from the side of the return cannula.
   const dpc =
     supportMode === 'va'
       ? curve([
           DPC_ENTRY,
-          patientWorldPoint(0.155, 0.133, 0.22),
-          patientWorldPoint(0.14, 0.119, 0.34),
-          patientWorldPoint(0.132, 0.107, 0.43),
-          patientWorldPoint(0.15, 0.099, 0.46),
-          patientWorldPoint(0.165, 0.092, 0.43),
+          patientWorldPoint(0.1, 0.098, 0.125),
+          patientWorldPoint(0.076, 0.1, 0.128),
+          patientWorldPoint(0.062, 0.086, 0.18),
+          patientWorldPoint(0.085, 0.082, 0.26),
+          patientWorldPoint(0.18, 0.084, 0.33),
+          patientWorldPoint(0.3, 0.104, 0.335),
+          returnCannula.getPointAt(0.42),
         ])
       : null
 
