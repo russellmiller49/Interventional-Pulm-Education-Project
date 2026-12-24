@@ -120,7 +120,8 @@ export function cameraPose({
     const tanY = Math.tan((fov * Math.PI) / 360)
     const labelMargin = labelled ? (width < 420 ? 110 : 200) : 32
     const usableX = Math.max(0.35, 1 - labelMargin / width)
-    const usableY = Math.max(0.5, 1 - 64 / height)
+    // Labels stand beside the tube and the detector, at the bottom and top of the figure.
+    const usableY = Math.max(0.5, 1 - (labelled ? 112 : 64) / height)
     const tanX = tanY * (width / height) * usableX
     // What stands nearer the camera is drawn larger, so the middle of the room is not the middle of
     // the picture. Aim at the middle of what is drawn, then stand only as far off as that needs.

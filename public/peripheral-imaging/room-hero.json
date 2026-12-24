@@ -2,7 +2,7 @@
   "schema": "peripheral-imaging-room-render/v1",
   "authoredOn": "2026-12-23",
   "source": "Repository-authored room, C-arm, table, patient and staff figures with the CT-derived chest, and a saved projection on the display; actual room mode, without DOM overlays or a live DRR",
-  "sourceSha256": "6813fc1420ddbb00ef152f18eea903fbd548cfa4b835e0210eaced99e79c4443",
+  "sourceSha256": "f7e2d17b6a473484839a4c68983b46c8534149075c2096dcffbc183b411cb512",
   "ctSourceSha256": "572afc5bf6b2d80b28439e0397ad4e24e4eb6dfb2630780593259e081ae0a29b",
   "airwaySourceSha256": "277223b59550c1e037585e09205bdd7f8dc24e8abf9b4fd5875b5cb6f369ee69",
   "sources": [
@@ -32,7 +32,7 @@
     },
     {
       "path": "scripts/peripheral-imaging/render-room-hero.ts",
-      "sha256": "80159408bf98435b4a156f8609e8b60772abe8deba6e10521f15dca119a349c0"
+      "sha256": "787e0d6912bee95c8d47c0c8c15abbd44ed64e03a568988022a1afc29027e06e"
     },
     {
       "path": "scripts/peripheral-imaging/suite-harness.tsx",
@@ -68,11 +68,15 @@
     },
     {
       "path": "src/features/peripheral-imaging/components/suite/Studio.tsx",
-      "sha256": "b0ce3100267b8ad567dd57e3ed68041dde95dfdfb96aecc5a11557d69af1560b"
+      "sha256": "aad8ca79ad9c30ef10d68510399ee4fec08a0a2a433d49961c493947d9f20668"
+    },
+    {
+      "path": "src/features/peripheral-imaging/components/suite/softwareRenderer.ts",
+      "sha256": "53ad09abd20f50d78fe830322f9fd008a3d2deee9d619b649e6526b3064a192a"
     },
     {
       "path": "src/features/peripheral-imaging/components/suite/tissueMaterials.ts",
-      "sha256": "90d7566ae5cbbb5b3961eb8968093e869c4ec5c77cad4133fa3c11107b87a7f6"
+      "sha256": "6522024b21da770c85e4460be2155f0a4bb687c293131da347fe3d371c78ba14"
     },
     {
       "path": "src/features/peripheral-imaging/components/suite/loft.ts",
@@ -80,7 +84,7 @@
     },
     {
       "path": "src/features/peripheral-imaging/components/suite/cameraPose.ts",
-      "sha256": "f13a748cfaf4174216df84459dfafd9415da7ab05c425d0ed53a231b8a57dd96"
+      "sha256": "b3a27368945c89ea6ba5c4dd7ceafd5b3eb283bb7c6a9b1c27a43bda4944e2ba"
     },
     {
       "path": "src/features/peripheral-imaging/components/suite/ChainPins.tsx",
@@ -131,8 +135,8 @@
     "path": "imaging-suite.png",
     "width": 2400,
     "height": 1000,
-    "bytes": 448792,
-    "sha256": "29754105d20e3b14d2b04e6123c168f666eb21e56ea70c69da46abf72d3b0ad4"
+    "bytes": 448786,
+    "sha256": "4d19ad93367633ec88af6d539ce4466805b5d7f01b70af88919eec233bdb42ec"
   },
   "render": {
     "background": "#061519",

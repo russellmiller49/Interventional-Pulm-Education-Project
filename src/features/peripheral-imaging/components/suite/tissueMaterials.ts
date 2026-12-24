@@ -1,4 +1,5 @@
-import { MeshStandardMaterial, type Material, type Matrix4 } from 'three'
+import type { MeshStandardMaterial } from 'three'
+import { MeshBasicMaterial, type Material, type Matrix4 } from 'three'
 
 /**
  * Materials for the suite's glass surfaces: clear where a surface faces the viewer and fuller
@@ -87,6 +88,6 @@ export function chestWindowMaterial(
 }
 
 /** Writes depth only, so a glass surface shows its nearest face and not the folds behind it. */
-export function depthOnlyMaterial(source: Material): MeshStandardMaterial {
-  return new MeshStandardMaterial({ colorWrite: false, transparent: true, side: source.side })
+export function depthOnlyMaterial(source: Material): MeshBasicMaterial {
+  return new MeshBasicMaterial({ colorWrite: false, transparent: true, side: source.side })
 }

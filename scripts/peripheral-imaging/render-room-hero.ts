@@ -171,6 +171,7 @@ async function main() {
         'PatientBody.tsx',
         'StaffFigure.tsx',
         'Studio.tsx',
+        'softwareRenderer.ts',
         'tissueMaterials.ts',
         'loft.ts',
         'cameraPose.ts',

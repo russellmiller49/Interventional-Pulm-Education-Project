@@ -4,11 +4,11 @@
   "assets": [
     {
       "path": "imaging-suite.png",
-      "sourceSha256": "6813fc1420ddbb00ef152f18eea903fbd548cfa4b835e0210eaced99e79c4443",
+      "sourceSha256": "f7e2d17b6a473484839a4c68983b46c8534149075c2096dcffbc183b411cb512",
       "source": "Repository-authored room, C-arm, table, patient and staff figures with the CT-derived chest, and a saved projection on the display; actual room mode, without DOM overlays or a live DRR",
       "provenance": "room-hero.json",
-      "sha256": "29754105d20e3b14d2b04e6123c168f666eb21e56ea70c69da46abf72d3b0ad4",
-      "bytes": 448792
+      "sha256": "4d19ad93367633ec88af6d539ce4466805b5d7f01b70af88919eec233bdb42ec",
+      "bytes": 448786
     },
     {
       "path": "anatomy/thorax.glb",
