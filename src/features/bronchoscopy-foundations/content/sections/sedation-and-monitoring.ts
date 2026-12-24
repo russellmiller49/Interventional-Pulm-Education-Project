@@ -206,7 +206,7 @@ export const section: BronchSectionDefinition = {
       kind: 'pattern',
       role: 'normal-reference',
       heading: 'Count every milligram',
-      body: `Lidocaine adds up across every route and every person who gives it. Convert each dose to milligrams. A one percent solution holds ten milligrams in each milliliter, and two percent holds twenty.\n\nThen divide by the weight. Keep the total under ${num('lidocaine-ceiling')}, and use the least that controls the cough.`,
+      body: `Lidocaine adds up across every route and every person who gives it. Convert each dose to milligrams. A one percent solution holds ten milligrams in each milliliter, and two percent holds twenty.\n\nThen divide by the weight, and use the least that controls the cough.\n\nOne bronchoscopy guideline suggests an upper limit of ${num('lidocaine-ceiling')}. The U.S. label for the topical solution is lower: ${num('lidocaine-label-limit')}. Follow your unit’s limit.`,
       pointsLabel: 'Keeping the count',
       points: [
         'Call out every dose: the strength and the volume.',
@@ -248,7 +248,7 @@ export const section: BronchSectionDefinition = {
         'Midazolam: calm and amnesia. No effect on pain or cough.',
         'An opioid such as fentanyl treats pain and cough, and slows breathing.',
         'Together they depress breathing more than either alone. Wait for each dose.',
-        `Draw up no more than ${num('midazolam-draw-up-under-70')} of midazolam at the start, or ${num('midazolam-draw-up-over-70')} for a patient over seventy.`,
+        `BTS advises drawing up at most ${num('midazolam-draw-up-under-70')} of midazolam at the start, or ${num('midazolam-draw-up-over-70')} over age seventy.`,
         'Propofol: only with trained staff, full monitoring, and someone free to manage deep sedation and the airway.',
         'Any drug: the means to ventilate, and someone who can, in the room.',
       ],
@@ -269,7 +269,7 @@ export const section: BronchSectionDefinition = {
         'Capnography, when you have it',
         'Oximetry, continuously',
         'Blood pressure and heart rate',
-        `Add oxygen for ${num('oxygen-trigger')}.`,
+        `Oxygen from the start, unless contraindicated. Latest point to act: ${num('oxygen-trigger')}.`,
       ],
       claimClass: 'update',
       sourceRefs: MONITORING,
@@ -386,7 +386,7 @@ export const section: BronchSectionDefinition = {
           'Nothing yet, until the throat spray is traced',
         ],
         [
-          'The gel and the aliquots make 300 mg, which is 6 mg/kg. The spray adds to that. Find out what it was before you give more.',
+          'The gel and the aliquots make 300 mg, which is 6 mg/kg, already past the U.S. label limit. The spray adds to that. Trace it, and check your unit’s limit, before you give more.',
           'A dose that was given and not written down is unknown, not zero. She has had more than 6 mg/kg.',
           'A 2% solution holds 20 mg/mL, not 2. Her dose is ten times what this assumes.',
           'The known 300 mg still matters. State it now, and add the spray when you have it.',
@@ -694,7 +694,7 @@ export const section: BronchSectionDefinition = {
       id: 'mc-lidocaine-by-weight',
       presentationTitle: 'Lidocaine for a small patient',
       situation:
-        'A 45 kg woman has had 2% lidocaine gel 5 mL in the nose and 1% lidocaine 16 mL through the scope. Every dose was recorded. She is still coughing at the carina, and you ask for 1% lidocaine 10 mL more.',
+        'Your unit uses the 2019 guideline’s lidocaine limit. A 45 kg woman has had 2% lidocaine gel 5 mL in the nose and 1% lidocaine 16 mL through the scope. Every dose was recorded. She is still coughing at the carina, and you ask for 1% lidocaine 10 mL more.',
       item: {
         id: 'mc-lidocaine-by-weight',
         itemType: 'management-decision',
@@ -713,7 +713,7 @@ export const section: BronchSectionDefinition = {
             'The dose is known from the record. Nobody measures a level during a bronchoscopy.',
           ],
         ),
-        explanation: `Convert to milligrams, add every route, then divide by the weight. The suggested upper limit is ${num('lidocaine-ceiling')}. A small patient reaches it quickly.`,
+        explanation: `Convert to milligrams, add every route, then divide by the weight. That guideline’s upper limit is ${num('lidocaine-ceiling')}; the U.S. label is lower. A small patient reaches either quickly.`,
         objectiveIds: ['M04-O2'],
         outcomeIds: ['count-lidocaine'],
         claimClass: 'update',

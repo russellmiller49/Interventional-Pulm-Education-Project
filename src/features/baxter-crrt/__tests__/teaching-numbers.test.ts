@@ -105,6 +105,11 @@ describe('CRRT teaching numbers', () => {
       'TEXT-ACUTE-NEPHROLOGY-2015',
       'TEXT-CLINICAL-HANDBOOK-NEPHROLOGY-2024',
       'TEXT-BRENNER-RECTOR-12E-CH64',
+      // Added 2026-12-23 with the second source check.
+      'TEXT-NUTRITION-KIDNEY-SUPPORT-2024',
+      // Added 2026-12-23 with the owner's nutrition decision.
+      'GUIDE-ESPEN-AKI-CKD-2024',
+      'TRIAL-RICH-2020',
     ])
     const cited = new Set(
       CRRT_NUMBERS.rows.flatMap((row) => row.sources.map((citation) => citation.sourceId)),

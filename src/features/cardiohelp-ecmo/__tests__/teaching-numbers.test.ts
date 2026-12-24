@@ -188,7 +188,8 @@ describe('taught numbers render from the register', () => {
     // The caution and the textbook range that differ from it are shown beside it, not hidden.
     expect(reference?.statement).toContain(ECMO_NUMBERS.value('negative-pressure-caution'))
     expect(reference?.statement).toContain(ECMO_NUMBERS.value('pump-inlet-pressure-typical'))
-    expect(reference?.statement).toMatch(/the two sources differ/i)
+    // 2026-12-23: the textbook range is one table's, and is named as not a target.
+    expect(reference?.statement).toMatch(/not a target/i)
   })
 
   it('puts the pInt and pArt factory limits and the pressure-drop limit in their guides', () => {
@@ -203,7 +204,8 @@ describe('taught numbers render from the register', () => {
   it('puts the ACT target in the anticoagulation box', () => {
     const act = ECMO_NUMBERS.get('act-target')
     expect(act.value).toMatch(/\d+–\d+ seconds/)
-    expect(act.class).toBe('consensus')
+    // 2026-12-23: ELSO's 2021 guideline gives no fixed ACT range, so the row is not a consensus.
+    expect(act.class).toBe('expert-reference')
     const html = renderToStaticMarkup(createElement(EcmoAnticoagulationReference))
     expect(html).toContain('data-teaching-number="act-target"')
     expect(html).toContain(act.value)

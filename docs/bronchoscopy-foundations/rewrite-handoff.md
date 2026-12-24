@@ -163,7 +163,7 @@ sections no longer wait for sessions with the pilot.
      `topical`), each card under 60 words. A block's `body` is required by the type, so a card
      cannot be steps alone. The section is 700 teaching words; the longest screen is 119.
    - Russell chose names only for every rescue drug on 2026-10-10. No dose token is used: the
-     signed flumazenil, naloxone and methylene blue rows and the `last-*` rows are unused here.
+     signed flumazenil, naloxone and methylene blue rows are unused here (the `last-*` rows were removed 2026-12-23).
      The section uses `oxygen-trigger` and `methb-oximeter-plateau`, both unsigned.
    - The case is one patient in four frames: bronchospasm, chest pain after the third biopsy,
      tension, and the plan after decompression. It differs from section 3's sedation case on

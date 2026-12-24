@@ -87,6 +87,31 @@ DOLPHIN_BRONCH_BASE_URL=http://localhost:3120 npx playwright test -c playwright.
 The feedback migration `supabase/migrations/20261103180000_add_dolphin_bronchoscopy_to_module_beta_feedback.sql`
 must be applied from the primary checkout before the first beta-hub feedback post.
 
+## Held for the veterinarian
+
+On 2026-12-23 the owner held every number in this module for a veterinarian to review. No row in
+`content/teachingNumbers.ts` is to be signed before that review. The second source check of the same
+day corrected some rows and some lesson text, including a species caution about midazolam in the
+sedation section; those corrections are drafts for the same review.
+
+Three questions need the veterinarian's decision. The owner has given a view on each, and none of
+them has been applied:
+
+- Flumazenil. The recovery case marks 0.010 mg/kg IM (NMMP sheet) as best and 0.04 mg/kg (Haulena and
+  Schmitt 2018) as incomplete. Le-Bert 2024 (doi:10.3389/fvets.2024.1287478) gave 0.02–0.05 mg/kg IV
+  after general anesthesia. Owner's view: accept any published dose the facility protocol names, and
+  teach giving it, watching the breathing and repeating if needed.
+- The breath. The module teaches 75–90% of the lung air in a third of a second, and an inhalation of
+  about 0.3 s. Fahlman 2018 (doi:10.1098/rsos.171280) measured 32 wild bottlenose dolphins at rest:
+  about 27–38% of estimated lung capacity, 0.4 s out and 0.5 s in. Owner's view: teach the measured
+  breath, give the inhalation as about 0.3–0.5 s, and say older texts quote 75–90%.
+- Branches on the right. The module says 13 on this CT. An unfinished change on the branch
+  `claude/dolphin-branch-numbers` numbers 14 a side and renumbers LB4/LB5, RB9/RB10 and LB13/LB14 to
+  match this animal's row of the mapping table. Owner's view: 14 a side.
+
+The veterinarian's worksheet, with all 51 numbers and these questions, is the private page
+https://claude.ai/artifact/AVxXhnoi4crs5MCX4s46vk (made 2026-12-23; the owner shares it).
+
 ## Open questions for the owner
 
 1. Rights for NMMP video stills and photographs. Frames stay simulator renders until a grant is recorded.

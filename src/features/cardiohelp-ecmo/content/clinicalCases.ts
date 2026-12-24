@@ -347,9 +347,9 @@ export const clinicalPracticeScenarios: readonly ScenarioDefinition[] = [
         'Establish forward flow, then reassess oxygenation, PaCO₂/pH, drainage, pressures, and native ventilation.',
       ],
       safetyNotes: [
-        `Usual starting points: flow toward ${ECMO_NUMBERS.value('full-support-flow')} for full support, sweep ${ECMO_NUMBERS.value('sweep-start')}, and an arterial blood gas at ${ECMO_NUMBERS.value('sweep-recheck')}. Typical; your program may vary.`,
-        `Heparin ${ECMO_NUMBERS.value('heparin-bolus')} is given just before the cannulas go in; on the infusion the usual targets are an ACT of ${ECMO_NUMBERS.value('act-target')}, anti-Xa ${ECMO_NUMBERS.value('anti-xa-target')}, or an aPTT ${ECMO_NUMBERS.value('aptt-target')}.`,
-        `Bring PaCO₂ down over ${ECMO_NUMBERS.value('paco2-correction-time')}, not at once.`,
+        `Usual starting points: flow toward ${ECMO_NUMBERS.value('full-support-flow')} for full support, sweep ${ECMO_NUMBERS.value('sweep-start')} and then titrated to the gas (ELSO’s 2021 VV guideline starts both at 2 L/min), and an arterial blood gas at ${ECMO_NUMBERS.value('sweep-recheck')}. Typical; your program may vary.`,
+        `Heparin ${ECMO_NUMBERS.value('heparin-bolus')} is usually given just before the cannulas go in, at the lower end with coagulopathy, active bleeding or transthoracic cannulation. On the infusion, heparin is monitored with ACT, anti-Xa or aPTT, often more than one. Published reference ranges (ACT ${ECMO_NUMBERS.value('act-target')}, anti-Xa ${ECMO_NUMBERS.value('anti-xa-target')}, aPTT ${ECMO_NUMBERS.value('aptt-target')}) are starting points, not required values: the target is set for this patient’s bleeding and clotting risk under the program’s protocol.`,
+        `Bring PaCO₂ down gradually, over hours (Taha 2024 suggests ${ECMO_NUMBERS.value('paco2-correction-time')}), not at once.`,
       ],
     },
     evidenceIds: [
@@ -1270,8 +1270,8 @@ export const clinicalPracticeScenarios: readonly ScenarioDefinition[] = [
         'Reassess MAP, lactate, pulsatility, aortic-valve opening, right-arm oxygenation, and the cannulated limb.',
       ],
       safetyNotes: [
-        `Usual starting points: VA flow about ${ECMO_NUMBERS.value('va-flow-goal')}, titrated to the lowest that perfuses; sweep ${ECMO_NUMBERS.value('sweep-start')}; an arterial blood gas from the right arm at ${ECMO_NUMBERS.value('sweep-recheck')}. Typical; your program may vary.`,
-        `Heparin ${ECMO_NUMBERS.value('heparin-bolus')} is given just before the cannulas go in; on the infusion the usual targets are an ACT of ${ECMO_NUMBERS.value('act-target')}, anti-Xa ${ECMO_NUMBERS.value('anti-xa-target')}, or an aPTT ${ECMO_NUMBERS.value('aptt-target')}.`,
+        `Usual starting points: VA flow about ${ECMO_NUMBERS.value('va-flow-goal')}, titrated to the lowest that perfuses; sweep ${ECMO_NUMBERS.value('sweep-start')}, then titrated to the gas; an arterial blood gas from the right arm at ${ECMO_NUMBERS.value('sweep-recheck')}. Typical; your program may vary.`,
+        `Heparin ${ECMO_NUMBERS.value('heparin-bolus')} is usually given just before the cannulas go in, at the lower end with coagulopathy, active bleeding or transthoracic cannulation. On the infusion, heparin is monitored with ACT, anti-Xa or aPTT, often more than one. Published reference ranges (ACT ${ECMO_NUMBERS.value('act-target')}, anti-Xa ${ECMO_NUMBERS.value('anti-xa-target')}, aPTT ${ECMO_NUMBERS.value('aptt-target')}) are starting points, not required values: the target is set for this patient’s bleeding and clotting risk under the program’s protocol.`,
       ],
     },
     evidenceIds: [
