@@ -14,7 +14,7 @@ import {
 } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Anatomy } from './Anatomy'
-import { Room, ROOM_BACKGROUND, roomBounds } from './Room'
+import { Room, ROOM_BACKGROUND, restingStaff, roomBounds } from './Room'
 import { ParametricCarm, CarmStand, BeamCone } from './ParametricCarm'
 import { DetectorImage } from './DetectorImage'
 import { Monitor } from './Monitor'
@@ -57,6 +57,7 @@ import { labControl, labNumber } from '../../engine/labMetrics'
 import { LESION_CENTER, clamp, type Point3 } from '../../lib/physics'
 import { resolveSuiteInputs } from './suiteViewSpec'
 import {
+  add,
   rayThrough,
   suiteFrame,
   temporal,
@@ -66,6 +67,8 @@ import {
   SCENE_REFLECTION,
 } from './suiteModel'
 import { PatientBody } from './PatientBody'
+import { StaffFigure } from './StaffFigure'
+import { Studio } from './Studio'
 import { SuiteFallback } from './SuiteFallback'
 import type { ImagingSuitePaneProps, SuiteCamera } from './types'
 import styles from './suite-scene.module.css'
@@ -202,6 +205,7 @@ export default function SuiteScene(props: ImagingSuitePaneProps) {
                     ring.segments.flatMap((segment) => segment.points),
                   ),
                   staffModel.position,
+                  add(staffModel.position, [0, 1780, 0]),
                 ]
               : undefined,
     [
@@ -553,6 +557,7 @@ export default function SuiteScene(props: ImagingSuitePaneProps) {
                           !ready || visible ? (running && visible ? 'always' : 'demand') : 'never'
                         }
                         dpr={[1, 1.5]}
+                        shadows="soft"
                         camera={{ fov: 42, near: 1, far: 12000 }}
                         gl={{ antialias: true, preserveDrawingBuffer: true }}
                         onCreated={({ gl }) =>
@@ -569,13 +574,7 @@ export default function SuiteScene(props: ImagingSuitePaneProps) {
                         {playback.running && <SuiteClock tick={playback.tick} />}
                         {dts.running && <SuiteClock tick={dts.tick} />}
                         <WebGLContextGuard onContextLost={onLost} />
-                        <ambientLight intensity={0.8} />
-                        <directionalLight position={[400, 600, 500]} intensity={2} />
-                        <directionalLight
-                          position={[-400, 100, -300]}
-                          intensity={0.5}
-                          color="#9ab9cf"
-                        />
+                        <Studio reach={staffModel ? 2900 : 1500} dim={isRoom} />
                         <Suspense fallback={null}>
                           <group scale={SCENE_REFLECTION}>
                             <Room
@@ -604,6 +603,7 @@ export default function SuiteScene(props: ImagingSuitePaneProps) {
                                   {drill && <Catheter3D path={drill.path} offset={translation} />}
                                 </>
                               )}
+                              {isRoom && <StaffFigure {...restingStaff(sceneGeometry)} />}
                               {showPatient && (
                                 <PatientBody
                                   offset={isCbct ? translation : undefined}

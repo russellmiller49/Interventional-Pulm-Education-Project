@@ -32,9 +32,9 @@ describe('self-contained original model downloads', () => {
 })
 
 describe('CT-derived Slicer assets', () => {
-  it('ships a 2400 × 1000 room still under 400 KB with flush shell edges and render provenance', async () => {
-    const png = readFileSync(resolve('public/peripheral-imaging/room-suite.png'))
-    expect(png.length).toBeLessThan(400_000)
+  it('ships a 2400 × 1000 room still under 700 KB with flush shell edges and render provenance', async () => {
+    const png = readFileSync(resolve('public/peripheral-imaging/imaging-suite.png'))
+    expect(png.length).toBeLessThan(700_000)
     const { data, info } = await sharp(png)
       .removeAlpha()
       .raw()
@@ -54,7 +54,7 @@ describe('CT-derived Slicer assets', () => {
     expect(edgeMismatches).toBe(0)
     expect(painted).toBeGreaterThan(info.width * info.height * 0.02)
     expect(roomProvenance.output).toEqual({
-      path: 'room-suite.png',
+      path: 'imaging-suite.png',
       width: 2400,
       height: 1000,
       bytes: png.length,
@@ -66,7 +66,7 @@ describe('CT-derived Slicer assets', () => {
       createHash('sha256').update(JSON.stringify(roomProvenance.sources)).digest('hex'),
     )
     expect(
-      packageManifest.assets.find((asset) => asset.path === 'room-suite.png')?.sourceSha256,
+      packageManifest.assets.find((asset) => asset.path === 'imaging-suite.png')?.sourceSha256,
     ).toBe(roomProvenance.sourceSha256)
     expect(roomProvenance.render.camera).toBe('room')
     expect(roomProvenance.render.background).toBe('#061519')
@@ -90,6 +90,44 @@ describe('CT-derived Slicer assets', () => {
       } else expect(gltf.animations).toHaveLength(1)
     },
   )
+  it.each([
+    ['chest', ['Airways', 'Heart', 'Arteries', 'Veins', 'Bones', 'Lungs']],
+    [
+      'patient',
+      [
+        'Patient_Body',
+        'Patient_Head',
+        'Patient_Cap',
+        'Patient_Tube',
+        'Patient_Adapter',
+        'Patient_Circuit',
+        'Patient_Holder',
+        'Patient_Drape',
+      ],
+    ],
+    [
+      'staff',
+      [
+        'Staff_Scrubs',
+        'Staff_Apron',
+        'Staff_Head',
+        'Staff_Collar',
+        'Staff_Cap',
+        'Staff_Mask',
+        'Staff_Glasses',
+        'Staff_Frames',
+        'Staff_Gloves',
+        'Staff_Shoes',
+      ],
+    ],
+  ] as const)('the suite’s %s model carries the parts the suite draws', (name, parts) => {
+    const bytes = readFileSync(resolve('public/peripheral-imaging/anatomy/suite-v1', name + '.glb'))
+    expect(bytes.length).toBeLessThan(1_300_000)
+    const gltf = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString())
+    expect(gltf.extensionsUsed).toContain('KHR_draco_mesh_compression')
+    expect(gltf.buffers[0].uri).toBeUndefined()
+    expect(gltf.nodes.map((node: { name: string }) => node.name)).toEqual(parts)
+  })
   it('preserves useful CT dynamic range during integer quantization and atlas packing', async () => {
     const { data, info } = await sharp('public/peripheral-imaging/anatomy/ct-atlas.png')
       .raw()

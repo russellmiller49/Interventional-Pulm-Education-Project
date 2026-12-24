@@ -24,6 +24,7 @@
     "render:mv-console": "esbuild scripts/critical-care/render-mv-console.mts --bundle --platform=node --format=cjs --log-level=error --loader:.module.css=local-css --outfile=node_modules/.cache/mv-console/render.cjs && node node_modules/.cache/mv-console/render.cjs",
     "render:mv-teaching": "esbuild scripts/critical-care/render-mv-teaching-panels.mts --bundle --platform=node --format=cjs --log-level=error --loader:.module.css=local-css --outfile=node_modules/.cache/mv-console/teaching.cjs && node node_modules/.cache/mv-console/teaching.cjs",
     "airway-anatomy:assets": "python3 scripts/airway-anatomy/generate-assets.py",
+    "imaging:suite-models": "bash scripts/peripheral-imaging/build-suite-models.sh",
     "cardiac:ct-rig": "node scripts/cardiac-assets/build-ct-centerlines.mjs",
     "cardiac:ct-heart": "'/Applications/Blender.app/Contents/MacOS/Blender' --background --factory-startup --python scripts/cardiac-assets/build-ct-heart.py",
     "cardiac:ct-assets": "npm run cardiac:ct-rig && npm run cardiac:ct-heart",

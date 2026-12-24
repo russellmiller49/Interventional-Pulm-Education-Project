@@ -101,6 +101,16 @@ export function cameraPose({
       (p) => new Vector3(...p),
     )
     const center = new Box3().setFromPoints(points).getCenter(new Vector3())
+    const fit = () =>
+      points.reduce((least, point) => {
+        const delta = point.clone().sub(center)
+        const depth = delta.dot(towardCamera)
+        return Math.max(
+          least,
+          depth + Math.abs(delta.dot(right)) / tanX,
+          depth + Math.abs(delta.dot(up)) / (tanY * usableY),
+        )
+      }, 0)
     const towardCamera = new Vector3(...positions[view]).normalize()
     // Build the screen axes from this view's own up. Using a fixed world up would collapse to
     // zero for the views that look straight down it, which is why they were left unfitted.
@@ -112,23 +122,20 @@ export function cameraPose({
     const usableX = Math.max(0.35, 1 - labelMargin / width)
     const usableY = Math.max(0.5, 1 - 64 / height)
     const tanX = tanY * (width / height) * usableX
-    let distance = frame.geometry.sid
-    for (const point of points) {
-      const delta = point.clone().sub(center)
-      distance = Math.max(
-        distance,
-        delta.dot(towardCamera) + Math.abs(delta.dot(right)) / tanX,
-        delta.dot(towardCamera) + Math.abs(delta.dot(up)) / (tanY * usableY),
-      )
+    // What stands nearer the camera is drawn larger, so the middle of the room is not the middle of
+    // the picture. Aim at the middle of what is drawn, then stand only as far off as that needs.
+    let distance = fit()
+    for (let pass = 0; pass < 6; pass++) {
+      for (const axis of [right, up]) {
+        const drawn = points.map((point) => {
+          const delta = point.clone().sub(center)
+          return delta.dot(axis) / Math.max(1, distance - delta.dot(towardCamera))
+        })
+        center.addScaledVector(axis, ((Math.min(...drawn) + Math.max(...drawn)) / 2) * distance)
+      }
+      distance = fit()
     }
-    // The fit is conservative: it clears a box round every piece of equipment. The still of the
-    // room is composed, not labelled, so it stands closer.
-    if (roomComposition) {
-      distance *= 0.9
-      // The cart stands nearer the camera than the C-arm's stand, so a view aimed at the middle of
-      // the room draws it left of centre. Step sideways until the picture is balanced.
-      center.addScaledVector(right, 0.15 * distance * tanY * (width / height))
-    }
+    distance = Math.max(distance, frame.geometry.sid)
     return {
       target: center.toArray() as Point3,
       position: center.clone().addScaledVector(towardCamera, distance).toArray() as Point3,

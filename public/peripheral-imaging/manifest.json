@@ -3,12 +3,12 @@
   "authoredOn": "2026-09-08",
   "assets": [
     {
-      "path": "room-suite.png",
-      "sourceSha256": "e81b9abaea20269e125c184d46b8d25fc683f212fb9da305aa6b4980d4bf866e",
-      "source": "Repository-authored room, C-arm, table and patient figure with the Slicer-derived thorax; actual room mode, without DOM overlays or a DRR",
+      "path": "imaging-suite.png",
+      "sourceSha256": "6813fc1420ddbb00ef152f18eea903fbd548cfa4b835e0210eaced99e79c4443",
+      "source": "Repository-authored room, C-arm, table, patient and staff figures with the CT-derived chest, and a saved projection on the display; actual room mode, without DOM overlays or a live DRR",
       "provenance": "room-hero.json",
-      "sha256": "c8e75caec15b5d4082262b1d32a60e8ee43919b6aefe7c825ef3e1c0017368bf",
-      "bytes": 287013
+      "sha256": "29754105d20e3b14d2b04e6123c168f666eb21e56ea70c69da46abf72d3b0ad4",
+      "bytes": 448792
     },
     {
       "path": "anatomy/thorax.glb",
@@ -17,6 +17,35 @@
       "source": "Existing teaching CT and segmented airway surface; Slicer thresholding and Draco compression",
       "sha256": "14892a6689ad0cb80854e5edaa4f2147074f6301aa910eb8adf91736dd22cc80",
       "bytes": 467520
+    },
+    {
+      "path": "anatomy/suite-v1/chest.glb",
+      "sourceSha256": "572afc5bf6b2d80b28439e0397ad4e24e4eb6dfb2630780593259e081ae0a29b",
+      "secondarySourceSha256": "277223b59550c1e037585e09205bdd7f8dc24e8abf9b4fd5875b5cb6f369ee69",
+      "source": "Existing teaching CT segmented with TotalSegmentator, and the segmented airways; smoothed surfaces with drawn tissue color and cartilage rings, Draco compression",
+      "sha256": "e0f944572e18bb2325ece55aa600fcacc6aeefb26a896016ebf8b4d535cfcb9e",
+      "bytes": 1031456
+    },
+    {
+      "path": "anatomy/suite-v1/patient.glb",
+      "sourceSha256": "7741330851c9b69bbe89f2c521085cc92b0d948cf7a31ac69cddcfb7e148494e",
+      "source": "Repository-authored patient figure; source SHA identifies geometry code, not a CT",
+      "sha256": "5dc001c19230cd018fb1e4aadda242d4ab198fff438f2b0ee06139d4bf60fc5e",
+      "bytes": 405224
+    },
+    {
+      "path": "anatomy/suite-v1/staff.glb",
+      "sourceSha256": "7741330851c9b69bbe89f2c521085cc92b0d948cf7a31ac69cddcfb7e148494e",
+      "source": "Repository-authored staff figure; source SHA identifies geometry code, not a CT",
+      "sha256": "2108e3693ea4e0cb9097aab785de38df9773af67cfefcc2aaf272274e659b65c",
+      "bytes": 487024
+    },
+    {
+      "path": "anatomy/suite-v1/screen.png",
+      "sourceSha256": "572afc5bf6b2d80b28439e0397ad4e24e4eb6dfb2630780593259e081ae0a29b",
+      "source": "Projection of the derived CT atlas at the C-arm angle of the hub picture",
+      "sha256": "3a17d2d787a703107ad30943a83d5601c9d8d45f3aa37be4ca59aa46d3971ae3",
+      "bytes": 155539
     },
     {
       "path": "anatomy/ct-atlas.png",
