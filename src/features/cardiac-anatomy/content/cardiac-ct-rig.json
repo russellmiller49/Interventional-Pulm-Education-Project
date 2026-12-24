@@ -55,7 +55,7 @@
     "authoredInterfaceLandmarks": "Centerline-to-chamber and chamber-to-valve joins use reviewed authored LPS landmarks stored in build-ct-centerlines.mjs; they were placed against the supplied Slicer segmentation and are not automatically extracted mask interfaces.",
     "authoredPeripheralExtension": "The peripheral VA arterial route uses a schematic inferior boundary extension to the first imaged distal-aortic point because no iliac or femoral arterial centerline was supplied; retrograde aortic flow is stored separately.",
     "authoredRightAtrialReturnEndpoint": "The dual-site VV jugular return endpoint is an authored right-atrial target connected to the CT-derived SVC and RA curves.",
-    "valveMorphology": "Separate right-coronary, non-coronary, and left-coronary cusp segmentations provide the complete aortic-valve morphology. Mitral, tricuspid, and pulmonic source segments are location proxies and are used only as route gates."
+    "valveMorphology": "The right-coronary, non-coronary, and left-coronary cusp segmentations mark the aortic root sinuses; the leaflets drawn in the root are fitted to them. Mitral, tricuspid, and pulmonic source segments are location proxies and are used only as route gates."
   },
   "pac": {
     "points": [

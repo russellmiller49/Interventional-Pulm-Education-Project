@@ -8,6 +8,7 @@ import { SkeletonUtils } from 'three-stdlib'
 
 import { REALISTIC_HEART_MODEL_URL, REALISTIC_HEART_TRANSFORM } from '../content/paths'
 import {
+  createDepthClear,
   createDepthMaterial,
   createInsideMaterial,
   createSurfaceMaterial,
@@ -84,6 +85,7 @@ export function CardiacHeartModel({
         const leaflet = authored.clone() as THREE.MeshStandardMaterial
         leaflet.side = THREE.DoubleSide
         mesh.material = leaflet
+        mesh.renderOrder = HEART_RENDER_ORDER.leaflet
         lit.set(mesh.name, leaflet)
         continue
       }
@@ -106,6 +108,8 @@ export function CardiacHeartModel({
       }
       lit.set(mesh.name, surface)
     }
+    // The catheter is drawn over the anatomy, and the LVAD's graft runs outside the heart.
+    if (transparency === 'device') clone.add(createDepthClear())
     return { root: clone, surfaces: lit }
   }, [source.scene, transparency])
   /* A structure is lit, and the rest quieted, without rebuilding any material. */

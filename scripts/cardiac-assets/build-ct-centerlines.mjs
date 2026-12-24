@@ -355,7 +355,7 @@ const pulmonarySegments = new Map(
 
 // These reviewed, authored LPS landmarks were placed against the supplied segmentation surfaces in
 // Slicer to bridge independently extracted centerlines. The complete aortic-valve segmentation
-// supplies true valve geometry; the other valve source segments are location proxies used only to
+// supplies the root geometry; the other valve source segments are location proxies used only to
 // establish route gates. They are intentionally explicit here rather than presented as extracted
 // centerline samples.
 const interfaces = {
@@ -641,7 +641,7 @@ const result = {
     authoredRightAtrialReturnEndpoint:
       'The dual-site VV jugular return endpoint is an authored right-atrial target connected to the CT-derived SVC and RA curves.',
     valveMorphology:
-      'Separate right-coronary, non-coronary, and left-coronary cusp segmentations provide the complete aortic-valve morphology. Mitral, tricuspid, and pulmonic source segments are location proxies and are used only as route gates.',
+      'The right-coronary, non-coronary, and left-coronary cusp segmentations mark the aortic root sinuses; the leaflets drawn in the root are fitted to them. Mitral, tricuspid, and pulmonic source segments are location proxies and are used only as route gates.',
   },
   pac: pacRoute,
   impella: impellaRoute,

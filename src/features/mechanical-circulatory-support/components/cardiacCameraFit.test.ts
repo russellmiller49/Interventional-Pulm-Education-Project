@@ -36,7 +36,7 @@ describe('MCS cardiac camera fitting', () => {
 
     expect(portraitDistance).toBeGreaterThan(squareDistance)
     expect(squareDistance).toBeCloseTo(landscapeDistance, 5)
-    expect(portraitDistance).toBeGreaterThan(cameraDistance(preset.position, preset.target) * 1.3)
+    expect(portraitDistance).toBeGreaterThan(cameraDistance(preset.position, preset.target) * 1.15)
     expect(portrait.maxDistance).toBeGreaterThan(portraitDistance)
   })
 

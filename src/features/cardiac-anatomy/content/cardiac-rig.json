@@ -13,11 +13,11 @@
   },
   "cameras": {
     "heart": {
-      "position": [3.6, 1.1, 7.4],
-      "target": [0, 0.25, 0.12],
+      "position": [4.2, 0.92, 8.64],
+      "target": [0, -0.08, 0.12],
       "fov": 31,
       "minDistance": 5,
-      "maxDistance": 12
+      "maxDistance": 13
     },
     "iabp": {
       "position": [0, 0.48, 12],

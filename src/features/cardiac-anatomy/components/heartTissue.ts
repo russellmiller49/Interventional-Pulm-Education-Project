@@ -5,10 +5,30 @@ import * as THREE from 'three'
  *
  * Each outer structure is drawn in three passes: its far inside wall, solid; then its near surface
  * into the depth buffer only; then the near surface in color, blended. Only the nearest surface is
- * ever blended, so a device inside is seen through one wall, against the back of the chamber it is in.
- * Everything a device draws (render orders up to 19) comes before the near surface.
+ * ever blended. Between the far walls and the near surface comes everything a device draws (render
+ * orders 2 to 19), with the depth buffer cleared first: a pump that passes behind another chamber is
+ * still seen, through that chamber's near wall.
  */
-export const HEART_RENDER_ORDER = { inside: 0, depth: 20, surface: 21 } as const
+export const HEART_RENDER_ORDER = {
+  inside: 0,
+  clear: 1,
+  leaflet: 2,
+  depth: 20,
+  surface: 21,
+} as const
+
+/** Forgets the depth of the far walls. */
+export function createDepthClear() {
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1e-4, 1e-4),
+    new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false }),
+  )
+  mesh.name = 'HeartDepthClear'
+  mesh.frustumCulled = false
+  mesh.renderOrder = HEART_RENDER_ORDER.clear
+  mesh.onBeforeRender = (renderer) => renderer.clearDepth()
+  return mesh
+}
 
 export type HeartTransparency = 'catheter' | 'device' | 'lvad'
 
