@@ -389,6 +389,34 @@ for (const [assetId, url] of Object.entries(rig.assets)) {
   }
 }
 
+for (const [assetId, limits] of Object.entries({
+  iabpAorta: { triangles: 60000, bytes: 2_000_000, nodes: ['IABP_Aorta_OpenLumen'] },
+  iabpBalloon: {
+    triangles: 20000,
+    bytes: 500_000,
+    nodes: ['IABP_Balloon', 'IABP_CentralCatheter', 'IABP_CranialMarker', 'IABP_CaudalMarker'],
+  },
+})) {
+  const buffer = await readFile(path.join(root, 'public', rig.assets[assetId]))
+  const { document } = readGlb(buffer, assetId)
+  const names = new Set(document.nodes.map((node) => node.name))
+  for (const name of limits.nodes) {
+    if (!names.has(name)) errors.push(`${assetId}: missing node ${name}`)
+  }
+  if (triangleCount(document) > limits.triangles) {
+    errors.push(`${assetId}: ${triangleCount(document)} triangles exceeds ${limits.triangles}`)
+  }
+  if (buffer.length > limits.bytes) {
+    errors.push(`${assetId}: ${buffer.length} bytes exceeds ${limits.bytes}`)
+  }
+  if (assetId === 'iabpBalloon') {
+    const balloon = document.meshes.find((mesh) => mesh.extras?.targetNames?.includes('Inflated'))
+    if (balloon?.weights?.[0] !== 0) {
+      errors.push(`${assetId}: Inflated morph is missing or does not default to deflated`)
+    }
+  }
+}
+
 const ctFilename = path.basename(ctManifest.asset.url)
 const ctPath = path.join(root, 'public', ctManifest.asset.url)
 const ctBuffer = await readFile(ctPath)

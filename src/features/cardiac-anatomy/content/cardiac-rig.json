@@ -4,8 +4,8 @@
   "assets": {
     "heart": "/anatomy-models/heart-v1/heart-tissue.glb",
     "heartGreatVessels": "/models/cardiac-devices/heart-great-vessels.glb",
-    "iabpAorta": "/models/cardiac-devices/iabp-aorta-cutaway.glb",
-    "iabpBalloon": "/models/cardiac-devices/iabp-balloon.glb",
+    "iabpAorta": "/anatomy-models/heart-v1/iabp-aorta.glb",
+    "iabpBalloon": "/anatomy-models/heart-v1/iabp-balloon.glb",
     "impellaCp": "/models/cardiac-devices/impella-cp-v1.glb",
     "impella55": "/models/cardiac-devices/impella-55-v1.glb",
     "impellaRp": "/models/cardiac-devices/impella-rp-v1.glb",

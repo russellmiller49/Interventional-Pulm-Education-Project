@@ -19,6 +19,8 @@ if (!input || !output) {
 }
 /** Attributes the builder writes as offsets; they leave here as morph targets. */
 const MORPH = '_MORPH_'
+/** Optional change in the normals of the morph target just written. */
+const MORPH_NORMAL = '_MORPHNORMAL_'
 const COMPONENTS = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }
 const ARRAYS = { 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }
 
@@ -199,6 +201,12 @@ function rebuild(source) {
           ...mesh.extras,
           targetNames: [...(mesh.extras?.targetNames ?? []), name.slice(MORPH.length)],
         }
+        continue
+      }
+      if (name.startsWith(MORPH_NORMAL)) {
+        delete primitive.attributes[name]
+        accessors.push({ ...info, bufferView: addView(packed, 34962), count: used.length })
+        primitive.targets.at(-1).NORMAL = accessors.length - 1
         continue
       }
       const bounds = {}
