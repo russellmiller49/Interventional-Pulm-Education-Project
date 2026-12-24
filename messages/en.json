@@ -305,6 +305,11 @@
         "shortTitle": "Tracheostomy",
         "description": "3D neck anatomy, percutaneous technique, tube care, rescue, and decannulation"
       },
+      "medicalThoracoscopy": {
+        "title": "Medical Thoracoscopy",
+        "shortTitle": "Thoracoscopy",
+        "description": "3D pleural space, scope handling, survey, biopsy, talc, and six simulated patients"
+      },
       "ipRegistry": {
         "title": "IP Registry",
         "shortTitle": "Registry",
@@ -415,9 +420,9 @@
       },
       "pleuroscopy": {
         "badge": "Pleural",
-        "title": "Pleuroscopy",
-        "description": "Medical thoracoscopy: indications, access and biopsy technique, talc poudrage, and complication management — simulation only.",
-        "cta": "Open Pleuroscopy"
+        "title": "Medical Thoracoscopy",
+        "description": "Drive a thoracoscope through a 3D chest: choose the port with ultrasound, survey the pleura, biopsy over bone, decide on talc, and take six patients from port to chest tube.",
+        "cta": "Open Medical Thoracoscopy"
       },
       "pleural": {
         "badge": "Pleural",

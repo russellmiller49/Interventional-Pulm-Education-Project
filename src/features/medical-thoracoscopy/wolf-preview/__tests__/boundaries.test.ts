@@ -38,11 +38,8 @@ describe('site access', () => {
     }
   })
 
-  it('opens nothing else of Medical Thoracoscopy', () => {
+  it('opens no other preview address beside the public module', () => {
     for (const other of [
-      '/medical-thoracoscopy',
-      '/en/medical-thoracoscopy',
-      '/medical-thoracoscopy/learn',
       '/medical-thoracoscopy/prototype/space',
       '/medical-thoracoscopy/prototype/tool-contact',
       '/medical-thoracoscopy/prototype/device-explorer',
@@ -74,7 +71,7 @@ describe('site access', () => {
       expect(isVisibleModulePath(page, { isAdmin: true })).toBe(false)
     }
     const urls = sitemap().map((entry) => entry.url)
-    expect(urls.filter((url) => /medical-thoracoscopy|wolf/.test(url))).toEqual([])
+    expect(urls.filter((url) => /wolf|prototype|pleural-model/.test(url))).toEqual([])
     expect(JSON.stringify(robots())).not.toMatch(/wolf/i)
   })
 })
