@@ -5,12 +5,13 @@ import {
   lesionAt,
   onPlaque,
   seedLesions,
-  seedStrands,
+  seedAdhesions,
   type Lesion,
   type LesionSpec,
   type Look,
-  type Strand,
-  type StrandSpec,
+  type Adhesion,
+  type AdhesionSpec,
+  castAdhesions,
 } from './disease'
 import { BARE, bundleGap, nameAt, type Named, nearLine } from './naming'
 import {
@@ -35,7 +36,7 @@ export type Tool = 'none' | 'suction' | 'forceps' | 'talc'
 export interface ChestState {
   look?: Partial<Look>
   lesions?: LesionSpec[]
-  strands?: StrandSpec[]
+  adhesions?: AdhesionSpec[]
   fluid?: { ml: number; colour: string; clear: number }
   /** The most the lung can open again: 1 unless it is trapped. */
   opensTo?: number
@@ -223,7 +224,9 @@ export class Session {
   /** Talc went in before analgesia. */
   hurt = false
   lesions: Lesion[] = []
-  strands: Strand[] = []
+  adhesions: Adhesion[] = []
+  /** How far off the adhesion in the middle of the picture is, if there is one. */
+  private strung: number | null = null
   look: Look = HEALTHY
   fluidLook = { colour: '#b98a35', clear: 0.03 }
   bites: Bite[] = []
@@ -268,7 +271,7 @@ export class Session {
   load(chest: ChestState) {
     this.look = { ...HEALTHY, ...chest.look }
     this.lesions = seedLesions(this.anatomy, chest.lesions ?? [], chest.seed ?? 5)
-    this.strands = seedStrands(this.anatomy, chest.strands ?? [])
+    this.adhesions = seedAdhesions(this.anatomy, chest.adhesions ?? [], this.port.p)
     this.fluid = chest.fluid?.ml ?? 0
     this.fluidLook = chest.fluid ?? this.fluidLook
     this.level = this.anatomy.level(this.fluid)
@@ -501,7 +504,7 @@ export class Session {
     this.changed()
   }
 
-  /** The pose that shows the most disease in a region, clear of any strand across the lens. */
+  /** The pose that shows the most disease in a region, clear of any adhesion across the lens. */
   showcase(zone: Zone = 'posterior', want = 52): ScopePose | null {
     const pool = this.anatomy.samples.filter((s) => s.zone === zone)
     const middle: Vec3 = [-88, -35, -80]
@@ -517,7 +520,8 @@ export class Session {
       const pose = this.poseFor(s, want)
       if (!pose) continue
       const { p } = optics(this.port, this.kind, pose)
-      if (this.strands.every((strand) => nearLine([strand.a, strand.b], p) > 32)) return pose
+      const cords = this.adhesions.flatMap((adhesion) => adhesion.cords)
+      if (cords.every(({ a, b }) => nearLine([a, b], p) > 32)) return pose
     }
     return null
   }
@@ -698,6 +702,16 @@ export class Session {
         lesion: hit.part === 'lung' ? null : (met?.lesion ?? lesionAt(this.lesions, hit.p, 0)),
       }
     } else this.hit = null
+    this.strung = this.adhesions.length
+      ? castAdhesions(
+          this.anatomy,
+          this.adhesions,
+          this.open,
+          o.p,
+          o.forward,
+          this.hit?.distance ?? 120,
+        )
+      : null
     let light = 0
     let weight = 0
     const wide = Math.tan((field * 0.3 * Math.PI) / 180)
@@ -824,6 +838,12 @@ export class Session {
           ...(this.hit.p[0] > this.level + 1 && { id: 'fluid' as const, name: 'Pleural fluid' }),
           distance: this.hit.distance,
           lesion: this.hit.lesion,
+          ...(this.strung !== null && {
+            id: 'adhesion' as const,
+            name: 'Adhesion',
+            distance: this.strung,
+            lesion: null,
+          }),
         }
       : null
     this.cached = {

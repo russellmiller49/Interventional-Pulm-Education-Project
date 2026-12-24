@@ -216,6 +216,21 @@ export class Anatomy {
     return q
   }
 
+  /** The nearest point of the fallen lung. */
+  onLung(p: Vec3): Vec3 {
+    let q = p
+    // The stored distance stops at about 32 mm, so come within that first.
+    const home = unit(sub(this.info.lungCentre, p))
+    for (let i = 0; i < 12 && this.lung(q, 0) > 24; i += 1) q = add(q, home, 8)
+    for (let i = 0; i < 5; i += 1)
+      q = add(
+        q,
+        this.gradient((at) => this.lung(at, 0), q),
+        -this.lung(q, 0),
+      )
+    return q
+  }
+
   partAt(p: Vec3): Exclude<Part, 'lung'> {
     const dome = this.dome(p)
     const shell = this.shell(p)

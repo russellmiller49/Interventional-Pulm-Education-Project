@@ -48,7 +48,7 @@ export const chests = {
         zones: { posterior: 1, lateral: 0.6, recess: 1, diaphragm: 0.4 },
       },
     ],
-    strands: [{ zone: 'posterior', weight: 0.3, seed: 3 }],
+    adhesions: [{ at: 'posterior', weight: 0.2, width: 26, seed: 3 }],
     seed: 4,
   },
   plaques: { look: { plaque: 0.95 } },

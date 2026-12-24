@@ -8,7 +8,7 @@ import { chests } from '../content/chests'
 import { diagnosed, patients } from '../content/patients'
 import { scanPatients } from '../content/scans'
 import { Anatomy } from '../engine/anatomy'
-import { onPlaque } from '../engine/disease'
+import { castAdhesions, onPlaque } from '../engine/disease'
 import { BARE, nameAt } from '../engine/naming'
 import type { ScopeKind } from '../engine/scope'
 import {
@@ -21,6 +21,7 @@ import {
   TALC,
   TALC_ZONES,
 } from '../engine/session'
+import { add, distance, scale } from '../engine/vec'
 
 const assets = path.join(process.cwd(), 'public/medical-thoracoscopy/v1')
 const json = (name: string) => JSON.parse(readFileSync(path.join(assets, name), 'utf8'))
@@ -282,5 +283,56 @@ describe('talc poudrage', () => {
     expect(session.snapshot().talcNote).toBe('pain')
     session.giveAnalgesia()
     expect(session.snapshot()).toMatchObject({ talcNote: null, hurt: true })
+  })
+})
+
+describe('adhesions', () => {
+  const stuck = patients.find(({ id }) => id === 'stuck')!
+  const session = (space: number, line: 'mid-axillary' | 'posterior axillary') =>
+    new Session(anatomy, stuck.chest, { kind: 'rigid-30', port: anatomy.port(space, line) })
+
+  it('run from the chest wall to the lung', () => {
+    for (const { cords, veils } of session(4, 'posterior axillary').adhesions) {
+      const wall = [...cords.flatMap((c) => [c.a, ...c.wallRoots]), ...veils.flatMap((v) => v.wall)]
+      const lung = [...cords.flatMap((c) => [c.b, ...c.lungRoots]), ...veils.flatMap((v) => v.lung)]
+      expect(Math.max(...wall.map((p) => Math.abs(anatomy.wall(p))))).toBeLessThan(1.5)
+      expect(Math.max(...lung.map((p) => Math.abs(anatomy.lung(p, 0))))).toBeLessThan(1.5)
+    }
+  })
+
+  it('hang where the scan shows lung that does not slide', () => {
+    const { adhesions } = session(4, 'posterior axillary')
+    const sites = (stuck.scan.stuck ?? []).map(({ space, line }) => anatomy.port(space, line).p)
+    expect(adhesions).toHaveLength(sites.length)
+    for (const { cords } of adhesions) {
+      const gaps = sites.map((p) => Math.min(...cords.map(({ a }) => distance(a, p))))
+      expect(Math.min(...gaps)).toBeLessThan(24)
+    }
+  })
+
+  it('leave every port that the scan calls good clear', () => {
+    const good = anatomy.data.ports.filter((port) => goodSite(readSite(anatomy, stuck.scan, port)))
+    expect(good.length).toBeGreaterThan(0)
+    for (const port of good) {
+      const { adhesions } = new Session(anatomy, stuck.chest, { port })
+      const near = Math.min(
+        ...adhesions.flatMap(({ cords }) => cords.map(({ a }) => distance(a, port.p))),
+      )
+      expect({ port: `${port.space} ${port.line}`, clear: near > 15 }).toEqual({
+        port: `${port.space} ${port.line}`,
+        clear: true,
+      })
+    }
+  })
+
+  it('are named when they cross the middle of the picture', () => {
+    const { adhesions } = session(4, 'posterior axillary')
+    const { a, b } = adhesions[0].cords[2]
+    const middle = scale(add(a, b), 0.5)
+    const from = add(middle, [0, 40, 0])
+    const met = castAdhesions(anatomy, adhesions, 0, from, [0, -1, 0], 120)
+    expect(met).not.toBeNull()
+    expect(met!).toBeLessThan(42)
+    expect(castAdhesions(anatomy, adhesions, 0, from, [0, 1, 0], 5)).toBeNull()
   })
 })

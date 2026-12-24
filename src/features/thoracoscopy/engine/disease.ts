@@ -1,5 +1,5 @@
-import type { Anatomy, Part, Sample, Zone } from './anatomy'
-import { add, clamp, distance, random, scale, sub, type Vec3 } from './vec'
+import type { Anatomy, Part, Port, Sample, Zone } from './anatomy'
+import { add, clamp, cross, distance, dot, random, scale, sub, unit, type Vec3 } from './vec'
 
 /** What disease does to the look of the pleura, each 0 to 1. */
 export interface Look {
@@ -89,48 +89,146 @@ export function seedLesions(anatomy: Anatomy, specs: LesionSpec[], seed: number)
   return out
 }
 
-export interface StrandSpec {
-  /** Region of the chest wall it hangs from. */
-  zone: Zone
-  /** 0 filmy … 1 thick cord. */
+export interface AdhesionSpec {
+  /** Where on the chest wall it hangs: a scanned site, or anywhere in a region. */
+  at: { space: number; line: Port['line'] } | Zone
+  /** 0 filmy … 1 thick cords. */
   weight: number
+  /** Width where it meets the chest wall, mm. */
+  width: number
   seed: number
 }
 
-export interface Strand {
+/** One cord. It splits into roots where it meets each surface. */
+export interface Cord {
   /** On the wall. */
   a: Vec3
   /** On the lung, in the fallen lung's frame. */
   b: Vec3
-  weight: number
-  zone: Zone
-  cut: boolean
+  wallRoots: Vec3[]
+  lungRoots: Vec3[]
+  /** Radius, mm. */
+  r: number
+  seed: number
 }
 
+/** A see-through sheet, given by the lines along which it meets the wall and the fallen lung. */
+export interface Veil {
+  wall: Vec3[]
+  lung: Vec3[]
+  seed: number
+}
+
+export interface Adhesion {
+  cords: Cord[]
+  veils: Veil[]
+}
+
+/** No adhesion hangs this close to the port: that is what the scan was for. */
+const PORT_CLEAR = 36
+
 /** Adhesions between the lung and the chest wall. */
-export function seedStrands(anatomy: Anatomy, specs: StrandSpec[]): Strand[] {
-  return specs.flatMap((spec) => {
+export function seedAdhesions(anatomy: Anatomy, specs: AdhesionSpec[], port: Vec3): Adhesion[] {
+  return specs.map((spec) => {
     const rng = random(spec.seed)
-    const wall = anatomy.samples.filter((s) => s.zone === spec.zone)
-    const lung = anatomy.samples.filter((s) => s.part === 'lung')
-    if (!wall.length || !lung.length) return []
-    const home = wall[Math.floor(rng() * wall.length)]
-    const near = lung.reduce((best, s) =>
-      distance(s.p, home.p) < distance(best.p, home.p) ? s : best,
-    )
-    const count = spec.weight > 0.6 ? 2 : 5
-    return Array.from({ length: count }, () => {
-      const wander = (p: Vec3, d: number) =>
-        add(p, [(rng() - 0.5) * d, (rng() - 0.5) * d, (rng() - 0.5) * d])
+    const { at } = spec
+    let home: Vec3
+    if (typeof at === 'string') {
+      const pool = anatomy.samples.filter((s) => s.zone === at)
+      home = pool[Math.floor(rng() * pool.length)].p
+    } else home = anatomy.onWall(anatomy.port(at.space, at.line).p)
+    const gap = distance(home, port)
+    if (gap < PORT_CLEAR)
+      home = anatomy.onWall(add(home, unit(sub(home, port)), PORT_CLEAR - gap + spec.width / 2))
+    const [t1, t2] = anatomy.tangents(anatomy.inward(home))
+    const turn = (rng() - 0.5) * 1.2
+    // The line of attachment runs mostly head to foot.
+    const run = add(scale(t1, Math.sin(turn)), t2, Math.cos(turn))
+    const side = add(scale(t1, Math.cos(turn)), t2, -Math.sin(turn))
+    const foot = anatomy.onLung(home)
+    const wall = (u: number, v: number) => anatomy.onWall(add(add(home, run, u), side, v))
+    const lung = (u: number, v: number) => anatomy.onLung(add(add(foot, run, u), side, v))
+    const half = spec.width / 2
+    const roots = (on: typeof wall, u: number, v: number, spread: number) =>
+      Array.from({ length: 3 }, (_, i) => {
+        const angle = (i / 3) * Math.PI * 2 + rng() * 1.4
+        const d = spread * (0.5 + rng() * 0.7)
+        return on(u + Math.cos(angle) * d, v + Math.sin(angle) * d * 0.6)
+      })
+    const count = Math.round(4 + spec.weight * 5)
+    const cords = Array.from({ length: count }, (_, i): Cord => {
+      const u = ((i + 0.2 + rng() * 0.6) / count - 0.5) * 2 * half
+      const v = (rng() - 0.5) * 9
+      const narrow = 0.62 + rng() * 0.2
+      const w = v + (rng() - 0.5) * 6
+      // A few stout cords among fine ones.
+      const r = 0.16 + (0.2 + spec.weight * 0.95) * rng() ** 2.2
       return {
-        a: anatomy.onWall(wander(home.p, 16)),
-        b: wander(near.p, 14),
-        weight: clamp(spec.weight * (0.6 + rng() * 0.6)),
-        zone: spec.zone,
-        cut: false,
+        a: wall(u, v),
+        b: lung(u * narrow, w),
+        wallRoots: roots(wall, u, v, 2.5 + r * 3),
+        lungRoots: roots(lung, u * narrow, w, 2 + r * 2.5),
+        r,
+        seed: Math.floor(rng() * 1e6),
       }
     })
+    const veils = [-1, 1].map((edge): Veil => {
+      const from = edge < 0 ? -half : -half * 0.15
+      const v = edge * 2.5
+      const line = (on: typeof wall, k: number) =>
+        Array.from({ length: 7 }, (_, i) =>
+          on((from + (i / 6) * half * 1.15) * k, v + Math.sin(i * 1.3 + spec.seed) * 1.6),
+        )
+      return { wall: line(wall, 1), lung: line(lung, 0.7), seed: Math.floor(rng() * 1e6) }
+    })
+    return { cords, veils }
   })
+}
+
+/** Distance to the first cord or veil that a ray meets before `far`. */
+export function castAdhesions(
+  anatomy: Anatomy,
+  adhesions: Adhesion[],
+  open: number,
+  from: Vec3,
+  along: Vec3,
+  far: number,
+): number | null {
+  let best = far
+  for (const { cords, veils } of adhesions) {
+    for (const cord of cords) {
+      const b = anatomy.opened(cord.b, open)
+      for (let i = 1; i < 24; i += 1) {
+        const p = add(cord.a, sub(b, cord.a), i / 24)
+        const d = dot(sub(p, from), along)
+        // Easier to name than to hit: a cord is thin.
+        if (d > 6 && d < best && distance(add(from, along, d), p) < cord.r + 1.6) best = d
+      }
+    }
+    for (const veil of veils) {
+      const lung = veil.lung.map((q) => anatomy.opened(q, open))
+      for (let i = 0; i + 1 < lung.length; i += 1) {
+        const [p, q, r, s] = [veil.wall[i], veil.wall[i + 1], lung[i + 1], lung[i]]
+        for (const d of [meets(from, along, p, q, r), meets(from, along, p, r, s)])
+          if (d !== null && d > 6 && d < best) best = d
+      }
+    }
+  }
+  return best < far ? best : null
+}
+
+/** Distance along a ray to a triangle. */
+function meets(from: Vec3, along: Vec3, a: Vec3, b: Vec3, c: Vec3): number | null {
+  const e1 = sub(b, a)
+  const e2 = sub(c, a)
+  const h = cross(along, e2)
+  const det = dot(e1, h)
+  if (Math.abs(det) < 1e-7) return null
+  const s = sub(from, a)
+  const u = dot(s, h) / det
+  const q = cross(s, e1)
+  const v = dot(along, q) / det
+  return u < 0 || v < 0 || u + v > 1 ? null : dot(e2, q) / det
 }
 
 /** The lesion under a point of the pleura, if there is one. */

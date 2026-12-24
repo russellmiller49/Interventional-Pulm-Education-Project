@@ -66,7 +66,7 @@ export function AppearanceLesson() {
       id="appearances"
       stage={<WithSession state={state}>{(s) => <Console session={s} />}</WithSession>}
     >
-      <p>Six patients, the same view. Open each one, then drive round it.</p>
+      <p>Six patients, the same view. Open each one, then drive around it.</p>
       <Choices items={LOOKS} current={current} onPick={pick} />
       <h2>What the eye is good for</h2>
       <p>

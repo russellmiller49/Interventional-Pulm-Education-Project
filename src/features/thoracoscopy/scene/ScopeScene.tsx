@@ -4,7 +4,6 @@ import { useEffect, useMemo } from 'react'
 import {
   BufferAttribute,
   BufferGeometry,
-  CatmullRomCurve3,
   Color,
   CylinderGeometry,
   DynamicDrawUsage,
@@ -28,7 +27,6 @@ import {
   SphereGeometry,
   SRGBColorSpace,
   type Texture,
-  TubeGeometry,
   Vector3,
   WebGLRenderTarget,
 } from 'three'
@@ -36,7 +34,8 @@ import {
 import { type Anatomy, ASSETS, type Sample } from '../engine/anatomy'
 import { SCOPES } from '../engine/scope'
 import type { Session } from '../engine/session'
-import { clamp, random, type Vec3 } from '../engine/vec'
+import { clamp, type Vec3 } from '../engine/vec'
+import { adhesionGeometry } from './adhesions'
 import {
   fluidMaterial,
   PaintLayer,
@@ -204,43 +203,6 @@ function lungDust(geometry: BufferGeometry, anatomy: Anatomy) {
   }
 }
 
-function strandGeometry(session: Session) {
-  const parts: BufferGeometry[] = []
-  for (const strand of session.strands) {
-    if (strand.cut) continue
-    const a = v3(strand.a)
-    const b = v3(session.anatomy.opened(strand.b, session.open))
-    const middle = a.clone().lerp(b, 0.5)
-    middle.x += a.distanceTo(b) * 0.1
-    const tube = new TubeGeometry(
-      new CatmullRomCurve3([a, a.clone().lerp(middle, 0.5), middle, b]),
-      28,
-      0.35 + strand.weight * 2,
-      9,
-    )
-    const position = tube.attributes.position
-    const rng = random(Math.round(a.y * 10))
-    const wobble = Array.from({ length: 29 }, () => 0.72 + rng() * 0.5)
-    const centre = new Vector3()
-    const curve = tube.parameters.path
-    for (let i = 0; i < position.count; i += 1) {
-      const ring = Math.floor(i / 10)
-      curve.getPointAt(ring / 28, centre)
-      const flare = 1 + 2.4 * Math.exp(-Math.min(ring, 28 - ring) / 1.6)
-      const k = wobble[ring] * flare
-      position.setXYZ(
-        i,
-        centre.x + (position.getX(i) - centre.x) * k,
-        centre.y + (position.getY(i) - centre.y) * k,
-        centre.z + (position.getZ(i) - centre.z) * k,
-      )
-    }
-    tube.computeVertexNormals()
-    parts.push(white(tube))
-  }
-  return parts
-}
-
 /** Forceps, suction and talc catheters, built along -z from the lens. */
 function buildTools(shared: SharedUniforms) {
   const steel = toolMaterial(shared, '#aeb4ba', 1)
@@ -391,7 +353,8 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
     const cloud = talcCloud()
     scene.add(cloud.mesh)
     const strands = new Group()
-    const strandMaterial = tissueMaterial('strand', shared)
+    const cordMaterial = tissueMaterial('cord', shared)
+    const veilMaterial = tissueMaterial('veil', shared)
     scene.add(strands)
     const camera = new PerspectiveCamera(78, 1, 0.8, 420)
     const film = new Scene()
@@ -412,7 +375,7 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
     sheet.frustumCulled = false
     film.add(sheet)
     return {
-      shared, scene, paint, dusts, pool, tools, hand, cloud, strands, strandMaterial, camera, film, post,
+      shared, scene, paint, dusts, pool, tools, hand, cloud, strands, cordMaterial, veilMaterial, camera, film, post,
       flat: new OrthographicCamera(-1, 1, 1, -1, 0, 1),
       lesions: null as ReturnType<typeof lesionMesh>,
       drawnTalc: 0,
@@ -475,16 +438,18 @@ export function ScopeScene({ session, sharp = 1 }: { session: Session; sharp?: n
       world.lesions?.dust()
     }
     if (
-      world.drawnStrands !== session.strands ||
+      world.drawnStrands !== session.adhesions ||
       Math.abs(world.drawnOpen - session.open) > 0.004
     ) {
+      world.strands.children.forEach((o) => (o as Mesh).geometry.dispose())
       world.strands.clear()
-      strandGeometry(session).forEach((g) => {
-        const mesh = new Mesh(g, world.strandMaterial)
+      adhesionGeometry(session).forEach(({ geometry, veil }) => {
+        const mesh = new Mesh(geometry, veil ? world.veilMaterial : world.cordMaterial)
         mesh.frustumCulled = false
+        mesh.renderOrder = veil ? 3 : 2
         world.strands.add(mesh)
       })
-      world.drawnStrands = session.strands
+      world.drawnStrands = session.adhesions
       world.drawnOpen = session.open
     }
     setLook(shared, session.look)

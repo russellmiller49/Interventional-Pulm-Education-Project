@@ -196,9 +196,11 @@ export const patients: SimPatient[] = [
     },
     chest: {
       ...chests.metastases,
-      strands: [
-        { zone: 'lateral', weight: 0.5, seed: 7 },
-        { zone: 'anterior', weight: 0.35, seed: 2 },
+      // Where the scan shows lung that does not slide.
+      adhesions: [
+        { at: { space: 5, line: 'mid-axillary' }, weight: 0.6, width: 40, seed: 7 },
+        { at: { space: 7, line: 'mid-axillary' }, weight: 0.45, width: 26, seed: 12 },
+        { at: { space: 6, line: 'anterior axillary' }, weight: 0.3, width: 32, seed: 2 },
       ],
       fluid: { ml: 1100, ...FLUID.bloody },
       seed: 9,

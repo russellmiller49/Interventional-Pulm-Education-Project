@@ -128,8 +128,8 @@ vec3 lit(vec3 albedo, vec3 n, vec3 wetN, float rough, float wet, float ao, float
   // An instrument right at the lens sits beside the beam, not in it.
   e *= smoothstep(0.,26.,sqrt(d2)) * .8 + .05;
 #endif
-#ifdef STRAND
-  e *= smoothstep(0.,45.,sqrt(d2)) * .72 + .03;
+#ifdef CORD
+  e *= smoothstep(0.,45.,sqrt(d2)) * .62 + .03;
 #endif
   float nl = max(dot(n,L),0.);
   float skin = mix(pow(nl,.85), nl*.5+.5, .16);
@@ -231,14 +231,36 @@ void main(){
   tum = mix(tum, vec3(.66,.28,.23), vLook.y*.6);
   tum = mix(tum, vec3(.80,.63,.45), vLook.x);
   float ves = smoothstep(.05,.0,abs(vnoise(vRest/1.7+3.)-.5)) * (1.-vLook.x);
-  tum = mix(tum, vec3(.50,.09,.08), ves*.38);
+  tum = mix(tum, vec3(.50,.09,.08), ves*.18);
   albedo = mix(vec3(.60,.22,.17), tum, smoothstep(.02,.42,vSeat));
   ao = mix(.35,1.,smoothstep(0.,.5,vSeat)); rough=.30;
-#elif defined(STRAND)
-  fine = ripple(n, vRest, 1.6, .35);
-  albedo = mix(vec3(.72,.42,.34), vec3(.90,.78,.66), vnoise(vRest*vec3(.35,1.2,1.2)));
-  albedo = mix(albedo, vec3(.52,.10,.09), smoothstep(.06,.0,abs(vnoise(vRest/2.2)-.5))*.7);
-  ao = 1.; rough=.28;
+#elif defined(CORD)
+  // Collagen: every fibre and vessel runs from one surface to the other. vUv2: mm along, place across.
+  float seed = vTint.b*91.;
+#ifdef VEIL
+  vec2 wide = vec2(vUv2.y, 0.);
+#else
+  vec2 wide = vec2(cos(vUv2.y*6.2832), sin(vUv2.y*6.2832))*.9;
+#endif
+  float fibre = vnoise(vec3(wide*1.1+seed, vUv2.x/15.))*.55 + vnoise(vec3(wide*3.1+seed, vUv2.x/8.))*.45;
+  // Fine vessels wander along the fibres and never close into a ring.
+  float drift = vnoise(vec3(seed, 3., vUv2.x/17.)) + .25*vnoise(vec3(seed, 9., vUv2.x/4.));
+#ifdef VEIL
+  float lane = vUv2.y/5.5 + drift*1.1 + seed;
+  float vessel = smoothstep(.034,.012,abs(fract(lane)-.5)) * step(.45,hash31(vec3(floor(lane), seed, 2.)));
+#else
+  float vessel = smoothstep(.07,.03,abs(fract(vUv2.y + drift*.7)-.5));
+#endif
+  albedo = mix(vec3(.50,.27,.22), vec3(.74,.58,.49), smoothstep(.2,.8,fibre));
+  albedo = mix(vec3(.62,.27,.22), albedo, smoothstep(.0,.8,vTint.r));
+  albedo = mix(albedo, vec3(.42,.05,.05), vessel*.8);
+#ifdef VEIL
+  n *= sign(dot(n, uLight - vWorld)); // Thin enough to be lit from either side.
+  fine = ripple(n, vRest, 2.6, .22);
+#else
+  fine = ripple(n, vRest, 1.4, .16);
+#endif
+  ao = 1.; rough=.27;
 #else
   albedo = texture2D(uMap, vUv2).rgb;
   vec3 m = texture2D(uBump, vUv2).xyz*2.-1.;
@@ -296,6 +318,21 @@ void main(){
   float solid = 1.;
 #ifdef NODULE
   solid = smoothstep(.0,.20,vSeat); if (solid < .03) discard;
+#endif
+#ifdef CORD
+  float face = abs(dot(n, normalize(cameraPosition - vWorld)));
+#ifdef VEIL
+  // Seen edge on, a film is thicker and so whiter. It has worn through in places.
+  float film = .07 + .55*pow(fibre,3.) + .5*vTint.g;
+  solid = 1. - exp(-film/max(face,.14));
+  solid = max(solid*smoothstep(.30,.46,fbm(vec3(vUv2.x/12.,vUv2.y/6.,seed))+.35*vTint.g), vessel*.6);
+#else
+  solid = mix(.96, .62+.3*fibre, face);
+#endif
+  solid *= smoothstep(0.,.55,vTint.r);
+  // The scope pushes aside what touches the lens.
+  solid *= smoothstep(5.,15.,distance(cameraPosition, vWorld));
+  if (solid < .02) discard;
 #endif
   gl_FragColor = vec4(underFluid(c), solid);
 }
@@ -387,7 +424,7 @@ export function studioMaterial(
   })
 }
 
-export type TissueKind = 'wall' | 'lung' | 'nodule' | 'strand'
+export type TissueKind = 'wall' | 'lung' | 'nodule' | 'cord' | 'veil'
 
 export function tissueMaterial(
   kind: TissueKind,
@@ -397,9 +434,14 @@ export function tissueMaterial(
   return new ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
-    defines: { [kind.toUpperCase()]: 1, ...(kind === 'lung' && { DUST: 1 }) },
-    side: kind === 'strand' ? DoubleSide : FrontSide,
-    transparent: kind === 'nodule',
+    defines: {
+      [kind.toUpperCase()]: 1,
+      ...(kind === 'lung' && { DUST: 1 }),
+      ...(kind === 'veil' && { CORD: 1 }),
+    },
+    side: kind === 'veil' ? DoubleSide : FrontSide,
+    transparent: kind === 'nodule' || kind === 'cord' || kind === 'veil',
+    depthWrite: kind !== 'veil',
     uniforms: {
       ...shared,
       uMap: { value: maps.map ?? null },

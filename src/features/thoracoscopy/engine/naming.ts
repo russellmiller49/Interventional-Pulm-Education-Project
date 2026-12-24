@@ -25,6 +25,7 @@ export type StructureId =
   | 'lung-middle'
   | 'lung-lower'
   | 'fluid'
+  | 'adhesion'
 
 export interface Named {
   id: StructureId
@@ -45,7 +46,7 @@ export const ZONE_NAMES: Record<Zone, string> = {
   'lung-lower': 'Lower lobe',
 }
 
-const NAMES: Record<Exclude<StructureId, 'rib' | 'interspace' | 'fluid'>, string> = {
+const NAMES: Record<Exclude<StructureId, 'rib' | 'interspace' | 'fluid' | 'adhesion'>, string> = {
   bundle: 'Intercostal vessels',
   sympathetic: 'Sympathetic chain',
   'internal-thoracic': 'Internal thoracic vessels',
