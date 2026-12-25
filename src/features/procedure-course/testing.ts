@@ -37,7 +37,7 @@ export function courseContentErrors({
   /** Keyed decisions inside the lessons. */
   decisions?: Decision[]
   sources: CourseSources
-  numbers: TeachingNumberRegister
+  numbers: Pick<TeachingNumberRegister, 'moduleId' | 'rows'>
   /** Everything else a learner reads. */
   text: unknown
 }): string[] {
