@@ -5,9 +5,17 @@ import {
 
 /**
  * Every clinical number the Peripheral ablation module teaches, with its source. Where sources
- * differ, the note says how. None is signed: `npm run numbers:signoff -- peripheral-ablation`.
+ * differ, the note says how. `npm run numbers:signoff -- peripheral-ablation` lists unsigned rows.
  */
 const CHECKED = { checkedOn: '2026-12-24', signedBy: null, signedOn: null } as const
+/**
+ * Russell Miller signed these rows one at a time on the sign-off worksheet of 2026-12-25. Spread it
+ * into a row they signed, never into `CHECKED`. `numbersSignoff.test.ts` pins the values they signed.
+ */
+const SIGNED_2026_12_25 = {
+  signedBy: 'Russell Miller, written decision of 2026-12-25 (sources checked by Claude)',
+  signedOn: '2026-12-25',
+} as const
 const FULL = 'Claude, against the full text'
 const ABSTRACT = 'Claude, against the PubMed abstract'
 const BOOK = 'Claude, against the chapter or article text'
@@ -33,6 +41,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: 'The working group says that the data are thin. Some series of metastases did well with 2 or 3 mm.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'margin-odds': {
     label: 'Margin of 5 mm or more and local progression',
@@ -42,6 +51,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('wang-margin-2026', 2026, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'margin-missed': {
     label: 'Patients who did not reach 5 mm',
@@ -51,6 +61,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('wang-margin-2026', 2026, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'margin-colorectal': {
     label: 'Margin that went with control in colorectal metastases',
@@ -60,6 +71,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('hasegawa-2023', 2023, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'margin-grades': {
     label: 'Margin grades',
@@ -68,6 +80,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('power-nct05299606', 2022, 'Protocol, margin definitions')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'size-ceiling': {
     label: 'Largest tumor outside a trial',
@@ -77,6 +90,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('revelo-2026', 2026, 'Patient selection')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'size-result': {
     label: 'Complete ablation at 12 months by size',
@@ -87,6 +101,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: 'The difference was not significant.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'vessel-rule': {
     label: 'Vessel that matters for heat',
@@ -95,6 +110,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('revelo-2026', 2026, 'Patient selection')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'vessel-in-zone': {
     label: 'Tumors treated with a vessel over 3 mm in the zone',
@@ -104,6 +120,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('zhong-rfii-2025', 2025, 'Results, vessels')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'major-vessel': {
     label: 'Distance from a segmental or hilar vessel',
@@ -117,6 +134,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: 'Under 1 cm from the hilum is a relative contraindication in the percutaneous review.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'pleura-entry': {
     label: 'Tumor to pleura, at entry to microwave trials',
@@ -129,6 +147,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     ],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'airway-leading-in': {
     label: 'Airway leading into the tumor',
@@ -141,6 +160,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     ],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'histology-recurrence': {
     label: 'Recurrence at 3 years with a micropapillary or solid pattern',
@@ -150,6 +170,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('gao-2018', 2018, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'sbrt-control': {
     label: 'Control of the primary tumor after stereotactic radiation',
@@ -160,6 +181,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: 'With the involved lobe added: 90.6%.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'sbrt-ild': {
     label: 'Stereotactic radiation in fibrotic lung disease',
@@ -168,6 +190,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('palma-2024', 2024, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   z4033: {
     label: 'Free of local recurrence after percutaneous radiofrequency',
@@ -177,6 +200,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('dupuy-2015', 2015, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   thinners: {
     label: 'Stopping drugs before bronchoscopic microwave',
@@ -188,6 +212,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: 'There is no consensus on aspirin. A cryotherapy trial allowed it.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'lethal-heat': {
     label: 'Lethal heat',
@@ -200,6 +225,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     ],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   char: {
     label: 'Drying and char',
@@ -209,6 +235,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('ppip-2026', 2026, 'Chapter 60')],
     checkedBy: BOOK,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'rfa-frequency': {
     label: 'Frequency of radiofrequency current',
@@ -218,6 +245,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('revelo-2026', 2026, 'Radiofrequency ablation')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'rfa-setting': {
     label: 'Saline radiofrequency setting',
@@ -227,6 +255,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('zhong-rfii-2025', 2025, 'Methods')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'rfa-impedance': {
     label: 'Impedance to work in',
@@ -236,6 +265,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('revelo-2026', 2026, 'Radiofrequency ablation')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'rfa-vessel-time': {
     label: 'Energy time with and without a vessel over 3 mm in the zone',
@@ -245,6 +275,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('zhong-rfii-2025', 2025, 'Results, vessels')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'rfa-success': {
     label: 'Three results of one trial',
@@ -254,6 +285,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('zhong-rfii-2025', 2025, 'Primary and secondary endpoints')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'rfa-harm': {
     label: 'Harm in the same trial',
@@ -264,6 +296,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('zhong-rfii-2025', 2025, 'Safety')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'rfa-guidance': {
     label: 'Control at 1 year with cone-beam CT and with fluoroscopy',
@@ -273,6 +306,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('hong-2025', 2025, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'mwa-frequency': {
     label: 'Microwave frequencies',
@@ -284,6 +318,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     ],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'mwa-table': {
     label: 'Zone expected from one microwave catheter',
@@ -293,6 +328,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: 'The 2026 review lists this catheter as discontinued.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'mwa-measured': {
     label: 'Measured volume against the table',
@@ -302,6 +338,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('chan-30-2021', 2021, 'Results')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'mwa-contraction': {
     label: 'Shrinkage of treated tissue',
@@ -311,6 +348,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('chan-30-2021', 2021, 'Figure 3')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'artery-open': {
     label: 'Arteries that stay open during microwave',
@@ -320,6 +358,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('carberry-2017', 2017, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'vessel-progression': {
     label: 'Tumor beside a vessel progresses more often',
@@ -329,6 +368,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('vogl-2018', 2018, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'flow-blocked': {
     label: 'Volume of a zone with bronchus and artery blocked',
@@ -338,6 +378,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('anai-2006', 2006, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'cryo-temperatures': {
     label: 'Cold of the probes',
@@ -346,6 +387,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('revelo-2026', 2026, 'Cryoablation'), cite('gu-2024', 2024, 'Results')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'cryo-lethal': {
     label: 'Lethal cold',
@@ -355,6 +397,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: 'Sources differ: some use −20 °C alone.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'cryo-ice-edge': {
     label: 'Distance from the edge of the ice to the −20 °C line',
@@ -363,6 +406,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('gu-2024', 2024, 'Results'), cite('chheang-2013', 2013, 'Cryoablation')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'cryo-zone': {
     label: 'Zone after two or three freezes of 10 to 15 minutes',
@@ -372,6 +416,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('gu-2024', 2024, 'Results table')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'cryo-control': {
     label: 'Local control after robotic cryotherapy',
@@ -381,6 +426,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('xu-cryo-2026', 2026, 'Results')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'pef-activation': {
     label: 'One activation of pulsed field',
@@ -389,6 +435,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('jimenez-2025', 2025, 'Methods')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'pef-zone': {
     label: 'Zone of one standard activation',
@@ -398,6 +445,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('galvanize-inumi', 2024, 'Zone figure')],
     checkedBy: DOCUMENT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'pef-zone-pigs': {
     label: 'Zone of pulsed field in pig lung',
@@ -406,6 +454,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('hunter-2025', 2025, 'Results, animals')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'pef-six-months': {
     label: 'Response 6 months after pulsed field',
@@ -415,6 +464,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('moreno-gonzalez-2025', 2025, 'Results')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'pef-growth': {
     label: 'Growth after pulsed field',
@@ -424,6 +474,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('mahmood-2026', 2026, 'Results')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'pef-survival': {
     label: 'Survival at 1 year after pulsed field',
@@ -434,6 +485,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: 'Not randomized.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'pef-antibodies': {
     label: 'New tumor antibodies after pulsed field',
@@ -442,6 +494,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('moreno-gonzalez-2025', 2025, 'Results')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'pef-follicles': {
     label: 'Mature lymphoid follicles in resected tumors',
@@ -451,6 +504,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: 'The maker of the device took part in the study.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'pef-before-surgery': {
     label: 'Complete pathologic response',
@@ -460,6 +514,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('reisenauer-vigor-2026', 2026, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'vapor-pdl1': {
     label: 'PD-L1 in tumor injured by vapor',
@@ -468,6 +523,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('rangamuwa-pdl1-2021', 2021, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   divergence: {
     label: 'Distance between the planned and the real target',
@@ -477,6 +533,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('ppip-2026', 2026, 'Chapter 11')],
     checkedBy: BOOK,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   atelectasis: {
     label: 'Collapse under general anesthesia',
@@ -485,6 +542,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('sagar-ilocate-2020', 2020, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   vespa: {
     label: 'Collapse with recruitment, PEEP 8 to 10 cm H₂O and FiO₂ under 1.0',
@@ -493,6 +551,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('salahuddin-vespa-2022', 2022, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'peep-lower-lobe': {
     label: 'PEEP for lower-lobe targets',
@@ -503,6 +562,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: '67% needed a vasopressor. Not studied in severe emphysema.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   hold: {
     label: 'Pause before the spin',
@@ -511,6 +571,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('ppip-2026', 2026, 'Chapter 9')],
     checkedBy: BOOK,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   channel: {
     label: 'Working channel for flexible heat applicators',
@@ -519,6 +580,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('revelo-2026', 2026, 'Devices')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   wait: {
     label: 'Wait before the check spin',
@@ -532,6 +594,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     ],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'late-halo': {
     label: 'Latest halo reported',
@@ -541,6 +604,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('zhang-delayed-2026', 2026, 'Case report')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'ground-glass-excess': {
     label: 'Ground glass beyond dead tissue',
@@ -554,6 +618,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: '4.1 mm, measured in the pig study and quoted by the review. The pig study itself was read as an abstract, which gives the direction only.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   spins: {
     label: 'Spins per case',
@@ -563,6 +628,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('chan-30-2021', 2021, 'Results'), cite('lau-navablate-2024', 2024, 'Results')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'procedure-time': {
     label: 'Length of the procedure',
@@ -572,6 +638,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('lau-navablate-2024', 2024, 'Results')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'stop-time': {
     label: 'Longest time from navigation to energy',
@@ -581,6 +648,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('power-nct05299606', 2022, 'Protocol, stop rules')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'nav-events': {
     label: 'Events in one microwave trial',
@@ -590,6 +658,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('lau-navablate-2024', 2024, 'Safety table')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'nav-margin': {
     label: 'Margin under 5 mm at one edge',
@@ -599,6 +668,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('lau-navablate-2024', 2024, 'Results')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'routes-control': {
     label: 'Control at 1 year, bronchoscopic and percutaneous microwave',
@@ -609,6 +679,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: 'Alive without progression: 91.7 and 90.9%.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'routes-pain': {
     label: 'Chest pain by route',
@@ -618,6 +689,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('wang-2025', 2025, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'routes-pneumothorax': {
     label: 'Pneumothorax that had to be aspirated',
@@ -627,6 +699,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('wang-2025', 2025, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'percutaneous-pneumothorax': {
     label: 'Pneumothorax after percutaneous heat',
@@ -639,6 +712,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: 'Read in the NAVABLATE paper, not in the meta-analysis itself.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   fistula: {
     label: 'Bronchopleural fistula',
@@ -649,6 +723,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: 'Percutaneous series: 0.4 to 2%.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'fistula-distance': {
     label: 'Distance from the pleura in patients with a fistula',
@@ -659,6 +734,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: 'Their hospital stay was 12 days, against 1.6.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'percutaneous-death': {
     label: 'Deaths after percutaneous radiofrequency',
@@ -667,6 +743,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('kashima-2011', 2011, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'late-death': {
     label: 'Late death after an early microwave trial',
@@ -676,6 +753,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: 'CT the day before showed a cavity and no pseudoaneurysm.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   schedule: {
     label: 'CT after ablation',
@@ -685,6 +763,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: 'One workable schedule for teaching. Published schedules differ and none has been agreed on.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'volume-course': {
     label: 'Volume of the treated area',
@@ -695,6 +774,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     note: 'Table 4 compares each scan with the same-day scan: 27.7, 62.4, 66.2 and 64.3% less. The text of the paper names month 1 as the comparison for the later two; the table does not. 11 scans at 6 months, 8 at 12.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'tumor-dna-lead': {
     label: 'Tumor DNA in blood ahead of the scan',
@@ -704,6 +784,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('cheng-2025', 2025, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'cryo-shrink': {
     label: 'Zones smaller at 1 and 3 months after cryo',
@@ -712,6 +793,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('chheang-2013', 2013, 'Cryoablation, Intermediate phase')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'growth-warning': {
     label: 'Growth that suggests progression',
@@ -720,6 +802,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('chheang-2013', 2013, 'Late phase; Cryoablation, Intermediate phase')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'enhancement-warning': {
     label: 'Enhancement that suggests progression',
@@ -729,6 +812,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('chheang-2013', 2013, 'Intermediate and Late phase, Enhancement')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'pet-fall': {
     label: 'Fall in uptake to expect by 2 months',
@@ -738,6 +822,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('chheang-2013', 2013, 'Intermediate phase, FDG-PET')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'reactive-nodes': {
     label: 'Nodes that take up tracer without cancer',
@@ -747,6 +832,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('chheang-2013', 2013, 'Intermediate phase, Appearance')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   syndrome: {
     label: 'Post-ablation syndrome',
@@ -759,6 +845,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     ],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   pdt: {
     label: 'Photodynamic dose',
@@ -767,6 +854,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('bansal-2023', 2023, 'Methods')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   laser: {
     label: 'Laser zone',
@@ -776,6 +864,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('casal-2018', 2018, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   vapor: {
     label: 'Vapor before resection',
@@ -784,6 +873,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('steinfort-2021', 2021, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   brachytherapy: {
     label: 'High-dose-rate brachytherapy',
@@ -793,5 +883,6 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     sources: [cite('yoon-2021', 2021, 'Results')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 })

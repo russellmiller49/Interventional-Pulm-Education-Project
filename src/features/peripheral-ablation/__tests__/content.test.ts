@@ -109,12 +109,6 @@ describe('peripheral ablation content', () => {
     }
   })
 
-  it('leaves every number unsigned', () => {
-    expect(ABLATION_NUMBERS.rows.filter(({ signedBy, signedOn }) => signedBy || signedOn)).toEqual(
-      [],
-    )
-  })
-
   it('cites every source it lists', () => {
     const cited = new Set([
       // Behind lesson text rather than a number or a question: paralysis with saline radiofrequency,
