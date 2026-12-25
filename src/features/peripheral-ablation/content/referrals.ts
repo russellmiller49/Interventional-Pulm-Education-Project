@@ -34,7 +34,7 @@ export const referrals: Referral[] = [
     site: 'vessel',
     radius: 8,
     path: 'other',
-    why: 'Fit for resection. An operable patient is not a candidate outside an ablate-and-resect trial, and a preference for no incision is a reason to explain, not to ablate.',
+    why: 'Fit for resection, with one tumor and nothing that argues for sparing lung. Surgery comes first, or an ablate-and-resect trial. A preference for no incision is a reason to explain, not to ablate.',
   },
   {
     id: 'copd',

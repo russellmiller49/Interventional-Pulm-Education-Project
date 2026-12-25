@@ -187,7 +187,9 @@ export function MarginLesson() {
       <h2>Why the scan can mislead</h2>
       <ul>
         <li>
-          Ground glass <strong>overstates</strong> dead tissue by about 4 mm.
+          Ground glass <strong>overstates</strong> dead tissue: by about 4 mm in one review, and in
+          pigs after radiofrequency. The trials measured their 5 mm in ground glass, so the dead rim
+          is probably narrower. That is one more reason to aim for 10 mm.
         </li>
         <li>
           Treated lung shrinks by 0 to 43%, most near the antenna. Vessels move with it, so a plain
@@ -198,13 +200,14 @@ export function MarginLesson() {
           zone.
         </li>
         <li>
-          A missing halo is not proof of failure: in one tumor the margin appeared only at 30 hours.
+          A missing halo is not proof of failure: in one tumor treated through the chest wall, the
+          margin appeared only at 30 hours.
         </li>
       </ul>
       <h2>What the margin buys</h2>
       <p>
-        After radiofrequency for stage I cancer, a margin of 5 mm or more went with far less local
-        progression (odds ratio 0.06). Two thirds of patients did not reach it.
+        After percutaneous radiofrequency for stage I cancer, a margin of 5 mm or more went with far
+        less local progression (odds ratio 0.06). Two thirds of patients did not reach it.
       </p>
       <Check
         prompt="The software reports a mean margin of 8 mm. Side by side it reads 11, 10, 9, 9, 7 and 3 mm, the last one cranial. What do you record?"

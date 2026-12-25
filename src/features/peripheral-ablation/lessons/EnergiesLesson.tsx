@@ -96,11 +96,12 @@ export function EnergiesLesson() {
       <p>
         With <strong>radiofrequency</strong>, expect to spend more energy for the same zone: 23.5
         against 18.0 minutes in the largest bronchoscopic trial. With <strong>microwave</strong>,
-        zone size held up beside vessels, yet tumor next to a vessel still progressed more often. A
-        good-sized zone can hide a thin living cuff on the vessel side, so read that side first.
+        vessels did not shrink the zone in pigs. Yet in lung metastases treated through the chest
+        wall, tumor next to a vessel progressed more often. A good-sized zone can hide a thin living
+        cuff on the vessel side, so read that side first.
       </p>
       <Check
-        prompt="Saline-perfused bronchoscopic radiofrequency ablation of a 16 mm nodule. A 4 mm artery lies inside the planned zone. What should you plan for?"
+        prompt="Saline-perfused bronchoscopic radiofrequency ablation of a 16 mm nodule. A 4 mm branch artery lies at the edge of the planned zone, and the tumor board has accepted that risk. What should you plan for?"
         options={[
           {
             text: 'A zone about one third smaller, whatever you do',
@@ -116,7 +117,7 @@ export function EnergiesLesson() {
           },
           {
             text: 'No change, because the artery will clot in the first minute',
-            why: 'Arteries of 3 mm and more mostly stay open during ablation. In pigs none of that size closed.',
+            why: 'In pigs treated with microwave, no artery of 3 mm or more closed. Do not count on a clot.',
           },
         ]}
         answer={1}

@@ -142,14 +142,21 @@ export function TargetLesson() {
       <h2>2. Vessels</h2>
       <p>
         Look for any vessel <strong>over 3 mm within 5 mm</strong> of the tumor. Flow takes heat
-        away and leaves a thin living cuff. A zone that contains a segmental artery can also bleed
-        days later. Do not plan heat within about 5 mm of a major vessel.
+        away and leaves a thin living cuff. The largest radiofrequency trial did treat beside
+        branches of this size, in 40% of patients.
+      </p>
+      <p>
+        A <strong>segmental or hilar</strong> vessel is different. Heat against its wall can open it
+        into the airway days later. One protocol kept heat about 5 mm away from major vessels. If
+        the zone would have to contain one, choose another treatment.
       </p>
       <h2>3. Pleura and other neighbors</h2>
       <p>
-        Protocols kept microwave zones 5 mm to 1 cm from the pleura. Distance alone does not
-        protect: in four patients with a bronchopleural fistula the pleura lay a median of 12.7 mm
-        away. Keep the phrenic nerve, brachial plexus, heart and hilum out of the zone.
+        Microwave trials took only tumors more than 5 mm, or at least 1 cm, from the pleura. That is
+        the tumor, not the zone: with its margin added, a zone can still reach the pleura. Distance
+        does not protect by itself. In four patients with a bronchopleural fistula the pleura lay a
+        median of 12.7 mm away. Keep the phrenic nerve, brachial plexus, heart and hilum out of the
+        zone.
       </p>
       <h2>4. The way in</h2>
       <p>

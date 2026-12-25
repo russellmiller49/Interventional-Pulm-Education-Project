@@ -37,6 +37,32 @@ function Event({ event }: { event: Complication }) {
   )
 }
 
+/** The first moves answer the question, so they appear once the learner has committed. */
+function Call({ event }: { event: Complication }) {
+  const [answered, setAnswered] = useState(false)
+  return (
+    <>
+      <Check
+        prompt={event.prompt}
+        options={event.options}
+        answer={event.answer}
+        onAnswer={() => setAnswered(true)}
+      />
+      {answered && (
+        <>
+          <h3>First moves</h3>
+          <ol>
+            {event.first.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ol>
+          <p>{event.why}</p>
+        </>
+      )}
+    </>
+  )
+}
+
 export function ComplicationsLesson() {
   const [id, setId] = useState<Complication['id']>('bleed')
   const event = complications.find((item) => item.id === id)!
@@ -60,18 +86,12 @@ export function ComplicationsLesson() {
       }
     >
       <p>
-        Five calls you may get. Choose one below the picture, answer, then read the first moves.
+        Five calls you may get. Choose one below the picture and answer it. The first moves, in
+        order, follow your answer.
       </p>
       <div className="space-y-4" aria-live="polite">
         <h2>{event.tab}</h2>
-        <Check key={id} prompt={event.prompt} options={event.options} answer={event.answer} />
-        <h3>First moves</h3>
-        <ol>
-          {event.first.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ol>
-        <p>{event.why}</p>
+        <Call key={id} event={event} />
       </div>
       <h2>How often</h2>
       <div className="overflow-x-auto">
@@ -114,8 +134,12 @@ export function ComplicationsLesson() {
       </div>
       <p>
         Read the denominator: patient, tumor or session. And read past “device-related”. One trial
-        reported 3.3% device-related events; 70% of its patients had some event, and 13.3% a grade 3
-        event.
+        reported 3.3% device-related events. Counting the procedure and the anesthesia, 70% of its
+        patients had an event, and 13.3% one of grade 3.
+      </p>
+      <p>
+        Rare, and known mostly from the route through the chest wall: air embolism, nerve injury and
+        seeding of the track.
       </p>
     </LessonFrame>
   )

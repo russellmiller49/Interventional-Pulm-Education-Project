@@ -38,7 +38,7 @@ export function ImmuneLesson() {
               <div aria-live="polite">
                 <StageText title={now.title}>
                   {now.text}
-                  <span className="mt-1 block text-amber-200">Measured: {now.seen}</span>
+                  <span className="mt-1 block text-amber-200">Evidence: {now.seen}</span>
                 </StageText>
               </div>
             </StageNotes>
@@ -95,7 +95,7 @@ export function ImmuneLesson() {
         <li>Do not stop, delay or swap systemic therapy for it.</li>
       </ul>
       <Check
-        prompt="In a matched series, patients who had pulsed field ablation plus systemic therapy lived longer than patients who did not (74.3 against 33% at 1 year). What is the most likely threat to that result?"
+        prompt="In a matched series of stage IV lung cancer after failed drugs, patients who had pulsed field ablation lived longer than patients on systemic therapy (74.3 against 33% at 1 year). What is the most likely threat to that result?"
         options={[
           {
             text: 'Too few patients to calculate a rate',
@@ -103,7 +103,7 @@ export function ImmuneLesson() {
           },
           {
             text: 'Patients had to live long enough and be fit enough to be ablated',
-            why: 'Selection and immortal time favor the ablated group. Matching on stage and age does not remove them. Only randomization does.',
+            why: 'Selection and immortal time favor the ablated group. Matching cannot remove them. Only randomization can.',
           },
           {
             text: 'One year is too early to see any difference',

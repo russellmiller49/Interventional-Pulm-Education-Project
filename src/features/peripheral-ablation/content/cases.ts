@@ -10,7 +10,8 @@ export const practiceCases: PracticeCase<LessonId>[] = [
     facts: [
       {
         label: 'Tumor 1',
-        value: '14 mm adenocarcinoma, right upper lobe, touching the parietal pleura',
+        value:
+          '14 mm adenocarcinoma, right upper lobe, against the costal pleura; chest wall intact',
       },
       { label: 'Tumor 2', value: '18 mm squamous carcinoma, 4 mm from a segmental artery' },
       { label: 'FEV₁ and DLCO', value: '36% and 41%', alarm: true },
@@ -35,7 +36,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
             why: 'Best record without surgery, no anesthesia and no puncture. Tell him about chest wall pain and rib fracture.',
           },
           {
-            text: 'Bronchoscopic pulsed field, four activations',
+            text: 'Bronchoscopic pulsed field, several activations',
             why: 'Gentle on structure, but long-term control is unknown. That belongs in a trial while a proven treatment is open to him.',
           },
         ],
@@ -43,7 +44,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
       },
       {
         scene:
-          'Tumor 2 lies 3 cm from the main bronchi. The artery beside it is 4 mm wide. A colleague suggests microwave, “since blood flow does not shrink the zone.”',
+          'Tumor 2 is central: 15 mm from the lobar bronchus and not touching it. The segmental artery beside it is 6 mm wide. A colleague suggests microwave, “since blood flow does not shrink the zone.”',
         prompt: 'What is the main objection to heat here?',
         options: [
           {
@@ -72,19 +73,19 @@ export const practiceCases: PracticeCase<LessonId>[] = [
         options: [
           {
             text: 'It has the same cure rate with less harm',
-            why: 'No study shows that. In one series 4 of 7 tumors grew at a median of 9.7 months.',
+            why: 'No study shows that. In one series of 7 tumors, 4 had grown by a median follow-up of 9.7 months.',
           },
           {
             text: 'It is ruled out by the artery',
-            why: 'It is the one energy that is not cooled by flow and leaves the vessel wall standing.',
+            why: 'Blood flow does not cool it, and it is designed to spare the vessel wall. An artery nearby is a reason to think of it.',
           },
           {
             text: 'One activation would cover the whole tumor with a 5 mm margin',
-            why: 'One covers about 14 × 11 mm. An 18 mm tumor with its margin needs many that overlap.',
+            why: 'One covers about 14 × 11 mm by the maker’s figure. An 18 mm tumor with its margin needs many that overlap.',
           },
           {
             text: 'It is the best option for a trial or registry in that place',
-            why: 'It spares the artery and bronchus. Whether it controls the tumor is what the trial is for.',
+            why: 'It is meant to spare the artery and bronchus. Whether it controls the tumor is what the trial is for.',
           },
         ],
         answer: 3,
@@ -109,7 +110,10 @@ export const practiceCases: PracticeCase<LessonId>[] = [
       { label: 'Treatment', value: '100 W for 7 minutes, one application' },
       { label: 'Scan', value: '5 minutes after energy stopped' },
       { label: 'Posterior edge', value: 'Scalloped, 2 mm of ground glass', alarm: true },
-      { label: 'Neighbor', value: '4 mm artery, posterior and medial' },
+      {
+        label: 'Neighbor',
+        value: '4 mm branch artery, posterior and medial; accepted by the board',
+      },
     ],
     stages: [
       {
@@ -166,7 +170,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
         options: [
           {
             text: 'Record A1, 3 mm, posterior and medial at the artery, and tell the radiologist',
-            why: 'The thin side is where regrowth will start. Plan the 1-month scan and an early PET, and agree now on what would trigger radiation.',
+            why: 'The thin side is where regrowth will start. Plan the 1-month scan and a PET at 3 months, and agree now on what would trigger radiation.',
           },
           {
             text: 'Record A0, because the mean margin is above 5 mm',
@@ -194,7 +198,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
     tab: 'Stable at 3 months',
     title: 'Stage IV lung cancer, 3 months after pulsed field',
     facts: [
-      { label: 'Treated', value: '21 mm nodule, right upper lobe, 4 activations' },
+      { label: 'Treated', value: '21 mm nodule, right upper lobe, 8 activations' },
       { label: 'CT now', value: '20 mm, no cavity, no scar' },
       { label: 'Elsewhere', value: 'Liver and adrenal deposits unchanged' },
       { label: 'Drugs', value: 'Pembrolizumab and pemetrexed, cycle 9' },
@@ -215,7 +219,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
           },
           {
             text: 'Stable disease: expected at this time, and not proof of control',
-            why: 'In one study 8 of 12 tumors were stable at 6 months and 4 had partly responded. In another 4 of 7 grew later.',
+            why: 'In one study 8 of 12 patients treated by ablation alone were stable at 6 months, and 4 had partly responded. In another, 4 of 7 tumors grew.',
           },
           {
             text: 'Complete response with a residual scar',
@@ -234,7 +238,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
             why: 'It invites the reader to look for a zone that this energy does not make.',
           },
           {
-            text: '“Pulsed field, not heat; 4 activations in September; expect no scar; compare with the 1-month scan; call me if it grows.”',
+            text: '“Pulsed field, not heat; 8 activations in September; expect no scar; compare with the 1-month scan; call me if it grows.”',
             why: 'Energy, date, dose, what is normal, the scan to compare with, and what should trigger a call.',
           },
           {
@@ -312,12 +316,12 @@ export const practiceCases: PracticeCase<LessonId>[] = [
       },
       {
         scene:
-          'CT angiography: a new 3 cm cavity in the zone, touching the artery. No pseudoaneurysm is seen. Heart rate 104, SpO₂ 94%.',
+          'CT angiography, timed for the pulmonary and bronchial arteries: a new 3 cm cavity in the zone, touching the artery. No pseudoaneurysm is seen. Heart rate 104, SpO₂ 94%.',
         prompt: 'What does this scan change?',
         options: [
           {
             text: 'Nothing: admit, treat infection, and settle the embolization plan today',
-            why: 'In an earlier microwave trial a CT showed a cavity and no pseudoaneurysm. The patient collapsed the next day. A clean artery on CT is not safety.',
+            why: 'In an early microwave trial a patient with mild hemoptysis went home after a CT showed a cavity and no pseudoaneurysm, then collapsed and died the next day. A clean artery on CT is not safety.',
           },
           {
             text: 'It rules out arterial bleeding, so he can go to the ward',
@@ -360,7 +364,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
       },
     ],
     outcome:
-      'The right side is blocked and the artery is embolized. Four warnings were present at the start: a solid squamous tumor, contact with a vessel, a long treatment, and an infected new cavity.',
+      'The right side is blocked. The source is a pulmonary artery branch in the wall of the cavity, and it is embolized. Four warnings were present at the start: a solid squamous tumor, contact with a vessel, a long treatment, and an infected new cavity.',
     lesson: 'complications',
     referenceIds: ['zhong-rfii-2025', 'pritchett-2023'],
   },
@@ -393,8 +397,8 @@ export const practiceCases: PracticeCase<LessonId>[] = [
             why: 'It cannot be judged until the lung around it is open.',
           },
           {
-            text: 'A scan taken in a mistimed phase of contrast',
-            why: 'No contrast is needed to see a nodule in air. The air has gone.',
+            text: 'A new effusion behind the lung',
+            why: 'Fluid would lie between lung and chest wall. This band is in the lung, around the target.',
           },
         ],
         answer: 0,
@@ -412,8 +416,8 @@ export const practiceCases: PracticeCase<LessonId>[] = [
             why: 'Less PEEP closes more of the dependent lung.',
           },
           {
-            text: 'Recruit, set PEEP near 10, lower the FiO₂ and spin again in the agreed hold',
-            why: 'Open the lung and keep it open. A lower-lobe target may need more, with a vasopressor ready.',
+            text: 'Recruit, set PEEP at 15, lower the FiO₂ and spin again in the agreed hold',
+            why: 'Open the lung and keep it open. One protocol used 15 to 20 for lower-lobe targets, with a vasopressor ready.',
           },
           {
             text: 'Convert to local anesthesia so that the patient breathes',
@@ -449,7 +453,13 @@ export const practiceCases: PracticeCase<LessonId>[] = [
     outcome:
       'On the left side the lung opens and the nodule appears 14 mm from the virtual target.',
     lesson: 'room',
-    referenceIds: ['revelo-2026', 'ppip-2026', 'sagar-ilocate-2020', 'salahuddin-vespa-2022'],
+    referenceIds: [
+      'revelo-2026',
+      'ppip-2026',
+      'sagar-ilocate-2020',
+      'salahuddin-vespa-2022',
+      'bhadra-2024',
+    ],
   },
   {
     id: 'saline-haze',
@@ -492,7 +502,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
         options: [
           {
             text: 'From the tumor’s first outline to the edge of the area around the tip, on the thinnest side',
-            why: 'Only change that is continuous with the tip counts. Take a few millimeters off, since ground glass overstates dead tissue by about 4 mm.',
+            why: 'Only change that is continuous with the tip counts. The dead rim is probably narrower than the ground glass, so treat 5 mm as a floor.',
           },
           {
             text: 'From the center of the tumor to the edge of the haze behind',
@@ -511,7 +521,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
       },
     ],
     outcome:
-      'The true posterior margin is 4 mm. A second application behind the center brings it to 8 mm.',
+      'In ground glass the posterior margin measures 4 mm. A second application behind the center brings it to 8 mm.',
     lesson: 'margin',
     referenceIds: ['revelo-2026', 'chheang-2013', 'zhong-rfii-2025'],
   },
@@ -523,7 +533,8 @@ export const practiceCases: PracticeCase<LessonId>[] = [
       { label: 'Before', value: 'Left upper lobectomy, stage IA adenocarcinoma, 3 years ago' },
       {
         label: 'Now',
-        value: 'Right lung: 16 mm part-solid, growing; 7, 6 and 6 mm pure ground glass, stable',
+        value:
+          'Right lower lobe: 16 mm part-solid, growing, and two 6 mm ground glass, stable. Right upper lobe: 7 mm ground glass, stable',
       },
       { label: 'FEV₁', value: '71%' },
       { label: 'Wish', value: '“All four, today, through the robot”' },
@@ -538,7 +549,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
             why: 'Three have not changed in years and one has no tissue. Four zones in the only full lung add risk for little gain.',
           },
           {
-            text: 'Right lower lobectomy, which removes most of them at once',
+            text: 'Right lower lobectomy, which removes three of them at once',
             why: 'It takes working lung for lesions that may never matter.',
           },
           {
@@ -554,7 +565,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
       },
       {
         scene:
-          'Biopsy shows invasive adenocarcinoma, lepidic pattern. The board offers segmentectomy, stereotactic radiation, or ablation in a registry. The patient fears losing more lung.',
+          'Biopsy shows invasive adenocarcinoma, lepidic pattern. The board judges that more resection would cost too much lung. It offers stereotactic radiation, or ablation in a registry.',
         prompt: 'What makes ablation a fair option to discuss here?',
         options: [
           {
@@ -584,13 +595,13 @@ export const practiceCases: PracticeCase<LessonId>[] = [
   },
   {
     id: 'bulge',
-    tab: 'The scan at 8 months',
+    tab: 'The scan at 9 months',
     title: 'A bulge on the edge of a scar',
     facts: [
       { label: 'Treated', value: '17 mm adenocarcinoma, microwave' },
       { label: 'Record', value: 'A1: thinnest margin 3 mm, posterior' },
       { label: '1, 3 and 6 months', value: '33, 27 and 21 mm' },
-      { label: '8 months', value: '22 mm, with an 11 mm nodule behind that enhances', alarm: true },
+      { label: '9 months', value: '22 mm, with an 11 mm nodule behind that enhances', alarm: true },
     ],
     stages: [
       {

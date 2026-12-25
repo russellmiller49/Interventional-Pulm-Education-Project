@@ -25,7 +25,7 @@ export const siteNotes: Record<SiteId, SiteNote> = {
   vessel: {
     name: 'Beside an artery',
     reading:
-      'A 4 mm artery runs behind the tumor, inside the margin. Expect the thin side there. Radiofrequency will need more time.',
+      'A 4 mm branch artery runs behind the tumor, inside the margin. Expect the thin side there, and weigh a late bleed before you choose heat. Radiofrequency will need more time.',
     vessel: 4,
     vesselGap: 2.8,
     pleuraGap: 24.6,

@@ -76,7 +76,7 @@ export const marginCases: MarginCase[] = [
     site: 'clear',
     first: mwa({ along: -11 }),
     thin: 'right',
-    reading: 'The antenna stopped short. The far, lateral edge of the tumor is alive.',
+    reading: 'The antenna stopped short. The far edge of the tumor, the lateral side, is alive.',
     best: 'advance',
     moves: [
       {
@@ -107,7 +107,8 @@ export const marginCases: MarginCase[] = [
   {
     id: 'artery',
     tab: 'Patient 3',
-    story: '15 mm tumor. Microwave, 7 minutes, well centered. A 4 mm artery runs behind.',
+    story:
+      '15 mm tumor. Microwave, 7 minutes, well centered. A 4 mm branch artery runs behind; the tumor board accepted it.',
     site: 'vessel',
     first: mwa({ dose: 0.5 }),
     thin: 'posterior',
@@ -131,12 +132,12 @@ export const marginCases: MarginCase[] = [
         id: 'bracket',
         label: 'Re-place 4 mm behind center',
         shot: mwa({ offset: [0, 0, -4] }),
-        why: 'The margin does not improve: living artery is still 2 mm from the tumor. You have brought heat to the wall of a segmental artery, which can bleed days later.',
+        why: 'The margin does not improve: living artery is still 2 mm from the tumor. You have brought more heat to the wall of the artery, which can bleed days later.',
       },
       {
         id: 'stop',
         label: 'Stop and record',
-        why: 'A margin above 0 and under 5 mm, posterior, beside the artery. Tell the radiologist which side to watch, plan an early PET, and take it back to the tumor board for radiation or another rescue.',
+        why: 'A margin above 0 and under 5 mm, posterior, beside the artery. Tell the radiologist which side to watch, plan a PET at 3 months whatever the CT shows, and take it back to the tumor board for radiation or another rescue.',
       },
     ],
   },

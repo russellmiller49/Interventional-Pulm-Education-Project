@@ -64,7 +64,7 @@ export const matrix: { title: string; rows: MatrixRow[] }[] = [
           rfa: '25 to 30 mm',
           mwa: 'Table 42 × 35 mm; measured volume 21% less',
           cryo: 'Small with CO₂. Nitrogen: 23 to 31 mm in pigs',
-          pef: '14 × 11 mm',
+          pef: '14 × 11 mm by the maker’s figure; smaller in pigs',
         },
       },
       {
@@ -75,8 +75,8 @@ export const matrix: { title: string; rows: MatrixRow[] }[] = [
         label: 'Beside an artery over 3 mm',
         cells: {
           rfa: 'Same size, more time (23.5 against 18.0 minutes)',
-          mwa: 'Size holds; tumor at the vessel still recurs more',
-          cryo: 'Warm blood stops the ice; more bleeding',
+          mwa: 'Size held in pigs; through the chest wall, tumor at a vessel recurred more',
+          cryo: 'Warm blood limits the ice; more bleeding',
           pef: 'No heat sink',
         },
       },
@@ -123,7 +123,7 @@ export const matrix: { title: string; rows: MatrixRow[] }[] = [
           rfa: 'BRONC-RFII, 126 patients: complete in 90.5% at 12 months',
           mwa: 'NAVABLATE, 30 patients; Wang, 126 by either route: control 95.0% at 1 year',
           cryo: '14 patients: control 86.7% at a median of 110 days',
-          pef: 'Treat-and-resect study of 36; 4 of 7 tumors grew in another series',
+          pef: 'Treat-and-resect study of 36, 10 of them through the chest wall; 4 of 7 tumors grew in another series',
         },
       },
       {

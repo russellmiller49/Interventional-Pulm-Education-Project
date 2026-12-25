@@ -178,7 +178,7 @@ export const procedureSteps: ProcedureStep[] = [
       'Measure the shortest distance on every side, the vessel side first.',
       'Read the pleura for air before you withdraw anything.',
     ],
-    go: '5 mm or more: finish. Less: move the applicator and treat again.',
+    go: '5 mm or more on every side: finish. Less: move the applicator and treat again, if a safe position exists.',
     keys: [],
   },
   {
@@ -192,7 +192,7 @@ export const procedureSteps: ProcedureStep[] = [
       'Withdraw slowly and watch the airway for blood for several minutes.',
       'Chest film or ultrasound for pneumothorax after extubation.',
       'Write down energy, dose, number of applications, thinnest margin and its side. Send it to the radiologist.',
-      'Tell the patient about fever, chest pain and coughing blood, up to three weeks.',
+      'Tell the patient to call for fever, chest pain, breathlessness or coughing blood, up to three weeks.',
     ],
     go: 'Home the same or the next day in most series.',
     keys: [

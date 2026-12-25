@@ -14,7 +14,7 @@ export const immuneSteps: ImmuneStep[] = [
   {
     title: 'Dendritic cells collect it',
     text: 'They take up antigen at the living edge and carry it to a lymph node.',
-    seen: 'PD-L1 rose from 0% to 20, 30 and 50% in injured tumor of 3 of 5 patients after vapor.',
+    seen: 'Not shown directly in patients. After vapor, PD-L1 rose from 0% to 20, 30 and 50% in injured tumor of 3 of 5, a sign of local immune activity.',
   },
   {
     title: 'Lymphoid follicles form',
@@ -24,7 +24,7 @@ export const immuneSteps: ImmuneStep[] = [
   {
     title: 'T cells spread',
     text: 'Effector cells travel in the blood, leave the vessel and search for tumor, here and elsewhere.',
-    seen: 'Interferon-γ, IL-2 and effector memory T cells rose in the blood of 12 to 14 patients after cryo.',
+    seen: 'After freezes of up to 30 seconds, far less than an ablation, interferon-γ, IL-2 and effector memory T cells rose in the blood. 12 to 14 patients were tested, with no control group.',
   },
 ]
 
@@ -37,7 +37,7 @@ export const immuneStudies: { what: string; who: string; result: string; limit: 
     limit: 'No control group',
   },
   {
-    what: 'Pulsed field plus drugs',
+    what: 'Pulsed field, stage IV after drugs had failed',
     who: '41, against 50 matched',
     result: '1-year survival 74.3 against 33%',
     limit: 'Looking back; the fitter patient gets ablated',

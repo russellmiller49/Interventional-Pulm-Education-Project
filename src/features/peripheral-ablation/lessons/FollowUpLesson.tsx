@@ -109,6 +109,10 @@ export function FollowUpLesson() {
       </p>
       <VolumeChart />
       <h2>Call it regrowth when</h2>
+      <p>
+        These rules come from radiofrequency and cryoablation through the chest wall. No
+        bronchoscopic series has tested them.
+      </p>
       <ul>
         <li>The area grows after 3 months, and more so after 6.</li>
         <li>One edge bulges, above all on the side where the margin was thin.</li>
@@ -118,8 +122,8 @@ export function FollowUpLesson() {
         </li>
         <li>A new nodule sits on the track of the applicator.</li>
         <li>
-          On PET, a focus lies at the first tumor site, or uptake falls by less than 60% at 2 months
-          or rises later.
+          On PET, a focus lies at the first tumor site, uptake rises later, or it has fallen by less
+          than 60% (measured 2 months after radiofrequency).
         </li>
       </ul>
       <p>
@@ -129,7 +133,14 @@ export function FollowUpLesson() {
       <h2>After pulsed field these rules do not hold</h2>
       <p>
         No zone, no scar, and no agreed way to read it. Growth needs a biopsy, not reassurance: in
-        one series 4 of 7 tumors grew at a median of 9.7 months.
+        one series of 7 tumors, most of them radiated before, 4 had grown by a median follow-up of
+        9.7 months.
+      </p>
+      <h2>Not yet for daily use</h2>
+      <p>
+        Software that reads texture together with the margin predicted regrowth well in one
+        percutaneous series. Tumor DNA in the blood came a median of 4.9 months before the scan in
+        43 patients. Both are research tools.
       </p>
       <h2>Tell the radiologist</h2>
       <p>

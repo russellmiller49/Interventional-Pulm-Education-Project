@@ -43,11 +43,11 @@ export const complications: Complication[] = [
     pose: { catheter: 1, needle: 1, blood: 1 },
     first: [
       'Keep the catheter wedged in the bleeding segment. Do not pull it out to look.',
-      'Suction above it. Cold saline through it. Balloon or blocker if it does not stop.',
+      'Suction beside it through the tube. Cold saline through the catheter once the needle is out. Balloon or blocker if it does not stop.',
       'Turn the bleeding side down and protect the other lung. FiO₂ 1.0.',
       'No energy into a field you cannot see. Stop and rebook.',
     ],
-    why: 'Blood in the alveoli looks like ground glass. After it, no scan can prove the tip or the margin today.',
+    why: 'Blood in the alveoli looks like ground glass. After it, no scan can prove the tip or the margin today. The authors of an early microwave trial advise stopping or changing the plan when navigation is long, when bleeding needs treatment, or when blood hides the tumor.',
     prompt:
       'The segment is full of blood and the needle is still in place. What do you do with the catheter?',
     options: [
@@ -114,7 +114,7 @@ export const complications: Complication[] = [
   {
     id: 'late',
     tab: 'Blood on day 9',
-    when: 'Day 9, from home',
+    when: 'Day 9, emergency department',
     scene: 'CT: a new cavity in the treated area, against the segmental artery.',
     facts: [
       { label: 'Coughed up', value: '30 mL of blood', tone: 'bad' },
@@ -127,11 +127,11 @@ export const complications: Complication[] = [
     scan: { grain: 0.25, healing: { scar: [13, 30, 6, 7.5], band: 0, bulge: 0 } },
     first: [
       'Admit to a monitored bed. Large-bore access, crossmatch, airway plan.',
-      'CT angiography the same day for a pseudoaneurysm.',
+      'CT angiography the same day, timed for the pulmonary and the bronchial arteries. A pulmonary artery branch in the cavity wall is not treated by bronchial embolization.',
       'Call interventional radiology and thoracic surgery now, while the bleeding is small.',
       'Treat infection. Stop anticoagulants and antiplatelets if you can.',
     ],
-    why: 'In the largest bronchoscopic radiofrequency trial, one patient bled from day 8 with fever and new cavities beside a vessel, then died of massive hemoptysis. In an early microwave trial one patient collapsed on day 15; the CT the day before showed a cavity and no pseudoaneurysm. A clean CT does not make this safe.',
+    why: 'In the largest bronchoscopic radiofrequency trial, one patient bled from day 8 with fever and new cavities beside a vessel, then died of massive hemoptysis. In an early microwave trial one patient came with mild hemoptysis on day 14. CT showed a cavity and no pseudoaneurysm, and the patient went home. They collapsed and died the next day. A clean CT does not make this safe.',
     prompt:
       'Thirty milliliters of blood, fever and this CT, 9 days after radiofrequency ablation. What next?',
     options: [
@@ -172,8 +172,9 @@ export const complications: Complication[] = [
       'Drain well, treat infection, stop suction if the lung stays up without it.',
       'Balloon occlusion to find the airway that feeds the leak, then valves in that segment.',
       'Early surgical opinion.',
+      'If you see the breach while you withdraw the applicator, fibrin glue has been used in the track.',
     ],
-    why: 'Bronchopleural fistula followed 1.9% of 209 microwave sessions. Stay rose from 1.6 to 12 days. The pleura lay a median of 12.7 mm from the target, so distance did not prevent it. Valves closed the leak in two patients and came out at 6 and 8 weeks.',
+    why: 'Bronchopleural fistula followed 1.9% of 209 microwave sessions. Stay rose from 1.6 to 12 days. The pleura lay a median of 12.7 mm from the target, so distance did not prevent it. Valves, used outside their labeling, closed the leak in two patients and came out at 6 and 8 weeks.',
     prompt: 'Balloon occlusion of the posterior segment stops the leak. What do you offer first?',
     options: [
       {
@@ -198,7 +199,7 @@ export const complications: Complication[] = [
   {
     id: 'fever',
     tab: 'Fever on day 3',
-    when: 'Day 3, by phone',
+    when: 'Day 3, emergency department',
     scene:
       'CT: the expected dense zone with a rim of ground glass. No cavity, no consolidation beyond it.',
     facts: [
@@ -213,10 +214,10 @@ export const complications: Complication[] = [
     first: [
       'Ask about cough, sputum, blood and breathlessness. Examine, and image if any is present.',
       'Rule out infection before you name it post-ablation syndrome.',
-      'Then fluids, antipyretic, and a call in 48 hours. It settles within a week.',
+      'Then fluids, antipyretic, and a call in 48 hours. It usually settles in days. Fever that lasts or rises needs another scan.',
       'Fever after the first week, or with a cavity, is infection until shown otherwise.',
     ],
-    why: 'Post-ablation syndrome was reported in 2 to 7% of patients, and in 3 of 10 in one small trial. Infection was found in 11% after bronchoscopic radiofrequency.',
+    why: 'Post-ablation syndrome was reported in 2 to 7% of patients, and in 3 of 10 in one small trial. Infection was found in 11% after bronchoscopic radiofrequency. The patient who later died there had fever at 24 hours that antibiotics did not settle, so an early start does not make a fever harmless.',
     prompt:
       'Low fever and aches on day 3, no cough, this CT, cultures negative at 24 hours. What fits best?',
     options: [

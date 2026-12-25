@@ -36,8 +36,8 @@ export const assessmentQuestions: AssessmentQuestion<LessonId>[] = [
       'A patient depends on a pacemaker. The tumor board accepts bronchoscopic ablation within a registry. Which plan is soundest?',
     options: [
       {
-        text: 'Ask the device clinic; avoid a return electrode',
-        why: 'Radiofrequency and pulsed field send current through the body. Microwave does not, although some lung trials still excluded these patients.',
+        text: 'Ask the device clinic; plan microwave or cryo',
+        why: 'Radiofrequency and pulsed field need a return electrode. Microwave and cryoablation do not, although some lung trials still excluded these patients.',
       },
       {
         text: 'Radiofrequency with the return electrode on the thigh',
@@ -70,8 +70,8 @@ export const assessmentQuestions: AssessmentQuestion<LessonId>[] = [
         why: 'Even with perfect centering the short axis leaves 3.5 mm on each side.',
       },
       {
-        text: 'It suffices, since zones usually exceed the table',
-        why: 'In 30 patients the zone was larger than expected in 5 and smaller in 16.',
+        text: 'It falls short: the tumor needs 56 mm, twice its width',
+        why: 'The margin is a distance, not a ratio. It is added once on each side.',
       },
       {
         text: 'It falls short: the tumor needs 38 mm on every axis',
@@ -114,7 +114,7 @@ export const assessmentQuestions: AssessmentQuestion<LessonId>[] = [
     options: [
       {
         text: 'One activation covers only about 14 × 11 mm',
-        why: 'The field weakens quickly with distance from the needle, so the zones have to overlap in three dimensions.',
+        why: 'That is the maker’s figure; zones were smaller in pig lung. The field weakens quickly with distance from the needle, so zones have to overlap in three dimensions.',
       },
       {
         text: 'Vessels carry the energy away',
@@ -130,7 +130,7 @@ export const assessmentQuestions: AssessmentQuestion<LessonId>[] = [
       },
     ],
     answer: 0,
-    referenceIds: ['galvanize-inumi', 'jimenez-2025'],
+    referenceIds: ['galvanize-inumi', 'jimenez-2025', 'hunter-2025'],
   },
   {
     id: 'table-against-scan',
@@ -170,7 +170,7 @@ export const assessmentQuestions: AssessmentQuestion<LessonId>[] = [
       },
       {
         text: 'Airflow and blood flow that no longer carried heat away',
-        why: 'In pigs, blocking bronchus and artery made a radiofrequency zone about four times larger. Pull the catheter back before you treat.',
+        why: 'In pigs, blocking the main bronchus and pulmonary artery made a radiofrequency zone about four times larger. A wedged catheter may act the same way on a smaller scale, so pull it back before you treat.',
       },
       {
         text: 'Char at the tip that spread the heat',
@@ -203,8 +203,8 @@ export const assessmentQuestions: AssessmentQuestion<LessonId>[] = [
         why: 'Take tissue or stage nodes if that is useful. Energy needs a scan before and after.',
       },
       {
-        text: 'Go on with a larger zone to allow for error',
-        why: 'A larger zone in an unknown place adds harm, not certainty.',
+        text: 'Defer it only if fluoroscopy cannot show the nodule either',
+        why: 'Fluoroscopy is flat. It cannot prove the tip in three planes, or the margin afterward.',
       },
     ],
     answer: 2,
@@ -355,8 +355,8 @@ export const assessmentQuestions: AssessmentQuestion<LessonId>[] = [
         why: 'The combination is under study. A trend with p = 0.115 in 14 patients does not support it.',
       },
       {
-        text: 'Reasonable for pulsed field, which spares collagen',
-        why: 'Spared scaffold says nothing about living tumor cells.',
+        text: 'Ablate no part of it, because heat blocks any immune response',
+        why: 'That has not been shown either. The question is how much tumor to treat, and the answer is all of it.',
       },
       {
         text: 'Outside a trial, treat the whole tumor with its margin',

@@ -215,7 +215,7 @@ export function ZoneLabLesson() {
         </li>
         <li>
           <strong>Pulsed field beside the artery.</strong> Blood flow does not cool it, but one
-          activation covers only about 14 × 11 mm.
+          activation covers only about 14 × 11 mm by the maker’s figure, and less in pig lung.
         </li>
       </ol>
       <h2>Why the table is not the zone</h2>
@@ -225,9 +225,10 @@ export function ZoneLabLesson() {
         16, as expected in 9, larger in 5.
       </p>
       <p>
-        Flow works both ways. In pigs, plugging the bronchus and the artery made a radiofrequency
-        zone about <strong>four times larger</strong> in volume. A catheter wedged in a small airway
-        beside a clotted artery can do the same. Treat a large zone as a hazard, not a bonus.
+        Flow works both ways. In pigs, plugging the main bronchus and pulmonary artery of a lung
+        made a radiofrequency zone about <strong>four times larger</strong> in volume. A catheter
+        wedged in a small airway may do something similar on a smaller scale; nobody has measured
+        it. Treat a large zone as a hazard, not a bonus.
       </p>
       <Check
         prompt="Cryoablation of a 14 mm tumor. The visible ice reaches 3 mm beyond it on every side. What has the tumor’s edge received?"

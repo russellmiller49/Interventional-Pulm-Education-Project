@@ -120,8 +120,8 @@ export function CandidatesLesson() {
       <ol>
         <li>
           <strong>Is it cancer?</strong> Tissue first. Ask for the adenocarcinoma pattern: a
-          micropapillary or solid part meant 66% recurrence at 3 years after thermal ablation,
-          against 18% without.
+          micropapillary or solid part meant 66% recurrence at 3 years after percutaneous thermal
+          ablation, against 18% without.
         </li>
         <li>
           <strong>Is it only there?</strong> PET, and EBUS when nodes are in question.
@@ -148,8 +148,9 @@ export function CandidatesLesson() {
         Practice differs. One bronchoscopic microwave protocol stopped warfarin 3 to 5 days before
         (or until INR was under 1.5), direct oral anticoagulants at least 3 days, and{' '}
         <strong>aspirin and other antiplatelets at least 5 days</strong>, with restart after 48 to
-        72 hours. A cryotherapy trial allowed aspirin. Weigh a stent or a recent stroke with the
-        cardiologist.
+        72 hours. A cryotherapy trial allowed aspirin. No study sets the restart time: in an early
+        microwave trial, the patient who died on day 15 had restarted two antiplatelets on day 3.
+        Weigh a stent or a recent stroke with the cardiologist.
       </p>
       <h2>Pacemaker or defibrillator</h2>
       <p>

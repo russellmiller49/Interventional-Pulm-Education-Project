@@ -21,7 +21,7 @@ export const headlines: Headline[] = [
     claim: '“Adverse events in 3.3%”',
     ask: 'Related to the device, or to the day?',
     behind:
-      '3.3% were judged related to the device. Counting everything, 70% of patients had an event and 13.3% had one of grade 3.',
+      '3.3% were judged related to the device. Counting the procedure and the anesthesia, 70% of patients had an event and 13.3% had one of grade 3.',
     source: 'NAVABLATE, microwave, 30 patients',
   },
   {

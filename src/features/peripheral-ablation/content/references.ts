@@ -89,6 +89,17 @@ const references: CourseReference[] = [
     use: 'Recruitment, PEEP and lower FiO₂ against collapse.',
   },
   {
+    id: 'bhadra-2024',
+    short: 'Lung navigation ventilation protocol',
+    topic: 'room',
+    title:
+      'High tidal volume, high positive end expiratory pressure and apneic breath hold strategies (lung navigation ventilation protocol) with cone beam computed tomography bronchoscopic biopsy of peripheral lung lesions: results in 100 patients',
+    citation:
+      'Bhadra K, Baleeiro C, Patel S, et al. J Bronchology Interv Pulmonol. 2024;31(2):105-116. doi:10.1097/LBR.0000000000000938.',
+    url: pubmed(37459049),
+    use: 'Higher PEEP for lower-lobe targets, tube size and breath-holds.',
+  },
+  {
     id: 'lau-navablate-2024',
     short: 'NAVABLATE',
     topic: 'heat',
@@ -238,6 +249,17 @@ const references: CourseReference[] = [
       'Jimenez M, Flandes J, van der Heijden EHFM, et al. J Surg Oncol. 2025;131(8):1529-1542. doi:10.1002/jso.28110.',
     url: pubmed(40152831),
     use: 'What one activation is, and what the resected tumor shows.',
+  },
+  {
+    id: 'hunter-2025',
+    short: 'Hunter, sensitive structures',
+    topic: 'field',
+    title:
+      'Pulsed electric field ablation safety and characterization near sensitive structures in lung: a preclinical and clinical case series study',
+    citation:
+      'Hunter DW, Krimsky W, Meyerhoff RR, et al. J Thorac Dis. 2025;17(6):3689-3701. doi:10.21037/jtd-2024-1976.',
+    url: pubmed(40688311),
+    use: 'Zone size in pig lung, and treatment close to vessels and airways.',
   },
   {
     id: 'jimenez-tls-2026',
@@ -470,6 +492,28 @@ const references: CourseReference[] = [
       'Chheang S, Abtin F, Guteirrez A, et al. Semin Intervent Radiol. 2013;30(2):157-168. doi:10.1055/s-0033-1342957.',
     url: pubmed(24436532),
     use: 'Normal and abnormal scans after heat and cryo.',
+  },
+  {
+    id: 'yamamoto-2005',
+    short: 'Yamamoto',
+    topic: 'imaging',
+    title:
+      'Radiofrequency ablation in a porcine lung model: correlation between CT and histopathologic findings',
+    citation:
+      'Yamamoto A, Nakamura K, Matsuoka T, et al. AJR Am J Roentgenol. 2005;185(5):1299-1306. doi:10.2214/AJR.04.0968.',
+    url: pubmed(16247153),
+    use: 'Ground glass looks larger than the dead tissue inside it.',
+  },
+  {
+    id: 'cheng-2025',
+    short: 'Cheng',
+    topic: 'imaging',
+    title:
+      'Circulating tumor DNA detection for recurrence monitoring of stage I non-small cell lung cancer treated with microwave ablation',
+    citation:
+      'Cheng L, Xu S, Wang YF, et al. Thorac Cancer. 2025;16(2):e15534. doi:10.1111/1759-7714.15534.',
+    url: pubmed(39825733),
+    use: 'Tumor DNA in the blood ahead of the scan.',
   },
   {
     id: 'zhang-delayed-2026',

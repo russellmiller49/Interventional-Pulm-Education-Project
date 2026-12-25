@@ -158,7 +158,7 @@ export function RoomLesson() {
                 setSpin('none')
               }}
             >
-              {open ? 'Lung recruited, PEEP 12' : 'Recruit and raise PEEP'}
+              {open ? 'Lung recruited, PEEP 10' : 'Recruit and raise PEEP'}
             </StageButton>
             <StageButton
               pressed={held}
@@ -201,16 +201,24 @@ export function RoomLesson() {
           mm cryoprobe does not fit a robotic catheter.
         </li>
         <li>Interventional radiology and thoracic surgery on call.</li>
+        <li>
+          Antibiotics: one early microwave protocol gave cover. No trial has tested whether it
+          helps.
+        </li>
       </ul>
       <h2>Anesthesia</h2>
       <ul>
-        <li>General anesthesia, single-lumen tube, full paralysis. Clear secretions first.</li>
+        <li>
+          General anesthesia, full paralysis, and a single-lumen tube wide enough to ventilate
+          around the scope (8.5 mm in one protocol). Clear secretions first.
+        </li>
         <li>
           Collapse is the rule: <strong>89% of patients at a median of 33 minutes</strong>.
         </li>
         <li>
           Recruit after intubation, PEEP 8 to 10 cm H₂O and FiO₂ under 1.0 cut collapse from 84% to
-          29%. Lower-lobe targets may need PEEP of 15 to 20, with a vasopressor ready.
+          29%. One protocol used 15 to 20 for lower-lobe targets; 67% of its patients needed a
+          vasopressor. Take care with bullae and severe emphysema, and lower PEEP if pressure falls.
         </li>
         <li>Lateral position keeps a posterior target out of the dependent lung.</li>
         <li>

@@ -132,11 +132,13 @@ test('a thin margin is found, and moving the applicator closes it', async ({ pag
 test('each complication asks before it explains', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openLesson(page, 'complications')
-  for (const { tab, options, answer } of complications) {
+  for (const { tab, options, answer, first } of complications) {
     await button(page, tab).click()
     await expect(page.getByText(options[answer].why)).toHaveCount(0)
+    await expect(page.getByText(first[0])).toHaveCount(0)
     await button(page, options[answer].text).click()
     await expect(page.getByText(options[answer].why)).toBeVisible()
+    await expect(page.getByText(first[0])).toBeVisible()
   }
 })
 

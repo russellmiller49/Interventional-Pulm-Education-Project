@@ -61,7 +61,7 @@ export const energyStories: Record<Energy, Story> = {
       {
         at: 0.55,
         title: 'Small vessels clot',
-        text: 'Capillaries close early. Arteries of 3 mm and more usually stay open.',
+        text: 'Capillaries close early. In pigs, no artery of 3 mm or more closed.',
       },
       {
         at: 0.8,
@@ -92,7 +92,7 @@ export const energyStories: Record<Energy, Story> = {
       {
         at: 0.5,
         title: 'Second freeze goes further',
-        text: 'Wet, bloodless tissue conducts cold better than aerated lung.',
+        text: 'Tissue full of fluid conducts cold better than aerated lung.',
       },
       {
         at: 0.78,
@@ -107,7 +107,7 @@ export const energyStories: Record<Energy, Story> = {
       'Very short pulses near 3,000 V open pores in cell membranes. Temperature hardly changes.',
       '100 packets, timed to the heartbeat, make one activation of about 5 minutes.',
       'Cells die over hours to days by programmed death. Collagen, airway wall and vessels keep their form.',
-      'One standard activation covers about 14 × 11 mm. Larger tumors need several that overlap.',
+      'One standard activation covers about 14 × 11 mm by the maker’s figure, and less in pig lung. Most tumors need several that overlap.',
     ],
     phases: [
       {
