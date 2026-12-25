@@ -8,7 +8,7 @@ export const rigidCourse = defineCourse({
     'Pass a rigid bronchoscope from the teeth to the trachea, ventilate through it, and work beyond it. Every step is shown twice at once: from outside, in a cutaway of the head and neck, and through the telescope.',
   cover: {
     src: '/rigid-bronchoscopy/cover-v1.webp',
-    alt: 'Cutaway of a patient lying face up with a rigid bronchoscope passing over a gloved thumb, under the epiglottis and through the vocal cords',
+    alt: 'Cutaway of a patient lying face up. A rigid bronchoscope passes over a gloved thumb and lifts the epiglottis; the telescope shows the vocal cords.',
   },
   parts: [
     {

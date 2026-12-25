@@ -1,58 +1,33 @@
 import type { Metadata } from 'next'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { setRequestLocale } from 'next-intl/server'
 
-import { ModuleHeader } from '@/features/learning-module/components/ModuleHeader'
-import { AssessSection } from '@/features/learning-module/components/AssessSection'
-import { ModuleProgressToggle } from '@/features/learning-module/components/ModuleProgressToggle'
-import { RigidBronchoscopyNav } from '@/features/rigid-bronchoscopy/components/RigidBronchoscopyNav'
-import { getRigidQuizQuestions } from '@/features/rigid-bronchoscopy/content/quizItems'
-import { HandoffContent } from '@/i18n/handoff'
+import { Assessment } from '@/features/procedure-course/components/Assessment'
+import { ModuleTabs } from '@/features/procedure-course/components/ModuleTabs'
+import { rigidCourse } from '@/features/rigid-bronchoscopy/course/course'
+import { questions } from '@/features/rigid-bronchoscopy/course/questions'
+
+export const metadata: Metadata = {
+  title: 'Assessment · Rigid Bronchoscopy',
+  description: 'Sixteen questions on rigid bronchoscopy, with a reason for every option.',
+}
 
 interface PageProps {
   params: Promise<{ locale: string }>
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { locale } = await params
-  const t = await getTranslations({ locale, namespace: 'rigidBronchoscopy.assessment' })
-
-  return {
-    title: t('metaTitle'),
-    description: t('metaDescription'),
-  }
-}
-
 export default async function RigidBronchoscopyAssessmentPage({ params }: PageProps) {
   const { locale } = await params
   setRequestLocale(locale)
-  const t = await getTranslations('rigidBronchoscopy')
-  const nav = await getTranslations('navigation')
-
   return (
-    <HandoffContent>
-      {
-        <div className="space-y-10 py-16">
-          <ModuleHeader
-            eyebrow={nav('items.rigidBronchoscopy.title')}
-            title={t('assessment.headerTitle')}
-            description={t('assessment.headerDescription')}
-            disclaimer={t('about.body')}
-          />
-          <RigidBronchoscopyNav activeHref="/rigid-bronchoscopy/assessment" />
-
-          <AssessSection
-            title={t('assessment.checkTitle')}
-            intro={t('assessment.checkIntro')}
-            questions={getRigidQuizQuestions(locale)}
-          />
-
-          <ModuleProgressToggle
-            moduleId="rigid-bronchoscopy"
-            section="assessment"
-            label={t('assessment.progressLabel')}
-          />
-        </div>
-      }
-    </HandoffContent>
+    <>
+      <ModuleTabs
+        course={rigidCourse}
+        active={`${rigidCourse.base}/assessment`}
+        title="Assessment"
+      />
+      <div className="container pb-16 pt-6">
+        <Assessment course={rigidCourse} questions={questions} />
+      </div>
+    </>
   )
 }

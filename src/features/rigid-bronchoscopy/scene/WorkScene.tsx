@@ -71,7 +71,8 @@ function Growth({ store, uniforms }: { store: WorkStore; uniforms: TreeUniforms 
   usePoseFrame(store, ({ freed, carried, blood: amount, yaw }) => {
     if (group.current) {
       const [dx, dy] = axisOf(yaw)
-      group.current.position.set(freed * 5.2 - dx * carried, -freed * 5 - dy * carried, 0)
+      const inward = freed * 0.7 + Math.min(1, carried / 14) * 4
+      group.current.position.set(inward - dx * carried, -freed * 5 - dy * carried, 0)
       group.current.visible = carried < 150
     }
     if (blood.current) {
@@ -82,7 +83,10 @@ function Growth({ store, uniforms }: { store: WorkStore; uniforms: TreeUniforms 
   return (
     <>
       <group ref={group}>
-        <mesh geometry={geometry} material={wet} scale={1000} />
+        {/* Smaller about its base on the right wall, so that the lumen shows beside it. */}
+        <group position={[-9 * 0.24, TUMOR_Y * 0.24, 0]} scale={0.76}>
+          <mesh geometry={geometry} material={wet} scale={1000} />
+        </group>
       </group>
       <group ref={blood} position={[-8.7, TUMOR_Y + 3, -1.5]}>
         {[

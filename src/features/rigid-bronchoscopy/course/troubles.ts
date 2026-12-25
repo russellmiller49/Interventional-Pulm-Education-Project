@@ -85,7 +85,7 @@ export const troubles: Trouble[] = [
         why: 'The lip can pick up the epiglottis only when it faces forward.',
       },
       {
-        text: 'Lever the handle back until the cords appear',
+        text: 'Lever the handle back over the tooth guard until the vocal cords come into view',
         why: 'The lever would be the upper teeth.',
       },
     ],
@@ -258,7 +258,7 @@ export const troubles: Trouble[] = [
     then: [
       'Get a cuffed tube past the tear, or let the patient breathe.',
       'Look for a pneumothorax and drain it. CT. Call the thoracic surgeon.',
-      'Short tears without esophageal injury or mediastinitis usually heal without an operation.',
+      'If the esophagus is intact and there is no mediastinitis, most tears heal without an operation: 29 of 29 in one series of tears from intubation.',
     ],
   },
   {
@@ -320,7 +320,7 @@ export const troubles: Trouble[] = [
     prompt: 'What do you do first?',
     options: [
       {
-        text: 'Succinylcholine 100 mg and the barrel back in',
+        text: 'Succinylcholine 100 mg, then the barrel back in through the cords while they relax',
         why: 'Usually not needed. It is the fourth step, at 0.1–0.5 mg/kg. Do not push a scope through closed cords.',
       },
       {

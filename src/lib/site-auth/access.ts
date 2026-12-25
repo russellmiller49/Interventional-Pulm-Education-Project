@@ -55,6 +55,7 @@ const PUBLIC_LISTED_EXACT_PATHS = new Set([
   '/resources',
   '/rigid-bronchoscopy',
   '/rigid-bronchoscopy/assessment',
+  '/rigid-bronchoscopy/learn',
   '/rigid-bronchoscopy/practice',
   '/rigid-bronchoscopy/references',
   '/search',

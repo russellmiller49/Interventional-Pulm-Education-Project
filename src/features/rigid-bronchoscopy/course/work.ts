@@ -72,8 +72,8 @@ export const coring: WorkSequence = {
       seconds: 6,
       keys: [
         ...spin(0, 0.85, [270, 330, 262, 340, 266, 330, 270]),
-        { at: 0.2, pose: { depth: -49 } },
-        { at: 0.85, pose: { depth: -39 } },
+        { at: 0.2, pose: { depth: -49, optic: 15 } },
+        { at: 0.85, pose: { depth: -42, optic: 19 } },
         { at: 0.4, pose: { freed: 0.15 } },
         { at: 1, pose: { freed: 1, blood: 0.35 } },
       ],
@@ -95,7 +95,8 @@ export const coring: WorkSequence = {
         { at: 0.3, pose: { forceps: 14 } },
         { at: 0.45, pose: { bite: 0.25 } },
         { at: 0.5, pose: { carried: 0 } },
-        { at: 1, pose: { forceps: -60, carried: 160, blood: 0.7 } },
+        { at: 0.75, pose: { optic: 19 } },
+        { at: 1, pose: { forceps: -60, carried: 160, blood: 0.7, optic: 11 } },
       ],
       actions: [
         'Grasp it with forceps, or freeze it with a cryoprobe.',

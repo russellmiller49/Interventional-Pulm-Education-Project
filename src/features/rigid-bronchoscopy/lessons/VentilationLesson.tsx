@@ -50,13 +50,13 @@ export function LungReadings({ reading }: { reading: Lungs }) {
         tone={rate(spo2 < 94, spo2 < 89)}
       />
       <Readout
-        label="PaCO₂ trend"
+        label="PaCO₂"
         value={Math.round(co2).toString()}
         unit="mmHg"
         tone={rate(co2 > 50, co2 > 65)}
       />
       <Readout
-        label="Left in chest"
+        label="Trapped"
         value={Math.round(trapped).toString()}
         unit="cmH₂O"
         tone={rate(trapped > 5, trapped > 14)}
@@ -123,10 +123,11 @@ export function VentilationLesson() {
     <LessonFrame
       course={rigidCourse}
       id="ventilation"
+      tall
       stage={
         <>
           <div className="flex min-h-0 flex-1 flex-col sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(16rem,36%)]">
-            <div className="relative min-h-0 flex-1 overflow-hidden">
+            <div className="relative min-h-0 flex-1 overflow-hidden max-sm:min-h-60">
               <WorkScene store={store} view="chest" lungs still={still}>
                 {!still && <Gas store={store} gas={gas} />}
               </WorkScene>

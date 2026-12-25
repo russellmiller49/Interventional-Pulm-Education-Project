@@ -89,9 +89,11 @@ interface LessonFrameProps {
   stage: ReactNode
   /** Leaves the stage on the page background instead of the dark theatre. */
   plain?: boolean
+  /** Gives the stage more height than a phone screen, for a view with many controls. */
+  tall?: boolean
 }
 
-export function LessonFrame({ course, id, children, stage, plain }: LessonFrameProps) {
+export function LessonFrame({ course, id, children, stage, plain, tall }: LessonFrameProps) {
   const { lessons } = course
   const index = lessonIndex(course, id)
   const lesson = lessons[index]
@@ -167,7 +169,9 @@ export function LessonFrame({ course, id, children, stage, plain }: LessonFrameP
           className={cn(
             'order-1 flex min-h-0 min-w-0 flex-col lg:order-2',
             !plain &&
-              'h-[min(calc(100svh-7rem),52rem)] min-h-[36rem] bg-[radial-gradient(ellipse_at_50%_38%,#1d3a52_0%,#0d2034_55%,#071322_100%)] text-slate-100 lg:h-auto lg:min-h-0',
+              (tall ? 'h-[60rem] sm:h-[52rem]' : 'h-[min(calc(100svh-7rem),52rem)] min-h-[36rem]'),
+            !plain &&
+              'bg-[radial-gradient(ellipse_at_50%_38%,#1d3a52_0%,#0d2034_55%,#071322_100%)] text-slate-100 lg:h-auto lg:min-h-0',
           )}
         >
           {stage}

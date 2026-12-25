@@ -80,7 +80,7 @@ export function MainBronchusLesson() {
       stage={
         <>
           <div className="flex min-h-0 flex-1 flex-col sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(15rem,37%)]">
-            <div className="relative min-h-0 flex-1 overflow-hidden">
+            <div className="relative min-h-0 flex-1 overflow-hidden max-sm:min-h-60">
               <WorkScene store={store} view="chest" lungs still={still}>
                 {!still && <Gas store={store} gas={gas} />}
               </WorkScene>
