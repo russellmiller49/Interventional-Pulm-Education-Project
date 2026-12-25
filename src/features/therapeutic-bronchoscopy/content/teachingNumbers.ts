@@ -5,10 +5,18 @@ import {
 
 /**
  * Every clinical number the therapeutic bronchoscopy module teaches, with its source. Where
- * sources differ, the note says how. None is signed:
- * `npm run numbers:signoff -- therapeutic-bronchoscopy`.
+ * sources differ, the note says how. `npm run numbers:signoff -- therapeutic-bronchoscopy` lists
+ * unsigned rows.
  */
 const CHECKED = { checkedOn: '2026-12-24', signedBy: null, signedOn: null } as const
+/**
+ * Russell Miller signed these rows one at a time on the sign-off worksheet of 2026-12-25. Spread it
+ * into a row they signed, never into `CHECKED`. `numbersSignoff.test.ts` pins the values they signed.
+ */
+const SIGNED_2026_12_25 = {
+  signedBy: 'Russell Miller, written decision of 2026-12-25 (sources checked by Claude)',
+  signedOn: '2026-12-25',
+} as const
 const FULL = 'Claude, against the full text'
 const ABSTRACT = 'Claude, against the PubMed abstract'
 
@@ -29,6 +37,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'Sources often leave out whether they mean diameter or area. The lessons use area.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'half-diameter': {
     label: 'Half of the diameter lost',
@@ -39,6 +48,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'Geometry and Poiseuille’s law. Turbulent flow through a tight stenosis costs more.',
     checkedBy: 'Claude, by calculation',
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'pressure-cost': {
     label: 'Pressure to move 30 L/min past a tracheal stenosis',
@@ -49,6 +59,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'The pressure rose steeply only when well over 70% was closed.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'flow-volume-loop': {
     label: 'Lumen at which the flow-volume loop changes',
@@ -57,6 +68,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('itip', 2025, 'Chapter 11, p. 164-165')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'missed-on-ct': {
     label: 'Obstruction missing from the CT report',
@@ -66,6 +78,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('daneshvar-2019', 2019, 'Abstract, Results')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Plan the treatment
@@ -78,6 +91,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'Unadjusted odds ratio 15.11.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'old-collapse': {
     label: 'Collapse after which lung seldom recovers',
@@ -86,6 +100,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-malignant', 2026, 'p. 361')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'technical-success': {
     label: 'Airway opened to more than half of normal',
@@ -96,6 +111,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'Between 90 and 98%, depending on the center.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'patient-benefit': {
     label: 'Patients who clearly felt better',
@@ -105,6 +121,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ost-success-2015', 2015, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'relaxant-desaturation': {
     label: 'Desaturation (SpO₂ below 95%) during airway stenting',
@@ -115,6 +132,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('okamoto-2020', 2020, 'Abstract, Results: 24 of 32 and 3 of 31')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Prevent an airway fire
@@ -130,6 +148,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'The ASA advisory prints no number. It says to lower the oxygen as far as the patient allows, and to wait.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'oxygen-washout': {
     label: 'Time for oxygen to fall from 60 to 30%',
@@ -139,6 +158,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('remz-2013', 2013, 'Abstract, Results: medians')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Core and clear
@@ -150,6 +170,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'The first airway series used 1,000 to 3,000.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Use heat
@@ -162,6 +183,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'Cartilage was damaged from 3 seconds on.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'argon-depth': {
     label: 'Argon plasma, depth of coagulation',
@@ -174,6 +196,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'Other chapters print 1 to 2 mm and 3 to 5 mm.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'argon-stents': {
     label: 'Argon plasma near a stent',
@@ -183,6 +206,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('colt-2006', 2006, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'argon-settings': {
     label: 'Argon plasma settings',
@@ -192,6 +216,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'More than 1 L/min has been linked to gas embolism.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'yag-depth': {
     label: 'Nd:YAG laser, reach in pale tissue',
@@ -200,6 +225,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-laser', 2026, 'Table 1, p. 427'), cite('mudambi-2017', 2017, 'Laser')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'laser-power': {
     label: 'Highest laser power in the airway',
@@ -210,6 +236,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'Some authors go to 50 W for bulky tumor.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'pulse-length': {
     label: 'Length of one pulse',
@@ -223,6 +250,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'The lessons use the shorter laser pulse.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'fiber-distance': {
     label: 'Laser fiber to tissue',
@@ -232,6 +260,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('mudambi-2017', 2017, 'Laser')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'wall-layers': {
     label: 'Depth of the cartilage under the surface',
@@ -241,6 +270,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'Round figure for the picture. The back wall has no cartilage and is only 1 to 3 mm thick.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Use cold
@@ -251,6 +281,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-cryo', 2026, 'p. 417-418')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'cryo-freeze': {
     label: 'Freezing time before a pull',
@@ -259,6 +290,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ipm3-cryo', 2023, 'Cryorecanalization')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'cryo-bleeding': {
     label: 'Bleeding after freeze and pull',
@@ -268,6 +300,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('schumann-2010', 2010, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'cryo-long-lesion': {
     label: 'Lesion that often stays closed after freeze and pull',
@@ -276,6 +309,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ipm3-cryo', 2023, 'Cryorecanalization, evidence')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'cryo-kill': {
     label: 'Temperature that kills cells',
@@ -284,6 +318,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-cryo', 2026, 'p. 413')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'cryo-contact': {
     label: 'Contact cryotherapy',
@@ -292,6 +327,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-cryo', 2026, 'p. 419'), cite('ipm3-cryo', 2023, 'p. 180')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'cryo-cleanout': {
     label: 'Clean-out after contact cryotherapy',
@@ -303,6 +339,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     ],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'spray-vent': {
     label: 'Room for gas to leave during spray',
@@ -314,6 +351,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     ],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'spray-dose': {
     label: 'Spray cryotherapy',
@@ -322,6 +360,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-cryo', 2026, 'p. 420')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'spray-events': {
     label: 'Events during spray cryotherapy',
@@ -331,6 +370,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('finley-2012', 2012, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'nitrogen-expansion': {
     label: 'Liquid nitrogen turning to gas',
@@ -340,6 +380,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'Physical property of nitrogen; the chapter describes the hazard without the figure.',
     checkedBy: 'Claude, by calculation from the densities of liquid and gas',
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Dilate a stenosis
@@ -350,6 +391,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-benign', 2026, 'p. 374-375')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'web-cuts': {
     label: 'Cuts in a web',
@@ -359,6 +401,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'The back wall is spared. One laser chapter shows a cut at 6 o’clock.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'balloon-hold': {
     label: 'Balloon hold',
@@ -368,6 +411,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'No hold time has been shown to be better than another.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'balloon-overlap': {
     label: 'Balloon beyond the stenosis',
@@ -376,6 +420,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-balloon', 2026, 'p. 399')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'dilation-tears': {
     label: 'Tears after balloon dilation',
@@ -386,6 +431,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'Airways with a tear stayed open for a median of 24 months, those without for 4.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'subglottic-recurrence': {
     label: 'Another operation within 3 years',
@@ -397,6 +443,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'Resection carried the greatest risk around the operation and the worst voice results.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   mitomycin: {
     label: 'Mitomycin after endoscopic treatment of a stenosis',
@@ -406,6 +453,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('yung-2020', 2020, 'Abstract, Results: 17.4 and 17.9 months, P = .95')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Place a stent
@@ -416,6 +464,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-metal', 2026, 'p. 446'), cite('ppip-silicone', 2026, 'p. 461')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'stent-infection': {
     label: 'Airway infection and granulation tissue at a stent',
@@ -425,6 +474,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ost-stents-2012', 2012, 'Abstract, Results: 5.69, 95% CI 2.60 to 12.42')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'stent-ratio': {
     label: 'Migration by stent-to-airway diameter',
@@ -435,6 +485,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'The chapter reports the study. In it, granulation tissue rose above a ratio of 90%. The best ratio is not known.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'stent-trial': {
     label: 'Stent after a tumor has been cleared',
@@ -445,6 +496,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'Too few patients to answer the main question: survival for one year without symptomatic recurrence.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'fistula-cover': {
     label: 'Stent beyond a fistula',
@@ -453,6 +505,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-fistula', 2026, 'p. 525-526')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'stent-saline': {
     label: 'Nebulized saline with a stent',
@@ -461,6 +514,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-silicone', 2026, 'p. 463')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'stent-first-look': {
     label: 'First bronchoscopy after a stent for cancer',
@@ -474,6 +528,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     checkedBy:
       'Claude, against the site’s airway stents chapter; the abstract lists no recommendations',
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Treatments that work later
@@ -484,6 +539,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-pdt', 2026, 'p. 496')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'pdt-light': {
     label: 'Light for porfimer',
@@ -492,6 +548,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-pdt', 2026, 'p. 496-498')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'pdt-cleanout': {
     label: 'Bronchoscopy after the light',
@@ -500,6 +557,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-pdt', 2026, 'p. 498')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'pdt-skin': {
     label: 'Protection from bright light after porfimer',
@@ -512,6 +570,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'Sources print 2 to 8 weeks.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'brachy-geometry': {
     label: 'Brachytherapy catheter and dose',
@@ -520,6 +579,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-brachy', 2026, 'p. 490-491')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'brachy-role': {
     label: 'Place of brachytherapy',
@@ -532,6 +592,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'The two societies differ on first treatment. The lesson says so.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'brachy-relief': {
     label: 'Relief after brachytherapy',
@@ -541,6 +602,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-brachy', 2026, 'p. 488, reporting one series')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'brachy-fatal-bleeding': {
     label: 'Fatal bleeding after brachytherapy',
@@ -550,6 +612,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('speiser-1993', 1993, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'brachy-life-expectancy': {
     label: 'Life expectancy needed for brachytherapy',
@@ -558,6 +621,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-brachy', 2026, 'p. 488: usually more than 3 to 5 months')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Stop airway bleeding
@@ -568,6 +632,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-hemoptysis', 2026, 'p. 561')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'bleeding-drugs': {
     label: 'Drugs into the airway',
@@ -579,6 +644,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'Either drug stopped the bleeding in 54 of 65 patients (83%). In severe bleeding both did much worse.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'blocker-size': {
     label: 'Embolectomy balloon beside the bronchoscope',
@@ -587,6 +653,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-hemoptysis', 2026, 'p. 565')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'hemoptysis-tube': {
     label: 'Tracheal tube for hemoptysis',
@@ -595,6 +662,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-hemoptysis', 2026, 'p. 565')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'nebulized-txa': {
     label: 'Nebulized tranexamic acid',
@@ -604,6 +672,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('wand-2018', 2018, 'Abstract, Methods')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   embolization: {
     label: 'Bronchial artery embolization',
@@ -612,6 +681,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ppip-hemoptysis', 2026, 'p. 567')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Complications and follow-up
@@ -623,6 +693,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('ost-complications-2015', 2015, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'thirty-day-mortality': {
     label: 'Deaths within 30 days',
@@ -635,6 +706,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     ],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'benefit-duration': {
     label: 'Relief without further cancer treatment',
@@ -643,6 +715,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     sources: [cite('itip', 2025, 'Chapter 10, p. 143')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'clinic-visit': {
     label: 'First clinic visit',
@@ -652,5 +725,6 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     note: 'Common practice, so that early problems are caught before they block the airway.',
     checkedBy: 'Claude',
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 })
