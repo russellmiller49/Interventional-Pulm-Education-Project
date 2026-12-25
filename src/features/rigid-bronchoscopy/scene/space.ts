@@ -79,6 +79,31 @@ export function barrelAxis(depth: number, angle: number, rise = 0): BarrelAxis {
   }
 }
 
+/** Biting edge of the lower incisors with the mouth open. */
+export const LOWER_INCISOR: YZ = [122.6, 10]
+
+/** Angle and depth of a barrel that lies along the trachea with its tip in the middle of it. */
+export const SETTLED = { angle: 1.3, depth: 224 }
+
+const flexed = (q: YZ, head: number) =>
+  turn(turn(q, SKULL_JOINT, SKULL_TURN * (1 - head)), NECK_JOINT, NECK_TURN * (1 - head))
+function lowerIncisor(head: number, jaw: number) {
+  const [y, z] = turn(LOWER_INCISOR, JAW_JOINT, -GAPE * (1 - jaw))
+  return flexed([y - JAW_SLIDE[0] * (1 - jaw), z - JAW_SLIDE[1] * (1 - jaw)], head)
+}
+
+/** Room between the line of the trachea and the teeth, mm. Negative: the teeth are in the way. */
+export function roomAtTeeth(head: number, jaw: number) {
+  const { tip: end, along } = barrelAxis(SETTLED.depth, SETTLED.angle)
+  const line = (y: number) => end[1] + ((y - end[0]) / along[0]) * along[1]
+  const upper = flexed(UPPER_INCISOR, head)
+  const lower = lowerIncisor(head, jaw)
+  return {
+    upper: line(upper[0]) - upper[1] - BARREL_RADIUS,
+    lower: lower[1] - line(lower[0]) - BARREL_RADIUS,
+  }
+}
+
 /** Depth at which a barrel lying along the trachea reaches level y. */
 export const depthTo = (y: number) => UPPER_INCISOR[0] - y
 

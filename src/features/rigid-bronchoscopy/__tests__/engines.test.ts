@@ -3,11 +3,13 @@ import {
   connect,
   type Hands,
   move,
+  nextMove,
   passageAt,
   START,
   tipOfHands,
   type Trainer,
 } from '../sim/trainer'
+import { barrelInBronchus, yawOf } from '../sim/bronchus'
 import { DEFAULT_SETTINGS, findingOf, settle, type Settings } from '../sim/ventilation'
 
 const play = (moves: Partial<Hands>[], from: Trainer = START) =>
@@ -137,5 +139,53 @@ describe('ventilation model', () => {
   it('clears carbon dioxide with bigger, slower high-frequency breaths', () => {
     const base = { mode: 'high-frequency', capped: false, rate: 160, drive: 18 } as const
     expect(run({ ...base, rate: 100, drive: 30 }).co2).toBeLessThan(run(base).co2 - 8)
+  })
+})
+
+describe('hints of the trainer', () => {
+  it('lead from the lips to a connected barrel without a contact', () => {
+    let state = START
+    const acts: Record<ReturnType<typeof nextMove>, (hands: Hands) => Partial<Hands>> = {
+      withdraw: ({ depth }) => ({ depth: depth - 6 }),
+      'enter-more': ({ depth }) => ({ depth: depth + 4 }),
+      'lower-handle': ({ angle }) => ({ angle: angle - (angle > 6 ? 3 : 1) }),
+      'raise-handle': ({ angle }) => ({ angle: angle + 3 }),
+      advance: ({ depth }) => ({ depth: depth + 4 }),
+      'lip-front': () => ({ roll: 0 }),
+      lift: ({ angle, lift }) => ({ angle: Math.max(1, angle - 2), lift: Math.min(2, lift + 1) }),
+      'turn-lip': () => ({ roll: 90, lift: 0 }),
+      'pass-cords': ({ depth }) => ({ depth: depth + 4 }),
+      settle: ({ depth }) => ({ depth: depth + 6 }),
+      connect: () => ({}),
+    }
+    const log: string[] = []
+    for (let i = 0; i < 200 && nextMove(state) !== 'connect'; i += 1) {
+      const next = nextMove(state)
+      log.push(next)
+      state = move(state, acts[next](state.hands))
+    }
+    expect({ end: nextMove(state), contacts: state.contacts, log: log.length < 120 }).toEqual({
+      end: 'connect',
+      contacts: {},
+      log: true,
+    })
+    expect(connect(state)).toBe('both-lungs')
+  })
+})
+
+describe('entering a main bronchus', () => {
+  it('needs the head turned away from the target', () => {
+    expect(barrelInBronchus(0, 20)).toEqual({ depth: -3, blocked: true, tip: 'trachea' })
+    expect(barrelInBronchus(40, 20).tip).toBe('right')
+    expect(yawOf(40)).toBeLessThan(0)
+    expect(barrelInBronchus(-50, 20).tip).toBe('left')
+    expect(yawOf(-50)).toBeGreaterThan(0)
+    expect(barrelInBronchus(-25, 20).blocked).toBe(true)
+  })
+
+  it('leaves the other lung to the side holes, or to nothing on a jet', () => {
+    const closed = settle({ ...DEFAULT_SETTINGS, tip: 'left' })
+    const jet = settle({ ...DEFAULT_SETTINGS, mode: 'jet', capped: false, tip: 'left' })
+    expect(closed.flowRight).toBeGreaterThan(jet.flowRight + 0.5)
   })
 })

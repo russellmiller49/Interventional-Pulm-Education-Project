@@ -35,8 +35,8 @@ import {
   setTree,
   tipOf,
   type TreeUniforms,
-  type WorkStore,
 } from './tree'
+import type { WorkStore } from './workPose'
 
 const DRACO = '/fluoroview/draco/'
 
@@ -100,8 +100,8 @@ function Growth({ store, uniforms }: { store: WorkStore; uniforms: TreeUniforms 
   )
 }
 
-/** Peanut in the bronchus intermedius; it follows the bronchus until the forceps carry it out. */
-function ForeignBody({ store }: { store: WorkStore }) {
+/** A body in the bronchus intermedius; it follows the bronchus until the forceps carry it out. */
+export function ForeignBody({ store, children }: { store: WorkStore; children: ReactNode }) {
   const group = useRef<Group>(null)
   usePoseFrame(store, ({ object, depth, yaw }) => {
     if (!group.current) return
@@ -111,11 +111,7 @@ function ForeignBody({ store }: { store: WorkStore }) {
     group.current.position.set(x + (object > 0 ? -3.4 : 0), y, object > 0 ? -4 : -2.4)
     group.current.rotation.z = (line * Math.PI) / 180
   })
-  return (
-    <group ref={group}>
-      <Tool id="peanut" />
-    </group>
-  )
+  return <group ref={group}>{children}</group>
 }
 
 function Instruments({ store, open }: { store: WorkStore; open: boolean }) {
@@ -227,7 +223,7 @@ function Lung({ store, side }: { store: WorkStore; side: 'left' | 'right' }) {
         fragmentShader: `varying vec3 vN; varying vec3 vE; uniform float uFill;
           void main() { float f = 1.0 - abs(dot(normalize(vN), normalize(vE)));
             vec3 c = mix(vec3(0.30, 0.42, 0.55), vec3(0.98, 0.62, 0.52), uFill);
-            gl_FragColor = vec4(c, (0.05 + 0.6 * pow(f, 2.4)) * mix(0.35, 0.75, uFill)); }`,
+            gl_FragColor = vec4(c, (0.09 + 0.75 * pow(f, 2.2)) * mix(0.5, 0.95, uFill)); }`,
       }),
     [],
   )
@@ -265,7 +261,11 @@ function Contents({
   return (
     <>
       {kind === 'tumor' && <Growth store={store} uniforms={uniforms} />}
-      {kind === 'object' && <ForeignBody store={store} />}
+      {kind === 'object' && (
+        <ForeignBody store={store}>
+          <Tool id="peanut" />
+        </ForeignBody>
+      )}
     </>
   )
 }
@@ -337,10 +337,12 @@ export function WorkTelescope({
   store,
   kind = 'open',
   className = '',
+  children,
 }: {
   store: WorkStore
   kind?: WorkCase
   className?: string
+  children?: ReactNode
 }) {
   const uniforms = useMemo(() => createTree(kind === 'stenosis'), [kind])
   return (
@@ -360,6 +362,7 @@ export function WorkTelescope({
             <Airway uniforms={uniforms} inside />
             <Contents store={store} uniforms={uniforms} kind={kind} />
             <Instruments store={store} open={false} />
+            {children}
             <Driver store={store} uniforms={uniforms} />
           </Suspense>
           <OpticCamera store={store} />

@@ -24,6 +24,8 @@ export interface RigidPose {
   over: number
   /** tooth guard and thumb */
   guard: number
+  /** 0 cords apart, 1 larynx closed in spasm */
+  spasm: number
 }
 
 export const REST: RigidPose = {
@@ -38,6 +40,7 @@ export const REST: RigidPose = {
   epiglottis: 0,
   over: 0,
   guard: 0,
+  spasm: 0,
 }
 
 export type RigidStore = PoseStore<RigidPose>

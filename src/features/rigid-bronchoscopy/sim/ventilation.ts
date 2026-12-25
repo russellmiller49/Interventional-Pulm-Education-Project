@@ -10,7 +10,7 @@ export interface Settings {
   capped: boolean
   /** gauze around the barrel in the throat */
   packed: boolean
-  tip: 'high' | 'trachea' | 'right'
+  tip: 'high' | 'trachea' | 'right' | 'left'
   /** driving pressure, psi */
   drive: number
   /** breaths per minute */
@@ -104,10 +104,11 @@ export function exhaleTime({ mode, capped, crowded }: Settings) {
 
 /** Share of the breath that reaches the right lung. */
 export function rightShare({ mode, tip }: Settings) {
-  if (tip !== 'right') return 0.53
+  if (tip === 'high' || tip === 'trachea') return 0.53
   // Side holes still open in the trachea serve the other lung when the circuit is closed;
   // a jet runs down the axis.
-  return mode === 'closed' ? 0.66 : 0.92
+  const own = mode === 'closed' ? 0.66 : 0.92
+  return tip === 'right' ? own : 1 - own
 }
 
 export function stepLungs(lungs: Lungs, settings: Settings, dt: number): Lungs {
@@ -180,7 +181,7 @@ export function findingOf(settings: Settings, lungs: Lungs): Finding {
   if (lungs.trapped > 16) return 'stacking'
   if (mode === 'closed' && !capped) return 'leak-top'
   if (tip === 'high') return 'leak-holes'
-  if (tip === 'right') return mode === 'closed' ? 'one-lung-shared' : 'one-lung'
+  if (tip !== 'trachea') return mode === 'closed' ? 'one-lung-shared' : 'one-lung'
   if (mode !== 'closed' && (capped || lungs.trapped > 6)) return 'slow-exit'
   if (mode === 'closed' && !packed) return 'leak-throat'
   return lungs.co2 > 58 ? 'small-breaths' : 'both'

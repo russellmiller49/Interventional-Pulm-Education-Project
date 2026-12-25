@@ -31,7 +31,7 @@ export interface TissueUniforms {
   uBend: IUniform<Vector4>
   /** tip y, tip z, angle, radius */
   uBarrel: IUniform<Vector4>
-  /** epiglottis: lift angle, side of the barrel it lies on; blush of the pressed lining */
+  /** epiglottis: lift angle, side of the barrel it lies on; closure of the larynx */
   uFlap: IUniform<Vector4>
   uGlow: IUniform<Vector2>
 }
@@ -61,7 +61,7 @@ export function setTissue(uniforms: TissueUniforms, pose: RigidPose) {
   )
   // Down it falls on the back wall, up it lies against the root of the tongue.
   const lift = pose.epiglottis * (pose.epiglottis > 0 ? 52 : 32)
-  uniforms.uFlap.value.set(lift * RAD, pose.over > 0.5 ? -1 : 1, 0, 0)
+  uniforms.uFlap.value.set(lift * RAD, pose.over > 0.5 ? -1 : 1, pose.spasm, 0)
 }
 
 /** Where stretching has turned a surface away from its stored normal, light it by its real slope. */
@@ -84,6 +84,13 @@ vec2 turnBy(vec2 p, vec2 c, float a) {
   float s = sin(a), k = cos(a);
   p -= c;
   return c + vec2(p.x * k - p.y * s, p.x * s + p.y * k);
+}
+// Vocal and vestibular folds swing to the midline.
+float closing(vec3 p) {
+  float cords = exp(-pow((p.y - 20.0) / 4.0, 2.0));
+  float folds = 0.8 * exp(-pow((p.y - 29.0) / 5.0, 2.0));
+  float shut = uFlap.z * min(cords + folds, 1.0) * smoothstep(-16.0, -11.0, p.z);
+  return p.x * (1.0 - shut * (1.0 - smoothstep(2.0, 11.0, abs(p.x))));
 }
 vec3 bend(vec3 p, vec3 w) {
   float shut = uBend.x * w.x;
@@ -155,6 +162,7 @@ export function yielding<T extends Material>(
         `vRest = position * ${s};
          vec3 p = vRest;
          ${flap}
+         ${kind === 'lining' ? 'p.x = closing(p);' : ''}
          p = bend(p, aJoint.xyz);
          ${kind === 'hard' || kind === 'skin' ? 'vPress = 0.0;' : `p = press(p, aJoint.w, ${side});`}
          vec3 transformed = p / ${s};`,

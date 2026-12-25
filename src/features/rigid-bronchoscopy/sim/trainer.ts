@@ -178,3 +178,58 @@ export function epiglottisPose({ hands, epiglottis }: Trainer) {
   const under = clamp((EPIGLOTTIS_TIP - y) / 14, 0, 1)
   return clamp(-0.6 + under * 1.2 + hands.lift * 0.14, -1, 1)
 }
+
+export type NextMove =
+  | 'withdraw'
+  | 'enter-more'
+  | 'lower-handle'
+  | 'raise-handle'
+  | 'advance'
+  | 'lip-front'
+  | 'lift'
+  | 'turn-lip'
+  | 'pass-cords'
+  | 'settle'
+  | 'connect'
+
+/** The next useful movement from any position. */
+export function nextMove(state: Trainer): NextMove {
+  const { hands, fault, epiglottis } = state
+  const [y] = tipOfHands(hands)
+  if (fault === 'cord') return 'turn-lip'
+  if (fault === 'teeth') return 'lift'
+  if (fault) return 'withdraw'
+  if (y < CORDS - 8) return y + TOP_HOLE > CORDS ? 'settle' : 'connect'
+  if (y < CORDS + 14) {
+    if (hands.angle > 2) return 'lower-handle'
+    return lipInSlit(hands.roll) ? 'pass-cords' : 'turn-lip'
+  }
+  if (epiglottis === 'free' && !lipForward(hands.roll)) return 'lip-front'
+  if (epiglottis === 'under') return hands.angle > 3 ? 'lift' : 'advance'
+  if (hands.depth < 20) return 'enter-more'
+  const line = taughtAngle(hands.depth)
+  if (hands.angle > line + 3) return 'lower-handle'
+  return hands.angle < line - 9 ? 'raise-handle' : 'advance'
+}
+
+/** Angle of the barrel at each depth on the taught way in. */
+const TAUGHT: [depth: number, angle: number][] = [
+  [18, 78],
+  [32, 58],
+  [44, 42],
+  [56, 29],
+  [68, 18],
+  [80, 11],
+  [92, 7],
+  [104, 4],
+  [116, 1.5],
+]
+export function taughtAngle(depth: number) {
+  const i = clamp(
+    TAUGHT.findIndex(([at]) => at >= depth),
+    1,
+    TAUGHT.length - 1,
+  )
+  const [a, b] = depth > 116 ? TAUGHT.slice(-2) : [TAUGHT[i - 1], TAUGHT[i]]
+  return mix(a[1], b[1], clamp((depth - a[0]) / (b[0] - a[0]), 0, 1))
+}
