@@ -35,6 +35,8 @@ describe('main site auth access helpers', () => {
       '/journal-club-podcasts',
       '/learn/anatomy',
       '/peripheral-ablation',
+      '/peripheral-ablation/learn',
+      '/peripheral-ablation/learn/margin',
       '/resources/creative-commons',
       '/rigid-bronchoscopy',
       '/rigid-bronchoscopy/practice',
@@ -104,7 +106,6 @@ describe('main site auth access helpers', () => {
     for (const path of [
       '/bronch-navigation-trainer/app',
       '/bronch-navigation-trainer/app/index.html',
-      '/peripheral-ablation/index.html',
       '/thermal-ablation/index.html',
     ]) {
       expect(isPublicPath(path)).toBe(true)
@@ -512,9 +513,9 @@ describe('main site auth access helpers', () => {
     expect(getRequiredEntitlement('/zh-CN/thermal-ablation', params())).toBeNull()
     expect(getRequiredEntitlement('/thermal-ablation/index.html', params())).toBeNull()
     expect(getRequiredEntitlement('/peripheral-ablation', params())).toBeNull()
-    expect(getRequiredEntitlement('/es/peripheral-ablation/index.html', params())).toBeNull()
+    expect(getRequiredEntitlement('/es/peripheral-ablation/compare', params())).toBeNull()
     expect(isPublicPath('/thermal-ablation/any-asset.js')).toBe(true)
-    expect(isPublicPath('/peripheral-ablation/any-asset.js')).toBe(true)
+    expect(isPublicPath('/peripheral-ablation/block/v1/block.glb')).toBe(true)
     expect(resolveSiteModuleId('/thermal-ablation')).toBe('thermal-ablation')
     expect(resolveSiteModuleId('/peripheral-ablation')).toBe('peripheral-ablation')
   })

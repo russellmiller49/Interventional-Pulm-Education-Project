@@ -263,7 +263,7 @@
       "peripheralAblation": {
         "title": "Ablación Periférica",
         "shortTitle": "Periférica",
-        "description": "RFA, microondas, crio y campo eléctrico pulsado (PEF) en tumores pulmonares periféricos"
+        "description": "Ablación broncoscópica de tumores pulmonares periféricos: calor, hielo y campo pulsado, con el margen demostrado en la imagen"
       },
       "pleuralProcedures": {
         "title": "Procedimientos Pleurales",
@@ -465,7 +465,7 @@
       "peripheralAblation": {
         "badge": "Terapia periférica",
         "title": "Ablación periférica",
-        "description": "Compare radiofrecuencia, microondas, crioablación y campo pulsado con conceptos de margen, efecto sumidero, vía de acceso y confirmación por imagen.",
+        "description": "Doce lecciones en 3D: elija al paciente y la energía, vea crecer la zona alrededor del tumor, demuestre el margen en la TC de haz cónico y siga la cicatriz. Ocho casos y una evaluación.",
         "cta": "Abrir ablación periférica"
       },
       "airwayStents": {

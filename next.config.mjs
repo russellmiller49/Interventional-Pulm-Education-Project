@@ -301,7 +301,7 @@ const nextConfig = {
       {
         // Apply security headers to HTML pages only, not static app assets.
         source:
-          '/((?!fluoroview|socal-ebus-course/app|bronch-navigation-trainer/app|thermal-ablation/|peripheral-ablation/|api/literature-atlas).*)',
+          '/((?!fluoroview|socal-ebus-course/app|bronch-navigation-trainer/app|thermal-ablation/|api/literature-atlas).*)',
         headers: securityHeaders,
       },
       {
@@ -316,11 +316,6 @@ const nextConfig = {
       {
         // Allow the bundled thermal ablation modules to render inside the same-site iframe.
         source: '/thermal-ablation/:path*',
-        headers: embeddedAppSecurityHeaders,
-      },
-      {
-        // Allow the bundled peripheral ablation module to render inside the same-site iframe.
-        source: '/peripheral-ablation/:path*',
         headers: embeddedAppSecurityHeaders,
       },
       {
@@ -473,6 +468,12 @@ const nextConfig = {
         // The dolphin case's first address, before it had its own route.
         source: '/:locale(en|es|zh-CN)/learn/anatomy/airway/dolphin',
         destination: '/:locale/learn/anatomy/dolphin-airway',
+        permanent: true,
+      },
+      {
+        // The single-file simulator that the guided module replaced.
+        source: '/peripheral-ablation/index.html',
+        destination: '/peripheral-ablation',
         permanent: true,
       },
       {

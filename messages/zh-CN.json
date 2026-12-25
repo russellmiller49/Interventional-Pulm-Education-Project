@@ -263,7 +263,7 @@
       "peripheralAblation": {
         "title": "外周消融",
         "shortTitle": "外周消融",
-        "description": "外周肺肿瘤的射频、微波、冷冻与脉冲电场(PEF)消融交互模块"
+        "description": "经支气管镜外周肺肿瘤消融：热、冷冻与脉冲电场，并用影像证实安全边缘"
       },
       "pleuralProcedures": {
         "title": "胸膜操作",
@@ -465,7 +465,7 @@
       "peripheralAblation": {
         "badge": "外周治疗",
         "title": "外周消融",
-        "description": "比较射频、微波、冷冻和脉冲电场方法，并学习消融边界、热沉效应、入路和影像确认概念。",
+        "description": "十二节三维课程：选择患者与能量，观察消融区在肿瘤周围形成，用锥形束 CT 证实边缘，并随访瘢痕。另有八个病例和一套测评。",
         "cta": "打开外周消融"
       },
       "airwayStents": {
