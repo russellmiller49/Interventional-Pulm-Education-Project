@@ -81,7 +81,7 @@ test('every guided procedure plays through its steps', async ({ page }) => {
     if (id !== at) await openLesson(page, id)
     at = id
     if (tab) await button(page, tab).click()
-    await expect(page.locator('canvas').first()).toBeVisible()
+    await expect(page.locator('canvas[data-engine]').first()).toBeVisible()
     for (let step = 2; step <= steps.length; step++) {
       await button(page, /Next step/).click()
       await expect(page.getByRole('slider', { name: `Move through step ${step}` })).toBeVisible()
@@ -236,7 +236,8 @@ test('without WebGL every lesson still teaches, and the simulator points to the 
   for (const { id, title } of lessons) {
     await openLesson(page, id)
     await expect(page.getByRole('heading', { name: title }).first()).toBeVisible()
-    await expect(page.locator('canvas')).toHaveCount(0)
+    // The vital signs monitor is a flat canvas and still runs. three.js marks its own.
+    await expect(page.locator('canvas[data-engine]')).toHaveCount(0)
   }
   await openLesson(page, 'mechanical')
   await button(page, /Next step/).click()
