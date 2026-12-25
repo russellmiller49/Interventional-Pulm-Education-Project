@@ -253,7 +253,7 @@
       "therapeuticBronchoscopy": {
         "title": "Broncoscopia terapéutica",
         "shortTitle": "Broncoscopia terapéutica",
-        "description": "Broncoscopia rígida, ablación térmica y periférica, y stents de vía aérea"
+        "description": "Abrir una vía aérea central obstruida: resección, calor, frío, balones y stents"
       },
       "thermalAblation": {
         "title": "Ablación Térmica",
@@ -371,10 +371,10 @@
         "cta": "Abrir Entrenamiento en EBUS"
       },
       "therapeuticBronchoscopy": {
-        "badge": "Nueva colección",
+        "badge": "Vía aérea",
         "title": "Broncoscopia terapéutica",
-        "description": "Explore Broncoscopia Rígida, Ablación Térmica, Ablación Periférica y Mecánica de Stents de Vía Aérea desde un solo centro de aprendizaje.",
-        "cta": "Explorar 4 submódulos"
+        "description": "Abra en 3D una vía aérea central obstruida: resección mecánica, crioterapia, coagulación, dilatación y stents; prevenga el fuego en la vía aérea, controle el sangrado y reseque un tumor en el simulador.",
+        "cta": "Abrir broncoscopia terapéutica"
       },
       "tnm": {
         "badge": "ESTADIFICACIÓN",
@@ -435,44 +435,6 @@
         "title": "Biblioteca de Recursos",
         "description": "Explore imágenes médicas con licencia Creative Commons y guías de aprendizaje para médicos desarrolladores orientadas a enseñanza y desarrollo.",
         "cta": "Explorar Recursos"
-      }
-    }
-  },
-  "therapeuticBronchoscopy": {
-    "metaTitle": "Broncoscopia terapéutica",
-    "metaDescription": "Un centro de aprendizaje para broncoscopia rígida, ablación térmica, ablación de tumores pulmonares periféricos y mecánica de stents de vía aérea.",
-    "eyebrow": "Nueva colección de aprendizaje",
-    "title": "Broncoscopia terapéutica",
-    "description": "Explore cuatro módulos interactivos complementarios que abarcan el acceso a la vía aérea central, la ablación tisular, el tratamiento de tumores periféricos y la mecánica de los stents de vía aérea.",
-    "collectionLabel": "Cuatro submódulos · una colección",
-    "chooseTitle": "Elija un submódulo para explorar",
-    "chooseBody": "Comience por el tema que corresponda a su objetivo de aprendizaje. Cada submódulo se puede recorrer de forma independiente y puede volver aquí para continuar con la colección.",
-    "disclaimerTitle": "Solo para educación clínica y simulación",
-    "disclaimerBody": "Estos módulos no acreditan la práctica independiente ni sustituyen la evaluación individual del paciente, las instrucciones del dispositivo, los protocolos locales, la supervisión o el juicio clínico multidisciplinario.",
-    "modules": {
-      "rigidBronchoscopy": {
-        "badge": "Fundamento de vía aérea",
-        "title": "Broncoscopia rígida",
-        "description": "Aprenda sobre equipo, ventilación de vía aérea compartida, coring, dilatación, stents, hemostasia y seguridad frente al fuego mediante lecciones y práctica de simulación.",
-        "cta": "Abrir broncoscopia rígida"
-      },
-      "thermalAblation": {
-        "badge": "Terapia de vía aérea central",
-        "title": "Ablación térmica",
-        "description": "Explore física del láser, electrocirugía, coagulación con plasma de argón, efectos tisulares, ventajas y limitaciones, y prevención de incendios de la vía aérea.",
-        "cta": "Abrir ablación térmica"
-      },
-      "peripheralAblation": {
-        "badge": "Terapia periférica",
-        "title": "Ablación periférica",
-        "description": "Compare radiofrecuencia, microondas, crioablación y campo pulsado con conceptos de margen, efecto sumidero, vía de acceso y confirmación por imagen.",
-        "cta": "Abrir ablación periférica"
-      },
-      "airwayStents": {
-        "badge": "Dispositivos de vía aérea",
-        "title": "Stents de vía aérea",
-        "description": "Explore arquitectura, geometría del lumen, movimiento, ajuste anatómico, modos de fallo clínicamente relevantes, inspección y conceptos de rescate.",
-        "cta": "Abrir explorador de stents"
       }
     }
   },

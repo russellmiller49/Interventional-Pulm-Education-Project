@@ -198,13 +198,23 @@ export function StentLesson() {
       <Check {...stentCheck} />
       <h2>Fistula</h2>
       <p>
-        Cover at least 2 cm beyond the defect at each end. If the esophagus needs a stent as well
-        and the airway is narrow, place the airway stent first: an expanding esophageal stent can
-        close an unprotected trachea.
+        Suspect it when a patient with esophageal or lung cancer coughs with every swallow or has
+        one pneumonia after another. Stop everything by mouth and raise the head at once, then find
+        the hole with bronchoscopy and endoscopy of the esophagus.
+      </p>
+      <p>
+        In cancer the treatment is a covered stent that reaches at least 2 cm beyond the hole at
+        each end. With a wide airway and a hole in the middle or lower esophagus, start with the
+        esophageal stent alone. If the airway is narrow, or would be pressed shut, place the airway
+        stent first: an expanding esophageal stent can close an unprotected airway. A benign fistula
+        in a patient who is fit belongs to the surgeon.
       </p>
       <h2>Afterwards</h2>
       <ul>
         <li>Saline nebulizer two or three times a day, for as long as the stent is in.</li>
+        <li>
+          Treat an airway infection early: granulation tissue grows where stents get infected.
+        </li>
         <li>
           Bronchoscopy at 4 to 6 weeks, then by risk, and at once for new breathlessness, bleeding
           or fever. Early complications often cause no symptoms.

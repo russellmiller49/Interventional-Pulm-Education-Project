@@ -182,8 +182,8 @@ export function DelayedLesson() {
           </p>
           <p>
             In a series of 270 patients, bleeding improved in 92%, breathlessness in 76% and cough
-            in 77%. The gain comes over weeks. Fatal bleeding follows in about 5 to 10%, most feared
-            where tumor already touches a large artery.
+            in 77%. The gain comes over weeks. In another series, of 342 patients, 7% died of
+            bleeding. Fear it most where tumor already touches a large artery.
           </p>
           <p>
             Guidelines disagree on its place. It is not a routine first treatment. It is most useful

@@ -19,7 +19,7 @@ export const coringSteps: LabStep[] = [
       { at: 1, pose: { cam: -34, barrel: -30 } },
     ],
     teach: [
-      'Bring the barrel to about 2 cm above the tumor and find the lumen that is left.',
+      'Stop the barrel above the tumor, clear of it, and find the lumen that is left.',
       'Know where the airway runs beyond it before you cut. If you cannot tell the axis of the airway, do not core.',
     ],
   },
@@ -117,7 +117,7 @@ export const coringSteps: LabStep[] = [
     ],
     teach: [
       'Take what still narrows the lumen. Keep the jaws parallel to the wall.',
-      'Do not chase the last of the tumor. Cartilage and vessels lie 2 to 3 mm behind it.',
+      'Do not chase the last of the tumor. The wall is thin, and in places a large artery touches it from outside.',
     ],
   },
   {

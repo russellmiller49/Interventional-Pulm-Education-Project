@@ -87,9 +87,17 @@ const localizedSearchOverrides: Partial<
     '/therapeutic-bronchoscopy': {
       title: 'Broncoscopia terapéutica',
       description:
-        'Centro de aprendizaje con broncoscopia rígida, ablación térmica, ablación periférica y stents de vía aérea.',
+        'Abrir una vía aérea central obstruida: resección mecánica, calor, frío, balones, stents, fuego en la vía aérea, sangrado, ocho casos y un simulador.',
       section: 'Broncoscopia',
-      keywords: ['broncoscopia terapéutica', 'broncoscopia rígida', 'ablación', 'stents'],
+      keywords: [
+        'broncoscopia terapéutica',
+        'obstrucción de la vía aérea central',
+        'electrocauterio',
+        'crioterapia',
+        'dilatación con balón',
+        'stents',
+        'hemoptisis',
+      ],
     },
     '/thermal-ablation': {
       title: 'Módulos interactivos de ablación térmica',
@@ -216,9 +224,10 @@ const localizedSearchOverrides: Partial<
     },
     '/therapeutic-bronchoscopy': {
       title: '治疗性支气管镜',
-      description: '整合硬质支气管镜、热消融、外周消融和气道支架的学习中心。',
+      description:
+        '开通阻塞的中央气道：机械清除、热疗、冷冻、球囊与支架，预防气道着火，处理出血，含八个病例和模拟器。',
       section: '支气管镜',
-      keywords: ['治疗性支气管镜', '硬质支气管镜', '消融', '气道支架'],
+      keywords: ['治疗性支气管镜', '中央气道阻塞', '电凝', '冷冻', '球囊扩张', '气道支架', '咯血'],
     },
     '/thermal-ablation': {
       title: '热消融交互模块',
@@ -467,16 +476,26 @@ const allStaticResults: SiteSearchResult[] = [
   {
     title: 'Therapeutic Bronchoscopy',
     description:
-      'A single learning hub for rigid bronchoscopy, thermal ablation, peripheral lung tumor ablation, and airway stent mechanics.',
+      'Open a blocked central airway in 3D: read the obstruction, core, freeze, coagulate, dilate and stent, prevent an airway fire, control bleeding, eight patients, an assessment and a debulking simulator.',
     href: '/therapeutic-bronchoscopy',
     section: 'Bronchoscopy',
     type: 'page',
     keywords: [
       'therapeutic bronchoscopy',
-      'rigid bronchoscopy',
-      'thermal ablation',
-      'peripheral ablation',
+      'central airway obstruction',
+      'debulking',
+      'argon plasma coagulation',
+      'electrocautery',
+      'laser',
+      'cryotherapy',
+      'balloon dilation',
+      'tracheal stenosis',
       'airway stents',
+      'brachytherapy',
+      'photodynamic therapy',
+      'hemoptysis',
+      'airway fire',
+      'fistula',
     ],
   },
   {

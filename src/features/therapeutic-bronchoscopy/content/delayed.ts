@@ -132,7 +132,7 @@ export const delayedCheck: { prompt: string; options: DecisionOption[]; answer: 
     },
     {
       text: 'Tumor lies against a major artery, and the wall between them would get the highest dose',
-      why: 'Fatal bleeding follows brachytherapy in about 5 to 10%. Invasion of a major vessel is a reason not to give it.',
+      why: 'Bleeding after brachytherapy was fatal in 7% of a large series. Invasion of a major vessel is a reason not to give it.',
     },
     {
       text: 'The patient would have to stay out of sunlight for a month',

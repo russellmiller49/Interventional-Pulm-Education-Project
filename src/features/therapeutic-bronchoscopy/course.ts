@@ -9,7 +9,7 @@ export const course = defineCourse({
   intro:
     'A blocked central airway can be opened in minutes, and it can be made worse in seconds. Learn to read the obstruction, choose the tool, use heat and cold safely, place a stent only when it helps, and act first when the airway bleeds or burns. Every technique is shown twice: in a cutaway of the airway and through the bronchoscope.',
   cover: {
-    src: `${base}/cover.webp`,
+    src: `${base}/airway/v1/cover.webp`,
     alt: 'Cutaway of the trachea and main bronchi with a rigid barrel coring a tumor above the carina',
   },
   parts: [
