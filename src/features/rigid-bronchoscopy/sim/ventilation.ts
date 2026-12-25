@@ -141,7 +141,12 @@ export function stepLungs(lungs: Lungs, settings: Settings, dt: number): Lungs {
     // pressure and falls with the rate.
     const minute = (share: number, held: number) =>
       fast
-        ? 4.6 * (settings.drive / 25) * (120 / settings.rate) ** 0.35 * share * room
+        ? 4.6 *
+          (settings.drive / 25) *
+          (120 / settings.rate) ** 0.35 *
+          (1 - leakOf(settings)) *
+          share *
+          room
         : (Math.max(0, swing(share, held) - 62) * settings.rate) / 1000
     const blend = clamp(breath.cycle / 6, 0.02, 0.6)
     next.flowRight += (minute(right, lungs.right) - lungs.flowRight) * blend
@@ -173,6 +178,7 @@ export type Finding =
   | 'leak-top'
   | 'leak-throat'
   | 'leak-holes'
+  | 'leak-holes-jet'
   | 'one-lung'
   | 'one-lung-shared'
   | 'stacking'
@@ -187,12 +193,13 @@ export function findingOf(settings: Settings, lungs: Lungs): Finding {
   const { mode, capped, packed, tip, crowded, drive } = settings
   if (lungs.trapped > 16) return 'stacking'
   if (mode === 'closed' && !capped) return 'leak-top'
-  if (tip === 'high') return 'leak-holes'
+  if (tip === 'high') return mode === 'closed' ? 'leak-holes' : 'leak-holes-jet'
   if (tip !== 'trachea') return mode === 'closed' ? 'one-lung-shared' : 'one-lung'
   if (mode !== 'closed' && (capped || lungs.trapped > 6)) return 'slow-exit'
   if (mode === 'closed' && !packed) return 'leak-throat'
   if (lungs.co2 <= 58) return 'both'
+  if (crowded) return 'crowded'
   if (mode === 'high-frequency') return 'small-breaths'
-  if (mode === 'closed') return crowded ? 'crowded' : 'few-breaths'
+  if (mode === 'closed') return 'few-breaths'
   return drive < 45 ? 'weak-jet' : 'few-breaths'
 }

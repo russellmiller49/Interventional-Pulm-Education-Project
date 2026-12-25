@@ -276,9 +276,9 @@ export function VentilationLesson() {
         </li>
       </ul>
       <p>
-        In the AQuIRE registry, complications followed 7.6% of procedures in patients left to
-        breathe on their own, 3.5% on a ventilator or with assisted breaths, and 2.6% on a jet.
-        After adjustment for the type of anesthesia the mode made no difference.
+        In the AQuIRE registry, rigid and flexible, complications followed 7.6% of procedures in
+        patients left to breathe on their own, 3.5% on a ventilator or with assisted breaths, and
+        2.6% on a jet. After adjustment for the type of anesthesia the mode made no difference.
       </p>
       <p>
         Manual jet: 10–14 breaths a minute, each one watched until the chest has fallen.

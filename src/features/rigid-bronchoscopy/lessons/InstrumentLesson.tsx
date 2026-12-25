@@ -171,7 +171,7 @@ export function InstrumentLesson() {
       <p>
         <strong>Closed:</strong> caps on every opening, gauze in the mouth, circuit on the side
         port. <strong>Open:</strong> a jet, with the top left open. Capping a jet traps gas in the
-        chest. You will see this in lesson 7.
+        chest. You will see this in the lesson on ventilation.
       </p>
       <Check
         prompt="A tight stenosis starts 1 cm below the cords. You will ventilate through a closed circuit while you work at that level. Which barrel?"

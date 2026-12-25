@@ -213,15 +213,15 @@ export const questions: AssessmentQuestion<RigidLessonId>[] = [
     id: 'tube-back',
     lesson: 'other-ways',
     prompt:
-      'You pass the barrel beside a tracheal tube. The cuff is down and the tube has been drawn back into the throat. The cords close around the lip, the barrel does not pass, and saturation falls through 88%. What now?',
+      'You pass the barrel beside a tracheal tube. The cuff is down and the tube has been drawn back into the throat. The barrel stops at the cords and does not pass, and saturation falls through 88%. What now?',
     options: [
       {
         text: 'Turn and push the barrel until the cords give way',
         why: 'Force dislocates an arytenoid or tears a cord. If it still does not pass, there is no airway at all.',
       },
       {
-        text: 'Tube back between the cords, cuff up, ventilate',
-        why: 'This is why the tube stayed in the throat. Recover the saturation, deepen the anesthesia, then try again, perhaps with a smaller barrel.',
+        text: 'Barrel back a little, tube between the cords under vision, cuff up',
+        why: 'This is why the tube stayed in the throat. Ventilate, deepen the anesthesia, then try again, perhaps with a smaller barrel. If the tube does not pass at once either, take both out and ventilate by mask.',
       },
       {
         text: 'Start the jet through the barrel from above the cords',
@@ -229,7 +229,7 @@ export const questions: AssessmentQuestion<RigidLessonId>[] = [
       },
       {
         text: 'Take both out and ventilate by mask until the saturation has recovered',
-        why: 'It may work, but it gives up a tube that lies a few centimeters from the trachea.',
+        why: 'The right move if the tube will not go back. First try the tube that lies a few centimeters away, under your own view.',
       },
     ],
     answer: 1,

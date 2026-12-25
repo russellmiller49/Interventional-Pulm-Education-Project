@@ -1,5 +1,10 @@
 import { PoseStore } from '@/features/procedure-course/stage/pose'
 
+/** Routes other than the barrel alone through the mouth. */
+export type WayIn = 'blade' | 'tube' | 'stoma'
+/** How closely the cutaway looks. */
+export type CutawayView = 'whole' | 'throat' | 'larynx' | 'trachea' | 'neck'
+
 /** Everything the scene can show, as plain numbers, so that any two states can be blended. */
 export interface RigidPose {
   /** 0 on a pillow, 1 fully extended */

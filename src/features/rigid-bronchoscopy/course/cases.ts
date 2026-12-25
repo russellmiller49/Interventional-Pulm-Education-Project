@@ -328,7 +328,7 @@ export const cases: PracticeCase<RigidLessonId>[] = [
           },
           {
             text: 'Driving pressure up, rate down',
-            why: 'Bigger breaths and more time to breathe out. In COPD the lower rate matters most. A PaCO₂ of 60 to 100 mmHg is usually borne for the length of a case; one that keeps rising is not.',
+            why: 'Bigger breaths and more time to breathe out. In COPD the lower rate matters most. In one series a PaCO₂ of 60 to 100 mmHg for the length of a case did no serious harm; one that keeps rising is not.',
           },
         ],
         answer: 3,

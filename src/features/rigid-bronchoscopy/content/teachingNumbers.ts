@@ -413,7 +413,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     ...CHECKED,
   },
   'co2-tolerated': {
-    label: 'PaCO₂ borne for the length of a rigid procedure',
+    label: 'PaCO₂ tolerated for the length of a rigid procedure',
     value: '60–100 mmHg',
     appliesTo: 'short procedures; above 100 mmHg oxygen was lower as well',
     class: 'expert-reference',
@@ -431,6 +431,17 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('ost-complications-2015', 2015, 'Table 2 and Discussion')],
     note: 'Assisted spontaneous breathing was counted with the ventilator, so 7.6% (13 of 171) is unassisted breathing.',
     checkedBy: FULL,
+    ...CHECKED,
+  },
+  'fresh-stoma': {
+    label: 'Age of a tracheostomy before a barrel goes through it',
+    value: 'at least 7–10 days',
+    appliesTo:
+      'taken from the first tube change after a percutaneous tracheostomy; surgical, 4 days',
+    class: 'consensus',
+    sources: [cite('ics-standards-2014', 2014, 'p. 27')],
+    note: 'The standard is about changing a tube, not about rigid bronchoscopy.',
+    checkedBy: 'Claude, against the full text, for the Tracheostomy module',
     ...CHECKED,
   },
   'barrel-or-balloon': {

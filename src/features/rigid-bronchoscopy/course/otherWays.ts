@@ -1,7 +1,6 @@
 import type { Keyframe } from '@/features/procedure-course/stage/pose'
 
-import { REST, type RigidPose } from '../scene/pose'
-import type { VIEWS, WayIn } from '../scene/Stage'
+import { type CutawayView, REST, type RigidPose, type WayIn } from '../scene/pose'
 
 export interface WayStep {
   id: string
@@ -14,7 +13,7 @@ export interface WayStep {
   stop?: string
   /** What the telescope shows. */
   view: string
-  look: keyof typeof VIEWS
+  look: CutawayView
 }
 
 export interface Way {
@@ -88,7 +87,7 @@ const blade: Way = {
         'Hold the blade still.',
         'At the cords turn the lip to 3 or 9 o’clock, pass, and finish the turn below them.',
       ],
-      why: 'The larynx does not care how you reached it. The slit still wants the lip beside it.',
+      why: 'However you reached the cords, the lip still has to lie along one of them.',
       view: 'The lip runs along a cord, then the first rings appear.',
     },
     {
@@ -170,7 +169,7 @@ const tube: Way = {
         { at: 1, pose: { drawn: 108 } },
       ],
       actions: [
-        'Ask for apnea, then for the cuff to be emptied.',
+        'Suction above the cuff. Then ask for apnea, and for the cuff to be emptied.',
         'An assistant draws the tube back slowly while you watch its tip.',
         'Say “stop” as soon as the tip is out of the larynx. The tube stays in the throat.',
       ],
@@ -196,7 +195,7 @@ const tube: Way = {
         'Finish the turn below the cords.',
       ],
       why: 'Emptying the cuff started the clock. The barrel follows the tube out as one movement.',
-      stop: 'The barrel does not pass at the first attempt. Tube back, cuff up, ventilate, and start again from there.',
+      stop: 'The barrel does not pass at the first attempt. Draw it back a little, put the tube back between the cords under vision, cuff up, ventilate. If the tube does not pass either, take both out and ventilate by mask.',
       view: 'The gap the tube has left, then the first rings.',
     },
     {
@@ -239,16 +238,17 @@ const stoma: Way = {
       ],
       actions: [
         'Take the tracheoscope. It is shorter and has no side holes that would lie outside the neck.',
+        'On the table: a tracheostomy tube of the same size and one size smaller, for the end and for a barrel that does not pass.',
         'Topical lidocaine to the stoma. Pre-oxygenate, then take out the tracheostomy tube.',
         'Stand at the side of the neck. It needs no extension; only the chin has to be out of the way.',
       ],
       why: 'The stoma lies below everything that makes a mouth difficult: teeth, tongue, a stiff neck, the larynx.',
-      stop: 'The tract is only days old. The barrel can open a false passage in front of the trachea. Go through the mouth.',
+      stop: 'The tracheostomy is less than 7 to 10 days old. The tract has not formed, so the barrel can open a false passage in front of the trachea and the tube may not go back. Go through the mouth. If that way is closed, use a flexible scope through the tracheostomy tube, or wait.',
       view: 'The opening in the neck, with the dark trachea behind it.',
     },
     {
       id: 'enter',
-      title: 'Enter upright, lip in front',
+      title: 'Enter upright, lip toward the feet',
       short: 'Enter',
       seconds: 4,
       look: 'neck',
@@ -257,7 +257,7 @@ const stoma: Way = {
         { at: 1, pose: { depth: 10 } },
       ],
       actions: [
-        'At 90° to the neck, with the bevel facing forward.',
+        'At 90° to the neck, lip on the side of the patient’s feet. Once the barrel is lowered, the lip is in front, as through the mouth.',
         'Go in only until the opening of the barrel is inside the trachea.',
       ],
       why: 'The back wall is one short trachea-width away, and the esophagus lies right behind it.',
@@ -309,7 +309,8 @@ const stoma: Way = {
       keys: [{ at: 1, pose: { depth: 42 } }],
       actions: [
         'Connect the circuit or the jet, and watch both sides of the chest.',
-        'On a closed circuit gas leaks beside the barrel and up through the larynx. Pack gauze round the stoma, and have mouth and nose held shut.',
+        'On a closed circuit gas leaks beside the barrel and up through the larynx. Pack gauze round the stoma, pack the throat, and count the packs.',
+        'For a short task, mouth and nose can be held shut instead. A jet needs neither: the open top is its way out.',
         'After laryngectomy there is no way up. Only the stoma leaks.',
       ],
       why: 'It is the same leak as in the mouth, in a new place.',

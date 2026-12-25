@@ -116,6 +116,15 @@ export const sources: CourseSources = {
       use: 'Entry with a laryngoscope, beside a tracheal tube, and through a stoma.',
     },
     {
+      id: 'ics-standards-2014',
+      short: 'UK Intensive Care Society',
+      topic: 'guidance',
+      title: 'Standards for the care of adult patients with a temporary tracheostomy',
+      citation: 'Intensive Care Society. London, 2014.',
+      url: 'https://ics.ac.uk/asset/E0B8C2B2-2B70-4A18-839EB859969DBB74',
+      use: 'How long a tracheostomy tract needs before the tube comes out.',
+    },
+    {
       id: 'colt-murgu-2012',
       short: 'Colt and Murgu',
       topic: 'technique',

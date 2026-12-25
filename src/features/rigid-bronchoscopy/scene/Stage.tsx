@@ -17,7 +17,7 @@ import {
 import { BRONCHI_MODEL, FACE_MODEL, HEAD_MODEL, MidlineSection, Parts, SECTION } from './Anatomy'
 import { BarrelInUse } from './Barrel'
 import { Laryngoscope, StomaTract, TrachealTube } from './OtherWays'
-import type { RigidStore } from './pose'
+import type { CutawayView, RigidStore, WayIn } from './pose'
 import { Guarding, InstrumentHead } from './Tools'
 import { axisOf, TABLE_TILT } from './space'
 import { createTissue, setTissue, type TissueUniforms } from './tissue'
@@ -63,8 +63,6 @@ export function TissueDriver({ store, uniforms }: { store: RigidStore; uniforms:
 }
 
 /** What leads the barrel in, when it does not find its own way through the mouth. */
-export type WayIn = 'blade' | 'tube' | 'stoma'
-
 function WayOf({
   way,
   store,
@@ -86,13 +84,13 @@ export function useTissue(cut: boolean) {
   return useMemo(() => createTissue(cut), [cut])
 }
 
-export const VIEWS = {
+const VIEWS = {
   whole: { view: { position: [0.06, 0.1, 1], target: [-62, -40, 0] }, width: 350, height: 300 },
   throat: { view: { position: [0.1, 0.16, 1], target: [-62, -16, 0] }, width: 230, height: 150 },
   larynx: { view: { position: [0.12, 0.2, 1], target: [-34, -8, 0] }, width: 130, height: 92 },
   trachea: { view: { position: [0.1, 0.16, 1], target: [6, 4, 0] }, width: 230, height: 130 },
   neck: { view: { position: [0.1, 0.2, 1], target: [14, 20, 0] }, width: 210, height: 130 },
-} satisfies Record<string, { view: View; width: number; height: number }>
+} satisfies Record<CutawayView, { view: View; width: number; height: number }>
 
 const CUT_HEAD = [
   'throat',
@@ -115,7 +113,7 @@ export function CutawayScene({
 }: {
   store: RigidStore
   labels?: SceneLabel[]
-  view?: keyof typeof VIEWS
+  view?: CutawayView
   still?: boolean
   way?: WayIn
   children?: ReactNode

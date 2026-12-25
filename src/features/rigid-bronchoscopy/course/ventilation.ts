@@ -40,6 +40,11 @@ export const findings: Record<Finding, { title: string; text: string; tone: 'goo
     text: 'The breath goes into the pharynx. Advance the barrel; nothing on the ventilator will fix this.',
     tone: 'bad',
   },
+  'leak-holes-jet': {
+    title: 'Part of each jet escapes above the cords',
+    text: 'The side holes lie in the pharynx. Oxygen may hold while CO₂ climbs, and gas can reach the stomach. Advance the barrel.',
+    tone: 'bad',
+  },
   'one-lung': {
     title: 'The jet fills only the lung it points into',
     text: 'A jet runs straight down the barrel. The side holes hardly help. Withdraw above the carina.',
@@ -62,7 +67,7 @@ export const findings: Record<Finding, { title: string; text: string; tone: 'goo
   },
   crowded: {
     title: 'CO₂ climbs: too little gas gets past the instruments',
-    text: 'Clear the barrel first. Then raise the volume or the rate.',
+    text: 'Clear the barrel first, then look again.',
     tone: 'bad',
   },
   'few-breaths': {

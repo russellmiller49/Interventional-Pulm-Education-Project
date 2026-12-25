@@ -162,6 +162,20 @@ describe('ventilation model', () => {
     const jet = { mode: 'jet', capped: false } as const
     expect(run({ ...jet, rate: 6, drive: 50 }, 120).finding).toBe('few-breaths')
     expect(run({ ...jet, rate: 12, drive: 30 }, 120).finding).toBe('weak-jet')
+    for (const rate of [6, 8])
+      expect(run({ ...jet, rate, crowded: true }, 120).finding).toBe('crowded')
+  })
+
+  it('loses part of each jet when the holes lie above the cords', () => {
+    for (const settings of [
+      { mode: 'jet', drive: 50, rate: 12 },
+      { mode: 'high-frequency', drive: 25, rate: 120 },
+    ] as const) {
+      const high = run({ ...settings, capped: false, tip: 'high' }, 120)
+      expect(high.finding).toBe('leak-holes-jet')
+      expect(high.spo2).toBeGreaterThan(94)
+      expect(high.co2).toBeGreaterThan(run({ ...settings, capped: false }, 120).co2 + 10)
+    }
   })
 
   it('answers each high CO₂ with a change that lowers it', () => {
