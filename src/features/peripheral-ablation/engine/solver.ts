@@ -3,6 +3,9 @@ import type { Vec3 } from '@/features/procedure-course/stage/label'
 import { LOW, pleura, sampleVolume, type Volume } from './block'
 import { type Lesion, lesionDistance } from './lesion'
 
+// Bound once: these run millions of times for each zone.
+const { PI, ceil, exp, floor, hypot, log10, max, min, round, sin, sqrt } = Math
+
 /**
  * How far each energy reaches in this block of lung.
  *
@@ -65,8 +68,7 @@ export interface Zone {
 /** Edge of the dead zone in the injury bytes, and the scale of one decade (or 20 °C, or e-fold). */
 export const EDGE = 128
 export const INJURY_SCALE = 30
-export const encodeTemperature = (t: number) =>
-  Math.max(0, Math.min(255, Math.round((t + 160) * 0.92)))
+export const encodeTemperature = (t: number) => max(0, min(255, round((t + 160) * 0.92)))
 export const decodeTemperature = (byte: number) => byte / 0.92 - 160
 
 const FLOW: Record<Flow, { perfusion: number; vessels: boolean; air: boolean }> = {
@@ -84,8 +86,8 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 /** Minutes of treatment for an application. */
 export function minutesOf({ energy, dose, boosted }: Application): number {
-  if (energy === 'mwa') return Math.round(lerp(4, 10, dose))
-  if (energy === 'rfa') return Math.round(lerp(6, 12, dose))
+  if (energy === 'mwa') return round(lerp(4, 10, dose))
+  if (energy === 'rfa') return round(lerp(6, 12, dose))
   if (energy === 'cryo') return boosted ? 30 : 28
   return 5
 }
@@ -93,8 +95,8 @@ export function minutesOf({ energy, dose, boosted }: Application): number {
 export const cellIndex = (i: number, j: number, k: number) => (k * NY + j) * NX + i
 export const cellPosition = (index: number): Vec3 => {
   const i = index % NX
-  const j = Math.floor(index / NX) % NY
-  const k = Math.floor(index / (NX * NY))
+  const j = floor(index / NX) % NY
+  const k = floor(index / (NX * NY))
   return [LOW[0] + i * STEP, LOW[1] + j * STEP, LOW[2] + k * STEP]
 }
 
@@ -118,10 +120,10 @@ export function readTissue(volume: Volume, lesion: Lesion): Tissue {
   for (let n = 0; n < COUNT; n += 1) {
     const [x, y, z] = cellPosition(n)
     const d = lesionDistance(lesion, x, y, z)
-    solid[n] = Math.max(0, Math.min(1, 0.5 - d / STEP)) * (lesion.subsolid ? 0.45 : 1)
+    solid[n] = max(0, min(1, 0.5 - d / STEP)) * (lesion.subsolid ? 0.45 : 1)
     if (pleura(x, y, z) > 0) outside[n] = 1
     if (d < -0.8) continue
-    const blood = Math.min(sampleVolume(volume, 1, x, y, z), sampleVolume(volume, 2, x, y, z))
+    const blood = min(sampleVolume(volume, 1, x, y, z), sampleVolume(volume, 2, x, y, z))
     const calibre = sampleVolume(volume, 3, x, y, z)
     // Three millimetres across and more: the blood stays at body temperature.
     if (blood < 0.45) vessel[n] = calibre >= 1.5 ? 1 : 0.16 * (calibre / 1.5) ** 2
@@ -137,10 +139,10 @@ export function spheroid(at: Vec3, axis: Vec3, active: number, x: number, y: num
   const dy = y - at[1]
   const dz = z - at[2]
   const along = dx * axis[0] + dy * axis[1] + dz * axis[2]
-  const across = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - along * along))
+  const across = sqrt(max(0, dx * dx + dy * dy + dz * dz - along * along))
   const c = active / 2
-  const a = (Math.hypot(across, along + c) + Math.hypot(across, along - c)) / 2
-  return { a, b: Math.sqrt(Math.max(0, a * a - c * c)), along, across }
+  const a = (hypot(across, along + c) + hypot(across, along - c)) / 2
+  return { a, b: sqrt(max(0, a * a - c * c)), along, across }
 }
 
 const FRAMES = 30
@@ -167,7 +169,7 @@ class Recorder {
     const heat = new Uint8Array(COUNT)
     const warm = encodeTemperature(BODY)
     for (let n = 0; n < COUNT; n += 1) {
-      code[n] = Math.max(0, Math.min(255, Math.round(EDGE + injury[n] * INJURY_SCALE)))
+      code[n] = max(0, min(255, round(EDGE + injury[n] * INJURY_SCALE)))
       heat[n] = temperature ? encodeTemperature(temperature[n]) : warm
     }
     this.zone.times.push(this.offset + minutes)
@@ -234,7 +236,7 @@ function heatRun(
     // Microwaves fade over centimetres; current density falls off much faster and prefers wet tissue.
     source[n] =
       energy === 'mwa'
-        ? (Math.exp((-2 * b) / 17) / ((b + 1.6) * (a + 1.5))) * lerp(0.62, 1, s)
+        ? (exp((-2 * b) / 17) / ((b + 1.6) * (a + 1.5))) * lerp(0.62, 1, s)
         : (1 / ((b * b + 2.6) * a * a)) * lerp(boosted ? 0.8 : 0.45, 1, s)
     if (tissue.outside[n]) source[n] = 0
     total += source[n]
@@ -243,7 +245,7 @@ function heatRun(
       contact += s
     }
   }
-  contact /= Math.max(near.length, 1)
+  contact /= max(near.length, 1)
   // Watts reaching the tissue. mm³ grid cells and J/cm³ give the factor of 1000.
   const watts = energy === 'mwa' ? lerp(8.5, 21, dose) : lerp(7.2, 10.2, dose)
   const cell = STEP ** 3
@@ -251,8 +253,8 @@ function heatRun(
   const cap = energy === 'mwa' ? 118 : boosted ? 92 : 112
   const dry = new Float32Array(COUNT)
   const dt = 1.1
-  const steps = Math.ceil(seconds / dt)
-  const every = Math.max(1, Math.round(steps / FRAMES))
+  const steps = ceil(seconds / dt)
+  const every = max(1, round(steps / FRAMES))
   const g = 1 / (STEP * STEP)
   const base = boosted ? lerp(290, 130, contact) : lerp(520, 165, contact)
   let impedance = base
@@ -262,9 +264,9 @@ function heatRun(
     if (energy === 'rfa') {
       let d = 0
       for (const n of near) d += dry[n]
-      impedance = base * (1 + 4.2 * (d / Math.max(near.length, 1)))
+      impedance = base * (1 + 4.2 * (d / max(near.length, 1)))
       // The generator backs off as charred tissue insulates the electrode.
-      power = Math.min(1, (base * 1.25) / impedance) ** 2
+      power = min(1, (base * 1.25) / impedance) ** 2
     }
     for (const n of cells) {
       if (vessels && tissue.vessel[n] >= 1) {
@@ -280,7 +282,7 @@ function heatRun(
         (k + conductivity[n + DY]) * (T[n + DY] - t) +
         (k + conductivity[n - DZ]) * (T[n - DZ] - t) +
         (k + conductivity[n + DZ]) * (T[n + DZ] - t)
-      const alive = Math.max(0, 1 - dose43[n] / 240)
+      const alive = max(0, 1 - dose43[n] / 240)
       const s = tissue.solid[n]
       const washout =
         BLOOD * (perfusion * lerp(0.014, 0.005, s) * alive) +
@@ -290,20 +292,19 @@ function heatRun(
         t +
         (dt / capacity[n]) *
           (0.5 * g * flux + washout * (BODY - t) + source[n] * power * (1 - 0.75 * dry[n]))
-      if (u > 100 && energy === 'rfa' && !boosted)
-        dry[n] = Math.min(1, dry[n] + (u - 100) * 0.0075 * dt)
-      next[n] = Math.min(cap, u)
+      if (u > 100 && energy === 'rfa' && !boosted) dry[n] = min(1, dry[n] + (u - 100) * 0.0075 * dt)
+      next[n] = min(cap, u)
     }
     let hot = BODY
     for (const n of cells) {
       const t = next[n]
       T[n] = t
       if (t > hot) hot = t
-      if (t > 39) dose43[n] += (dt / 60) * (t >= 43 ? 0.5 : 0.25) ** (43 - Math.min(t, 80))
+      if (t > 39) dose43[n] += (dt / 60) * (t >= 43 ? 0.5 : 0.25) ** (43 - min(t, 80))
     }
     if (step % every === 0 || step === steps) {
       for (const n of cells) {
-        const f = tissue.vessel[n] >= 1 && vessels ? -4 : Math.log10(dose43[n] / 240 + 1e-5)
+        const f = tissue.vessel[n] >= 1 && vessels ? -4 : log10(dose43[n] / 240 + 1e-5)
         if (f > injury[n]) injury[n] = f
       }
       recorder.add(index, (step * dt) / 60, injury, T, { tip: hot, impedance, power })
@@ -336,8 +337,8 @@ function coldRun(
   const thaw = 5
   const freeze = (total - 2 * thaw) / 2
   const dt = 0.34
-  const steps = Math.ceil((total * 60) / dt)
-  const every = Math.round(steps / FRAMES)
+  const steps = ceil((total * 60) / dt)
+  const every = round(steps / FRAMES)
   const g = 1 / (STEP * STEP)
   const k = new Float32Array(COUNT)
   recorder.add(index, 0, injury, T, { tip: BODY })
@@ -347,7 +348,7 @@ function coldRun(
     const freezing = minute - cycle * (freeze + thaw) <= freeze
     if (step % 4 === 1)
       for (const n of cells) {
-        const water = Math.max(tissue.solid[n], 0.85 * wet[n])
+        const water = max(tissue.solid[n], 0.85 * wet[n])
         k[n] = lerp(0.3, 0.55, water) * (T[n] < -4 ? 4 : 1)
       }
     for (const n of cells) {
@@ -357,9 +358,7 @@ function coldRun(
       }
       const t = T[n]
       if (contact[n]) {
-        next[n] = freezing
-          ? Math.max(probe, t - 4 * dt)
-          : Math.min(BODY, t + (t < 0 ? 2.2 : 0.3) * dt)
+        next[n] = freezing ? max(probe, t - 4 * dt) : min(BODY, t + (t < 0 ? 2.2 : 0.3) * dt)
         continue
       }
       const own = k[n]
@@ -370,7 +369,7 @@ function coldRun(
         (own + k[n + DY]) * (T[n + DY] - t) +
         (own + k[n - DZ]) * (T[n - DZ] - t) +
         (own + k[n + DZ]) * (T[n + DZ] - t)
-      const water = Math.max(tissue.solid[n], 0.85 * wet[n])
+      const water = max(tissue.solid[n], 0.85 * wet[n])
       // Water gives up its heat of fusion as it freezes.
       const capacity =
         (t < -8 ? lerp(1.35, 2.15, water) : lerp(1.1, 3.6, water)) +
@@ -390,14 +389,14 @@ function coldRun(
       T[n] = t
       if (t < low[n]) low[n] = t
       if (t < cold) cold = t
-      if (cycle === 0 && !freezing && t > 0 && low[n] < -0.5) wet[n] = Math.min(1, wet[n] + dt / 60)
+      if (cycle === 0 && !freezing && t > 0 && low[n] < -0.5) wet[n] = min(1, wet[n] + dt / 60)
     }
     if (step % every === 0 || step === steps) {
       for (const n of cells) {
         if (vessels && tissue.vessel[n] >= 1) continue
-        const twice = -20 - Math.max(lowest[0][n], lowest[1][n])
-        const once = -40 - Math.min(lowest[0][n], lowest[1][n])
-        const f = Math.max(twice, once) / 20
+        const twice = -20 - max(lowest[0][n], lowest[1][n])
+        const once = -40 - min(lowest[0][n], lowest[1][n])
+        const f = max(twice, once) / 20
         if (f > injury[n]) injury[n] = f
       }
       recorder.add(index, minute, injury, T, { tip: cold })
@@ -424,13 +423,13 @@ function fieldRun(
   }
   for (let frame = 1; frame <= FRAMES; frame += 1) {
     const share = frame / FRAMES
-    const edge = (half * (1 - 0.55 * Math.exp(-4.2 * share))) / (1 - 0.55 * Math.exp(-4.2))
+    const edge = (half * (1 - 0.55 * exp(-4.2 * share))) / (1 - 0.55 * exp(-4.2))
     for (let n = 0; n < COUNT; n += 1) {
       const f = tissue.outside[n] ? -4 : (edge - field[n]) / 4
       if (f > injury[n]) injury[n] = f
     }
     recorder.add(index, minutes * share, injury, null, {
-      tip: BODY + 1.5 * Math.sin(share * Math.PI),
+      tip: BODY + 1.5 * sin(share * PI),
     })
   }
 }

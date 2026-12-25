@@ -4,6 +4,9 @@ import { type Lesion, lesionDistance } from './lesion'
 import { COUNT, EDGE, SIZE, STEP } from './solver'
 import { sampleField } from './surface'
 
+// Bound once: these run millions of times for each zone.
+const { PI, abs, ceil, cos, hypot, max, min, round, sin, sqrt } = Math
+
 const [NX, NY, NZ] = SIZE
 /** Bytes per millimeter in a distance field; 128 is the edge of the dead zone, more is inside. */
 export const PER_MM = 11
@@ -39,23 +42,23 @@ export function edgeDistance(injury: Uint8Array): Uint8Array {
           let t = Infinity
           for (let s = a; s < a + 2; s += 1) {
             const w = near[s] - EDGE
-            if (v >= 0 !== w >= 0) t = Math.min(t, v / (v - w))
+            if (v >= 0 !== w >= 0) t = min(t, v / (v - w))
           }
-          if (t < Infinity) sum += 1 / Math.max(t * STEP, 0.02) ** 2
+          if (t < Infinity) sum += 1 / max(t * STEP, 0.02) ** 2
         }
         if (!sum) continue
-        d[n] = 1 / Math.sqrt(sum)
+        d[n] = 1 / sqrt(sum)
         const at = [i, j, k]
         for (let a = 0; a < 3; a += 1) {
-          low[a] = Math.min(low[a], at[a])
-          high[a] = Math.max(high[a], at[a])
+          low[a] = min(low[a], at[a])
+          high[a] = max(high[a], at[a])
         }
       }
   if (high[0] < 0) return out
-  const pad = Math.ceil(FAR / STEP)
+  const pad = ceil(FAR / STEP)
   for (let a = 0; a < 3; a += 1) {
-    low[a] = Math.max(1, low[a] - pad)
-    high[a] = Math.min(SIZE[a] - 2, high[a] + pad)
+    low[a] = max(1, low[a] - pad)
+    high[a] = min(SIZE[a] - 2, high[a] + pad)
   }
   const fixed = Uint8Array.from(d, (v) => (v < FAR ? 1 : 0))
   for (let sweep = 0; sweep < 8; sweep += 1) {
@@ -66,29 +69,25 @@ export function edgeDistance(injury: Uint8Array): Uint8Array {
         for (let i = range[0][0]; i !== range[0][1]; i += range[0][2]) {
           const n = (k * NY + j) * NX + i
           if (fixed[n]) continue
-          let a = Math.min(d[n - 1], d[n + 1])
-          let b = Math.min(d[n - DY], d[n + DY])
-          let c = Math.min(d[n - DZ], d[n + DZ])
+          let a = min(d[n - 1], d[n + 1])
+          let b = min(d[n - DY], d[n + DY])
+          let c = min(d[n - DZ], d[n + DZ])
           if (a > b) [a, b] = [b, a]
           if (b > c) [b, c] = [c, b]
           if (a > b) [a, b] = [b, a]
           let x = a + STEP
           if (x > b) {
-            x = (a + b + Math.sqrt(Math.max(0, 2 * STEP * STEP - (a - b) ** 2))) / 2
+            x = (a + b + sqrt(max(0, 2 * STEP * STEP - (a - b) ** 2))) / 2
             if (x > c) {
               const s = a + b + c
-              x =
-                (s + Math.sqrt(Math.max(0, s * s - 3 * (a * a + b * b + c * c - STEP * STEP)))) / 3
+              x = (s + sqrt(max(0, s * s - 3 * (a * a + b * b + c * c - STEP * STEP)))) / 3
             }
           }
           if (x < d[n]) d[n] = x
         }
   }
   for (let n = 0; n < COUNT; n += 1)
-    out[n] = Math.max(
-      0,
-      Math.min(255, Math.round(EDGE + (injury[n] >= EDGE ? d[n] : -d[n]) * PER_MM)),
-    )
+    out[n] = max(0, min(255, round(EDGE + (injury[n] >= EDGE ? d[n] : -d[n]) * PER_MM)))
   return out
 }
 
@@ -99,9 +98,9 @@ export const depthInZone = (edge: Uint8Array, x: number, y: number, z: number) =
 /** Evenly spread directions, for points on the surface of the tumor. */
 const DIRECTIONS: Vec3[] = Array.from({ length: 900 }, (_, i) => {
   const y = 1 - (2 * (i + 0.5)) / 900
-  const r = Math.sqrt(1 - y * y)
-  const a = i * Math.PI * (3 - Math.sqrt(5))
-  return [r * Math.cos(a), y, r * Math.sin(a)]
+  const r = sqrt(1 - y * y)
+  const a = i * PI * (3 - sqrt(5))
+  return [r * cos(a), y, r * sin(a)]
 })
 
 /** Points on the surface of the tumor. */
@@ -169,7 +168,7 @@ export function marginOf(lesion: Lesion, edge: Uint8Array): Margin {
     }
   }
   const way = at.map((v, k) => v - lesion.centre[k])
-  const axis = way.reduce((best, v, k) => (Math.abs(v) > Math.abs(way[best]) ? k : best), 0)
+  const axis = way.reduce((best, v, k) => (abs(v) > abs(way[best]) ? k : best), 0)
   const side = (
     [
       ['right', 'left'],
@@ -193,10 +192,10 @@ export function zoneSpan(edge: Uint8Array, at: Vec3, axis: Vec3) {
   }
   const flip = (way: Vec3): Vec3 => [-way[0], -way[1], -way[2]]
   // Two directions across the tool.
-  const side: Vec3 = Math.abs(axis[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]
+  const side: Vec3 = abs(axis[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]
   const cross = (a: Vec3, b: Vec3): Vec3 => {
     const c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
-    const n = Math.hypot(...c) || 1
+    const n = hypot(...c) || 1
     return [c[0] / n, c[1] / n, c[2] / n]
   }
   const u = cross(axis, side)

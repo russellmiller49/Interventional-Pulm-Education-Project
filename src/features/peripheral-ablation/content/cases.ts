@@ -51,7 +51,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
             why: 'Zone size is not the problem; its content is. A fatal late hemoptysis in the largest radiofrequency trial began beside a vessel.',
           },
           {
-            text: 'The tumor is too large for any thermal zone',
+            text: 'The tumor is too large for any thermal zone to cover it with a margin',
             why: '18 mm needs a zone of 28 mm, which microwave can reach.',
           },
           {
@@ -79,7 +79,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
             why: 'It is the one energy that is not cooled by flow and leaves the vessel wall standing.',
           },
           {
-            text: 'One activation would cover the tumor with a margin',
+            text: 'One activation would cover the whole tumor with a 5 mm margin',
             why: 'One covers about 14 × 11 mm. An 18 mm tumor with its margin needs many that overlap.',
           },
           {
@@ -121,7 +121,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
             why: 'You would act on a scan that is not finished, and most of the growth would fall where there is cover already.',
           },
           {
-            text: 'Wait, then repeat the spin at 10 minutes with the same breath-hold',
+            text: 'Wait, then spin again at 10 minutes',
             why: 'Ground glass is still forming. Keep the antenna in place, look at three planes and overlay the first outline.',
           },
           {
@@ -145,7 +145,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
             why: 'This lengthens the zone toward the hilum along the track. The gap is behind.',
           },
           {
-            text: 'Double the time at the same place',
+            text: 'Double the time at the same place to widen the zone',
             why: 'It adds a little everywhere, and brings heat to the artery on the medial side.',
           },
           {
@@ -153,7 +153,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
             why: 'That is the answer when nothing safe is left to do. Here there is a safe position.',
           },
           {
-            text: 'Re-place the tip on the posterior lateral side and give a shorter dose',
+            text: 'Re-place the tip posterolaterally; shorter dose',
             why: 'Moving the center of the zone closes a gap on one side. Prove the new tip with a spin before you deliver energy.',
           },
         ],
@@ -206,7 +206,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
         prompt: 'How do you read this scan?',
         options: [
           {
-            text: 'Treatment failure: ablate again with microwave',
+            text: 'Treatment failure: ablate it again, this time with microwave',
             why: 'Absence of a burn or scar is expected after pulsed field. Nothing here has grown.',
           },
           {
@@ -261,7 +261,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
             why: 'It controls the rest of the disease. One local lesion does not decide that.',
           },
           {
-            text: 'Biopsy it, then take it to the tumor board for radiation or another local treatment',
+            text: 'Biopsy it, then take it to the tumor board',
             why: 'Growth after pulsed field needs tissue. If alive, it is a single site that can still be treated.',
           },
           {
@@ -393,7 +393,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
             why: 'It cannot be judged until the lung around it is open.',
           },
           {
-            text: 'A scan taken in the wrong phase of contrast',
+            text: 'A scan taken in a mistimed phase of contrast',
             why: 'No contrast is needed to see a nodule in air. The air has gone.',
           },
         ],
@@ -409,7 +409,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
           },
           {
             text: 'Lower PEEP to bring the diaphragm up',
-            why: 'It closes more lung.',
+            why: 'Less PEEP closes more of the dependent lung.',
           },
           {
             text: 'Recruit, set PEEP near 10, lower the FiO₂ and spin again in the agreed hold',
@@ -487,7 +487,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
         answer: 3,
       },
       {
-        scene: 'You correct the outline by hand.',
+        scene: 'You redraw the outline by hand.',
         prompt: 'How do you measure the margin?',
         options: [
           {
@@ -538,11 +538,11 @@ export const practiceCases: PracticeCase<LessonId>[] = [
             why: 'Three have not changed in years and one has no tissue. Four zones in the only full lung add risk for little gain.',
           },
           {
-            text: 'Right lower lobectomy to remove most of them',
+            text: 'Right lower lobectomy, which removes most of them at once',
             why: 'It takes working lung for lesions that may never matter.',
           },
           {
-            text: 'Tissue from the growing one, treat that one, and keep watching the rest',
+            text: 'Biopsy and treat the growing one; watch the rest',
             why: 'Treat what drives the outcome. Sparing lung is the point in someone who may need treatment again.',
           },
           {
@@ -558,7 +558,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
         prompt: 'What makes ablation a fair option to discuss here?',
         options: [
           {
-            text: 'It has better control than radiation in ground-glass tumors',
+            text: 'It has better local control than radiation in ground-glass tumors',
             why: 'No trial has compared them.',
           },
           {
@@ -606,7 +606,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
             why: 'New nodular enhancement after 6 months, on the side recorded as thin. The longest diameter hides it.',
           },
           {
-            text: 'Late inflammation; repeat in 6 months',
+            text: 'Late inflammation that will settle; repeat in 6 months',
             why: 'Benign rims are thin and even. Six months is what regrowth needs.',
           },
           {

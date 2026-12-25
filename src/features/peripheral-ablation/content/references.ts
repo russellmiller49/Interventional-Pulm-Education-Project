@@ -524,7 +524,7 @@ const references: CourseReference[] = [
     citation:
       'Kodama H, Ueshima E, Howk K, et al. Diagn Interv Imaging. 2019;100(5):279-285. doi:10.1016/j.diii.2018.10.008.',
     url: pubmed(30581098),
-    use: 'Growth of the zone in the first week.',
+    use: 'Growth of the zone in the first week, in pigs.',
   },
 ]
 

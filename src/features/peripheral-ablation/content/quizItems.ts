@@ -36,7 +36,7 @@ export const assessmentQuestions: AssessmentQuestion<LessonId>[] = [
       'A patient depends on a pacemaker. The tumor board accepts bronchoscopic ablation within a registry. Which plan is soundest?',
     options: [
       {
-        text: 'Ask the device clinic first, and favor an energy without a return electrode',
+        text: 'Ask the device clinic; avoid a return electrode',
         why: 'Radiofrequency and pulsed field send current through the body. Microwave does not, although some lung trials still excluded these patients.',
       },
       {
@@ -66,7 +66,7 @@ export const assessmentQuestions: AssessmentQuestion<LessonId>[] = [
         why: 'The long axis runs along the antenna. The margin fails on the short axis.',
       },
       {
-        text: 'It suffices if the antenna is exactly in the center',
+        text: 'It suffices if the antenna sits exactly in the center',
         why: 'Even with perfect centering the short axis leaves 3.5 mm on each side.',
       },
       {
@@ -92,7 +92,7 @@ export const assessmentQuestions: AssessmentQuestion<LessonId>[] = [
         why: 'In two microwave series only about half of the tumors had an airway leading in, and every one was reached.',
       },
       {
-        text: 'Plan a needle tunnel from that bronchus and prove it with a spin',
+        text: 'Needle tunnel from that bronchus, proved on a spin',
         why: 'The needle crosses the wall and lung in a straight line. Check what lies between, vessels first.',
       },
       {
@@ -139,7 +139,7 @@ export const assessmentQuestions: AssessmentQuestion<LessonId>[] = [
       'You planned microwave from the maker’s table. What should you expect of the zone on the check scan?',
     options: [
       {
-        text: 'The size in the table, because microwave ignores air and char',
+        text: 'The size in the table, because microwave passes through air and char',
         why: 'It matched in 9 of 30 patients.',
       },
       {
@@ -165,7 +165,7 @@ export const assessmentQuestions: AssessmentQuestion<LessonId>[] = [
       'A catheter was wedged in a small airway throughout a heat treatment. The zone is far larger than planned and reaches the fissure. What is the likely reason?',
     options: [
       {
-        text: 'Residual saline that looks like ablated lung',
+        text: 'Residual saline around the tip that looks like ablated lung',
         why: 'Saline pools in dependent lung, apart from the tip. This zone is one piece.',
       },
       {
@@ -195,7 +195,7 @@ export const assessmentQuestions: AssessmentQuestion<LessonId>[] = [
         why: 'The virtual target itself may be off by 12 mm or more.',
       },
       {
-        text: 'Go on after radial ultrasound shows a concentric view',
+        text: 'Go on once radial ultrasound shows a concentric view of it',
         why: 'It suggests that you are in something solid. It cannot tell tumor from collapse, and shows no margin.',
       },
       {
@@ -347,7 +347,7 @@ export const assessmentQuestions: AssessmentQuestion<LessonId>[] = [
       'A trainee suggests ablating only half of a tumor “to keep antigen for the immune system.” Which reply is supported?',
     options: [
       {
-        text: 'Reasonable for cryoablation, which preserves antigen',
+        text: 'Reasonable for cryoablation, which preserves tumor antigen',
         why: 'That is a theory. No study in people shows gain from tumor left behind.',
       },
       {

@@ -1,5 +1,8 @@
 import type { Vec3 } from '@/features/procedure-course/stage/label'
 
+// Bound once: these run millions of times for each zone.
+const { cos, floor, hypot, max, min, sin } = Math
+
 /**
  * The block of right upper lobe that every view and calculation shares. Mirrors
  * `scripts/peripheral-ablation/lung_block.py`.
@@ -16,7 +19,7 @@ const FISSURE = { normal: [-0.4199, -0.8998, 0.12] as Vec3, offset: 33.5 }
 
 /** Distance to the visceral pleura, negative inside the lung. */
 export const pleura = (x: number, y: number, z: number) =>
-  Math.hypot(x - PLEURA_CENTRE[0], y - PLEURA_CENTRE[1], z - PLEURA_CENTRE[2]) - PLEURA_RADIUS
+  hypot(x - PLEURA_CENTRE[0], y - PLEURA_CENTRE[1], z - PLEURA_CENTRE[2]) - PLEURA_RADIUS
 
 /** Distance to the fissure, positive in the lobe below. */
 export const fissure = (x: number, y: number, z: number) =>
@@ -24,7 +27,7 @@ export const fissure = (x: number, y: number, z: number) =>
   y * FISSURE.normal[1] +
   z * FISSURE.normal[2] -
   FISSURE.offset -
-  1.4 * Math.sin(x / 13) * Math.cos(z / 17)
+  1.4 * sin(x / 13) * cos(z / 17)
 
 const HILUM: Vec3[] = [
   [41, -13.4, -2.2],
@@ -75,12 +78,12 @@ export function sampleVolume(
   y: number,
   z: number,
 ) {
-  const fx = Math.min(NX - 1.001, Math.max(0, (x - LOW[0]) / GRID.step))
-  const fy = Math.min(NY - 1.001, Math.max(0, (y - LOW[1]) / GRID.step))
-  const fz = Math.min(NZ - 1.001, Math.max(0, (z - LOW[2]) / GRID.step))
-  const i = Math.floor(fx)
-  const j = Math.floor(fy)
-  const k = Math.floor(fz)
+  const fx = min(NX - 1.001, max(0, (x - LOW[0]) / GRID.step))
+  const fy = min(NY - 1.001, max(0, (y - LOW[1]) / GRID.step))
+  const fz = min(NZ - 1.001, max(0, (z - LOW[2]) / GRID.step))
+  const i = floor(fx)
+  const j = floor(fy)
+  const k = floor(fz)
   const at = (a: number, b: number, c: number) =>
     volume.data[(((k + c) * NY + j + b) * NX + i + a) * 4 + channel]
   const mix = (a: number, b: number, t: number) => a + (b - a) * t

@@ -24,7 +24,7 @@ import { ABLATION_NUMBERS } from '../content/teachingNumbers'
 import { terms } from '../content/terms'
 
 const folder = path.join(__dirname, '../lessons')
-const files = readdirSync(folder).filter((name) => name.endsWith('Lesson.tsx'))
+const files = readdirSync(folder).filter((name) => /^\w+Lesson\.tsx$/.test(name))
 
 /** The words between the tags of a lesson, and the questions asked in it. */
 function readLesson(name: string) {
@@ -32,24 +32,25 @@ function readLesson(name: string) {
   const tree = ts.createSourceFile(name, file, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const words: string[] = []
   const checks: { prompt: string; options: DecisionOption[]; answer: number }[] = []
-  const read = (node: ts.Expression) =>
-    // The questions are plain literals.
-    new Function(`return ${node.getText()}`)()
+  // Questions are written out in the lesson, except those that come from the content files.
+  const read = (node: ts.Expression) => new Function(`return ${node.getText()}`)()
   const visit = (node: ts.Node) => {
     if (ts.isJsxText(node)) words.push(node.text.replace(/\s+/g, ' ').trim())
     if (ts.isJsxSelfClosingElement(node) && node.tagName.getText() === 'Check') {
       const given: Record<string, unknown> = {}
-      for (const property of node.attributes.properties)
-        if (ts.isJsxAttribute(property) && property.initializer) {
-          const { initializer } = property
-          const plain = ts.isJsxExpression(initializer)
-            ? initializer.expression && !/\bevent\b/.test(initializer.getText())
-              ? read(initializer.expression)
-              : undefined
-            : (initializer as ts.StringLiteral).text
-          given[property.name.getText()] = plain
-        }
-      if (given.prompt) checks.push(given as (typeof checks)[number])
+      for (const property of node.attributes.properties) {
+        if (!ts.isJsxAttribute(property) || !property.initializer) continue
+        const { initializer } = property
+        if (ts.isStringLiteral(initializer)) given[property.name.getText()] = initializer.text
+        else if (
+          ts.isJsxExpression(initializer) &&
+          initializer.expression &&
+          (ts.isArrayLiteralExpression(initializer.expression) ||
+            ts.isNumericLiteral(initializer.expression))
+        )
+          given[property.name.getText()] = read(initializer.expression)
+      }
+      if (given.options) checks.push(given as unknown as (typeof checks)[number])
     }
     ts.forEachChild(node, visit)
   }
@@ -102,7 +103,7 @@ describe('peripheral ablation content', () => {
   it('has a view, words and a question for every lesson', () => {
     expect(lessons).toHaveLength(course.lessons.length)
     for (const { name, words, checks } of lessons) {
-      expect({ name, words: words.length > 10 }).toEqual({ name, words: true })
+      expect({ name, words: words.join(' ').length > 150 }).toEqual({ name, words: true })
       if (!name.startsWith('Complications'))
         expect({ name, n: checks.length }).toEqual({ name, n: 1 })
     }
@@ -116,6 +117,11 @@ describe('peripheral ablation content', () => {
 
   it('cites every source it lists', () => {
     const cited = new Set([
+      // Behind lesson text rather than a number or a question: paralysis with saline radiofrequency,
+      // the definition of technical success that lesson 1 asks about, growth in the first days.
+      'rangamuwa-2025',
+      'xu-mwa-2025',
+      'kodama-2019',
       ...ABLATION_NUMBERS.rows.flatMap((row) => row.sources.map(({ sourceId }) => sourceId)),
       ...[...practiceCases, ...assessmentQuestions].flatMap(({ referenceIds }) => referenceIds),
     ])

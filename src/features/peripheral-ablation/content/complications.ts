@@ -60,7 +60,7 @@ export const complications: Complication[] = [
         why: 'The wedged catheter contains the bleeding in one segment while you call for a blocker and turn the bleeding side down.',
       },
       {
-        text: 'Pass the antenna and coagulate along the track',
+        text: 'Pass the antenna again and coagulate along the whole track',
         why: 'The tip cannot be seen, so neither can the vessel you may be heating.',
       },
       {
@@ -97,7 +97,7 @@ export const complications: Complication[] = [
         why: 'A small, stable collection often needs no drain, and positive pressure is about to end.',
       },
       {
-        text: 'Raise PEEP to push the lung against the chest wall',
+        text: 'Raise PEEP to push the lung back against the chest wall',
         why: 'Higher airway pressure drives more air through the leak.',
       },
       {
@@ -144,7 +144,7 @@ export const complications: Complication[] = [
         why: 'Quiet cavities may be watched. This one bleeds, is infected and touches an artery.',
       },
       {
-        text: 'Flexible bronchoscopy in clinic to find the source',
+        text: 'Flexible bronchoscopy in clinic this week to find the source',
         why: 'It delays control of an arterial source and can dislodge clot without the means to stop what follows.',
       },
       {
@@ -181,7 +181,7 @@ export const complications: Complication[] = [
         why: 'More suction keeps a fistula open once the space is drained.',
       },
       {
-        text: 'Another ablation to scar the track',
+        text: 'Another ablation along the track to scar it closed',
         why: 'The hole comes from dead tissue. More heat adds to it.',
       },
       {

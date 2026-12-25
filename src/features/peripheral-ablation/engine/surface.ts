@@ -1,6 +1,9 @@
 import { HIGH, LOW } from './block'
 import { COUNT, SIZE, STEP } from './solver'
 
+// Bound once: these run millions of times for each zone.
+const { floor, hypot, max, min } = Math
+
 const [NX, NY, NZ] = SIZE
 
 export interface Surface {
@@ -55,7 +58,7 @@ export function surfaceOf(field: Uint8Array, level: number): Surface {
         let gx = mix(mix(v[0] - v[1], v[2] - v[3], y), mix(v[4] - v[5], v[6] - v[7], y), z)
         let gy = mix(mix(v[0] - v[2], v[1] - v[3], x), mix(v[4] - v[6], v[5] - v[7], x), z)
         let gz = mix(mix(v[0] - v[4], v[1] - v[5], x), mix(v[2] - v[6], v[3] - v[7], x), y)
-        const length = Math.hypot(gx, gy, gz) || 1
+        const length = hypot(gx, gy, gz) || 1
         gx /= length
         gy /= length
         gz /= length
@@ -89,12 +92,12 @@ export function surfaceOf(field: Uint8Array, level: number): Surface {
 
 /** Trilinear value of a byte field on the calculation grid. */
 export function sampleField(field: Uint8Array, x: number, y: number, z: number) {
-  const fx = Math.min(NX - 1.001, Math.max(0, (x - LOW[0]) / STEP))
-  const fy = Math.min(NY - 1.001, Math.max(0, (y - LOW[1]) / STEP))
-  const fz = Math.min(NZ - 1.001, Math.max(0, (z - LOW[2]) / STEP))
-  const i = Math.floor(fx)
-  const j = Math.floor(fy)
-  const k = Math.floor(fz)
+  const fx = min(NX - 1.001, max(0, (x - LOW[0]) / STEP))
+  const fy = min(NY - 1.001, max(0, (y - LOW[1]) / STEP))
+  const fz = min(NZ - 1.001, max(0, (z - LOW[2]) / STEP))
+  const i = floor(fx)
+  const j = floor(fy)
+  const k = floor(fz)
   const n = (k * NY + j) * NX + i
   const u = fx - i
   const v = fy - j
@@ -112,10 +115,10 @@ export function measure(field: Uint8Array, level: number) {
   for (let n = 0; n < COUNT; n += 1) {
     if (field[n] < level) continue
     cells += 1
-    const at = [n % NX, Math.floor(n / NX) % NY, Math.floor(n / (NX * NY))]
+    const at = [n % NX, floor(n / NX) % NY, floor(n / (NX * NY))]
     for (let a = 0; a < 3; a += 1) {
-      low[a] = Math.min(low[a], at[a])
-      high[a] = Math.max(high[a], at[a])
+      low[a] = min(low[a], at[a])
+      high[a] = max(high[a], at[a])
     }
   }
   return {
