@@ -55,7 +55,6 @@ const PUBLIC_LISTED_EXACT_PATHS = new Set([
   '/resources',
   '/rigid-bronchoscopy',
   '/rigid-bronchoscopy/assessment',
-  '/rigid-bronchoscopy/learn',
   '/rigid-bronchoscopy/practice',
   '/rigid-bronchoscopy/references',
   '/search',
@@ -71,6 +70,7 @@ const PUBLIC_LISTED_PATH_PREFIXES = [
   '/ebus-training',
   // Not all of `/medical-thoracoscopy`: the manufacturer preview below it keeps its own rules.
   '/medical-thoracoscopy/learn',
+  '/rigid-bronchoscopy/learn',
   '/resources',
   '/tracheostomy',
   '/xr',

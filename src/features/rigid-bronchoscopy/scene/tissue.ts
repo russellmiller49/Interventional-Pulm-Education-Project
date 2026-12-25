@@ -59,8 +59,16 @@ export function setTissue(uniforms: TissueUniforms, pose: RigidPose) {
     pose.angle * RAD,
     pose.barrel > 0.5 ? BARREL_RADIUS + 0.25 : 0,
   )
-  uniforms.uFlap.value.set(pose.epiglottis * 52 * RAD, pose.over > 0.5 ? -1 : 1, 0, 0)
+  // Down it falls on the back wall, up it lies against the root of the tongue.
+  const lift = pose.epiglottis * (pose.epiglottis > 0 ? 52 : 32)
+  uniforms.uFlap.value.set(lift * RAD, pose.over > 0.5 ? -1 : 1, 0, 0)
 }
+
+/** Where stretching has turned a surface away from its stored normal, light it by its real slope. */
+export const RELIT = /* glsl */ `#include <normal_fragment_maps>
+vec3 slope = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
+normal = normalize(mix(slope, normal, smoothstep(-0.1, 0.3, dot(normal, normalize(vViewPosition)))));
+`
 
 const yz = (p: YZ) => `vec2(${p[0].toFixed(4)}, ${p[1].toFixed(4)})`
 
@@ -89,23 +97,26 @@ vec3 press(vec3 p, float depth, float side) {
   vec2 n = vec2(-sin(uBarrel.z), cos(uBarrel.z));
   vec2 o = p.yz - uBarrel.xy;
   float s = -dot(o, d);
-  float r = uBarrel.w * smoothstep(-9.0, 3.0, s);
+  float r = uBarrel.w * smoothstep(-6.0, 2.0, s);
   vPress = 0.0;
   if (r < 0.05) return p;
   depth = max(depth, 0.0);
   float h = dot(o, n);
-  float lim = r * sqrt(max(1.0 - p.x * p.x / (r * r * 1.7), 0.0));
   float sgn = side < 0.0 ? -1.0 : 1.0;
-  float over = max(0.0, lim - (h * sgn - depth));
+  // The tongue is lifted as a whole; the palate and back wall dent where they are touched.
+  float lim = r * (side < 0.0 ? sqrt(max(1.0 - p.x * p.x / (r * r * 2.4), 0.0)) : 1.0 - smoothstep(15.0, 27.0, abs(p.x)));
+  float near = h * sgn - depth;
   // With the barrel steep, only what it touches gives way.
   float reach = mix(38.0, 13.0, smoothstep(0.55, 1.05, uBarrel.z));
-  over *= 1.0 - smoothstep(reach, reach * 1.5, over);
+  // Layers are packed between the barrel and a slightly wider line, so they keep their order.
+  float over = near < lim * 1.2 ? lim + max(near + reach, 0.0) / (lim * 1.2 + reach) * lim * 0.2 - near : 0.0;
+  over *= (1.0 - smoothstep(reach, reach * 1.5, over)) * smoothstep(0.0, 0.8, lim);
   float soft = 1.0 - clamp(depth / 56.0, 0.0, 1.0);
-  float flatMove = sgn * over * soft * soft * 0.94;
+  float flatMove = sgn * over * soft * soft;
   float rad = max(length(vec2(p.x, h)), 0.02);
-  float tight = max(0.0, r - (rad - depth));
+  float tight = max(0.0, r * (1.0 - max(rad - depth, 0.0) / (r * 1.25)));
   float soft2 = 1.0 - clamp(depth / 13.0, 0.0, 1.0);
-  float grow = tight * soft2 * soft2 * 0.9;
+  float grow = tight * soft2 * soft2;
   float oneWay = min(abs(side) * 1.6, 1.0);
   vPress = mix(tight, over * 0.4, oneWay) * exp(-depth / 3.0);
   float dx = p.x * grow / rad * (1.0 - oneWay);
@@ -152,6 +163,10 @@ export function yielding<T extends Material>(
       .replace(
         '#include <common>',
         `#include <common>\nuniform vec4 uBend;\nvarying vec3 vRest;\nvarying float vPress;`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        kind === 'lining' || kind === 'flap' ? RELIT : '#include <normal_fragment_maps>',
       )
       .replace(
         '#include <color_fragment>',

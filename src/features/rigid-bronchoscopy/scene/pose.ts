@@ -18,7 +18,7 @@ export interface RigidPose {
   roll: number
   /** telescope tip behind the lip of the barrel, mm */
   optic: number
-  /** epiglottis lifted, 0-1 */
+  /** epiglottis: -1 fallen on the back wall, 0 at rest, 1 lifted */
   epiglottis: number
   /** 1 when the barrel lies in front of the epiglottis and folds it down */
   over: number

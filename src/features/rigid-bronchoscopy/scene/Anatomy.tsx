@@ -47,6 +47,11 @@ export function tissueMaterial(name: string, source: MeshStandardMaterial, insid
     clearcoatRoughness: inside ? 0.26 : 0.38,
     side: DoubleSide,
   })
+  if (inside) {
+    // Light scattered within wet tissue: folds facing away never go black.
+    material.emissive.set('#a04038')
+    material.emissiveIntensity = 0.12
+  }
   material.normalScale.copy(source.normalScale).multiplyScalar(inside ? 0.5 : 1)
   return material
 }

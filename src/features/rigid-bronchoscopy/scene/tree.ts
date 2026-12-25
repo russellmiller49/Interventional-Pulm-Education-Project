@@ -10,6 +10,7 @@ import {
 import { PoseStore } from '@/features/procedure-course/stage/pose'
 
 import { BARREL_RADIUS, RAD } from './space'
+import { RELIT } from './tissue'
 
 /**
  * The airway below the larynx with the barrel working in it, seen from the front. The barrel is
@@ -144,8 +145,8 @@ vec3 leaned(vec3 p) {
   float r = uTube.w * smoothstep(-7.0, 3.0, s);
   float h = dot(o, n);
   float rad = max(length(vec2(h, q.z)), 0.05);
-  // Layers keep their order as they are pressed aside.
-  float grow = max(0.0, r - rad) * 0.88;
+  // Layers are packed just outside the barrel, so they keep their order.
+  float grow = max(0.0, r * (1.0 - rad / (r * 1.25)));
   return q + vec3(n * h, q.z) * (grow / rad);
 }
 `
@@ -161,10 +162,9 @@ export function leaning<T extends Material>(material: T, uniforms: TreeUniforms,
         '#include <begin_vertex>',
         `vRest = position * ${s};\nvec3 transformed = leaned(vRest) / ${s};`,
       )
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <common>',
-      '#include <common>\nvarying vec3 vRest;',
-    )
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vRest;')
+      .replace('#include <normal_fragment_maps>', RELIT)
   }
   material.customProgramCacheKey = () => `rigid-tree-${scale}`
   return material
