@@ -29,12 +29,14 @@ export function EnergiesLesson() {
       id="energies"
       stage={
         <>
-          <div className="relative min-h-0 flex-1">
-            <CellStage
-              show={energy}
-              t={player.t}
-              label={`Tumor cells, stroma and a capillary beside the applicator: ${story.name}`}
-            />
+          <div className="relative flex min-h-0 flex-1 flex-col">
+            <div className="relative min-h-0 flex-1">
+              <CellStage
+                show={energy}
+                t={player.t}
+                label={`Tumor cells, stroma and a capillary beside the applicator: ${story.name}`}
+              />
+            </div>
             <StageNotes>
               <div aria-live="polite">
                 <StageText title={phase.title}>{phase.text}</StageText>

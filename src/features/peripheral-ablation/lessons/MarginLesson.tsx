@@ -140,6 +140,7 @@ export function MarginLesson() {
     <LessonFrame
       course={course}
       id="margin"
+      tall
       stage={
         <>
           <ControlBar className="border-b border-t-0">

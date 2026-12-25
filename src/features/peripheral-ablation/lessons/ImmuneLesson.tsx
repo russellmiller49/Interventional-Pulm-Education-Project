@@ -25,13 +25,15 @@ export function ImmuneLesson() {
       id="immune"
       stage={
         <>
-          <div className="relative min-h-0 flex-1">
-            <CellStage
-              show="after"
-              step={step}
-              t={player.t}
-              label={`Edge of a treated tumor beside a capillary. ${now.title}. ${now.text}`}
-            />
+          <div className="relative flex min-h-0 flex-1 flex-col">
+            <div className="relative min-h-0 flex-1">
+              <CellStage
+                show="after"
+                step={step}
+                t={player.t}
+                label={`Edge of a treated tumor beside a capillary. ${now.title}. ${now.text}`}
+              />
+            </div>
             <StageNotes>
               <div aria-live="polite">
                 <StageText title={now.title}>
@@ -64,7 +66,7 @@ export function ImmuneLesson() {
     >
       <p>
         Ablation leaves dead tumor where the immune system can find it. Whether that helps the
-        patient has <strong>not</strong> been shown. Learn the idea on the right and the evidence
+        patient has <strong>not</strong> been shown. Learn the idea in the picture and the evidence
         below.
       </p>
       <h2>What was measured, and in whom</h2>

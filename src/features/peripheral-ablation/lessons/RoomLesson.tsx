@@ -105,6 +105,7 @@ export function RoomLesson() {
     <LessonFrame
       course={course}
       id="room"
+      tall
       stage={
         <>
           <AblationStage
@@ -180,7 +181,7 @@ export function RoomLesson() {
         the patient was a median of <strong>12 mm</strong> in one series and 15 mm on average in
         another. That is more than the whole margin, so a virtual target alone cannot guide energy.
       </p>
-      <h2>On the right</h2>
+      <h2>Your task</h2>
       <p>Bring the orange ring onto the tumor with as few spins as you can.</p>
       <h2>Room</h2>
       <ul>

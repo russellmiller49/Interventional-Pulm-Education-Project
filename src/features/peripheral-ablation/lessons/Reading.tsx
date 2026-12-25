@@ -2,12 +2,12 @@ import type { ReactNode } from 'react'
 
 import { cn } from '@/lib/cn'
 
-/** Notes and readings in the corner of a stage. */
+/** Notes and readings: in the corner of a stage, or above it on a phone, where they would hide the tumor. */
 export function StageNotes({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       className={cn(
-        'pointer-events-none absolute left-3 top-3 z-[2] flex max-w-[min(70%,25rem)] flex-col items-start gap-2',
+        'pointer-events-none order-first flex flex-col items-start gap-2 p-2 md:absolute md:left-3 md:top-3 md:z-[2] md:max-w-[min(70%,25rem)] md:p-0',
         className,
       )}
     >

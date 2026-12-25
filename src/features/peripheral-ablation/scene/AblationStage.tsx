@@ -159,7 +159,7 @@ export function AblationStage({
   )
   if (scansOnly)
     return (
-      <div className="relative min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1 flex-col">
         {state === 'failed' ? (
           <p className="grid h-full place-items-center p-8 text-center text-sm text-slate-300">
             The scan did not load. Reload the page to try again.
@@ -173,7 +173,7 @@ export function AblationStage({
             scale={scanScale}
             loaded={state === 'ready'}
             label={scanLabel}
-            className="h-full"
+            className="min-h-0 flex-1"
           />
         )}
         {children}
@@ -181,77 +181,79 @@ export function AblationStage({
     )
   return (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-      <div className="relative min-h-0 min-w-0 flex-1">
-        {state === 'failed' ? (
-          <p className="grid h-full place-items-center p-8 text-center text-sm text-slate-300">
-            The lung block did not load. Reload the page to try again.
-          </p>
-        ) : (
-          <StageCanvas
-            label={label}
-            still={fallback}
-            className="!absolute inset-0"
-            camera={{ position: [-60, 50, 250], fov: 26, near: 20, far: 900 }}
-            exposure={0.92}
-          >
-            <StudioLight />
-            <ViewControls
-              view={view}
-              width={92}
-              height={88}
-              still={still}
-              minDistance={60}
-              maxDistance={420}
-            />
-            <Conductor lung={lung} store={store} solved={solved} energy={energy} />
-            {state === 'ready' ? (
-              <Suspense fallback={<StageLoading text="Loading the lung" />}>
-                {look === 'cut' ? (
-                  <CutBlock
-                    lung={lung}
-                    store={store}
-                    plane={plane}
-                    warmth={warmth}
-                    ring={ring}
-                    edgeLine={edgeLine}
-                  />
-                ) : (
-                  <>
-                    <OpenBlock clearAirway={clearAirway} />
-                    {!bare && (
-                      <TumorMesh
-                        lesion={lesion}
-                        lung={lung}
-                        store={store}
-                        solved={solved}
-                        painted
-                      />
-                    )}
-                    <ZoneMesh lung={lung} store={store} solved={solved} energy={energy} />
-                  </>
-                )}
-                <Tools route={route} energy={energy} store={store} lung={lung} />
-                {mark && <TargetMark at={mark} radius={lesion.radius + 1} />}
-                <SceneLabels labels={labels} />
-              </Suspense>
-            ) : (
-              <StageLoading text="Loading the lung" />
-            )}
-          </StageCanvas>
-        )}
-        {look === 'open' && state === 'ready' && (
-          <ul
-            aria-label="Colors"
-            className="pointer-events-none absolute bottom-2 left-3 flex gap-3 rounded-lg bg-slate-950/70 px-2.5 py-1 text-xs text-slate-200"
-          >
-            {LEGEND.map(([name, color]) => (
-              <li key={name} className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} />
-                {name}
-              </li>
-            ))}
-          </ul>
-        )}
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="relative min-h-0 flex-1">
+          {state === 'failed' ? (
+            <p className="grid h-full place-items-center p-8 text-center text-sm text-slate-300">
+              The lung block did not load. Reload the page to try again.
+            </p>
+          ) : (
+            <StageCanvas
+              label={label}
+              still={fallback}
+              className="!absolute inset-0"
+              camera={{ position: [-60, 50, 250], fov: 26, near: 20, far: 900 }}
+              exposure={0.92}
+            >
+              <StudioLight />
+              <ViewControls
+                view={view}
+                width={92}
+                height={88}
+                still={still}
+                minDistance={60}
+                maxDistance={420}
+              />
+              <Conductor lung={lung} store={store} solved={solved} energy={energy} />
+              {state === 'ready' ? (
+                <Suspense fallback={<StageLoading text="Loading the lung" />}>
+                  {look === 'cut' ? (
+                    <CutBlock
+                      lung={lung}
+                      store={store}
+                      plane={plane}
+                      warmth={warmth}
+                      ring={ring}
+                      edgeLine={edgeLine}
+                    />
+                  ) : (
+                    <>
+                      <OpenBlock clearAirway={clearAirway} />
+                      {!bare && (
+                        <TumorMesh
+                          lesion={lesion}
+                          lung={lung}
+                          store={store}
+                          solved={solved}
+                          painted
+                        />
+                      )}
+                      <ZoneMesh lung={lung} store={store} solved={solved} energy={energy} />
+                    </>
+                  )}
+                  <Tools route={route} energy={energy} store={store} lung={lung} />
+                  {mark && <TargetMark at={mark} radius={lesion.radius + 1} />}
+                  <SceneLabels labels={labels} />
+                </Suspense>
+              ) : (
+                <StageLoading text="Loading the lung" />
+              )}
+            </StageCanvas>
+          )}
+          {look === 'open' && state === 'ready' && (
+            <ul
+              aria-label="Colors"
+              className="pointer-events-none absolute bottom-2 left-3 flex gap-3 rounded-lg bg-slate-950/70 px-2.5 py-1 text-xs text-slate-200"
+            >
+              {LEGEND.map(([name, color]) => (
+                <li key={name} className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} />
+                  {name}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         {children}
       </div>
       {scans.length > 0 && state !== 'failed' && (

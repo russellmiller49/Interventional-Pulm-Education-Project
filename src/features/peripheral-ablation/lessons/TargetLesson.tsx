@@ -41,6 +41,7 @@ export function TargetLesson() {
     <LessonFrame
       course={course}
       id="target"
+      tall
       stage={
         <>
           <AblationStage

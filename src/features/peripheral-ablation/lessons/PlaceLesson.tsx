@@ -48,6 +48,7 @@ export function PlaceLesson() {
     <LessonFrame
       course={course}
       id="place"
+      tall
       stage={
         <>
           <AblationStage
@@ -61,7 +62,7 @@ export function PlaceLesson() {
             }
             label="Block of lung cut through a small tumor, with a microwave antenna"
           >
-            <StageNotes className={later ? 'top-10' : undefined}>
+            <StageNotes className={later ? 'md:top-10' : undefined}>
               <div aria-live="polite">
                 <StageText title={term.name}>{term.text}</StageText>
               </div>
@@ -136,8 +137,8 @@ export function PlaceLesson() {
       </p>
       <h2>Six terms, used exactly</h2>
       <p>
-        Series use the same words for different things. Step through the terms on the right before
-        you compare any two papers.
+        Series use the same words for different things. Step through the terms under the picture
+        before you compare any two papers.
       </p>
       <Check
         prompt="A series of robotic microwave ablation reports 100% technical success, defined as “catheter in the lesion and planned energy delivered”. What does this establish?"

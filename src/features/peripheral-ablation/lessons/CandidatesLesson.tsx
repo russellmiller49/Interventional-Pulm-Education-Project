@@ -32,6 +32,7 @@ export function CandidatesLesson() {
     <LessonFrame
       course={course}
       id="candidates"
+      tall
       stage={
         <>
           <AblationStage
@@ -112,7 +113,7 @@ export function CandidatesLesson() {
       }
     >
       <p>
-        Six referrals are on the right. Decide each one before you read on.{' '}
+        Six referrals. Decide each one before you read on.{' '}
         <span aria-live="polite">{sorted} of 6 decided.</span>
       </p>
       <h2>Five things to settle first</h2>

@@ -27,7 +27,7 @@ function Event({ event }: { event: Complication }) {
       label={event.scene}
       scanLabel={event.scene}
     >
-      <StageNotes className={event.scan ? 'top-10' : undefined}>
+      <StageNotes className={event.scan ? 'md:top-10' : undefined}>
         <div aria-live="polite">
           <StageText title={event.when}>{event.scene}</StageText>
         </div>
@@ -44,6 +44,7 @@ export function ComplicationsLesson() {
     <LessonFrame
       course={course}
       id="complications"
+      tall
       stage={
         <>
           <Event key={id} event={event} />
@@ -58,7 +59,9 @@ export function ComplicationsLesson() {
         </>
       }
     >
-      <p>Five calls you may get. Choose one on the right, answer, then read the first moves.</p>
+      <p>
+        Five calls you may get. Choose one below the picture, answer, then read the first moves.
+      </p>
       <div className="space-y-4" aria-live="polite">
         <h2>{event.tab}</h2>
         <Check key={id} prompt={event.prompt} options={event.options} answer={event.answer} />

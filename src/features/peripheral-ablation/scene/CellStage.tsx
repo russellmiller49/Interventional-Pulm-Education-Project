@@ -843,7 +843,7 @@ function Applicator({ show, t }: { show: Exclude<CellShow, 'after'>; t: number }
 /** Names what has arrived so far. */
 const afterLabels = (step: number): SceneLabel[] => [
   { text: 'Dead tumor', at: [-62, -44, 8], dx: 10, dy: 26 },
-  { text: 'Living tumor', at: [56, -30, 10], dx: 22, dy: 30 },
+  { text: 'Living tumor', at: [56, -30, 10], dx: -14, dy: 34 },
   ...(step === 0
     ? [{ text: 'Antigen', at: [-34, -8, 24] as [number, number, number], dx: 30, dy: 26 }]
     : []),
@@ -859,7 +859,7 @@ const afterLabels = (step: number): SceneLabel[] => [
 ]
 
 const LABELS: SceneLabel[] = [
-  { text: 'Applicator', at: [-76, -30, 0], dx: 0, dy: 44 },
+  { text: 'Applicator', at: [-76, -30, 0], dx: 6, dy: 44 },
   { text: 'Tumor cell', at: [-28, -38, 20], dx: -26, dy: 40 },
   { text: 'Capillary', at: [26, -34, 8], dx: 30, dy: 42 },
   { text: 'Collagen', at: [52, 30, 12], dx: -18, dy: -34 },

@@ -68,11 +68,12 @@ export function CompareEnergies() {
                   <tr className="border-t border-border bg-muted">
                     <th
                       scope="colgroup"
-                      colSpan={5}
+                      colSpan={2}
                       className="px-4 py-1.5 text-sm font-semibold text-muted-foreground"
                     >
                       {title}
                     </th>
+                    <td colSpan={3} className="hidden lg:table-cell" />
                   </tr>
                   {rows.map(({ label, cells }) => (
                     <tr key={label} className="border-t border-border align-top">

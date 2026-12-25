@@ -65,7 +65,7 @@ export function FollowUpLesson() {
             scanLabel={`${healing.label}, ${month === '0' ? 'same day' : `${month} months`}: ${look.title}`}
             label="Follow-up CT of the treated area"
           >
-            <StageNotes className="top-10">
+            <StageNotes className="md:top-10">
               <p
                 aria-live="polite"
                 className={cn(

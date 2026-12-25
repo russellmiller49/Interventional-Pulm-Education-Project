@@ -56,6 +56,7 @@ export function ZoneLabLesson() {
     <LessonFrame
       course={course}
       id="zone-lab"
+      tall
       stage={
         <>
           <AblationStage

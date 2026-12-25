@@ -75,6 +75,7 @@ export function ProcedureLesson() {
     <LessonFrame
       course={course}
       id="procedure"
+      tall
       stage={
         <>
           <AblationStage
