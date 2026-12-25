@@ -75,7 +75,7 @@ export const matrix: { title: string; rows: MatrixRow[] }[] = [
         label: 'Beside an artery over 3 mm',
         cells: {
           rfa: 'Same size, more time (23.5 against 18.0 minutes)',
-          mwa: 'Size held in pigs; through the chest wall, tumor at a vessel recurred more',
+          mwa: 'Size held in pigs and in 30 nodules; through the chest wall, tumor at a vessel recurred more',
           cryo: 'Warm blood limits the ice; more bleeding',
           pef: 'No heat sink',
         },

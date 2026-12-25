@@ -98,9 +98,9 @@ export function EnergiesLesson() {
       <p>
         With <strong>radiofrequency</strong>, expect to spend more energy for the same zone: 23.5
         against 18.0 minutes in the largest bronchoscopic trial. With <strong>microwave</strong>,
-        vessels did not shrink the zone in pigs. Yet in lung metastases treated through the chest
-        wall, tumor next to a vessel progressed more often. A good-sized zone can hide a thin living
-        cuff on the vessel side, so read that side first.
+        vessels did not shrink the zone in pigs or in a series of 30 nodules. Yet in lung metastases
+        treated through the chest wall, tumor next to a vessel progressed more often. A good-sized
+        zone can hide a thin living cuff on the vessel side, so read that side first.
       </p>
       <Check
         prompt="Saline-perfused bronchoscopic radiofrequency ablation of a 16 mm nodule. A 4 mm branch artery lies at the edge of the planned zone, and the tumor board has accepted that risk. What should you plan for?"

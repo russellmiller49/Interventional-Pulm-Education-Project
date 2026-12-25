@@ -97,7 +97,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     ...CHECKED,
   },
   'vessel-in-zone': {
-    label: 'Patients treated with a vessel over 3 mm in the zone',
+    label: 'Tumors treated with a vessel over 3 mm in the zone',
     value: '40%',
     appliesTo: 'BRONC-RFII',
     class: 'consensus',
@@ -106,8 +106,8 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
     ...CHECKED,
   },
   'major-vessel': {
-    label: 'Distance of heat from a segmental or hilar vessel',
-    value: '1 cm; two microwave protocols accepted 5 mm',
+    label: 'Distance from a segmental or hilar vessel',
+    value: 'heat 1 cm; two microwave protocols took tumors as close as about 5 mm',
     class: 'expert-reference',
     sources: [
       cite('paez-carpio-2021', 2021, 'Contraindications'),
@@ -688,11 +688,11 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
   },
   'volume-course': {
     label: 'Volume of the treated area',
-    value: '72% of day 0 at 1 month, 24% at 6 months, 26% at 12 months',
+    value: '72% of day 0 at 1 month, 38% at 3 months, 34% at 6 months, 36% at 12 months',
     appliesTo: 'microwave, 30 patients',
     class: 'consensus',
-    sources: [cite('chan-30-2021', 2021, 'Results, volume')],
-    note: 'Calculated from the reported changes: 27.8% less at 1 month, then 66.2 and 64.3% less than month 1.',
+    sources: [cite('chan-30-2021', 2021, 'Table 4')],
+    note: 'Table 4 compares each scan with the same-day scan: 27.7, 62.4, 66.2 and 64.3% less. The text of the paper names month 1 as the comparison for the later two; the table does not. 11 scans at 6 months, 8 at 12.',
     checkedBy: FULL,
     ...CHECKED,
   },
@@ -715,7 +715,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
   },
   'growth-warning': {
     label: 'Growth that suggests progression',
-    value: 'heat: after 3 months, and more so after 6; cryo: even in the first 2 months',
+    value: 'heat: after 3 months, and more so after 6; cryo: any time after the first week',
     class: 'expert-reference',
     sources: [cite('chheang-2013', 2013, 'Late phase; Cryoablation, Intermediate phase')],
     checkedBy: FULL,

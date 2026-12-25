@@ -131,7 +131,7 @@ export const complications: Complication[] = [
       'Call interventional radiology and thoracic surgery now, while the bleeding is small.',
       'Treat infection. Stop anticoagulants and antiplatelets if you can.',
     ],
-    why: 'In the largest bronchoscopic radiofrequency trial, one patient bled from day 8 with fever and new cavities beside a vessel, then died of massive hemoptysis. In an early microwave trial one patient came with mild hemoptysis on day 14. CT showed a cavity and no pseudoaneurysm, and the patient went home. They collapsed and died the next day. A clean CT does not make this safe.',
+    why: 'In the largest bronchoscopic radiofrequency trial, one patient bled from day 8 with fever and new cavities beside a vessel, then died of massive hemoptysis. In an early microwave trial one patient came with mild hemoptysis on day 14. CT showed a cavity and no pseudoaneurysm, and the patient went home. They collapsed and died the next day, with blood in the pharynx. No autopsy was done. A clean CT does not make this safe.',
     prompt:
       'Thirty milliliters of blood, fever and this CT, 9 days after radiofrequency ablation. What next?',
     options: [

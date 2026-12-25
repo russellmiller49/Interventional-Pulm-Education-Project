@@ -116,8 +116,8 @@ export function FollowUpLesson() {
       </p>
       <ul>
         <li>
-          After heat, the area grows after 3 months, and more so after 6. After cryo, growth is
-          suspicious even in the first 2 months.
+          After heat, the area grows after 3 months, and more so after 6. After cryo, any growth
+          after the first week is suspicious.
         </li>
         <li>One edge bulges, above all on the side where the margin was thin.</li>
         <li>

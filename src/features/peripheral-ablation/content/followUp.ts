@@ -56,7 +56,7 @@ export const healingCourses: HealingCourse[] = [
       },
       '6': {
         title: 'Smaller than month 1',
-        text: 'Volume down by two thirds from month 1 in one microwave series.',
+        text: 'Volume down by two thirds from the day of treatment in one microwave series.',
         healing: heal([8.6, 18, 0, 0], 0.55),
         pet: [0.12, 0],
         petText: 'No focus above the blood pool.',

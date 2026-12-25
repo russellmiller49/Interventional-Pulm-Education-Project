@@ -106,7 +106,7 @@ export function ImmuneLesson() {
             why: 'Selection and immortal time favor the ablated group. Matching cannot remove them. Only randomization can.',
           },
           {
-            text: 'One year is too early to see any difference',
+            text: 'One year of follow-up is far too early to see any difference in survival',
             why: 'A difference was seen. The question is what caused it.',
           },
           {

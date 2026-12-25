@@ -6,8 +6,9 @@ import { useState } from 'react'
 const POINTS = [
   { month: 0, share: 100, label: 'Same day' },
   { month: 1, share: 72, label: '1 month' },
-  { month: 6, share: 24, label: '6 months' },
-  { month: 12, share: 26, label: '12 months' },
+  { month: 3, share: 38, label: '3 months' },
+  { month: 6, share: 34, label: '6 months' },
+  { month: 12, share: 36, label: '12 months' },
 ]
 const W = 340
 const H = 168
@@ -92,7 +93,7 @@ export function VolumeChart() {
       <p className="min-h-5 text-xs leading-5 text-muted-foreground" aria-live="polite">
         {shown
           ? `${shown.label}: ${shown.share}% of the volume on the day of treatment.`
-          : '30 nodules, transbronchial microwave (Chan 2021). Lines join the points only.'}
+          : 'Mean of 30 nodules, transbronchial microwave (Chan 2021); only 11 were scanned at 6 months and 8 at 12.'}
       </p>
     </figure>
   )

@@ -142,21 +142,24 @@ export function TargetLesson() {
       <h2>2. Vessels</h2>
       <p>
         Look for any vessel <strong>over 3 mm within 5 mm</strong> of the tumor. Flow takes heat
-        away and leaves a thin living cuff. The largest radiofrequency trial did treat beside
-        branches of this size, in 40% of patients.
+        away and leaves a thin living cuff. In the largest radiofrequency trial, 40% of tumors had a
+        vessel over 3 mm inside the zone. Its one death from hemoptysis was in a tumor beside a
+        vessel.
       </p>
       <p>
         A <strong>segmental or hilar</strong> vessel is different. Heat against its wall can open it
-        into the airway days later. Plan to keep heat 1 cm away from it; two microwave protocols
-        accepted 5 mm. If the zone would have to contain one, choose another treatment.
+        into the airway days later. Plan to keep heat 1 cm away from it. Two microwave protocols
+        took tumors as close as about 5 mm. That is the tumor, not the zone: with a 5 mm margin,
+        heat reaches the wall. If the zone would have to contain one, choose another treatment.
       </p>
       <h2>3. Pleura and other neighbors</h2>
       <p>
-        Microwave trials took only tumors more than 5 mm, or at least 1 cm, from the pleura. That is
-        the tumor, not the zone: with its margin added, a zone can still reach the pleura. Distance
-        does not protect by itself. In four patients with a bronchopleural fistula the pleura lay a
-        median of 12.7 mm away. Keep the phrenic nerve, brachial plexus, heart and hilum out of the
-        zone.
+        Three prospective microwave trials took only tumors more than 5 mm, or at least 1 cm, from
+        the pleura. That is the tumor, not the zone: with its margin added, a zone can still reach
+        the pleura. An early series set no limit: 6 of 30 tumors touched the pleura, and 2 of the 30
+        needed a chest drain. Distance does not protect by itself. In four patients with a
+        bronchopleural fistula the pleura lay a median of 12.7 mm away. Keep the phrenic nerve,
+        brachial plexus, heart and hilum out of the zone.
       </p>
       <h2>4. The way in</h2>
       <p>

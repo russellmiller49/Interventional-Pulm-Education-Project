@@ -320,8 +320,8 @@ export const practiceCases: PracticeCase<LessonId>[] = [
         prompt: 'What does this scan change?',
         options: [
           {
-            text: 'Nothing: admit, treat infection, and settle the embolization plan today',
-            why: 'In an early microwave trial a patient with mild hemoptysis went home after a CT showed a cavity and no pseudoaneurysm, then collapsed and died the next day. A clean artery on CT is not safety.',
+            text: 'Nothing: admit, treat infection, plan embolization',
+            why: 'In an early microwave trial a patient with mild hemoptysis went home after a CT showed a cavity and no pseudoaneurysm, then collapsed and died the next day, with blood in the pharynx and no autopsy. A clean artery on CT is not safety.',
           },
           {
             text: 'It rules out arterial bleeding, so he can go to the ward',
@@ -416,7 +416,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
             why: 'Less PEEP closes more of the dependent lung.',
           },
           {
-            text: 'Recruit, set PEEP at 15, lower the FiO₂ and spin again in the agreed hold',
+            text: 'Recruit, set PEEP at 15, lower FiO₂ and spin again',
             why: 'Open the lung and keep it open. One protocol used 15 to 20 for lower-lobe targets, with a vasopressor ready.',
           },
           {

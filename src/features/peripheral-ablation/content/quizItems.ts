@@ -169,7 +169,7 @@ export const assessmentQuestions: AssessmentQuestion<LessonId>[] = [
         why: 'Saline pools in dependent lung, apart from the tip. This zone is one piece.',
       },
       {
-        text: 'Airflow and blood flow that no longer carried heat away',
+        text: 'Airflow that no longer carried heat away',
         why: 'In pigs, blocking the main bronchus and pulmonary artery made a radiofrequency zone about four times larger. A wedged catheter may act the same way on a smaller scale, so pull it back before you treat.',
       },
       {
