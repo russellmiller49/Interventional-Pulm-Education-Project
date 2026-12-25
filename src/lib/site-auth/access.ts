@@ -71,6 +71,7 @@ const PUBLIC_LISTED_PATH_PREFIXES = [
   '/ebus-training',
   // Not all of `/medical-thoracoscopy`: the manufacturer preview below it keeps its own rules.
   '/medical-thoracoscopy/learn',
+  '/rigid-bronchoscopy/learn',
   '/resources',
   '/therapeutic-bronchoscopy',
   '/tracheostomy',

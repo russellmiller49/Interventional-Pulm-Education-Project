@@ -520,7 +520,7 @@ const allStaticResults: SiteSearchResult[] = [
   {
     title: 'Rigid Bronchoscopy',
     description:
-      'Simulation-only rigid bronchoscopy training: equipment, indications, shared-airway ventilation, tumor coring, dilation, stents, foreign-body retrieval, endobronchial hemostasis, and operating-room airway-fire safety.',
+      'Drive a rigid bronchoscope through a 3D airway: patient selection, intubation, ventilation through the barrel, main bronchi, tumor coring, dilation, foreign bodies, bleeding, airway fire and waking the patient, with ten patients and an assessment.',
     href: '/rigid-bronchoscopy',
     section: 'Bronchoscopy',
     type: 'page',
@@ -529,12 +529,14 @@ const allStaticResults: SiteSearchResult[] = [
       'central airway obstruction',
       'tumor coring',
       'debulking',
-      'airway stent',
+      'dilation',
       'foreign body',
       'hemoptysis',
-      'endobronchial hemostasis',
+      'tamponade',
       'airway fire',
       'jet ventilation',
+      'laryngospasm',
+      'shared airway',
     ],
   },
   {

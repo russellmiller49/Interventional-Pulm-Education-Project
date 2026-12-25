@@ -4,6 +4,7 @@ import { boardReviewChapters } from '@/data/board-review'
 import { publicEbusTrainingModules } from '@/data/ebus-training'
 import { lessonHref as courseLessonHref } from '@/features/procedure-course/course'
 import { course as therapeuticCourse } from '@/features/therapeutic-bronchoscopy/course'
+import { rigidCourse } from '@/features/rigid-bronchoscopy/course/course'
 import {
   lessonHref as thoracoscopyLessonHref,
   lessons as thoracoscopyLessons,
@@ -33,7 +34,7 @@ const candidatePaths = [
   '/therapeutic-bronchoscopy/references',
   '/airway-stent-mechanics',
   '/rigid-bronchoscopy',
-  '/rigid-bronchoscopy/learn',
+  ...rigidCourse.lessons.map(({ id }) => courseLessonHref(rigidCourse, id)),
   '/rigid-bronchoscopy/practice',
   '/rigid-bronchoscopy/assessment',
   '/rigid-bronchoscopy/references',
