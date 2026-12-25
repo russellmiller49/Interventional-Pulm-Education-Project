@@ -5,9 +5,17 @@ import {
 
 /**
  * Every clinical number the rigid bronchoscopy module teaches, with its source. Where sources
- * differ, the note says how. None is signed: `npm run numbers:signoff -- rigid-bronchoscopy`.
+ * differ, the note says how. `npm run numbers:signoff -- rigid-bronchoscopy` lists unsigned rows.
  */
 const CHECKED = { checkedOn: '2026-12-24', signedBy: null, signedOn: null } as const
+/**
+ * Russell Miller signed these rows one at a time on the sign-off worksheet of 2026-12-25. Spread it
+ * into a row they signed, never into `CHECKED`. `numbersSignoff.test.ts` pins the values they signed.
+ */
+const SIGNED_2026_12_25 = {
+  signedBy: 'Russell Miller, written decision of 2026-12-25 (sources checked by Claude)',
+  signedOn: '2026-12-25',
+} as const
 const FULL = 'Claude, against the full text'
 const ABSTRACT = 'Claude, against the PubMed abstract'
 const SECOND = 'Claude, as quoted in the board review chapters; the original was not opened'
@@ -28,6 +36,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('ppip-rigid', 2026, 'p. 389')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'tracheoscope-length': {
     label: 'Length of a tracheoscope',
@@ -37,6 +46,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('ipm-2010', 2010, 'p. 3')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'barrel-diameters': {
     label: 'Diameter of adult barrels',
@@ -46,6 +56,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'These diameters leave a wall of 1 mm or less. Some chapters print 1–2 mm or 2–3 mm.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'main-bronchi': {
     label: 'Length of the main bronchi',
@@ -55,6 +66,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'On CT the right measured 1.4 ± 0.4 cm and the left 4.8 ± 0.65 cm. Textbooks print 1.5–2.5 cm for the right.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'mouth-opening': {
     label: 'Mouth opening that predicts difficulty',
@@ -63,6 +75,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('pg-anesthesia', 2023, 'p. 52')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'life-expectancy': {
     label: 'Life expectancy needed to benefit',
@@ -72,6 +85,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('ppip-rigid', 2026, 'p. 393')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'rigid-or-flexible': {
     label: 'Rigid or flexible for symptomatic obstruction',
@@ -81,6 +95,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'The same guideline suggests general anesthesia or deep sedation over moderate sedation.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'rigid-flexible-success': {
     label: 'Airway reopened, rigid and flexible',
@@ -90,6 +105,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('ppip-energy', 2026, 'p. 364')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   clopidogrel: {
     label: 'Clopidogrel, last dose before elective work',
@@ -101,6 +117,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     ],
     checkedBy: SECOND,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   anticoagulants: {
     label: 'Anticoagulants, last dose before elective high-risk work',
@@ -112,6 +129,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'No source gives an interval written for rigid bronchoscopy. Coring is treated as high bleeding risk by analogy. No heparin bridge for atrial fibrillation (strong recommendation).',
     checkedBy: SECOND,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   fasting: {
     label: 'Fasting before elective anesthesia',
@@ -120,6 +138,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('sarkiss-2023', 2023, 'p. 75')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   propofol: {
     label: 'Propofol infusion',
@@ -129,6 +148,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'Chapters of the same book range from 50 to 250 mcg/kg/min.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   remifentanil: {
     label: 'Remifentanil infusion',
@@ -137,6 +157,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('jet-anesthesia', 2026, 'ch. 4, p. 69')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'sedation-complications': {
     label: 'Complications, general or deep versus moderate sedation',
@@ -146,6 +167,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('ost-complications-2015', 2015, 'Results'), cite('ppip-energy', 2026, 'p. 364')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'relaxant-registry': {
     label: 'Complications with and without a paralytic',
@@ -155,6 +177,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('ost-complications-2015', 2015, 'Results')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'relaxant-trial': {
     label: 'Saturation below 95%, spontaneous versus controlled with a paralytic',
@@ -165,6 +188,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'Mean PaCO₂ was 70.2 versus 40.5 mmHg.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'entry-angle': {
     label: 'Angle of the barrel',
@@ -174,6 +198,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'After the cords some experts turn on to 6 o’clock and others back to 12. No study compares them.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'manual-jet': {
     label: 'Manual jet',
@@ -184,6 +209,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'Sources range from 8 to 30 a minute. All agree that the chest must fall before the next breath.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'automated-jet': {
     label: 'High-frequency jet, starting point',
@@ -194,6 +220,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'Definitions of high frequency go up to 600 a minute. Gas exchange was effective up to about 150.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'co2-after': {
     label: 'CO₂ retained after the scope came out',
@@ -202,6 +229,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('godden-1982', 1982, 'Abstract')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'oxygen-for-heat': {
     label: 'Oxygen limit for laser, electrocautery and argon plasma',
@@ -211,6 +239,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'The ASA advisory prints no limit; it asks for the lowest oxygen that avoids hypoxia.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'wait-for-heat': {
     label: 'Wait after lowering oxygen',
@@ -219,6 +248,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('asa-fire-2013', 2013, 'Operating room fires algorithm')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   tamponade: {
     label: 'Compression of the tumor base with the barrel',
@@ -227,6 +257,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('pg-rigid', 2023, 'p. 64')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   balloon: {
     label: 'Balloon inflation',
@@ -235,6 +266,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('pg-rigid', 2023, 'p. 65')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'coring-results': {
     label: 'Coring as the main tool',
@@ -244,6 +276,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'Mostly bleeding that was easily controlled. No death from the procedure.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'foreign-body': {
     label: 'Retrieval of foreign bodies in adults',
@@ -254,6 +287,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'Later reports put flexible success at 60–90%.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   hemoptysis: {
     label: 'Tube for massive hemoptysis',
@@ -262,6 +296,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('ppip-hemoptysis', 2026, 'p. 565')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   embolization: {
     label: 'Bronchial artery embolization',
@@ -270,6 +305,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('ppip-hemoptysis', 2026, 'p. 567')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'malignant-results': {
     label: 'Therapeutic bronchoscopy for malignant obstruction',
@@ -279,6 +315,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('ost-success-2015', 2015, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   complications: {
     label: 'Complications and death',
@@ -288,6 +325,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('ost-complications-2015', 2015, 'Abstract and Results')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   ventilated: {
     label: 'Ventilated patients who came off the ventilator at once',
@@ -296,6 +334,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('colt-1997', 1997, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   succinylcholine: {
     label: 'Succinylcholine for laryngospasm',
@@ -309,6 +348,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'In a report, 0.1 mg/kg relieved three episodes. A review of children gives 1–2 mg/kg, enough to intubate.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'tears-healed': {
     label: 'Tracheal tears that healed without an operation',
@@ -320,6 +360,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'Full-thickness tears were 2 of the 29. The authors reserve that approach for selected centers.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   heliox: {
     label: 'Heliox for stridor',
@@ -328,6 +369,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('jet-anesthesia', 2026, 'ch. 7, p. 111')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   edema: {
     label: 'Swelling after work on the larynx or subglottis',
@@ -336,6 +378,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('colt-murgu-2012', 2012, 'p. 73')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   teeth: {
     label: 'Dental injury that needs repair',
@@ -345,6 +388,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('warner-1999', 1999, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'accp-volume': {
     label: 'Supervised procedures, ACCP',
@@ -353,6 +397,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('accp-2003', 2003, 'Rigid bronchoscopy, training')],
     checkedBy: SECOND,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'fellowship-volume': {
     label: 'Rigid procedures in a US interventional fellowship',
@@ -361,6 +406,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('ppip-training', 2026, 'Table 1, p. 139')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'learning-curve': {
     label: 'Procedures until the target score was reached',
@@ -370,6 +416,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('mahmood-curve-2021', 2021, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'carina-distance': {
     label: 'Upper teeth to carina',
@@ -379,6 +426,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('rice-2003', 2003, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'neck-extension': {
     label: 'Loss of neck extension that predicts difficulty',
@@ -387,6 +435,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('sarkiss-2023', 2023, 'pp. 73–74')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'depth-of-anesthesia': {
     label: 'Processed EEG during general anesthesia',
@@ -395,6 +444,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('jet-anesthesia', 2026, 'ch. 3, p. 51'), cite('putz-2016', 2016, 'Section 7')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'mask-breaths': {
     label: 'Mask breaths when the airway is nearly closed',
@@ -403,6 +453,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('jet-anesthesia', 2026, 'ch. 8, p. 124')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'jet-oxygen': {
     label: 'Oxygen in the trachea with a jet of 100% oxygen',
@@ -411,6 +462,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('putz-2016', 2016, 'Section 2')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'co2-tolerated': {
     label: 'PaCO₂ tolerated for the length of a rigid procedure',
@@ -421,6 +473,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'One series by Cheng and colleagues, as reported in the review. The original was not opened.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'mode-complications': {
     label: 'Complications by mode of ventilation',
@@ -432,6 +485,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'Assisted spontaneous breathing was counted with the ventilator, so 7.6% (13 of 171) is unassisted breathing.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'fresh-stoma': {
     label: 'Age of a tracheostomy before a barrel goes through it',
@@ -443,6 +497,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'The standard is about changing a tube, not about rigid bronchoscopy.',
     checkedBy: 'Claude, against the full text, for the Tracheostomy module',
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'barrel-or-balloon': {
     label: 'Opening below which the barrel does not go first',
@@ -451,6 +506,7 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     sources: [cite('colt-murgu-2012', 2012, 'p. 99')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   arytenoid: {
     label: 'Arytenoid put back by closed reduction',
@@ -464,5 +520,6 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
     note: 'A systematic review of 77 confirmed cases found a normal voice in 67.6% after closed reduction, and a better voice with earlier treatment.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 })
