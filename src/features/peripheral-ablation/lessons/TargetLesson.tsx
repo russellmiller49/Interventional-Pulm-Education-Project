@@ -147,8 +147,8 @@ export function TargetLesson() {
       </p>
       <p>
         A <strong>segmental or hilar</strong> vessel is different. Heat against its wall can open it
-        into the airway days later. One protocol kept heat about 5 mm away from major vessels. If
-        the zone would have to contain one, choose another treatment.
+        into the airway days later. Plan to keep heat 1 cm away from it; two microwave protocols
+        accepted 5 mm. If the zone would have to contain one, choose another treatment.
       </p>
       <h2>3. Pleura and other neighbors</h2>
       <p>
