@@ -54,6 +54,17 @@ test('old and short addresses still lead into the module', async ({ page }) => {
   await expect(page).toHaveURL(/learn\/place$/)
 })
 
+test('the energy table is one step from the lessons that choose an energy', async ({ page }) => {
+  for (const id of ['energies', 'zone-lab']) {
+    await openLesson(page, id)
+    const link = page.getByRole('link', { name: 'Compare energies in one table' })
+    await expect(link).toBeInViewport()
+    await link.click()
+    await expect(page).toHaveURL(/peripheral-ablation\/compare$/)
+    await expect(page.getByRole('table').first()).toBeVisible()
+  }
+})
+
 test('every lesson draws its view and loads the lung', async ({ page }) => {
   test.setTimeout(120_000)
   await page.emulateMedia({ reducedMotion: 'reduce' })

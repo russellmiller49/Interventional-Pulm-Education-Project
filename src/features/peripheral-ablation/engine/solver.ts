@@ -454,3 +454,15 @@ export function solveZone(
   })
   return recorder.zone
 }
+
+/** One delivery of energy, placed relative to the center of the tumor. */
+export interface Shot {
+  energy: Energy
+  /** 0-1 of the range offered. */
+  dose: number
+  boosted?: boolean
+  /** Millimeters past (+) or short of (-) the center, along the tool. */
+  along?: number
+  /** Millimeters off the center: patient left, cranial, anterior. */
+  offset?: Vec3
+}

@@ -9,6 +9,7 @@ import { LessonFrame } from '@/features/procedure-course/lesson/LessonFrame'
 import { useReducedMotion } from '@/features/procedure-course/lesson/useReducedMotion'
 import { usePlayer } from '@/features/procedure-course/stage/usePlayer'
 
+import { CompareLink } from '../components/CompareLink'
 import { course } from '../content/course'
 import { energyStories } from '../content/energies'
 import type { Energy } from '../engine/solver'
@@ -78,6 +79,7 @@ export function EnergiesLesson() {
         All four end with dead tumor. They differ in how far they reach, what stops them and what
         they spare.
       </p>
+      <CompareLink />
       <div aria-live="polite" className="rounded-xl border border-primary/30 bg-primary/5 p-4">
         <h2>{story.name}</h2>
         <ul className="mt-1 text-sm leading-6">

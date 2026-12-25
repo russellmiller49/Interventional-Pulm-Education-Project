@@ -16,37 +16,10 @@ import {
 import type { Vec3 } from '@/features/procedure-course/stage/label'
 
 import { HIGH, LOW } from '../engine/block'
+import type { ScanOptions } from './look'
 import type { AblationStore, Plane } from './pose'
 import { CT_FRAGMENT, CT_VERTEX, VIEWS } from './shaders'
 import type { LungUniforms } from './uniforms'
-
-/** The lung weeks to months after treatment. */
-export interface Healing {
-  /** Half-size of the treated area, mm; density, HU; ground glass around it, mm; cavity, mm. */
-  scar: [number, number, number, number]
-  /** 0-1: contraction into a band toward the pleura. */
-  band: number
-  /** Radius of new growth at the edge, mm. */
-  bulge: number
-  /** Uptake on PET, 0-1: even rim, and one spot at the edge. */
-  pet?: [number, number]
-}
-
-export interface ScanOptions {
-  /** Outline of the tumor from the first scan. */
-  outline?: boolean
-  /** Line five millimeters around the tumor. */
-  marginLine?: boolean
-  /** Planned zone. */
-  plan?: { at: Vec3; axis: Vec3; long: number; short: number }
-  /** Ring where navigation expects the tumor. */
-  target?: Vec3
-  healing?: Healing
-  /** The lung moved while the scanner turned. */
-  smear?: boolean
-  /** Image noise: 1 for cone-beam CT, less for diagnostic CT. */
-  grain?: number
-}
 
 const ORDER: Record<Plane, number> = { axial: 0, coronal: 1, sagittal: 2 }
 const NAMES: Record<Plane, string> = { axial: 'Axial', coronal: 'Coronal', sagittal: 'Sagittal' }

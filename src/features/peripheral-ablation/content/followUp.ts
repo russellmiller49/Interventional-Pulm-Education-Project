@@ -1,4 +1,4 @@
-import type { Healing } from '../scene/ScanPanel'
+import type { Healing } from '../scene/look'
 
 export type CourseId = 'heat' | 'cryo' | 'pef' | 'regrowth'
 export type Month = '0' | '1' | '3' | '6' | '12' | '24'

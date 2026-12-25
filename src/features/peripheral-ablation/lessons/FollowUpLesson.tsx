@@ -9,10 +9,11 @@ import { cn } from '@/lib/cn'
 
 import { course } from '../content/course'
 import { type CourseId, healingCourses, type Month, MONTHS } from '../content/followUp'
+import type { Shot } from '../engine/solver'
 import { AblationStage } from '../scene/AblationStage'
-import type { ScanOptions } from '../scene/ScanPanel'
+import type { ScanOptions } from '../scene/look'
 import { StageNotes } from './Reading'
-import { type Shot, useAblation } from './useAblation'
+import { useAblation } from './useAblation'
 import { VolumeChart } from './VolumeChart'
 
 const SHOTS: Record<CourseId, Shot> = {

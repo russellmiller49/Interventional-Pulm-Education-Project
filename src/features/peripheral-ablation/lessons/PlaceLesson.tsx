@@ -11,7 +11,7 @@ import { usePlayer } from '@/features/procedure-course/stage/usePlayer'
 import { course } from '../content/course'
 import { type Term, terms } from '../content/terms'
 import { AblationStage } from '../scene/AblationStage'
-import type { ScanOptions } from '../scene/ScanPanel'
+import type { ScanOptions } from '../scene/look'
 import { Readings, StageNotes, StageText } from './Reading'
 import { useAblation, useReading } from './useAblation'
 

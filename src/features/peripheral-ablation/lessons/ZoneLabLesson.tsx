@@ -14,6 +14,7 @@ import { LessonFrame } from '@/features/procedure-course/lesson/LessonFrame'
 import { useReducedMotion } from '@/features/procedure-course/lesson/useReducedMotion'
 import { usePlayer } from '@/features/procedure-course/stage/usePlayer'
 
+import { CompareLink } from '../components/CompareLink'
 import { course } from '../content/course'
 import { type Energy, type Flow, minutesOf } from '../engine/solver'
 import { AblationStage } from '../scene/AblationStage'
@@ -197,6 +198,7 @@ export function ZoneLabLesson() {
         <strong>24 mm wide</strong>. On the scan, cyan is the tumor and the dashed line lies 5 mm
         outside it.
       </p>
+      <CompareLink />
       <h2>Four things to try</h2>
       <ol>
         <li>

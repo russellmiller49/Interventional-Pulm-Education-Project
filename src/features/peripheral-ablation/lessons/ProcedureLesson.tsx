@@ -13,7 +13,7 @@ import { course } from '../content/course'
 import { procedureSteps } from '../content/procedure'
 import { AblationStage } from '../scene/AblationStage'
 import { poseFor } from '../scene/pose'
-import type { ScanOptions } from '../scene/ScanPanel'
+import type { ScanOptions } from '../scene/look'
 import { marginText, marginTone, Readings, StageNotes, StageText } from './Reading'
 import { useAblation, useReading } from './useAblation'
 

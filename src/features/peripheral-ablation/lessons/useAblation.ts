@@ -6,22 +6,10 @@ import type { SiteId } from '../engine/block'
 import { type Lesion, lesionAt } from '../engine/lesion'
 import { marginOf, zoneSpan } from '../engine/margin'
 import { axisTo, plannedAt, routeTo } from '../engine/route'
-import type { Application, Energy, Flow } from '../engine/solver'
+import type { Application, Flow, Shot } from '../engine/solver'
 import { useZone } from '../engine/useZone'
 import type { Solved } from '../engine/zone.worker'
 import { type AblationPose, AblationStore, poseFor } from '../scene/pose'
-
-/** One delivery of energy, placed relative to the center of the tumor. */
-export interface Shot {
-  energy: Energy
-  /** 0-1 of the range offered. */
-  dose: number
-  boosted?: boolean
-  /** Millimeters past (+) or short of (-) the center, along the tool. */
-  along?: number
-  /** Millimeters off the center: patient left, cranial, anterior. */
-  offset?: Vec3
-}
 
 interface Plan {
   site: SiteId

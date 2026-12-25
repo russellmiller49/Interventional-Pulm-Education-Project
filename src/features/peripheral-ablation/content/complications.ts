@@ -1,9 +1,9 @@
 import type { DecisionOption } from '@/features/procedure-course/course'
 
 import type { SiteId } from '../engine/block'
+import type { Shot } from '../engine/solver'
 import type { AblationPose } from '../scene/pose'
-import type { ScanOptions } from '../scene/ScanPanel'
-import type { Shot } from '../lessons/useAblation'
+import type { ScanOptions } from '../scene/look'
 
 export interface Complication {
   id: 'bleed' | 'air' | 'late' | 'leak' | 'fever'

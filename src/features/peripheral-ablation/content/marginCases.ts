@@ -1,7 +1,7 @@
 import type { SiteId } from '../engine/block'
 import type { LesionShape } from '../engine/lesion'
 import type { Side } from '../engine/margin'
-import type { Shot } from '../lessons/useAblation'
+import type { Shot } from '../engine/solver'
 
 export interface Move {
   id: string
