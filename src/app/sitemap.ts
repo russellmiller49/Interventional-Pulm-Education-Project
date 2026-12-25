@@ -4,6 +4,8 @@ import { boardReviewChapters } from '@/data/board-review'
 import { publicEbusTrainingModules } from '@/data/ebus-training'
 import { course as ablationCourse } from '@/features/peripheral-ablation/content/course'
 import { lessonHref as courseLessonHref } from '@/features/procedure-course/course'
+import { rigidCourse } from '@/features/rigid-bronchoscopy/course/course'
+import { course as therapeuticCourse } from '@/features/therapeutic-bronchoscopy/course'
 import {
   lessonHref as thoracoscopyLessonHref,
   lessons as thoracoscopyLessons,
@@ -26,9 +28,14 @@ const candidatePaths = [
   '/bronch-navigation-trainer',
   '/fluoroview',
   '/therapeutic-bronchoscopy',
+  ...therapeuticCourse.lessons.map(({ id }) => courseLessonHref(therapeuticCourse, id)),
+  '/therapeutic-bronchoscopy/simulator',
+  '/therapeutic-bronchoscopy/practice',
+  '/therapeutic-bronchoscopy/assessment',
+  '/therapeutic-bronchoscopy/references',
   '/airway-stent-mechanics',
   '/rigid-bronchoscopy',
-  '/rigid-bronchoscopy/learn',
+  ...rigidCourse.lessons.map(({ id }) => courseLessonHref(rigidCourse, id)),
   '/rigid-bronchoscopy/practice',
   '/rigid-bronchoscopy/assessment',
   '/rigid-bronchoscopy/references',

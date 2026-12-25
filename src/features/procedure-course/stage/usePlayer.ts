@@ -17,7 +17,8 @@ export function usePlayer(key: string | number, seconds: number, still: boolean)
     let frame = 0
     let last = performance.now()
     const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000)
+      // A frame can carry a time from just before the clock started.
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000)
       last = now
       time.current = Math.min(1, time.current + dt / seconds)
       setT(time.current)

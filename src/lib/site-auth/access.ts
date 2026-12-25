@@ -72,7 +72,9 @@ const PUBLIC_LISTED_PATH_PREFIXES = [
   // Not all of `/medical-thoracoscopy`: the manufacturer preview below it keeps its own rules.
   '/medical-thoracoscopy/learn',
   '/peripheral-ablation',
+  '/rigid-bronchoscopy/learn',
   '/resources',
+  '/therapeutic-bronchoscopy',
   '/tracheostomy',
   '/xr',
 ] as const
