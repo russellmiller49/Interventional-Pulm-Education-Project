@@ -120,7 +120,11 @@ export class Tumor {
         const rc = mix(channel / 2, R + 3, open)
         const off = -mix(R * 0.42, 0, open)
         const wander = 1.1 * noise3(s / 6, 3.1, seed)
-        inner = rc - Math.hypot(a - off - wander, b - 0.8 * noise3(s / 5, 9.7, seed))
+        inner = smax(
+          rc - Math.hypot(a - off - wander, b - 0.8 * noise3(s / 5, 9.7, seed)),
+          Math.abs(s) - half,
+          2,
+        )
       }
       inner = d > 6 ? 6 : smax(inner + lobes(inner) * 0.9, d - 1.3, 1.2)
       if (!outside) return inner

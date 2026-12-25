@@ -94,6 +94,38 @@ export const metalStent: { spec: SceneSpec; framing: Framing } = {
   framing: { target: [14, 2, 0], width: 96, height: 92 },
 }
 
+const lowerLeft: Site = sites['left-main']
+export const brachytherapy: { spec: SceneSpec; framing: Framing } = {
+  spec: { site: lowerLeft, half: 16, tumor: { kind: 'sessile', half: 14, channel: 6, seed: 9 } },
+  framing: { target: [16, -8, 0], width: 100, height: 92 },
+}
+export const photodynamic: { spec: SceneSpec; framing: Framing } = {
+  spec: {
+    site: lowerLeft,
+    half: 16,
+    tumor: { kind: 'sessile', half: 13, channel: 7, seed: 15 },
+    tool: 'forceps',
+    edit: (pose): TissueEdit => ({ grow: pose.grow }),
+  },
+  framing: { target: [14, -4, 0], width: 100, height: 92 },
+}
+
+const bleedSite: Site = {
+  ...sites['left-main'],
+  id: 'left-main-far',
+  at: pathTo('left-lower').nearest([28, -23, 0]),
+}
+export const bleeding: { spec: SceneSpec; framing: Framing } = {
+  spec: {
+    site: bleedSite,
+    half: 12,
+    tumor: { kind: 'sessile', half: 9, channel: 6, seed: 21 },
+    tool: 'suction',
+    balloonLength: 19,
+  },
+  framing: { target: [14, 0, 0], width: 100, height: 92 },
+}
+
 const carina: Site = {
   id: 'carina',
   path: 'right-lower',

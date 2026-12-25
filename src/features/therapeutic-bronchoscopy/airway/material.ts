@@ -128,6 +128,8 @@ export function dressTissue<T extends Material>(
         vec3 cooked = mix(vec3(0.90, 0.84, 0.72), vec3(0.62, 0.50, 0.36), grain);
         cooked = mix(cooked, vec3(0.06, 0.045, 0.04), smoothstep(0.62, 1.0, vLook.y + 0.35 * (bump - 0.5)));
         c = mix(c, cooked, smoothstep(0.12, 0.55, vLook.y));
+        vec3 slough = mix(vec3(0.84, 0.81, 0.70), vec3(0.58, 0.55, 0.45), smoothstep(0.3, 0.75, fbm(vRest * 0.9)));
+        c = mix(c, slough, uBlood.w * (0.94 - 0.6 * vLook.w));
         vec3 frost = mix(vec3(0.78, 0.89, 0.97), vec3(1.0), smoothstep(0.35, 0.7, fbm(vRest * 2.4)));
         c = mix(c, frost, vLook.z * 0.93);
         diffuseColor.rgb = c;`,

@@ -64,6 +64,9 @@ export interface Pose {
   stent: number
   slip: number
   blood: number
+  /** Depth of blood lying in the airway, 0 to 1, and where a balloon holds it back (mm). */
+  pool: number
+  dam: number
   /** Tip of a tracheal tube, and how full its cuff is, 0 to 1. */
   tube: number
   cuff: number
@@ -113,6 +116,8 @@ export const restPose: Pose = {
   stent: 0,
   slip: 0,
   blood: 0,
+  pool: 0,
+  dam: HIDDEN,
   tube: HIDDEN,
   cuff: 1,
   oxygen: 0,
