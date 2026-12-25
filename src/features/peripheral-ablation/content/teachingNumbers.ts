@@ -741,7 +741,7 @@ export const ABLATION_NUMBERS = defineTeachingNumbers('peripheral-ablation', {
   },
   'reactive-nodes': {
     label: 'Nodes that take up tracer without cancer',
-    value: 'up to 63% of patients',
+    value: 'up to 63% of cases',
     appliesTo: 'radiofrequency',
     class: 'expert-reference',
     sources: [cite('chheang-2013', 2013, 'Intermediate phase, Appearance')],

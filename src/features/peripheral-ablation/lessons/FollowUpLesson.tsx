@@ -132,7 +132,7 @@ export function FollowUpLesson() {
       </ul>
       <p>
         Hilar and mediastinal nodes can take up tracer for months after radiofrequency, in up to 63%
-        of patients in one report. Sample them before you call them cancer.
+        of cases in one report. Sample them before you call them cancer.
       </p>
       <h2>After pulsed field these rules do not hold</h2>
       <p>

@@ -322,7 +322,7 @@ export const assessmentQuestions: AssessmentQuestion<LessonId>[] = [
     options: [
       {
         text: 'Start systemic therapy for nodal progression',
-        why: 'Reactive nodes are common, reported in up to 63%. You would treat inflammation.',
+        why: 'Reactive nodes are common, reported in up to 63% of cases. You would treat inflammation.',
       },
       {
         text: 'EBUS-guided sampling before any decision',
