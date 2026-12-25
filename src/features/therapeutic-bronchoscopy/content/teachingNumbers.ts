@@ -107,13 +107,12 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     ...CHECKED,
   },
   'relaxant-desaturation': {
-    label: 'Desaturation during airway stenting',
+    label: 'Desaturation (SpO₂ below 95%) during airway stenting',
     value: '75% breathing spontaneously, 10% with a relaxant and controlled ventilation',
     appliesTo:
       'Randomized trial, 64 patients. The relaxant was given before the rigid barrel went in',
     class: 'consensus',
     sources: [cite('okamoto-2020', 2020, 'Abstract, Results: 24 of 32 and 3 of 31')],
-    note: 'Desaturation meant SpO₂ below 95%.',
     checkedBy: ABSTRACT,
     ...CHECKED,
   },
@@ -290,10 +289,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     label: 'Contact cryotherapy',
     value: '30 s of freezing, then thaw, about 3 cycles at each spot; spots 3 to 5 mm apart',
     class: 'device',
-    sources: [
-      cite('ppip-cryo', 2026, 'p. 419'),
-      cite('ipm3-cryo', 2023, 'Cryoablation, technique: spacing'),
-    ],
+    sources: [cite('ppip-cryo', 2026, 'p. 419'), cite('ipm3-cryo', 2023, 'p. 180')],
     checkedBy: FULL,
     ...CHECKED,
   },
@@ -329,7 +325,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
   },
   'spray-events': {
     label: 'Events during spray cryotherapy',
-    value: '19% of 114 treatments; two deaths during the procedure in 80 patients',
+    value: '21 during 114 treatments; two deaths during the procedure in 80 patients',
     appliesTo: 'First registry, six centers, malignant airway tumors',
     class: 'consensus',
     sources: [cite('finley-2012', 2012, 'Abstract, Results')],

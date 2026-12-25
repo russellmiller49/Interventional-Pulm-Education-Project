@@ -151,7 +151,7 @@ export const sources: CourseSources = {
         'A prospective, randomized trial comparing respiratory status during anesthesia for airway stenting: spontaneous respiration versus controlled ventilation with muscle relaxants',
       citation: 'Okamoto S, Somiya N, Saito AM, et al. Anesth Analg. 2020;131(3):893-900.',
       url: pubmed(31804404),
-      use: 'A relaxant with controlled ventilation, against breathing alone, and desaturation.',
+      use: 'A relaxant with controlled ventilation against spontaneous breathing: desaturation.',
     },
     {
       id: 'itip',
