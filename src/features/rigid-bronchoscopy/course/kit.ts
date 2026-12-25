@@ -13,7 +13,7 @@ export const kitParts: KitPart[] = [
     id: 'barrel',
     name: 'Barrel',
     view: 'whole',
-    text: 'A straight steel tube, open at both ends. Adult barrels are 8–14 mm outside and about 7–13 mm inside, so the wall is only about a millimeter thick. It is airway, retractor and tool at once.',
+    text: 'A straight steel tube, open at both ends. Adult barrels are 8–14 mm outside and about 7–13 mm inside, so the wall is thin, a millimeter or less. It is airway, retractor and tool at once.',
   },
   {
     id: 'lip',

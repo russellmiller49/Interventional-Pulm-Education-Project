@@ -56,7 +56,7 @@ export const rigidCourse = defineCourse({
       id: 'intubation',
       part: 'in',
       title: 'Intubation, step by step',
-      summary: 'Nine steps, from the pillow to the mid-trachea.',
+      summary: 'Nine steps, from the pillow to the lower trachea.',
     },
     {
       id: 'your-hands',

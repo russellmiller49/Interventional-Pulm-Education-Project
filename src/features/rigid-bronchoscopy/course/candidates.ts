@@ -3,7 +3,11 @@ export type PlanId = 'mouth' | 'stoma' | 'flexible' | 'no'
 export const plans: { id: PlanId; label: string; detail: string }[] = [
   { id: 'mouth', label: 'Rigid, through the mouth', detail: 'General anesthesia, rigid team' },
   { id: 'stoma', label: 'Rigid, through the stoma', detail: 'Barrel straight into the trachea' },
-  { id: 'flexible', label: 'Flexible', detail: 'Through a tube or mask airway if needed' },
+  {
+    id: 'flexible',
+    label: 'Flexible',
+    detail: 'Through a tracheal tube or laryngeal mask if needed',
+  },
   { id: 'no', label: 'No bronchoscopic treatment', detail: 'Treat or watch by another route' },
 ]
 
@@ -23,7 +27,7 @@ export const candidates: Candidate[] = [
     story:
       'Squamous cell carcinoma growing on a stalk. Breathless on one flight of stairs for two weeks. The left lung has just collapsed.',
     chart: [
-      ['Lumen left', '10%'],
+      ['Residual lumen', '10%'],
       ['Beyond the tumor', 'Open bronchi, perfused lung'],
       ['Neck and mouth', 'Full movement, 5 cm opening'],
       ['Oxygen', '94% on 2 L/min'],
@@ -37,13 +41,13 @@ export const candidates: Candidate[] = [
     story:
       'Nodes press on the bronchus intermedius from outside. The patient walks 3 km a day. Chemoradiation starts on Monday.',
     chart: [
-      ['Lumen left', '60%'],
+      ['Residual lumen', '60%'],
       ['Type', 'Extrinsic compression only'],
       ['Symptoms', 'None'],
       ['Oxygen', '97% on room air'],
     ],
     plan: 'no',
-    why: 'Without a symptom there is only risk. And there is nothing inside the airway to core: pure compression responds to a stent or to treatment of the nodes.',
+    why: 'A moderate narrowing without symptoms carries mostly risk. And there is nothing inside the airway to core: pure compression responds to a stent or to treatment of the nodes.',
   },
   {
     id: 'neck',
@@ -51,13 +55,13 @@ export const candidates: Candidate[] = [
     story:
       'Comfortable at rest, short of breath on hills. Flexion and extension films show movement between C1 and C2.',
     chart: [
-      ['Lumen left', '45% of the mid-trachea'],
+      ['Residual lumen', '45% of the mid-trachea'],
       ['Neck', 'Unstable C1–C2'],
       ['Mouth opening', '4 cm'],
       ['Oxygen', '96% on room air'],
     ],
     plan: 'flexible',
-    why: 'Extending this neck puts the spinal cord at risk. Work with the flexible scope through a tube or mask airway, and ask surgery and radiation oncology early.',
+    why: 'Extending this neck puts the spinal cord at risk. Work with the flexible scope through a tracheal tube or laryngeal mask, and ask surgery and radiation oncology early.',
   },
   {
     id: 'stoma',
@@ -65,7 +69,7 @@ export const candidates: Candidate[] = [
     story:
       'Neck fused after a fracture. A tracheostomy has been in place for a year. Tissue at the tube tip now blocks most of the lower trachea.',
     chart: [
-      ['Lumen left', '25%'],
+      ['Residual lumen', '25%'],
       ['Neck', 'Fused, no extension'],
       ['Stoma', 'Mature, one year old'],
       ['Oxygen', '92% on 35% by collar'],
@@ -77,9 +81,9 @@ export const candidates: Candidate[] = [
     id: 'ventilated',
     title: '60-year-old on a ventilator with a tumor at the right main bronchus',
     story:
-      'Admitted with respiratory failure. Two breathing trials have failed. The family has been told that nothing more can be done.',
+      'Admitted with respiratory failure. Has failed two spontaneous breathing trials. The family has been told that nothing more can be done.',
     chart: [
-      ['Lumen left', '5%'],
+      ['Residual lumen', '5%'],
       ['Beyond the tumor', 'Open on thin-cut CT'],
       ['Settings', 'FiO₂ 0.5, PEEP 5 cmH₂O'],
       ['Performance before', 'Working until last month'],

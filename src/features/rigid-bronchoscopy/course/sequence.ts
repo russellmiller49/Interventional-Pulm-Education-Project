@@ -2,7 +2,7 @@ import type { StepSequence } from '@/features/skill-lab/engine/types'
 
 export const intubationSequence: StepSequence = {
   id: 'rigid-intubation',
-  title: 'From the mouth to the mid-trachea',
+  title: 'From the mouth to the lower trachea',
   prompt:
     'The patient is asleep and pre-oxygenated, and the barrel is in your hand. Put the steps in order.',
   rationale:

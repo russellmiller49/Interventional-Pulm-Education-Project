@@ -171,7 +171,7 @@ export function VentilationLesson() {
                 value={settings.tip}
                 options={[
                   { id: 'high', label: 'Just past the cords' },
-                  { id: 'trachea', label: 'Mid-trachea' },
+                  { id: 'trachea', label: 'Lower trachea' },
                   { id: 'right', label: 'Right main bronchus' },
                 ]}
                 onChange={(tip) => set({ tip })}
@@ -265,6 +265,17 @@ export function VentilationLesson() {
             <strong>{label}.</strong> {about}
           </li>
         ))}
+        <li>
+          <strong>Spontaneous, assisted.</strong> The patient keeps breathing and you help by hand
+          at the side port. It keeps muscle tone and negative pressure, which suits a fistula, a
+          tear or a mediastinal mass. The price is movement, low oxygen and high CO₂. In AQuIRE it
+          had the most complications: 7.6%, against 3.5% on a ventilator and 2.6% on a jet,
+          unadjusted.
+        </li>
+        <li>
+          <strong>No breaths at all.</strong> After 100% oxygen, for a very short task. CO₂ climbs
+          from the first minute.
+        </li>
       </ul>
       <p>
         Manual jet: 10–14 breaths a minute, each one watched until the chest has fallen.
@@ -278,8 +289,20 @@ export function VentilationLesson() {
           delivery, then pneumothorax, bronchospasm or atelectasis.
         </li>
         <li>
-          <strong>CO₂ high:</strong> raise the driving pressure and lower the rate. Bigger breaths,
-          longer way out.
+          <strong>Oxygen still low:</strong> heat source off, 100% oxygen, instruments out. Then
+          hand breaths with the mouth sealed, then a cuffed tube. ECMO is last, and only if it was
+          prepared.
+        </li>
+        <li>
+          <strong>CO₂ high on a high-frequency jet:</strong> raise the driving pressure and lower
+          the rate. Bigger breaths, more time to leave. On a slow manual jet or a closed circuit,
+          give more breaths.
+        </li>
+        <li>
+          <strong>How high is too high?</strong> A PaCO₂ of 60 to 100 mmHg for the length of a case
+          did no serious harm in one series. Above 100 oxygen fell too. If it keeps climbing, or
+          acidosis or arrhythmia follows, pause for large hand breaths, then change to a closed
+          circuit or a cuffed tube.
         </li>
         <li>
           <strong>Chest stays full:</strong> stop the jet before anything else.

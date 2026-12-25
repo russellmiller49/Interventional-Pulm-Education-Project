@@ -130,14 +130,19 @@ export function FinishLesson() {
       <ul>
         <li>Head up, humidified oxygen, nebulized bronchodilator or lidocaine for cough.</li>
         <li>
-          Swelling shows itself <strong>2 to 24 hours</strong> after the case. Keep patients
-          overnight after work on the larynx or subglottis.
+          Swelling shows itself <strong>2 to 24 hours</strong> after the case. Patients are often
+          kept overnight after work on the larynx or subglottis, and always after a difficult
+          airway, laryngospasm or stridor.
         </li>
         <li>
           Stay in also for a new oxygen requirement, large bleeding, a tear, or prolonged low
           saturation.
         </li>
         <li>Sore throat, stiff neck and streaks of blood are common and settle in a day or two.</li>
+        <li>
+          Hoarseness or painful swallowing that lasts: look at the larynx and call ENT early. A
+          dislocated arytenoid can be put back, and the voice recovers better when it is done soon.
+        </li>
       </ul>
       <h2>Stridor in recovery</h2>
       <ol>
@@ -173,8 +178,8 @@ export function FinishLesson() {
             why: 'It is not zero, and urgent cases in sicker patients carry more.',
           },
           {
-            text: 'About 1 in 200 from the procedure, though he may die of the cancer within weeks',
-            why: 'Two numbers, and what each one counts. Then say what he stands to gain: about half feel clearly less breathless.',
+            text: 'About 1 in 200 from the procedure on average, though he may die of the cancer within weeks',
+            why: 'Two numbers, and what each one counts. Breathless at rest, his own risk is higher than the average. Then say what he stands to gain: about half feel clearly less breathless.',
           },
         ]}
         answer={3}

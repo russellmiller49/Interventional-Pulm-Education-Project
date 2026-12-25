@@ -5,7 +5,7 @@ import { ModuleTabs } from '@/features/procedure-course/components/ModuleTabs'
 import { NumbersAndSources } from '@/features/procedure-course/components/NumbersAndSources'
 import { rigidCourse } from '@/features/rigid-bronchoscopy/course/course'
 import { sources } from '@/features/rigid-bronchoscopy/course/sources'
-import { RIGID_NUMBERS } from '@/features/rigid-bronchoscopy/teachingNumbers'
+import { RIGID_NUMBERS } from '@/features/rigid-bronchoscopy/content/teachingNumbers'
 
 export const metadata: Metadata = {
   title: 'Numbers and sources · Rigid Bronchoscopy',

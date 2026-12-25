@@ -160,7 +160,7 @@ export const sources: CourseSources = {
       citation:
         'Sarkiss M. Chapter 5 in: Diaz-Jimenez JP, Rodriguez AN, eds. Interventions in Pulmonary Medicine. 3rd ed. Springer; 2023:71-86.',
       url: 'https://doi.org/10.1007/978-3-031-22610-6',
-      use: 'Fasting, relaxants and recovery.',
+      use: 'Airway examination, fasting, paralytics and recovery.',
     },
     {
       id: 'okamoto-2020',
@@ -328,6 +328,25 @@ export const sources: CourseSources = {
         'Cardillo G, Carbone L, Carleo F, et al. Eur J Cardiothorac Surg. 2010;37(3):581-587.',
       url: pubmed(19748275),
       use: 'Which tears heal without an operation.',
+    },
+    {
+      id: 'xu-2012',
+      short: 'Xu et al.',
+      topic: 'lesions',
+      title: 'Characteristics of vocal fold immobility following endotracheal intubation',
+      citation:
+        'Xu W, Han D, Hu R, Bai Y, Zhang L. Ann Otol Rhinol Laryngol. 2012;121(10):689-694.',
+      url: pubmed(23130546),
+      use: 'Hoarseness after intubation: dislocated arytenoids put back in 54 patients.',
+    },
+    {
+      id: 'morzaria-2026',
+      short: 'Morzaria et al.',
+      topic: 'lesions',
+      title: 'Management of arytenoid dislocation: a systematic review',
+      citation: 'Morzaria S, Wang F, Worthington C, Damrose EJ. J Voice. 2026.',
+      url: pubmed(42457523),
+      use: 'Signs of a dislocated arytenoid, and why early treatment matters.',
     },
     {
       id: 'mahmood-tasc-2016',

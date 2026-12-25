@@ -18,7 +18,7 @@ import { connections, faults, hints } from '../course/trainer'
 import { troubles } from '../course/troubles'
 import { findings, modes, ventilationTasks } from '../course/ventilation'
 import { coring, dilation, retrieval } from '../course/work'
-import { RIGID_NUMBERS } from '../teachingNumbers'
+import { RIGID_NUMBERS } from '../content/teachingNumbers'
 
 const root = path.join(__dirname, '..')
 const lessonFiles = readdirSync(path.join(root, 'lessons')).map((name) => ({

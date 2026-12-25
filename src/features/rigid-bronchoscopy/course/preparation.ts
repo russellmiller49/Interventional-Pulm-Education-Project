@@ -34,7 +34,7 @@ export const readyItems: ReadyItem[] = [
     label: 'IV line',
     value: 'Under the drape, infusions running',
     stop: true,
-    why: 'With a relaxant on board, a disconnected line means a paralyzed patient who wakes up. Keep it in sight and watch a processed EEG (BIS 40–60).',
+    why: 'With a paralytic on board, a disconnected line means a paralyzed patient who wakes up. Keep it in sight and watch a processed EEG (BIS 40–60).',
   },
   {
     id: 'circuit',
@@ -48,7 +48,7 @@ export const readyItems: ReadyItem[] = [
     label: 'Laser planned',
     value: 'Jet gas set to 100% oxygen, no blender',
     stop: true,
-    why: 'Air drawn into the jet still leaves the trachea at about 80–90% oxygen. Without a blender you cannot reach the 40% that heat requires.',
+    why: 'Air drawn into the jet still leaves the trachea at about 80–90% oxygen. Blend the jet gas to 40% or less, or change to a closed circuit.',
   },
   {
     id: 'saline',
@@ -90,7 +90,7 @@ export const roles: Role[] = [
     name: 'Anesthesiologist',
     x: 18,
     y: 34,
-    task: 'Only anesthesia: infusions, relaxant, jet and monitors. Watches each side of the chest rise and fall. Can stop the procedure at any time.',
+    task: 'Only anesthesia: infusions, paralytic, jet and monitors. Watches each side of the chest rise and fall. Can stop the procedure at any time.',
   },
   {
     id: 'assistant',
@@ -125,16 +125,16 @@ export const schools = [
     title: 'Keep the patient breathing',
     points: [
       'Position of comfort, often semi-upright.',
-      'Titrated induction; no relaxant until the airway is secured.',
+      'Titrated induction; no paralytic until the airway is secured.',
       'Muscle tone and negative pressure help hold the airway open.',
     ],
   },
   {
     id: 'staged',
-    title: 'Prove each step, then relax',
+    title: 'Prove each step, then paralyze',
     points: [
       'Slow propofol, semi-sitting. Gentle mask breaths at 8–10/min with a long expiration.',
-      'A relaxant only after expired volume shows that ventilation works.',
+      'A paralytic only after expired volume shows that ventilation works.',
       'Then the barrel, past the narrowing.',
     ],
   },

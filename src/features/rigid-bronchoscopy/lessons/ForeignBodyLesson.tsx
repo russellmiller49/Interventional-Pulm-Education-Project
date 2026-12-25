@@ -56,15 +56,21 @@ export function ForeignBodyLesson() {
           <ol>
             <li>Bleeding side down.</li>
             <li>
-              A stable patient: tube of 8.5 to 9 mm, flexible scope, blocker into the bleeding side.
+              Stable and coughing it clear: do not intubate by reflex. ICU, CT, and a flexible look
+              to find the side.
             </li>
             <li>
-              An unstable patient, or bleeding that outruns flexible suction: straight to the rigid
-              scope. It gives wide suction, a view and ventilation at once.
+              Cannot clear it, or tiring: tube of 8.5 to 9 mm, wide enough for a therapeutic scope
+              and a blocker into the bleeding side.
             </li>
             <li>
-              Barrel against a central source to compress it. For a distal source, protect the good
-              lung and place a balloon.
+              Unstable, or bleeding that outruns flexible suction: straight to the rigid scope. It
+              gives wide suction, a view and ventilation at once.
+            </li>
+            <li>
+              Barrel against a central source to compress it. For a distal source, barrel into the
+              good main bronchus to protect and ventilate that lung, or a balloon in the bleeding
+              one.
             </li>
             <li>
               Then bronchial artery embolization, which stops more than 90% of bleeding at first. Up

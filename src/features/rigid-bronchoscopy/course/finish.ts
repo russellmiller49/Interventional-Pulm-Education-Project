@@ -18,7 +18,7 @@ export const leavers: Leaver[] = [
   {
     id: 'simple',
     title: 'Tumor cored from the left main bronchus',
-    detail: 'Dry, relaxant reversed, breathing well through the barrel, opening their eyes.',
+    detail: 'Dry, paralytic reversed, breathing well through the barrel, opening their eyes.',
     best: 'mask',
     why: 'Nothing is left to protect against. Suction, take the barrel out under vision, and support the jaw.',
   },
@@ -34,7 +34,7 @@ export const leavers: Leaver[] = [
     title: 'Third dilation of a subglottic stenosis',
     detail: 'Swollen subglottis, several passes, weak breaths, blood in the pharynx.',
     best: 'tube',
-    why: 'Swelling is still to come, the breathing is weak and the airway is soiled. A small tube over an exchanger through the barrel keeps the way open.',
+    why: 'Swelling is still to come, the breathing is weak and the airway is soiled. A small tube over an exchanger through the barrel keeps the way open. It crosses a fresh dilation, so take it out as soon as the swelling allows.',
   },
 ]
 
@@ -45,7 +45,7 @@ export const beforeOut: { title: string; text: string }[] = [
   },
   { title: 'Packs counted', text: 'Every gauze that went into the mouth is out, counted aloud.' },
   {
-    title: 'Relaxant reversed',
+    title: 'Paralytic reversed',
     text: 'Confirmed on the nerve stimulator, not judged by time.',
   },
   {

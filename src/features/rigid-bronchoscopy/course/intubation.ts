@@ -146,7 +146,7 @@ export const intubationSteps: IntubationStep[] = [
     ],
     actions: [
       'Stop just above the cords, with the opening in the center of the picture.',
-      'Turn the barrel clockwise until the lip is at 3 o’clock, along the patient’s right cord.',
+      'Turn the barrel clockwise until the lip is at 3 o’clock, along the patient’s right cord. A turn to 9 o’clock works the same way.',
     ],
     why: 'The opening is a slit. Turned, the bevel is parallel to it and the lip slips between the cords. Unturned, the lip rides on a cord or an arytenoid.',
     stop: 'A cord or arytenoid moves with the barrel. Withdraw, turn, and look again.',
@@ -174,13 +174,13 @@ export const intubationSteps: IntubationStep[] = [
   },
   {
     id: 'settle',
-    title: 'Settle in the mid-trachea, then connect',
+    title: 'Settle in the lower trachea, then connect',
     short: 'Connect',
     seconds: 5,
     look: 'trachea',
     keys: [{ at: 0.75, pose: { depth: 224 } }],
     actions: [
-      'Advance until the side holes are below the cords.',
+      'Advance until the side holes are below the cords. The tip then lies a few centimeters above the carina.',
       'Connect the circuit or the jet.',
       'Watch both sides of the chest rise and fall.',
     ],

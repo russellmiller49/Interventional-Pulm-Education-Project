@@ -140,6 +140,49 @@ describe('ventilation model', () => {
     const base = { mode: 'high-frequency', capped: false, rate: 160, drive: 18 } as const
     expect(run({ ...base, rate: 100, drive: 30 }).co2).toBeLessThan(run(base).co2 - 8)
   })
+
+  it('keeps oxygen up on a weak high-frequency jet while CO₂ climbs', () => {
+    for (const rate of [120, 150]) {
+      const weak = run({ mode: 'high-frequency', capped: false, drive: 15, rate }, 120)
+      expect(weak.finding).toBe('small-breaths')
+      expect(weak.spo2).toBeGreaterThan(94)
+      expect(weak.co2).toBeGreaterThan(58)
+    }
+    const usual = run({ mode: 'high-frequency', capped: false, drive: 25, rate: 120 }, 120)
+    expect(usual.finding).toBe('both')
+    expect(usual.co2).toBeLessThan(50)
+  })
+
+  it('names the cause of a high CO₂ in each mode', () => {
+    expect(run({ rate: 8 }, 120).finding).toBe('few-breaths')
+    expect(run({ rate: 12, crowded: true }, 120).finding).toBe('crowded')
+    const jet = { mode: 'jet', capped: false } as const
+    expect(run({ ...jet, rate: 6, drive: 50 }, 120).finding).toBe('few-breaths')
+    expect(run({ ...jet, rate: 12, drive: 30 }, 120).finding).toBe('weak-jet')
+  })
+
+  it('answers each high CO₂ with a change that lowers it', () => {
+    const settled = (change: Partial<Settings>) => run(change, 120).co2
+    expect(settled({ rate: 14 })).toBeLessThan(settled({ rate: 8 }) - 15)
+    expect(settled({ crowded: false })).toBeLessThan(settled({ crowded: true }) - 15)
+    const jet = { mode: 'jet', capped: false } as const
+    expect(settled({ ...jet, rate: 12, drive: 50 })).toBeLessThan(
+      settled({ ...jet, rate: 12, drive: 30 }) - 15,
+    )
+  })
+
+  it('calls the crowded jet a narrowed way out, and empties better when slowed', () => {
+    for (const settings of [
+      { mode: 'jet', drive: 50, rate: 12, slow: 6 },
+      { mode: 'high-frequency', drive: 25, rate: 150, slow: 60 },
+    ] as const) {
+      const { slow, ...rest } = settings
+      const crowded = run({ ...rest, capped: false, crowded: true }, 120)
+      expect(crowded.finding).toBe('slow-exit')
+      const slowed = run({ ...rest, rate: slow, capped: false, crowded: true }, 120)
+      expect(slowed.trapped).toBeLessThan(crowded.trapped - 3)
+    }
+  })
 })
 
 describe('hints of the trainer', () => {

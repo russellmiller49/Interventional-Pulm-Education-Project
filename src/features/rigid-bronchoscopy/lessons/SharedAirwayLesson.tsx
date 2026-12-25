@@ -98,7 +98,7 @@ function Desaturation() {
   const rows = [
     { label: 'Breathing spontaneously', n: '24 of 32', value: 75, className: 'bg-rose-500' },
     {
-      label: 'Controlled ventilation with a relaxant',
+      label: 'Controlled ventilation with a paralytic',
       n: '3 of 31',
       value: 9.7,
       className: 'bg-sky-600',
@@ -107,7 +107,7 @@ function Desaturation() {
   return (
     <section aria-labelledby="trial-heading" className="space-y-3">
       <h2 id="trial-heading" className="text-lg font-semibold">
-        Relaxant or not? One randomized trial
+        Paralytic or not? One randomized trial
       </h2>
       <div className="space-y-4 rounded-2xl border border-border bg-card p-4">
         <p className="text-sm text-muted-foreground">
@@ -220,10 +220,10 @@ function Schools() {
         ))}
       </div>
       <p className="text-sm leading-6">
-        <strong>Both agree:</strong> barrel in hand at the head of the bed, no fast sequence,
-        ventilation proven at each step, a turn to the side or prone for a mediastinal mass, and
-        ECMO agreed beforehand for the worst airways. The airway has been lost with every induction
-        method.
+        <strong>Both agree:</strong> barrel in hand at the head of the bed, no rapid-sequence
+        induction, ventilation proven at each step, a turn to the side or prone for a mediastinal
+        mass, and ECMO agreed beforehand for the worst airways. The airway has been lost with every
+        induction method.
       </p>
     </section>
   )
@@ -255,7 +255,7 @@ export function SharedAirwayLesson() {
         or deep sedation had fewer complications than those under moderate sedation (odds ratio
         0.42).
       </p>
-      <h2>Relaxant</h2>
+      <h2>Neuromuscular blockade</h2>
       <p>
         Not essential, and experts differ. It stops cough and movement, holds the cords open and
         improves gas exchange. It also takes away the patient’s own breathing. Decide by the airway:
@@ -275,7 +275,7 @@ export function SharedAirwayLesson() {
         </li>
       </ul>
       <p className="text-sm">
-        AQuIRE recorded complications in 3.0% with a relaxant and 6.7% without, but the difference
+        AQuIRE recorded complications in 3.0% with a paralytic and 6.7% without, but the difference
         disappeared after adjustment for the type of anesthesia.
       </p>
       <h2>Protect</h2>
@@ -284,9 +284,14 @@ export function SharedAirwayLesson() {
         <li>Eyes taped, tooth guard on, loose teeth recorded, dentures out.</li>
         <li>100% oxygen before induction.</li>
         <li>No oil-based lubricant if heat may be used.</li>
+        <li>
+          <strong>Full stomach:</strong> the barrel has no cuff and does not protect against
+          aspiration. Wait if the airway allows it. If not, suppress acid, keep wide suction in
+          hand, and plan with anesthesia for a cuffed tube first and the barrel beside it.
+        </li>
       </ul>
       <Check
-        prompt="Tumor leaves a 4 mm trachea. The patient sleeps sitting up and has stridor. Anesthesia proposes propofol and rocuronium together, lying flat, “to give you the best conditions.” What do you say?"
+        prompt="Tumor in the mid-trachea leaves a 4 mm lumen. The patient sleeps sitting up and has stridor. Anesthesia proposes propofol and rocuronium together, lying flat, “to give you the best conditions.” What do you say?"
         options={[
           {
             text: 'Agree: the barrel will pass within seconds',
@@ -297,11 +302,11 @@ export function SharedAirwayLesson() {
             why: 'More drug removes the tone and effort that hold this airway open.',
           },
           {
-            text: 'Semi-upright and slow; no relaxant until ventilation is proven',
+            text: 'Semi-upright and slow; no paralytic until ventilation is proven',
             why: 'Both schools share this. The barrel is ready to go past the tumor the moment ventilation fails.',
           },
           {
-            text: 'Intubate awake with a 7.5 tube, then relax',
+            text: 'Intubate awake with a 7.5 tube, then paralyze',
             why: 'The tube stops above the tumor, or tears it. The narrowing lies below the reach of a normal tube cuff.',
           },
         ]}

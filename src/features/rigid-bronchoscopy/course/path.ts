@@ -40,7 +40,7 @@ export const landmarks: Landmark[] = [
   {
     id: 'carina',
     name: 'Carina',
-    text: 'A sharp ridge from front to back. In adults it lies about 26 cm from the upper teeth (20–29 cm), measured by endoscope.',
+    text: 'A sharp ridge from front to back. In adults it lies about 26 cm from the upper teeth (20.5–29 cm), measured by endoscope.',
     pose: { depth: 236, angle: 1.3, epiglottis: 1, roll: 180 },
   },
 ]

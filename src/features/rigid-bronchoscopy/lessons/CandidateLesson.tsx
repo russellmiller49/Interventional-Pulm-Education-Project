@@ -115,8 +115,8 @@ export function CandidateLesson() {
       <h2>Four questions</h2>
       <ol>
         <li>
-          <strong>Is there a symptom to relieve?</strong> A narrowing found by chance carries only
-          risk.
+          <strong>Is there a symptom to relieve?</strong> A moderate narrowing found by chance
+          carries mostly risk.
         </li>
         <li>
           <strong>Is the airway open beyond it?</strong> CT can mistake secretions for tumor. Look

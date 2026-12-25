@@ -76,7 +76,7 @@ export const cases: PracticeCase<RigidLessonId>[] = [
             why: 'Force at the cords dislocates an arytenoid. Oil burns if heat is used later.',
           },
           {
-            text: 'Give more relaxant',
+            text: 'Give more of the paralytic',
             why: 'The cords are open. The ring below them does not relax.',
           },
         ],
@@ -132,8 +132,8 @@ export const cases: PracticeCase<RigidLessonId>[] = [
             why: 'Steel against a bronchus that does not follow tears the back wall at the carina.',
           },
           {
-            text: 'Yes, if she gets more relaxant',
-            why: 'Her joints are fused. A relaxant does not move them.',
+            text: 'Yes, if she gets more of the paralytic',
+            why: 'Her joints are fused. A paralytic does not move them.',
           },
           {
             text: 'No. Rotate the barrel by 180° and try again',
@@ -187,7 +187,7 @@ export const cases: PracticeCase<RigidLessonId>[] = [
         answer: 1,
       },
       {
-        scene: 'In the room, back up at 45°. Anesthesia asks how you would like him to go off.',
+        scene: 'In the room, back up at 45°. Anesthesia asks how you want him induced.',
         prompt: 'What do you ask for?',
         options: [
           {
@@ -199,8 +199,8 @@ export const cases: PracticeCase<RigidLessonId>[] = [
             why: 'A half-sedated patient who coughs against a steel barrel is the worst of both.',
           },
           {
-            text: 'Slowly, breathing; relaxant once ventilation is proven',
-            why: 'Each step is reversible until you know that you can ventilate. Some experts give a relaxant early; they too prove ventilation first.',
+            text: 'Slowly, breathing; paralytic once ventilation is proven',
+            why: 'Each step is reversible until you know that you can ventilate. Some experts give a paralytic early; they too prove ventilation first.',
           },
         ],
         answer: 2,
@@ -223,7 +223,7 @@ export const cases: PracticeCase<RigidLessonId>[] = [
             why: 'It too ends above the tumor.',
           },
           {
-            text: 'Give a relaxant, reposition the mask, and wait for it to work',
+            text: 'Give a paralytic, reposition the mask, and wait for it to work',
             why: 'It may help a closed larynx. It does not open a tumor.',
           },
         ],
@@ -256,7 +256,7 @@ export const cases: PracticeCase<RigidLessonId>[] = [
           },
           {
             text: 'Needle into the left chest to decompress it',
-            why: 'The left side is quiet because the jet points right. Her pressure is normal.',
+            why: 'The left side is quiet because the jet points right. Her blood pressure is normal.',
           },
           {
             text: 'Draw the tip back above the carina',
@@ -276,15 +276,15 @@ export const cases: PracticeCase<RigidLessonId>[] = [
         options: [
           {
             text: 'Tension pneumothorax on the right: stop the jet and decompress',
-            why: 'New silence on the jetted side with collapse of the pressure. Treat now, without imaging, then place a chest tube before the jet starts again.',
+            why: 'New silence on the jetted side with a collapsing blood pressure. Treat now, without imaging, then place a chest tube before the jet starts again.',
           },
           {
             text: 'Clot in the right main bronchus: look again with the flexible scope',
-            why: 'You have just seen it clean, and clot does not drop the pressure to 64.',
+            why: 'You have just seen it clean, and clot does not drop the blood pressure to 64.',
           },
           {
             text: 'Too much propofol: fluids and phenylephrine',
-            why: 'It can lower the pressure. It does not silence one side of the chest.',
+            why: 'It can lower the blood pressure. It does not silence one side of the chest.',
           },
           {
             text: 'Portable chest film',
@@ -295,7 +295,7 @@ export const cases: PracticeCase<RigidLessonId>[] = [
       },
     ],
     outcome:
-      'A rush of air, and the pressure is back at 110. With a chest tube in, the procedure is finished on a closed circuit.',
+      'A rush of air, and the systolic pressure is back at 110. With a chest tube in, the procedure is finished on a closed circuit.',
     lesson: 'main-bronchus',
     referenceIds: ['jet-anesthesia', 'putz-2016', 'fernandez-2006'],
   },
@@ -328,7 +328,7 @@ export const cases: PracticeCase<RigidLessonId>[] = [
           },
           {
             text: 'Driving pressure up, rate down',
-            why: 'Bigger breaths and more time to breathe out. In COPD the lower rate matters most.',
+            why: 'Bigger breaths and more time to breathe out. In COPD the lower rate matters most. A PaCO₂ of 60 to 100 mmHg is usually borne for the length of a case; one that keeps rising is not.',
           },
         ],
         answer: 3,
@@ -441,7 +441,7 @@ export const cases: PracticeCase<RigidLessonId>[] = [
         options: [
           {
             text: 'Antibiotics and steroids for a week, then a second flexible attempt',
-            why: 'A nut swells, softens and breaks further. Granulation grows.',
+            why: 'A nut swells, softens and breaks further, and granulation grows. A short course of steroid before removal is described; a week’s wait and the same approach again is not.',
           },
           {
             text: 'Rigid bronchoscopy, with a flexible scope and cryoprobe at hand',
@@ -526,7 +526,7 @@ export const cases: PracticeCase<RigidLessonId>[] = [
             why: 'Held in line, the barrel does not reach the larynx. Extension is the whole technique, and here it can crush the cord.',
           },
           {
-            text: 'Rigid bronchoscopy after a small dose of relaxant, so that less force is needed',
+            text: 'Rigid bronchoscopy after a small dose of paralytic, so that less force is needed',
             why: 'Muscle tone is part of what holds this joint together.',
           },
           {
@@ -583,7 +583,7 @@ export const cases: PracticeCase<RigidLessonId>[] = [
         options: [
           {
             text: 'Whether open, perfused lung lies beyond the tumor',
-            why: 'Opening a door helps only if there is a room behind it. A thin scope or ultrasound past the tumor and a contrast CT tell you.',
+            why: 'Opening a door helps only if there is a room behind it. A thin flexible bronchoscope past the tumor and a contrast CT tell you.',
           },
           {
             text: 'The exact histology',
@@ -656,7 +656,7 @@ export const cases: PracticeCase<RigidLessonId>[] = [
     title: '48-year-old woman after dilation of a subglottic stenosis',
     facts: [
       { label: 'Procedure', value: 'Balloon, then two barrels' },
-      { label: 'Relaxant', value: 'Reversed, checked' },
+      { label: 'Paralytic', value: 'Reversed, checked' },
       { label: 'Barrel out', value: '3 minutes ago' },
       { label: 'SpO₂', value: '88%', alarm: true },
     ],
@@ -691,11 +691,11 @@ export const cases: PracticeCase<RigidLessonId>[] = [
         options: [
           {
             text: 'At home, with a phone number',
-            why: 'Swelling after work at this level shows itself between 2 and 24 hours. She would be at home.',
+            why: 'If the subglottis swells tonight, the airway closes far from anyone who can open it.',
           },
           {
             text: 'In the hospital, watched',
-            why: 'Any work on the larynx or subglottis earns a night of observation.',
+            why: 'She has just had laryngospasm at a freshly dilated subglottis, and swelling shows itself between 2 and 24 hours.',
           },
           {
             text: 'Intubated in the ICU',

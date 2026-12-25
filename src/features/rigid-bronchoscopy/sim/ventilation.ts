@@ -88,7 +88,7 @@ export function breathOf(settings: Settings) {
       ? 520
       : mode === 'jet'
         ? 540 * (drive / 50)
-        : (150 * (drive / 25) * 120) / Math.max(rate, 60)
+        : 150 * (drive / 25) * (120 / rate) ** 0.6
   return {
     cycle,
     inspiration: mode === 'high-frequency' ? cycle * 0.35 : Math.min(1, cycle * 0.4),
@@ -99,7 +99,7 @@ export function breathOf(settings: Settings) {
 /** Time constant of the way out, seconds. A jet has no valve: gas leaves only past the open end. */
 export function exhaleTime({ mode, capped, crowded }: Settings) {
   if (mode === 'closed') return crowded ? 1.1 : 0.45
-  return (capped ? 12 : 0.42) * (crowded ? 9 : 1)
+  return (capped ? 12 : 0.42) * (crowded ? (mode === 'jet' ? 16 : 6) : 1)
 }
 
 /** Share of the breath that reaches the right lung. */
@@ -117,6 +117,7 @@ export function stepLungs(lungs: Lungs, settings: Settings, dt: number): Lungs {
   const inspiring = phase < breath.inspiration
   const right = rightShare(settings)
   const tau = exhaleTime(settings)
+  const fast = settings.mode === 'high-frequency'
   const pressure = (lungs.left + lungs.right) / (2 * COMPLIANCE)
   // A full chest takes less of each breath.
   const room = clamp(1 - (pressure - 30) / 30, 0, 1)
@@ -136,18 +137,21 @@ export function stepLungs(lungs: Lungs, settings: Settings, dt: number): Lungs {
         breath.volume * share * room -
           held * (settings.capped && settings.mode !== 'closed' ? 0.6 : 0),
       )
-    // Fast, small breaths clear less of what they move.
-    const fast = settings.mode === 'high-frequency'
-    const dead = fast ? 30 : 62
+    // Fast, small breaths hardly exceed the dead space: what they clear rises with the driving
+    // pressure and falls with the rate.
     const minute = (share: number, held: number) =>
-      (Math.max(0, swing(share, held) - dead) * settings.rate * (fast ? 0.43 : 1)) / 1000
+      fast
+        ? 4.6 * (settings.drive / 25) * (120 / settings.rate) ** 0.35 * share * room
+        : (Math.max(0, swing(share, held) - 62) * settings.rate) / 1000
     const blend = clamp(breath.cycle / 6, 0.02, 0.6)
     next.flowRight += (minute(right, lungs.right) - lungs.flowRight) * blend
     next.flowLeft += (minute(1 - right, lungs.left) - lungs.flowLeft) * blend
   }
-  // Saturation follows how much lung is ventilated; trends are sped up about tenfold.
-  const served = (flow: number) => clamp(flow / 1.1, 0, 1)
-  const ventilated = (served(next.flowLeft) + served(next.flowRight)) / 2
+  // Saturation follows how much lung is ventilated; trends are sped up about tenfold. Small, fast
+  // jets of oxygen keep a lung saturated long before they clear its CO₂.
+  const served = (flow: number, share: number) =>
+    clamp(fast ? (breath.volume * share * room) / 28 : flow / 1.1, 0, 1)
+  const ventilated = (served(next.flowLeft, 1 - right) + served(next.flowRight, right)) / 2
   const squeeze = clamp((next.trapped - 14) / 16, 0, 1)
   const goal = 58 + 40 * clamp(ventilated * 1.02, 0, 1) ** 0.75 - 14 * squeeze
   next.spo2 += (clamp(goal, 50, 99) - lungs.spo2) * Math.min(1, dt / (goal < lungs.spo2 ? 9 : 5))
@@ -173,16 +177,22 @@ export type Finding =
   | 'one-lung-shared'
   | 'stacking'
   | 'slow-exit'
+  | 'crowded'
+  | 'few-breaths'
+  | 'weak-jet'
   | 'small-breaths'
 
 /** The one thing to notice about the present settings. */
 export function findingOf(settings: Settings, lungs: Lungs): Finding {
-  const { mode, capped, packed, tip } = settings
+  const { mode, capped, packed, tip, crowded, drive } = settings
   if (lungs.trapped > 16) return 'stacking'
   if (mode === 'closed' && !capped) return 'leak-top'
   if (tip === 'high') return 'leak-holes'
   if (tip !== 'trachea') return mode === 'closed' ? 'one-lung-shared' : 'one-lung'
   if (mode !== 'closed' && (capped || lungs.trapped > 6)) return 'slow-exit'
   if (mode === 'closed' && !packed) return 'leak-throat'
-  return lungs.co2 > 58 ? 'small-breaths' : 'both'
+  if (lungs.co2 <= 58) return 'both'
+  if (mode === 'high-frequency') return 'small-breaths'
+  if (mode === 'closed') return crowded ? 'crowded' : 'few-breaths'
+  return drive < 45 ? 'weak-jet' : 'few-breaths'
 }

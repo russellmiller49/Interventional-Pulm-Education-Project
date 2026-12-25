@@ -200,7 +200,7 @@ export function MainBronchusLesson() {
             why: 'It drives more gas into the lung that is already ventilated.',
           },
           {
-            text: 'Give a relaxant',
+            text: 'Give a paralytic',
             why: 'Nothing here suggests that the patient is resisting the jet.',
           },
           {

@@ -19,7 +19,7 @@ export const questions: AssessmentQuestion<RigidLessonId>[] = [
       },
       {
         text: 'The wall of the barrel is too thin to hold pressure',
-        why: 'Steel of a millimeter holds any pressure a circuit can make.',
+        why: 'Thin steel holds any pressure a circuit can make.',
       },
       {
         text: 'The barrel has to touch the carina to seal',
@@ -110,7 +110,7 @@ export const questions: AssessmentQuestion<RigidLessonId>[] = [
     id: 'okamoto',
     lesson: 'shared-airway',
     prompt:
-      'A randomized trial compared spontaneous breathing with controlled ventilation and a relaxant during airway stenting. What did it show?',
+      'A randomized trial compared spontaneous breathing with controlled ventilation and a paralytic during airway stenting. What did it show?',
     options: [
       {
         text: 'Fewer deaths with controlled ventilation',
@@ -125,7 +125,7 @@ export const questions: AssessmentQuestion<RigidLessonId>[] = [
         why: 'It was the other way round: 70 mmHg breathing spontaneously.',
       },
       {
-        text: 'A relaxant is safe with a large mediastinal mass',
+        text: 'A paralytic is safe with a large mediastinal mass',
         why: 'That is a different question, and the trial does not answer it.',
       },
     ],
@@ -400,7 +400,7 @@ export const questions: AssessmentQuestion<RigidLessonId>[] = [
       },
       {
         text: 'A scored assessment of skill, such as RIGID-TASC',
-        why: 'Twelve fellows reached the target after 5 to 24 procedures, median 15. The score tells you where this one is.',
+        why: 'Twelve fellows reached the target after 5 to 24 procedures, median 15. The score tells you where this one is with intubation and navigation. Coring, stents and a crisis have to be watched separately.',
       },
       {
         text: 'The count: fewer than 100, so no',
@@ -408,7 +408,7 @@ export const questions: AssessmentQuestion<RigidLessonId>[] = [
       },
       {
         text: 'Performance on a manikin',
-        why: 'Good for practice. The score was built on real procedures, with bleeding, anesthesia and a team.',
+        why: 'Good for practice, and where the score was first validated. The learning curve was then measured in patients, and that is the evidence to ask for.',
       },
     ],
     answer: 1,

@@ -197,8 +197,8 @@ export function TrainerLesson() {
       }
     >
       <p>
-        Take the barrel from the lips to the mid-trachea and ventilate. Move one thing at a time and
-        watch both pictures.
+        Take the barrel from the lips to the lower trachea and ventilate. Move one thing at a time
+        and watch both pictures.
       </p>
       <h2>Your four movements</h2>
       <ul>

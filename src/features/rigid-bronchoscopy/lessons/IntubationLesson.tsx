@@ -56,7 +56,7 @@ export function IntubationLesson() {
           options={[
             {
               text: 'Advance the barrel a few centimeters and try again',
-              why: 'Rings in view mean the tip is in the trachea. The side holes, up to 8 cm behind it, can still lie above the cords and let the breath out into the pharynx.',
+              why: 'Rings in view mean the tip is in the trachea. The side holes reach several centimeters back from it and can still lie above the cords and let the breath out into the pharynx.',
             },
             {
               text: 'Raise the volume and the pressure on the ventilator',
@@ -67,7 +67,7 @@ export function IntubationLesson() {
               why: 'The barrel is in the right place, only not deep enough. Leaving the trachea gives up the airway.',
             },
             {
-              text: 'Give more relaxant: the chest wall is stiff',
+              text: 'Give more of the paralytic: the chest wall is stiff',
               why: 'A stiff chest makes the bag feel tight. A light bag points to a leak.',
             },
           ]}

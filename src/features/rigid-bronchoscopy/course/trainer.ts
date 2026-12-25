@@ -46,7 +46,7 @@ export const faults: Record<FaultId, { title: string; fix: string; lesson: strin
   },
   'too-deep': {
     title: 'The lip is on the carina',
-    fix: 'Withdraw to the mid-trachea before you ventilate.',
+    fix: 'Withdraw a few centimeters above the carina before you ventilate.',
     lesson: 'From here a jet fills one lung.',
   },
 }
@@ -61,7 +61,8 @@ export const hints: Record<NextMove, string> = {
   lift: 'You are beneath the epiglottis. Lift, and level the barrel with the trachea.',
   'turn-lip': 'You are at the cords. Turn the lip to 3 o’clock.',
   'pass-cords': 'The bevel is parallel to the opening. Advance gently through the cords.',
-  settle: 'You are in the trachea. Go on until the side holes are below the cords, at 21 to 23 cm.',
+  settle:
+    'You are in the trachea. Go on until the side holes are below the cords and the tip is a few centimeters above the carina.',
   connect: 'Side holes are below the cords. Connect and ventilate.',
 }
 

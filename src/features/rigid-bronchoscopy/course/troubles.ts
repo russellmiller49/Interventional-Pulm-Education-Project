@@ -67,7 +67,7 @@ export const troubles: Trouble[] = [
       { at: 0.9, pose: { head: 1, jaw: 1.15 } },
     ],
     story:
-      'Second attempt at intubation. Pale tissue covers the picture again. The patient is on a relaxant.',
+      'Second attempt at intubation. Pale tissue covers the picture again. The patient is paralyzed.',
     monitor: { spo2: 91, pressure: '118/70', chest: 'Not ventilated for 90 s' },
     after: { spo2: 98, pressure: '122/74', chest: 'Rises with the mask' },
     prompt: 'What do you do now?',
@@ -92,7 +92,7 @@ export const troubles: Trouble[] = [
     answer: 1,
     then: [
       'Still no view: intubate with a tracheal tube first, then pass the barrel beside it. Withdraw the tube only as the barrel reaches the cords.',
-      'No line of sight at all: flexible scope through a tube or mask airway, or a stoma.',
+      'No line of sight at all: flexible scope through a tracheal tube or laryngeal mask, or a rigid barrel through a stoma.',
     ],
   },
   {
@@ -125,7 +125,7 @@ export const troubles: Trouble[] = [
       },
       {
         text: 'Decompress the right chest with a needle',
-        why: 'A pneumothorax is possible, but the pressure is steady and clot is far more likely. Look first; it takes seconds.',
+        why: 'A pneumothorax is possible, but the blood pressure is steady and clot is far more likely. Look first; it takes seconds.',
       },
       {
         text: 'Change to a jet at 50 psi',
@@ -161,7 +161,7 @@ export const troubles: Trouble[] = [
       },
       {
         text: '“Fluid bolus and phenylephrine.”',
-        why: 'The pressure is low because no blood returns to the chest. Let the gas out first.',
+        why: 'Blood pressure is low because no blood returns to the chest. Let the gas out first.',
       },
       {
         text: '“Stop the jet.” Then empty the barrel.',
@@ -174,7 +174,7 @@ export const troubles: Trouble[] = [
     ],
     answer: 2,
     then: [
-      'The chest has fallen and the pressure is still low: treat a tension pneumothorax now, without waiting for imaging. Chest tube before the jet starts again.',
+      'Blood pressure does not recover, or one side stays up and silent: treat a tension pneumothorax on that side now, without waiting for imaging. Chest tube before the jet starts again.',
       'Go on with a slower rate, a shorter inspiration and one instrument at a time.',
     ],
   },
@@ -258,7 +258,7 @@ export const troubles: Trouble[] = [
     then: [
       'Get a cuffed tube past the tear, or let the patient breathe.',
       'Look for a pneumothorax and drain it. CT. Call the thoracic surgeon.',
-      'If the esophagus is intact and there is no mediastinitis, most tears heal without an operation: 29 of 29 in one series of tears from intubation.',
+      'If the esophagus is intact and there is no mediastinitis, most partial-thickness tears heal without an operation. In one series after intubation 29 of 29 healed, all treated with fibrin glue, 2 of them full thickness.',
     ],
   },
   {
@@ -321,7 +321,7 @@ export const troubles: Trouble[] = [
     options: [
       {
         text: 'Succinylcholine 100 mg, then the barrel back in through the cords while they relax',
-        why: 'Usually not needed. It is the fourth step, at 0.1–0.5 mg/kg. Do not push a scope through closed cords.',
+        why: 'Usually not needed. It is the last step, at 0.1–0.5 mg/kg. Do not push a scope through closed cords.',
       },
       {
         text: 'Suction, jaw thrust, tight mask with positive pressure and 100% oxygen',

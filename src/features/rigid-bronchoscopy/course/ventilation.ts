@@ -9,7 +9,7 @@ export const modes: { id: Settings['mode']; label: string; text: string }[] = [
   {
     id: 'jet',
     label: 'Manual jet',
-    text: 'Oxygen at 50 psi through a needle, one breath at a time. Top open.',
+    text: 'Oxygen at 50 psi through a hand-held injector, one breath at a time. Top open.',
   },
   {
     id: 'high-frequency',
@@ -60,9 +60,24 @@ export const findings: Record<Finding, { title: string; text: string; tone: 'goo
     text: 'Something narrows the way out. Open the top, take instruments out, and slow the rate.',
     tone: 'bad',
   },
+  crowded: {
+    title: 'CO₂ climbs: too little gas gets past the instruments',
+    text: 'Clear the barrel first. Then raise the volume or the rate.',
+    tone: 'bad',
+  },
+  'few-breaths': {
+    title: 'CO₂ climbs: too few breaths',
+    text: 'Raise the rate, and watch the chest fall after each breath.',
+    tone: 'bad',
+  },
+  'weak-jet': {
+    title: 'CO₂ climbs: the jet is too weak',
+    text: 'Raise the driving pressure until you can see the chest rise.',
+    tone: 'bad',
+  },
   'small-breaths': {
-    title: 'Oxygen holds, CO₂ climbs',
-    text: 'The breaths are too small. Raise the driving pressure and lower the rate.',
+    title: 'CO₂ climbs: the breaths are too small',
+    text: 'Raise the driving pressure and lower the rate.',
     tone: 'bad',
   },
 }
