@@ -55,7 +55,16 @@ const W = 250
 const H = 118
 const SPAN = 360
 
-function Washout({ trace, now }: { trace: Trace[]; now: AirwayOxygen }) {
+function Washout({
+  trace,
+  now,
+  stopped,
+}: {
+  trace: Trace[]
+  now: AirwayOxygen
+  /** Heat has been used: the reading stays at that moment, whatever happens to the gas after it. */
+  stopped: boolean
+}) {
   const end = Math.max(SPAN, trace[trace.length - 1]?.at ?? 0)
   const x = (at: number) => 28 + ((at - (end - SPAN)) / SPAN) * (W - 36)
   const y = (v: number) => H - 16 - ((v - 15) / 85) * (H - 26)
@@ -66,6 +75,7 @@ function Washout({ trace, now }: { trace: Trace[]; now: AirwayOxygen }) {
       .join(' ')
   return (
     <figure className="rounded-xl bg-slate-950/85 p-3 text-xs text-slate-200 sm:w-[17rem]">
+      {stopped && <p className="mb-1 text-slate-400">When you activated</p>}
       <figcaption className="flex flex-col justify-between gap-x-3 text-sm sm:flex-row">
         <span>
           In <strong className="tabular-nums text-cyan-200">{Math.round(now.inspired)}%</strong>
@@ -128,7 +138,7 @@ function FireStage() {
     let last = performance.now()
     let shown = 0
     let frame = requestAnimationFrame(function tick(now) {
-      const dt = Math.min(0.1, (now - last) / 1000)
+      const dt = Math.min(0.1, Math.max(0, now - last) / 1000)
       last = now
       const g = gas.current
       if (phase === 'safe') {
@@ -252,7 +262,7 @@ function FireStage() {
         )}
       >
         <div className="absolute left-3 top-3">
-          <Washout trace={trace} now={oxygen} />
+          <Washout trace={trace} now={oxygen} stopped={phase !== 'safe'} />
         </div>
         <p
           aria-live="polite"

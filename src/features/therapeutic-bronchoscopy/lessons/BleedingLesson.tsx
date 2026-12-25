@@ -94,7 +94,7 @@ function FloodStage() {
     let shown = 0
     let held = 0
     let frame = requestAnimationFrame(function tick(at) {
-      const seconds = Math.min(0.1, (at - last) / 1000) * SPEED
+      const seconds = (Math.min(100, Math.max(0, at - last)) / 1000) * SPEED
       last = at
       live.current = flow(live.current, latest.current, seconds)
       held = latest.current.isolation === 'none' ? 0 : held + seconds
