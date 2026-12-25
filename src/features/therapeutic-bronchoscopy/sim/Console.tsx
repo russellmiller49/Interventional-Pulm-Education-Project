@@ -15,7 +15,8 @@ import { Segmented, Slider, StageButton } from '@/features/procedure-course/less
 import { useReducedMotion } from '@/features/procedure-course/lesson/useReducedMotion'
 import { cn } from '@/lib/cn'
 
-import { CutawayScene, type SceneSpec, ScopeFrame, tumorOf } from '../airway/Stage'
+import type { SceneSpec } from '../airway/scene'
+import { CutawayScene, ScopeFrame, tumorOf } from '../airway/Stage'
 import { createStore } from '../airway/store'
 import { OXYGEN_LIMIT } from '../content/fire'
 import { sceneFor, type SimPatient, simPatients, type SimTool } from './patients'

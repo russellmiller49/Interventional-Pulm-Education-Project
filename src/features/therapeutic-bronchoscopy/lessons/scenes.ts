@@ -3,7 +3,7 @@ import { HIDDEN } from '../airway/pose'
 import { barrelRoute } from '../airway/route'
 import { sites, sideOf, type Site } from '../airway/site'
 import { add, clamp, pathTo, type Vec3 } from '../airway/space'
-import type { Framing, SceneSpec } from '../airway/Stage'
+import type { Framing, SceneSpec } from '../airway/scene'
 import { BARREL_BORE } from '../airway/sizes'
 import type { Ball, TissueEdit } from '../tissue/tumor'
 

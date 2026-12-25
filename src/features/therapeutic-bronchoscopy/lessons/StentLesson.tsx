@@ -6,7 +6,7 @@ import { LessonFrame } from '@/features/procedure-course/lesson/LessonFrame'
 import { useReducedMotion } from '@/features/procedure-course/lesson/useReducedMotion'
 import { cn } from '@/lib/cn'
 
-import type { SceneSpec } from '../airway/Stage'
+import type { SceneSpec } from '../airway/scene'
 import { YStent } from '../airway/Stents'
 import { createStore } from '../airway/store'
 import {

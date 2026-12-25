@@ -12,32 +12,17 @@ import {
   ViewControls,
 } from '@/features/procedure-course/stage/Stage'
 
-import { type TissueEdit, Tumor, type TumorSpec, untouched } from '../tissue/tumor'
+import { Tumor, type TumorSpec, untouched } from '../tissue/tumor'
 import { AIRWAY_SECTION, AirwayModel, SectionFace } from './AirwayModel'
 import { type AirwayUniforms, createUniforms, setNarrowing } from './material'
-import type { Pose } from './pose'
 import { scopeRoute } from './route'
-import { narrowingAt, type Site } from './site'
+import { narrowingAt } from './site'
 import { add, clamp, pathTo, type Vec3 } from './space'
 import { type PoseStore, usePoseFrame } from './store'
-import { MetalStent, SiliconeStent, type StentSpec } from './Stents'
+import { MetalStent, SiliconeStent } from './Stents'
 import { TumorMesh } from './TumorMesh'
-import { Balloon, Barrel, InLumen, ScopeShaft, Tool, type ToolKind } from './Tools'
-
-export interface SceneSpec {
-  site: Site
-  /** Half of the length of wall that narrows, mm. */
-  half: number
-  tumor?: Omit<TumorSpec, 'site'>
-  /** What has been done to the tumor in a given pose. */
-  edit?: (pose: Pose) => TissueEdit
-  tool?: ToolKind
-  toolSize?: number
-  balloonLength?: number
-  stent?: StentSpec
-  /** Room in front of the lens, mm, when the scene draws its own tumor. */
-  ahead?: (from: Vec3, along: Vec3) => number
-}
+import type { Framing, SceneSpec } from './scene'
+import { Balloon, Barrel, InLumen, ScopeShaft, Tool } from './Tools'
 
 const tumors = new Map<string, Tumor>()
 /** Tumors take a moment to work out, so each is made once and shared by both views. */
@@ -134,13 +119,6 @@ function Contents({
 }
 
 const WALL_ONLY = ['airway-wall'] as const
-
-export interface Framing {
-  /** Point kept in the middle, mm. */
-  target: Vec3
-  width: number
-  height: number
-}
 
 /** Coronal cutaway from the front: patient's right on the left of the picture. */
 export function CutawayScene({

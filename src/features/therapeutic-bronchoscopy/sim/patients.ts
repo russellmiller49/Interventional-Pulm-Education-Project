@@ -1,6 +1,5 @@
 import { sites } from '../airway/site'
-import type { Framing, SceneSpec } from '../airway/Stage'
-import type { StentSpec } from '../airway/Stents'
+import type { Framing, SceneSpec, StentSpec } from '../airway/scene'
 import type { TumorSpec } from '../tissue/tumor'
 
 export type SimTool = 'forceps' | 'cryo' | 'apc' | 'barrel' | 'suction'

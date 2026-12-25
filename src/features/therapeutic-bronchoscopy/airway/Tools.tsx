@@ -24,18 +24,9 @@ import { Round } from './Round'
 import { BARREL_BORE, BARREL_RADIUS } from './sizes'
 import type { Site } from './site'
 import { clamp, mix, type PathPoint, pathTo, smoothstep } from './space'
+import type { ToolKind } from './scene'
 import { type PoseStore, usePoseFrame } from './store'
 import type { Profile } from './sweep'
-
-export type ToolKind =
-  | 'forceps'
-  | 'apc'
-  | 'cautery'
-  | 'laser'
-  | 'cryo'
-  | 'suction'
-  | 'snare'
-  | 'none'
 
 /** True inside the bronchoscope picture, where metal has only the scope's own light to reflect. */
 export const InLumen = createContext(false)

@@ -14,7 +14,7 @@ import { cn } from '@/lib/cn'
 import { AirwayFlame, OxygenCloud, Saline, TrachealTube } from '../airway/FireParts'
 import { HIDDEN, type Pose, restPose } from '../airway/pose'
 import { sites } from '../airway/site'
-import type { SceneSpec } from '../airway/Stage'
+import type { SceneSpec } from '../airway/scene'
 import { createStore } from '../airway/store'
 import {
   type AirwayId,

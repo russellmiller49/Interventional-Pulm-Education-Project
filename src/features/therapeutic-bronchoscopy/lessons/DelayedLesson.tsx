@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn'
 
 import { restPose } from '../airway/pose'
 import { DiffuserFiber, DoseField, wallDose } from '../airway/Radiation'
-import type { SceneSpec } from '../airway/Stage'
+import type { SceneSpec } from '../airway/scene'
 import { createStore } from '../airway/store'
 import {
   delayedCheck,

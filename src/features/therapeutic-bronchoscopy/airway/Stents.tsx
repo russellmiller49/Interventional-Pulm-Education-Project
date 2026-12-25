@@ -7,16 +7,8 @@ import { toolRoute } from './route'
 import { Round } from './Round'
 import { narrow, narrowingAt, type Site } from './site'
 import { add, clamp, lumenAround, mix, pathTo, smoothstep, unit, type Vec3 } from './space'
+import type { StentSpec } from './scene'
 import { type PoseStore, usePoseFrame } from './store'
-
-export interface StentSpec {
-  kind: 'covered' | 'bare' | 'silicone'
-  /** Length and outer diameter when open, mm. */
-  length: number
-  diameter: number
-  /** Planned middle of the stent, mm from the middle of the lesion. */
-  middle?: number
-}
 
 /** Radius of the stent at a place along it, as it lies in the airway now. */
 function stentRadius(site: Site, spec: StentSpec, pose: Pose, s: number) {

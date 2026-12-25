@@ -103,6 +103,30 @@ describe('therapeutic bronchoscopy content', () => {
       expect(keys.filter((key) => key === place).length).toBeLessThan(keys.length / 2)
   })
 
+  // The browser tests import these files. One type from a 3D file breaks a clean type check.
+  it('reaches no 3D file from the content or the patients', () => {
+    const seen = new Set<string>()
+    const visit = (file: string) => {
+      if (seen.has(file)) return
+      seen.add(file)
+      const text = readFileSync(file, 'utf8')
+      for (const [, from] of text.matchAll(/from '([^']+)'/g)) {
+        const base = from.startsWith('@/')
+          ? path.join(process.cwd(), 'src', from.slice(2))
+          : from.startsWith('.')
+            ? path.join(path.dirname(file), from)
+            : null
+        const found = base && ['.ts', '.tsx'].map((end) => base + end).find(existsSync)
+        if (found) visit(found)
+        else if (!base)
+          expect({ file, from }).not.toEqual({ file, from: expect.stringMatching(/three/) })
+      }
+    }
+    for (const { name } of read('content')) visit(path.join(root, 'content', name))
+    for (const file of ['course.ts', 'sim/patients.ts']) visit(path.join(root, file))
+    expect([...seen].filter((file) => file.endsWith('.tsx'))).toEqual([])
+  })
+
   it('cites every source somewhere', () => {
     const cited = new Set([
       ...[...cases, ...questions].flatMap(({ referenceIds }) => referenceIds),

@@ -3,16 +3,7 @@
 import { type RefObject, useEffect, useRef } from 'react'
 
 import { clamp } from '../airway/space'
-
-export interface Vitals {
-  hr: number
-  sys: number
-  dia: number
-  spo2: number
-  co2: number
-  /** Airway pressure, cm H2O. */
-  pressure: number
-}
+import type { Vitals } from './vitals'
 
 const bump = (x: number, at: number, width: number, height: number) =>
   height * Math.exp(-(((x - at) / width) ** 2))

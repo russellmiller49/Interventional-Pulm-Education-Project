@@ -1,6 +1,6 @@
 import type { DecisionOption } from '@/features/procedure-course/course'
 
-import type { Vitals } from '../monitor/Monitor'
+import type { Vitals } from '../monitor/vitals'
 
 export type EventId = 'gas' | 'tension' | 'clot' | 'trap'
 

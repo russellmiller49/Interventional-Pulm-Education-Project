@@ -10,7 +10,8 @@ import { usePlayer } from '@/features/procedure-course/stage/usePlayer'
 
 import type { AirwayUniforms } from '../airway/material'
 import type { Pose } from '../airway/pose'
-import { type Framing, type SceneSpec, CutawayScene, ScopeFrame } from '../airway/Stage'
+import type { Framing, SceneSpec } from '../airway/scene'
+import { CutawayScene, ScopeFrame } from '../airway/Stage'
 import { createStore, type PoseStore } from '../airway/store'
 import type { LabStep } from '../content/steps'
 
