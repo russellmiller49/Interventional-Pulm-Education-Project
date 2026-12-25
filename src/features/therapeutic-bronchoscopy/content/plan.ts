@@ -88,7 +88,7 @@ export const planCheck: { prompt: string; options: DecisionOption[]; answer: num
     },
     {
       text: 'Breathing on their own until the rigid barrel is in, with a rescue plan agreed',
-      why: 'The patient keeps the airway they have until you hold a better one. Once the barrel is past the cords, a relaxant and controlled ventilation keep the oxygen steadier than breathing alone.',
+      why: 'The patient keeps the airway they have until you hold a better one. Once the barrel is past the cords, a relaxant and controlled ventilation keep the oxygen steadier than spontaneous breathing.',
     },
     {
       text: 'Flexible debulking in the bronchoscopy suite with moderate sedation',

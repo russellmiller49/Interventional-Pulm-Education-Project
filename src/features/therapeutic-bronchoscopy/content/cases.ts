@@ -619,11 +619,11 @@ export const cases: PracticeCase<LessonId>[] = [
         prompt: 'Now you intubate. How?',
         options: [
           {
-            text: 'Tube 8.5 or larger, and on into the right main bronchus if blood hides everything',
+            text: 'Tube 8.5 or larger; right main bronchus if you cannot see',
             why: 'It takes a therapeutic bronchoscope. In the right main bronchus the cuff keeps blood out of the good lung, though it may cover the upper lobe. Draw it back once a blocker can go into the left side.',
           },
           {
-            text: 'Double-lumen tube, to separate the lungs from the start',
+            text: 'Double-lumen tube, to separate the two lungs from the very start',
             why: 'It is hard to place through blood, and its narrow channels clot and take only a thin bronchoscope.',
           },
           {

@@ -330,8 +330,8 @@ export function ColdLesson() {
           <h2>Let the gas out</h2>
           <p>
             Liquid nitrogen turns to gas and takes up about 700 times the space. In the first
-            registry, of 80 patients, 19% of the 114 treatments had an event during the procedure,
-            and two patients died during it.
+            registry, 80 patients had 114 treatments. There were 21 events during the procedures,
+            and two patients died during them.
           </p>
           <ol>
             <li>Tube of 8.5 mm or larger, or a rigid barrel of 9 mm or larger.</li>

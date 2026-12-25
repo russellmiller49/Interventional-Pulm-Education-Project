@@ -180,9 +180,9 @@ export function StentLesson() {
         <p>
           Too narrow, and it migrates. Too wide, and it presses on the wall and brings granulation
           tissue. In one series of silicone stents for benign stenosis, 15% migrated when the stent
-          was under 80% of the airway, and granulation rose above about 90%. In a fistula or a
-          floppy airway nothing grips the stent, so go slightly wider. Follow the sizing chart of
-          the stent you use.
+          was under 80% of the airway, and granulation rose above about 90%. The best ratio is not
+          known. In a fistula or a floppy airway nothing grips the stent, so go slightly wider.
+          Follow the sizing chart of the stent you use.
         </p>
       )}
       <h2>Which material</h2>

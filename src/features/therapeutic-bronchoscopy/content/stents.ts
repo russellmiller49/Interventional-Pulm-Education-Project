@@ -255,7 +255,7 @@ export const stentCheck: { prompt: string; options: DecisionOption[]; answer: nu
   options: [
     {
       text: 'A silicone stent, to keep the tumor from growing back',
-      why: 'A randomized trial enrolled 78 of the 340 patients it planned. Survival was the same. Relief lasted longer with a stent, but not in patients who had not yet had cancer treatment.',
+      why: 'A randomized trial enrolled 78 of the 340 patients it planned. Survival was the same. Breathlessness stayed better for longer with a stent. In patients who had not yet had cancer treatment, though, it did not lower the rate of re-obstruction.',
     },
     {
       text: 'A fully covered metal stent before discharge',
