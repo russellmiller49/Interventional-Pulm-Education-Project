@@ -42,7 +42,7 @@ export const InLumen = createContext(false)
 
 const out = (tip: number) => (tip > HIDDEN + 20 ? 1 : 0)
 
-function setFrame(group: Group, p: PathPoint) {
+export function setFrame(group: Group, p: PathPoint) {
   const m = new Matrix4().makeBasis(
     new Vector3(...p.left),
     new Vector3(...p.front),
@@ -252,7 +252,7 @@ function Cups({
 }
 
 let puff: CanvasTexture | null = null
-function softDisc() {
+export function softDisc() {
   if (puff || typeof document === 'undefined') return puff
   const canvas = document.createElement('canvas')
   canvas.width = 128
@@ -418,9 +418,9 @@ function Ice({ store, route }: { store: PoseStore; route: (pose: Pose) => Route 
   usePoseFrame(store, (pose) => {
     if (!mesh.current) return
     mesh.current.visible = pose.ice > 0.1 && out(pose.tool) > 0
-    const p = route(pose)(2)
+    const p = route(pose)(0.5)
     mesh.current.position.set(...p.at)
-    mesh.current.scale.setScalar(Math.max(0.1, pose.ice))
+    mesh.current.scale.setScalar(Math.max(0.1, pose.ice * 0.8))
   })
   return (
     <mesh ref={mesh} geometry={geometry} renderOrder={4}>

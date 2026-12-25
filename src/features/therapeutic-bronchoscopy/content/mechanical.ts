@@ -1,3 +1,5 @@
+import type { DecisionOption } from '@/features/procedure-course/course'
+
 import { HIDDEN, type Pose, restPose } from '../airway/pose'
 import type { LabStep } from './steps'
 
@@ -135,3 +137,27 @@ export const coringSteps: LabStep[] = [
     ],
   },
 ]
+
+export const mechanicalCheck: { prompt: string; options: DecisionOption[]; answer: number } = {
+  prompt:
+    'You have cored half of a tumor in the left main bronchus. The field fills with blood and you lose the lumen. What now?',
+  options: [
+    {
+      text: 'Keep coring: finishing quickly is the best way to stop the bleeding',
+      why: 'Without the axis of the airway in view, the bevel can leave the lumen. Blood at the base is not worth a hole in the wall.',
+    },
+    {
+      text: 'Take the barrel out and change to a flexible bronchoscope',
+      why: 'You would give up the large suction, the ventilation and the pressure that the barrel offers, just when you need them.',
+    },
+    {
+      text: 'Stop, press with the barrel, suction, and find the lumen again before you go on',
+      why: 'Pressure slows the bleeding and suction clears the view. Coring goes on only when you can see where the airway runs.',
+    },
+    {
+      text: 'Fire argon plasma into the blood until it stops',
+      why: 'Heat needs a source you can see and lower oxygen. Fired blind, it chars clot, and the bleeding goes on beneath.',
+    },
+  ],
+  answer: 2,
+}

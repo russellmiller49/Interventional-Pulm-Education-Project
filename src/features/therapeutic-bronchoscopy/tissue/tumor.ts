@@ -153,6 +153,24 @@ export class Tumor {
     return null
   }
 
+  /** Distance to what is left of the tumor straight ahead, mm. */
+  ahead(from: Vec3, along: Vec3, edit: TissueEdit, reach = 30) {
+    const shrink = (1 - edit.grow) * 9 + (edit.shave ?? 0)
+    for (let t = 0; t < reach; t += 0.6) {
+      const p = add(from, along, t)
+      if (this.natural(p) + shrink > 0) continue
+      if (edit.removed?.length && ballDistance(edit.removed, ...p) < 0) continue
+      if (edit.core) {
+        const q = add(p, edit.core.from, -1)
+        const s = dot(q, edit.core.along)
+        if (s < edit.core.depth && Math.hypot(...add(q, edit.core.along, -s)) < edit.core.radius)
+          continue
+      }
+      return t
+    }
+    return reach
+  }
+
   private look(p: Vec3, cap: boolean, edit: TissueEdit, out: number[], shrink: number) {
     const base = readGrid(this.grid, ...p) + shrink
     // On the cut face this is depth under the surface instead, for its darker margin.
@@ -203,7 +221,11 @@ export class Tumor {
                 Math.min(core.radius - rho, core.depth - s),
               )
             }
-            if (removed.length) v = Math.max(v, -ballDistance(removed, x, y, z))
+            if (removed.length) {
+              // Thin shreds at the edge of a bite come away with it.
+              const d = ballDistance(removed, x, y, z)
+              v = Math.max(v + 1.6 * smoothstep(3.2, 0, d), -d)
+            }
             if (cut) v = Math.max(v, z)
           }
           this.work[n] = v

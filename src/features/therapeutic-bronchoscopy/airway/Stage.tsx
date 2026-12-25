@@ -18,7 +18,7 @@ import { type AirwayUniforms, createUniforms, setNarrowing } from './material'
 import type { Pose } from './pose'
 import { scopeRoute } from './route'
 import { narrowingAt, type Site } from './site'
-import { add, pathTo, type Vec3 } from './space'
+import { add, clamp, pathTo, type Vec3 } from './space'
 import { type PoseStore, usePoseFrame } from './store'
 import { MetalStent, SiliconeStent, type StentSpec } from './Stents'
 import { TumorMesh } from './TumorMesh'
@@ -182,7 +182,8 @@ export function CutawayScene({
   )
 }
 
-function ScopeCamera({ store, site }: { store: PoseStore; site: Site }) {
+function ScopeCamera({ store, spec }: { store: PoseStore; spec: SceneSpec }) {
+  const { site } = spec
   const light = useRef<PointLight>(null)
   const { camera } = useThree()
   usePoseFrame(store, (pose) => {
@@ -194,6 +195,15 @@ function ScopeCamera({ store, site }: { store: PoseStore; site: Site }) {
     camera.position.set(...p.at)
     camera.lookAt(...goal)
     light.current?.position.set(...add(add(p.at, p.left, -1.2), p.front, 1))
+    // The camera turns its own light down when tissue fills the view.
+    const near = spec.tumor
+      ? tumorOf({ ...spec.tumor, site }).ahead(
+          p.at,
+          p.along,
+          spec.edit?.(pose) ?? { grow: pose.grow },
+        )
+      : 30
+    if (light.current) light.current.intensity = 105 * clamp(near / 13, 0.12)
   })
   return <pointLight ref={light} color="#fff4e4" intensity={105} distance={0} decay={1.25} />
 }
@@ -227,7 +237,7 @@ function ScopeScene({
         </InLumen.Provider>
         <WallDriver store={store} uniforms={uniforms} spec={spec} />
       </Suspense>
-      <ScopeCamera store={store} site={spec.site} />
+      <ScopeCamera store={store} spec={spec} />
     </StageCanvas>
   )
 }

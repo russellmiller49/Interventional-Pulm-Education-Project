@@ -1,49 +1,216 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
+import { Check } from '@/features/procedure-course/lesson/Check'
+import { ControlBar, Slider } from '@/features/procedure-course/lesson/controls'
 import { LessonFrame } from '@/features/procedure-course/lesson/LessonFrame'
+import { useReducedMotion } from '@/features/procedure-course/lesson/useReducedMotion'
+import { cn } from '@/lib/cn'
 
-import { metalRest, metalSteps, siliconeRest, siliconeSteps } from '../content/stents'
+import type { SceneSpec } from '../airway/Stage'
+import { YStent } from '../airway/Stents'
+import { createStore } from '../airway/store'
+import {
+  airwayDiameter,
+  judgeStent,
+  lesionLength,
+  metalRest,
+  metalSteps,
+  siliconeRest,
+  siliconeSteps,
+  stentCheck,
+  yRest,
+  ySteps,
+} from '../content/stents'
 import { course } from '../course'
-import { AirwayLab } from './AirwayLab'
-import { metalStent, siliconeStent } from './scenes'
+import { AirwayLab, TwinView } from './AirwayLab'
+import { metalStent, siliconeStent, yStent } from './scenes'
+import { StageTabs } from './StageTabs'
+import { StepText } from './StepText'
+
+type Mode = 'size' | 'metal' | 'silicone' | 'y'
+
+const placed = { ...metalRest, stent: 1, squeeze: 1.6, cam: -34, camLeft: 0 }
+
+function SizeStage() {
+  const still = useReducedMotion()
+  const [length, setLength] = useState(28)
+  const [diameter, setDiameter] = useState(9)
+  const { ends, fit, ratio } = judgeStent(length, diameter)
+  const loose = ratio < 0.8
+  const [store] = useState(() => createStore(placed))
+  const spec = useMemo<SceneSpec>(
+    () => ({ ...metalStent.spec, stent: { kind: 'covered', length, diameter, middle: 1 } }),
+    [diameter, length],
+  )
+  useEffect(() => {
+    store.set({ ...placed, slip: loose ? -7 : 0 })
+  }, [loose, store])
+  return (
+    <>
+      <TwinView
+        store={store}
+        spec={spec}
+        framing={metalStent.framing}
+        still={still}
+        scope={`Tumor ${lesionLength} mm long in a bronchus about ${Math.round(airwayDiameter)} mm wide.`}
+      >
+        <ul aria-live="polite" className="absolute bottom-9 left-3 w-[min(56%,24rem)] space-y-2">
+          {[ends, fit].map(({ good, text }) => (
+            <li
+              key={text}
+              className={cn(
+                'rounded-xl border-l-4 bg-slate-950/85 px-3 py-2 text-sm leading-5 text-white',
+                good ? 'border-emerald-400' : 'border-rose-400',
+              )}
+            >
+              {text}
+            </li>
+          ))}
+        </ul>
+      </TwinView>
+      <ControlBar className="grid gap-4 sm:grid-cols-2">
+        <Slider
+          label="Stent length"
+          min={20}
+          max={50}
+          step={2}
+          value={length}
+          text={`${length} mm`}
+          onChange={setLength}
+        />
+        <Slider
+          label="Stent diameter"
+          min={8}
+          max={16}
+          value={diameter}
+          text={`${diameter} mm`}
+          onChange={setDiameter}
+        />
+      </ControlBar>
+    </>
+  )
+}
+
+const labs = {
+  metal: { rest: metalRest, steps: metalSteps, scene: metalStent },
+  silicone: { rest: siliconeRest, steps: siliconeSteps, scene: siliconeStent },
+  y: { rest: yRest, steps: ySteps, scene: yStent },
+}
 
 export function StentLesson() {
+  const [mode, setMode] = useState<Mode>('size')
   const [step, setStep] = useState(0)
-  const [kind, setKind] = useState('metal')
+  const lab = mode === 'size' ? null : labs[mode]
   return (
     <LessonFrame
       course={course}
       id="stents"
       stage={
-        kind === 'metal' ? (
-          <AirwayLab
-            key="m"
-            rest={metalRest}
-            steps={metalSteps}
-            step={step}
-            onStep={setStep}
-            {...metalStent}
+        <>
+          <StageTabs
+            label="Stent"
+            value={mode}
+            options={[
+              { id: 'size', label: 'Choose the size' },
+              { id: 'metal', label: 'Metal, over a wire' },
+              { id: 'silicone', label: 'Silicone' },
+              { id: 'y', label: 'Y stent' },
+            ]}
+            onChange={(next) => {
+              setMode(next)
+              setStep(0)
+            }}
           />
-        ) : (
-          <AirwayLab
-            key="s"
-            rest={siliconeRest}
-            steps={siliconeSteps}
-            step={step}
-            onStep={setStep}
-            {...siliconeStent}
-          />
-        )
+          {lab ? (
+            <AirwayLab
+              key={mode}
+              rest={lab.rest}
+              steps={lab.steps}
+              step={step}
+              onStep={setStep}
+              {...lab.scene}
+              extras={mode === 'y' ? ({ store }) => <YStent store={store} /> : undefined}
+            />
+          ) : (
+            <SizeStage />
+          )}
+        </>
       }
     >
-      <button
-        onClick={() => {
-          setKind('silicone')
-          setStep(0)
-        }}
-      >
-        silicone
-      </button>
+      <p>
+        A stent holds an airway open and brings its own disease with it: mucus, infection,
+        granulation tissue and migration. Place one when the airway will not stay open without it.
+      </p>
+      {lab ? (
+        <StepText steps={lab.steps} step={step} />
+      ) : (
+        <>
+          <h2>Who needs one</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Place</th>
+                <th>Hold off</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Compression from outside, with symptoms</td>
+                <td>Tumor in the lumen, now open, first cancer treatment about to start</td>
+              </tr>
+              <tr>
+                <td>Airway that falls under half open after clearing and dilation</td>
+                <td>Narrowing without symptoms</td>
+              </tr>
+              <tr>
+                <td>Fistula to the esophagus</td>
+                <td>Benign stenosis that a surgeon can resect</td>
+              </tr>
+            </tbody>
+          </table>
+          <h2>Size it</h2>
+          <p>
+            Move the sliders until both messages turn green. The stent must pass the tumor by at
+            least 5 mm at each end, and be a little narrower than the healthy airway.
+          </p>
+        </>
+      )}
+      <h2>Which material</h2>
+      <ul>
+        <li>
+          <strong>Silicone</strong> can be moved, trimmed and removed. It is the choice in benign
+          disease and needs a rigid bronchoscope.
+        </li>
+        <li>
+          <strong>Covered metal</strong> goes in over a wire with a flexible bronchoscope and seals
+          a fistula. It covers side branches, and its cover burns.
+        </li>
+        <li>
+          <strong>Bare metal</strong> lets side branches breathe, but tumor and granulation grow
+          through it and it cannot be taken out easily after a few weeks.
+        </li>
+      </ul>
+      <p>
+        In benign disease the FDA advises against any metal stent, covered or not, until surgery and
+        silicone have been considered. It also advises against using one as a bridge.
+      </p>
+      <Check {...stentCheck} />
+      <h2>Fistula</h2>
+      <p>
+        Cover at least 2 cm beyond the defect at each end. If the esophagus needs a stent as well
+        and the airway is narrow, place the airway stent first: an expanding esophageal stent can
+        close an unprotected trachea.
+      </p>
+      <h2>Afterwards</h2>
+      <ul>
+        <li>Saline nebulizer two or three times a day, for as long as the stent is in.</li>
+        <li>
+          Bronchoscopy at 4 to 6 weeks, then by risk, and at once for new breathlessness, bleeding
+          or fever. Early complications often cause no symptoms.
+        </li>
+        <li>A card with type, size and position, for anyone who may have to intubate.</li>
+        <li>Take it out when the tumor has shrunk and the airway holds.</li>
+      </ul>
     </LessonFrame>
   )
 }

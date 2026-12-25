@@ -64,6 +64,13 @@ export interface Pose {
   stent: number
   slip: number
   blood: number
+  /** Tip of a tracheal tube, and how full its cuff is, 0 to 1. */
+  tube: number
+  cuff: number
+  /** Oxygen in the airway, 0 to 1; flames, 0 to 1; saline poured in, 0 to 1. */
+  oxygen: number
+  fire: number
+  saline: number
 }
 export type Keyframe = Key<Pose>
 
@@ -106,4 +113,9 @@ export const restPose: Pose = {
   stent: 0,
   slip: 0,
   blood: 0,
+  tube: HIDDEN,
+  cuff: 1,
+  oxygen: 0,
+  fire: 0,
+  saline: 0,
 }

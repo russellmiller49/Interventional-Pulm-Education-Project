@@ -327,6 +327,8 @@ export function YStent({ store }: { store: PoseStore }) {
     if (!group.current) return
     group.current.visible = pose.stent > 0.5
     group.current.position.y = -pose.slip
+    // Folded while it is still in the barrel; the limbs spread as they pass the carina.
+    group.current.scale.x = 1 - 0.5 * smoothstep(0, 26, -pose.slip)
   })
   return (
     <group ref={group} visible={false}>

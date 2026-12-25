@@ -154,6 +154,58 @@ export const siliconeSteps: LabStep[] = [
   },
 ]
 
+export const yRest: Pose = { ...restPose, cam: -50, camLeft: 2.4, barrel: -34, squeeze: 7 }
+
+export const ySteps: LabStep[] = [
+  {
+    id: 'reach',
+    title: 'Barrel to just above the carina',
+    short: 'Barrel down',
+    seconds: 5,
+    scope: 'Tumor beside the carina narrows the lower trachea and both main bronchi.',
+    keys: [
+      { at: 0, pose: { barrel: -44 } },
+      { at: 0.9, pose: { barrel: -14, squeeze: 3.5, cam: -26 } },
+    ],
+    teach: [
+      'A tube stent cannot sit on the carina. When disease crosses it, use a Y stent.',
+      'Measure the trachea and both main bronchi, and trim the limbs so that no open lobe is covered.',
+    ],
+  },
+  {
+    id: 'lower',
+    title: 'Push the limbs over the carina',
+    short: 'Seat the Y',
+    seconds: 8,
+    scope: 'The limbs leave the barrel, spread, and straddle the carina.',
+    keys: [
+      { at: 0, pose: { stent: 1, slip: -88, cam: -118, tool: -112, jaws: 0 } },
+      { at: 0.7, pose: { slip: -8, tool: -26, squeeze: 2 } },
+      { at: 1, pose: { slip: 0, tool: -20, barrel: -46, cam: -62 } },
+    ],
+    teach: [
+      'Forceps hold the stent at its fork. Push until the fork meets the carina.',
+      'The other way: put both limbs into one bronchus and draw back until the short limb springs into the other.',
+    ],
+  },
+  {
+    id: 'confirm',
+    title: 'Look down both limbs',
+    short: 'Look',
+    seconds: 5,
+    scope: 'The fork rides on the carina and holds the stent in place.',
+    keys: [
+      { at: 0.2, pose: { tool: -60, jaws: 1 } },
+      { at: 0.3, pose: { tool: HIDDEN } },
+      { at: 1, pose: { cam: -17, camLeft: 0 } },
+    ],
+    teach: [
+      'Suction both sides, then check that every open lobe is still open.',
+      'If it sits too high, take it out, load it again and repeat. Do not hammer it down.',
+    ],
+  },
+]
+
 export const lesionLength = 24
 export const airwayDiameter = 12.4
 

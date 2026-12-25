@@ -42,6 +42,35 @@ export const coring: { spec: SceneSpec; framing: Framing } = {
   framing: { target: [0, 34, 0], width: 96, height: 118 },
 }
 
+const rightMain: Site = { ...sites['right-main'] }
+/** Where the cryoprobe takes hold, pass by pass. */
+export const cryoHolds = [
+  wallPoint(rightMain, -6, 0, 6),
+  wallPoint(rightMain, 1, 0, 5),
+  wallPoint(rightMain, 8, 0, 4.5),
+]
+export const CRYO_PIECE = 5.6
+
+export const cryo: { spec: SceneSpec; framing: Framing } = {
+  spec: {
+    site: rightMain,
+    half: 16,
+    tumor: { kind: 'polyp', half: 13, seed: 17 },
+    tool: 'cryo',
+    edit: (pose): TissueEdit => ({
+      grow: pose.grow,
+      removed: cryoHolds
+        .slice(0, Math.floor(pose.bites + 0.01))
+        .map((at) => ({ at, radius: CRYO_PIECE })),
+      frozen:
+        pose.ice > 0.2 && pose.carry < 0.5
+          ? [{ at: cryoHolds[Math.min(2, Math.floor(pose.bites + 0.01))], radius: pose.ice * 1.1 }]
+          : undefined,
+    }),
+  },
+  framing: { target: [-6, 6, 0], width: 100, height: 92 },
+}
+
 export const web: { spec: SceneSpec; framing: Framing } = {
   spec: { site: { ...sites.trachea, id: 'trachea-front', side: 0 }, half: 9, tool: 'cautery' },
   framing: { target: [0, 40, 0], width: 84, height: 88 },
@@ -63,6 +92,24 @@ export const metalStent: { spec: SceneSpec; framing: Framing } = {
     stent: { kind: 'covered', length: 36, diameter: 12, middle: 1 },
   },
   framing: { target: [14, 2, 0], width: 96, height: 92 },
+}
+
+const carina: Site = {
+  id: 'carina',
+  path: 'right-lower',
+  at: pathTo('right-lower').nearest([0, 12, 0]),
+  side: 90,
+  near: ['trachea', 'right-main', 'left-main'],
+}
+export const yStent: { spec: SceneSpec; framing: Framing } = {
+  spec: {
+    site: carina,
+    half: 22,
+    tumor: { kind: 'extrinsic', half: 14, seed: 5 },
+    tool: 'forceps',
+    toolSize: 1.7,
+  },
+  framing: { target: [0, 16, 0], width: 100, height: 112 },
 }
 
 export const siliconeStent: { spec: SceneSpec; framing: Framing } = {

@@ -36,7 +36,7 @@ export function setNarrowing(uniforms: AirwayUniforms, n: Narrowing) {
   uniforms.uNarrow.value.set(n.radius, n.half, n.squeeze, n.ring)
 }
 
-const NOISE = /* glsl */ `
+export const NOISE = /* glsl */ `
 float hash31(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 const mat3 TURN = mat3(0.36, 0.48, -0.80, -0.80, 0.60, 0.0, 0.48, 0.64, 0.60);
 float vnoise(vec3 q) {
