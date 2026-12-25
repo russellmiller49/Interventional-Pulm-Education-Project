@@ -55,7 +55,8 @@ export function barrelGeometry(length: number, outer = BARREL_RADIUS, wall = 0.5
       const k = i * (SIDES + 1) + j
       position.set([Math.sin(a) * r, y, Math.cos(a) * r], k * 3)
       normal.set([Math.sin(a) * nr, na, Math.cos(a) * nr], k * 3)
-      uv.set([1 - j / SIDES, y], k * 2)
+      // Two whole turns more on the inner wall, where nothing is etched.
+      uv.set([1 - j / SIDES + (nr < 0 ? 2 : 0), y], k * 2)
     }
   })
   const index: number[] = []
@@ -143,7 +144,9 @@ export function useBarrelMaterial(length: number, holes: boolean) {
                   if (within) diffuseColor.rgb *= smoothstep(0.0, 0.5, gap) * 0.35 + 0.65;`
                : ''
            }
-           if (gl_FrontFacing) {
+           if (vRound.x > 1.5) {
+             // The bore carries no marks.
+           } else if (gl_FrontFacing) {
              vec4 ink = texture2D(uMarks, vec2(along / ${length.toFixed(1)}, fract(vRound.x * 2.0)));
              diffuseColor.rgb *= mix(vec3(0.18), vec3(1.0), ink.r);
            } else {

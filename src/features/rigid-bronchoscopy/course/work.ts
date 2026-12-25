@@ -13,13 +13,17 @@ export interface WorkStep {
   stop?: string
   /** Shown over the picture. */
   note: string
+  /** Where to look when the work has moved out of the sequence's own view. */
+  view?: WorkView
 }
+
+type WorkView = 'cords' | 'trachea' | 'carina' | 'chest'
 
 export interface WorkSequence {
   id: string
   tab: string
   kind: 'tumor' | 'stenosis' | 'object'
-  view: 'trachea' | 'carina' | 'chest'
+  view: WorkView
   rest: WorkPose
   steps: WorkStep[]
 }
@@ -226,7 +230,7 @@ export const retrieval: WorkSequence = {
       short: 'Approach',
       seconds: 5,
       keys: [
-        { at: 0.35, pose: { yaw: -13 } },
+        { at: 0.35, pose: { yaw: -16 } },
         { at: 1, pose: { depth: 12 } },
       ],
       actions: [
@@ -244,6 +248,7 @@ export const retrieval: WorkSequence = {
       seconds: 5,
       keys: [
         { at: 0.01, pose: { forceps: -18 } },
+        { at: 0.2, pose: { optic: 14 } },
         { at: 0.25, pose: { forceps: 2 } },
         { at: 0.45, pose: { bite: 1 } },
         { at: 0.75, pose: { forceps: 23 } },
@@ -263,7 +268,7 @@ export const retrieval: WorkSequence = {
       short: 'Draw back',
       seconds: 4,
       keys: [
-        { at: 0.75, pose: { forceps: 5, object: 15 } },
+        { at: 0.75, pose: { forceps: 5, object: 15, optic: 17 } },
         { at: 1, pose: { forceps: 4, object: 14 } },
       ],
       actions: [
@@ -281,8 +286,9 @@ export const retrieval: WorkSequence = {
       keys: [
         { at: 0.35, pose: { depth: -8, object: -6 } },
         { at: 0.45, pose: { yaw: 0 } },
-        { at: 1, pose: { depth: -96, object: -94 } },
+        { at: 1, pose: { depth: -112, object: -110 } },
       ],
+      view: 'cords',
       actions: [
         'Barrel, forceps and object leave together, with the cords relaxed.',
         'Have the next barrel and Magill forceps ready.',
@@ -297,7 +303,7 @@ export const retrieval: WorkSequence = {
       short: 'Look again',
       seconds: 4,
       keys: [
-        { at: 0.01, pose: { forceps: -40, bite: 0, object: -400 } },
+        { at: 0.01, pose: { forceps: -40, bite: 0, object: -400, optic: 11 } },
         { at: 0.5, pose: { depth: -30 } },
         { at: 1, pose: { depth: -20 } },
       ],

@@ -3,12 +3,15 @@ import { useThree } from '@react-three/fiber'
 import { type ReactNode, Suspense, useEffect, useMemo, useRef } from 'react'
 import {
   AdditiveBlending,
+  BackSide,
   CylinderGeometry,
   type Group,
+  Matrix4,
   type Mesh,
   type MeshStandardMaterial,
   type PointLight,
   ShaderMaterial,
+  Vector3,
 } from 'three'
 
 import type { SceneLabel } from '@/features/procedure-course/stage/label'
@@ -31,6 +34,7 @@ import {
   createTree,
   HILUM,
   leaning,
+  placeOfObject,
   placeWork,
   setTree,
   tipOf,
@@ -107,18 +111,25 @@ function Growth({ store, uniforms }: { store: WorkStore; uniforms: TreeUniforms 
 /** A body in the bronchus intermedius; it follows the bronchus until the forceps carry it out. */
 export function ForeignBody({ store, children }: { store: WorkStore; children: ReactNode }) {
   const group = useRef<Group>(null)
-  usePoseFrame(store, ({ object, depth, yaw }) => {
+  usePoseFrame(store, (pose) => {
     if (!group.current) return
-    // Beyond the carina it lies in the right bronchus; above it, on the axis of the barrel.
-    const line = object > 0 ? Math.min(yaw - 4, -19) : yaw
-    const [x, y] = object > 0 ? tipOf(0, line, object) : tipOf(depth, yaw, object)
-    group.current.position.set(x + (object > 0 ? -3.4 : 0), y, object > 0 ? -4 : -2.4)
+    const { x, y, z, line } = placeOfObject(pose)
+    group.current.position.set(x, y, z)
     group.current.rotation.z = (line * Math.PI) / 180
   })
   return <group ref={group}>{children}</group>
 }
 
-function Instruments({ store, open }: { store: WorkStore; open: boolean }) {
+/** Level in the barrel about which the forceps lean, and their place beside the telescope. */
+const LEAN_AT = 34
+const SHAFT_Z = -2.4
+const mark = new Vector3()
+const back = new Matrix4()
+
+function Instruments({ store, open, aimed }: { store: WorkStore; open: boolean; aimed: boolean }) {
+  const aim = useRef<Group>(null)
+  const shaft = useRef<Mesh>(null)
+  const handle = useRef<Mesh>(null)
   const barrel = useRef<Group>(null)
   const optic = useRef<Group>(null)
   const forceps = useRef<Group>(null)
@@ -154,7 +165,26 @@ function Instruments({ store, open }: { store: WorkStore; open: boolean }) {
     if (optic.current) optic.current.position.y = pose.optic
     if (forceps.current) {
       forceps.current.visible = pose.forceps > -20
+      if (handle.current) handle.current.visible = forceps.current.visible
       forceps.current.position.y = 17.5 - pose.forceps
+      if (aimed && shaft.current) {
+        // The leaning part ends inside the barrel, where the straight part takes over.
+        const reach = LEAN_AT - forceps.current.position.y + 1
+        shaft.current.scale.y = reach / 400
+        shaft.current.position.y = reach / 2
+      }
+      if (aimed && aim.current) {
+        // The shaft leans in the barrel, so that the jaws come to the body and not beside it.
+        const { x, y, z } = placeOfObject(pose)
+        mark.set(x, y, z).applyMatrix4(back.copy(barrel.current.matrix).invert())
+        const far = Math.max(20, LEAN_AT - mark.y)
+        const near = Math.min(1, Math.max(0, (pose.forceps + 6) / 16))
+        aim.current.rotation.set(
+          Math.atan2(-(mark.z - SHAFT_Z), far) * near,
+          0,
+          Math.atan2(mark.x, far) * near,
+        )
+      }
     }
     const swing = pose.bite * 0.42
     if (upper.current) upper.current.rotation.x = -swing
@@ -176,17 +206,30 @@ function Instruments({ store, open }: { store: WorkStore; open: boolean }) {
           <meshPhysicalMaterial color="#8d959c" metalness={0.9} roughness={0.32} />
         </mesh>
       </group>
-      <group ref={forceps} position={[0, 0, -2.4]}>
-        <mesh position={[0, 201, 0]}>
-          <cylinderGeometry args={[1.5, 1.5, 400, 24]} />
+      {aimed && (
+        <mesh ref={handle} position={[0, LEAN_AT + 190, SHAFT_Z]}>
+          <cylinderGeometry args={[1.2, 1.2, 380, 24]} />
           <meshPhysicalMaterial color="#c4cacf" metalness={0.92} roughness={0.26} />
         </mesh>
-        <group ref={upper}>
-          <Tool id="jaw" />
-        </group>
-        <group ref={lower}>
-          <group rotation={[0, Math.PI, 0]}>
-            <Tool id="jaw" />
+      )}
+      <group ref={aim} position={[0, LEAN_AT, SHAFT_Z]}>
+        <group position={[0, -LEAN_AT, 0]}>
+          <group ref={forceps}>
+            <mesh ref={shaft} position={[0, 201, 0]}>
+              <cylinderGeometry args={[1.2, 1.2, 400, 24]} />
+              <meshPhysicalMaterial color="#c4cacf" metalness={0.92} roughness={0.26} />
+            </mesh>
+            {/* Around a body the jaws open to left and right, so that it stays in view between them. */}
+            <group rotation={[0, aimed ? Math.PI / 2 : 0, 0]}>
+              <group ref={upper}>
+                <Tool id="jaw" />
+              </group>
+              <group ref={lower}>
+                <group rotation={[0, Math.PI, 0]}>
+                  <Tool id="jaw" />
+                </group>
+              </group>
+            </group>
           </group>
         </group>
       </group>
@@ -278,6 +321,7 @@ export const WORK_VIEWS = {
   chest: { view: { position: [0, 0.06, 1], target: [0, -118, 0] }, width: 250, height: 340 },
   carina: { view: { position: [0.05, 0.1, 1], target: [2, -98, 0] }, width: 130, height: 120 },
   trachea: { view: { position: [0.06, 0.08, 1], target: [0, -58, 0] }, width: 90, height: 96 },
+  cords: { view: { position: [0.06, 0.08, 1], target: [0, -22, 0] }, width: 100, height: 112 },
 } satisfies Record<string, { view: View; width: number; height: number }>
 
 export function WorkScene({
@@ -314,7 +358,7 @@ export function WorkScene({
         {lungs && <Lung store={store} side="right" />}
         <Airway uniforms={uniforms} inside={false} />
         <Contents store={store} uniforms={uniforms} kind={kind} />
-        <Instruments store={store} open />
+        <Instruments store={store} open aimed={kind === 'object'} />
         <SceneLabels labels={labels} />
         {children}
         <Driver store={store} uniforms={uniforms} />
@@ -323,18 +367,33 @@ export function WorkScene({
   )
 }
 
-function OpticCamera({ store }: { store: WorkStore }) {
+/** Level of the lens and its light, on the side of the barrel away from the forceps. */
+const LENS = { free: [1.2, 2.8], beside: [-2.9, -3.9] } as const
+
+function OpticCamera({ store, beside }: { store: WorkStore; beside: boolean }) {
   const light = useRef<PointLight>(null)
   const { camera } = useThree()
-  usePoseFrame(store, ({ depth, yaw, optic }) => {
+  usePoseFrame(store, ({ depth, yaw, optic, forceps }) => {
+    const aside = beside ? Math.min(1, Math.max(0, (forceps + 18) / 12)) : 0
+    const [lens, lamp] = LENS.free.map((free, i) => free + (LENS.beside[i] - free) * aside)
     const [x, y] = tipOf(depth, yaw, depth - optic)
     const [dx, dy] = axisOf(yaw)
     camera.up.set(0, 0, 1)
-    camera.position.set(x, y, 1.2)
-    camera.lookAt(x + dx * 50, y + dy * 50, 1.2)
-    light.current?.position.set(x + dx, y + dy, 2.8)
+    camera.position.set(x, y, lens)
+    camera.lookAt(x + dx * 50, y + dy * 50, lens)
+    light.current?.position.set(x + dx, y + dy, lamp)
   })
   return <pointLight ref={light} color="#fff4e4" intensity={150} distance={0} decay={1.3} />
+}
+
+/** The model of the airway ends below the cords; this closes the view as the barrel leaves. */
+function Subglottis() {
+  return (
+    <mesh position={[0, 20, 0]}>
+      <cylinderGeometry args={[9.5, 9.5, 60, 48, 1, true]} />
+      <meshStandardMaterial color="#c97a70" roughness={0.45} side={BackSide} />
+    </mesh>
+  )
 }
 
 export function WorkTelescope({
@@ -364,12 +423,13 @@ export function WorkTelescope({
           </Environment>
           <Suspense fallback={null}>
             <Airway uniforms={uniforms} inside />
+            {kind === 'object' && <Subglottis />}
             <Contents store={store} uniforms={uniforms} kind={kind} />
-            <Instruments store={store} open={false} />
+            <Instruments store={store} open={false} aimed={kind === 'object'} />
             {children}
             <Driver store={store} uniforms={uniforms} />
           </Suspense>
-          <OpticCamera store={store} />
+          <OpticCamera store={store} beside={kind === 'object'} />
         </StageCanvas>
         <div className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_44px_14px_rgba(0,0,0,.85)]" />
       </div>

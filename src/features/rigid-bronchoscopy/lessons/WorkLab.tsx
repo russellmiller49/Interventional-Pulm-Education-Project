@@ -52,7 +52,13 @@ export function WorkLab({
       <TwoViews
         scene={
           <>
-            <WorkScene key={kind} store={store} kind={kind} view={view} still={still} />
+            <WorkScene
+              key={kind}
+              store={store}
+              kind={kind}
+              view={current.view ?? view}
+              still={still}
+            />
             <p className="pointer-events-none absolute bottom-2 left-3 rounded bg-slate-950/60 px-2 py-0.5 text-xs text-slate-300">
               Seen from the front · patient’s right on the left
             </p>

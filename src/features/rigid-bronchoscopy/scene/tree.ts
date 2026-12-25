@@ -28,6 +28,14 @@ export const tipOf = (depth: number, yaw: number, at = depth): [number, number] 
   return [offsetOf(depth, yaw) + dx * at, HILUM + dy * at]
 }
 
+/** Where a body in the right bronchus lies; above the carina it is held on the axis of the barrel. */
+export function placeOfObject({ object, depth, yaw }: WorkPose) {
+  const line = object > 0 ? Math.min(yaw - 4, -19) : yaw
+  const [x, y] = object > 0 ? tipOf(0, line, object) : tipOf(depth, yaw, object)
+  const out = Math.min(1, Math.max(0, object / 14))
+  return { x: x - 3 * out, y, z: -0.6 - 2 * out, line }
+}
+
 export interface TreeUniforms {
   /** tip x, tip y, yaw, radius */
   uTube: IUniform<Vector4>
