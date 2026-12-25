@@ -115,7 +115,10 @@ export function FollowUpLesson() {
         bronchoscopic series has tested them.
       </p>
       <ul>
-        <li>The area grows after 3 months, and more so after 6.</li>
+        <li>
+          After heat, the area grows after 3 months, and more so after 6. After cryo, growth is
+          suspicious even in the first 2 months.
+        </li>
         <li>One edge bulges, above all on the side where the margin was thin.</li>
         <li>
           A nodule enhances by more than 15 HU or over more than 10 mm, or anything enhances inside

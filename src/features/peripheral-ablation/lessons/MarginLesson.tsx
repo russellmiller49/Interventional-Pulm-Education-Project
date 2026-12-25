@@ -187,9 +187,9 @@ export function MarginLesson() {
       <h2>Why the scan can mislead</h2>
       <ul>
         <li>
-          Ground glass <strong>overstates</strong> dead tissue: by about 4 mm in one review, and in
-          pigs after radiofrequency. The trials measured their 5 mm in ground glass, so the dead rim
-          is probably narrower. That is one more reason to aim for 10 mm.
+          Ground glass <strong>overstates</strong> dead tissue: by about 4 mm in pigs after
+          radiofrequency. The trials measured their 5 mm in ground glass, so the dead rim is
+          probably narrower. That is one more reason to aim for 10 mm.
         </li>
         <li>
           Treated lung shrinks by 0 to 43%, most near the antenna. Vessels move with it, so a plain
