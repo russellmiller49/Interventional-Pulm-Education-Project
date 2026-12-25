@@ -151,7 +151,7 @@ export const sources: CourseSources = {
         'A prospective, randomized trial comparing respiratory status during anesthesia for airway stenting: spontaneous respiration versus controlled ventilation with muscle relaxants',
       citation: 'Okamoto S, Somiya N, Saito AM, et al. Anesth Analg. 2020;131(3):893-900.',
       url: pubmed(31804404),
-      use: 'Muscle relaxant with the rigid barrel in place reduced desaturation.',
+      use: 'A relaxant with controlled ventilation, against breathing alone, and desaturation.',
     },
     {
       id: 'itip',
@@ -277,6 +277,15 @@ export const sources: CourseSources = {
       use: 'Success and bleeding in 225 patients.',
     },
     {
+      id: 'finley-2012',
+      short: 'Finley',
+      topic: 'cold',
+      title: 'Airway spray cryotherapy: initial outcomes from a multiinstitutional registry',
+      citation: 'Finley DJ, Dycoco J, Sarkar S, et al. Ann Thorac Surg. 2012;94(1):199-203.',
+      url: pubmed(22516831),
+      use: 'Events and deaths during spray cryotherapy.',
+    },
+    {
       id: 'ppip-benign',
       short: 'PPIP, nonmalignant obstruction',
       topic: 'stenosis',
@@ -312,7 +321,7 @@ export const sources: CourseSources = {
       citation:
         'Gelbard A, Anderson C, Berry LD, et al. JAMA Otolaryngol Head Neck Surg. 2020;146(1):20-29.',
       url: pubmed(31670805),
-      use: 'Repeat operations after dilation, laser with drugs, and resection.',
+      use: 'Repeat operations after dilation, after laser resection with medical treatment, and after open resection.',
     },
     {
       id: 'yung-2020',

@@ -232,7 +232,7 @@ export function AftercareLesson() {
       </p>
       <p>
         In that registry 14.8% of patients had died within 30 days, but only 0.5% from the
-        procedure. Most died of the cancer. Talk about goals before you open the airway, not after.
+        procedure. Talk about goals before you open the airway, not after.
       </p>
       <Check {...afterCheck} />
     </LessonFrame>

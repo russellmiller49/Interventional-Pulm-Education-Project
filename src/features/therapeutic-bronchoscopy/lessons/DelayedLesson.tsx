@@ -178,7 +178,7 @@ export function DelayedLesson() {
           <p>
             A bronchoscope places a thin catheter past the tumor, 2 cm beyond its far end. A machine
             then steps an iridium-192 source through it. The dose is set 10 mm from the catheter and
-            falls with the square of the distance. The thick white line marks it.
+            falls steeply with distance. The thick white line marks it.
           </p>
           <p>
             In a series of 270 patients, bleeding improved in 92%, breathlessness in 76% and cough
@@ -217,7 +217,7 @@ export function DelayedLesson() {
           </tr>
         </tbody>
       </LessonTable>
-      <h2>Living with a light-sensitive skin</h2>
+      <h2>Living with light-sensitive skin</h2>
       <p>
         After porfimer the patient covers skin and eyes outdoors for at least 30 days. Sunscreen
         does not protect, because visible light does the damage. Ordinary indoor light is good for

@@ -312,7 +312,7 @@ export function ColdLesson() {
           <h2>Freeze fast, thaw slowly</h2>
           <p>
             Touch, freeze for about 30 seconds, let it thaw by itself, and repeat about three times
-            at each spot. Overlap the spots by keeping them about 5 mm apart.
+            at each spot. Keep the spots 3 to 5 mm apart, so that they overlap.
           </p>
           <p>
             Tumor, granulation tissue and mucosa die. Cartilage, fat and scar resist, which makes
@@ -329,9 +329,9 @@ export function ColdLesson() {
         <>
           <h2>Let the gas out</h2>
           <p>
-            Liquid nitrogen turns to gas and takes up about 700 times the space. In an early series
-            of 80 patients, 19% of the sessions had an event during the procedure and two patients
-            died in it.
+            Liquid nitrogen turns to gas and takes up about 700 times the space. In the first
+            registry, of 80 patients, 19% of the 114 treatments had an event during the procedure,
+            and two patients died during it.
           </p>
           <ol>
             <li>Tube of 8.5 mm or larger, or a rigid barrel of 9 mm or larger.</li>

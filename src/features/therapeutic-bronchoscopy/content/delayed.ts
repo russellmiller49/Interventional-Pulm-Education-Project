@@ -17,7 +17,7 @@ const raw = (length: number, along: number, distance: number) =>
   dwells(length).reduce((sum, s) => sum + 1 / ((along - s) ** 2 + distance ** 2), 0) /
   dwells(length).length
 
-/** Dose as a multiple of the prescribed dose. It falls with the square of the distance. */
+/** Dose as a multiple of the prescribed dose. Every stop falls with the square of the distance. */
 export const dose = (length: number, along: number, distance: number) =>
   raw(length, along, distance) / raw(length, 0, DOSE_POINT)
 
@@ -71,7 +71,7 @@ export const pdtSteps: LabStep[] = [
     ],
     teach: [
       'At 40 to 50 hours, place the diffusing fiber along the tumor: 200 J for each centimeter, about 8 minutes at 400 mW/cm.',
-      'Nothing looks different when you finish. The oxygen compounds that form kill the cells and close their vessels over the next days.',
+      'Nothing looks different when you finish. The reactive oxygen that forms kills the cells and closes their vessels over the next days.',
     ],
   },
   {

@@ -619,8 +619,8 @@ export const cases: PracticeCase<LessonId>[] = [
         prompt: 'Now you intubate. How?',
         options: [
           {
-            text: 'Tube 8.5 or larger, into the right main bronchus',
-            why: 'It ventilates the good lung, keeps blood out of it, and takes a therapeutic bronchoscope.',
+            text: 'Tube 8.5 or larger, and on into the right main bronchus if blood hides everything',
+            why: 'It takes a therapeutic bronchoscope. In the right main bronchus the cuff keeps blood out of the good lung, though it may cover the upper lobe. Draw it back once a blocker can go into the left side.',
           },
           {
             text: 'Double-lumen tube, to separate the lungs from the start',
@@ -635,7 +635,7 @@ export const cases: PracticeCase<LessonId>[] = [
       },
       {
         scene:
-          'A balloon in the left main bronchus has stopped the flow. The patient is stable, with a saturation of 96%.',
+          'The tube is back in the trachea. A balloon, placed under vision in the left main bronchus, has stopped the flow. The patient is stable, with a saturation of 96%.',
         prompt: 'What finishes the job?',
         options: [
           {

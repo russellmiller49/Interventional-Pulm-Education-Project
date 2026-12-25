@@ -108,8 +108,9 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
   },
   'relaxant-desaturation': {
     label: 'Desaturation during airway stenting',
-    value: '75% breathing spontaneously, 10% with a muscle relaxant',
-    appliesTo: 'Randomized trial, 64 patients, rigid barrel in place with the relaxant',
+    value: '75% breathing spontaneously, 10% with a relaxant and controlled ventilation',
+    appliesTo:
+      'Randomized trial, 64 patients. The relaxant was given before the rigid barrel went in',
     class: 'consensus',
     sources: [cite('okamoto-2020', 2020, 'Abstract, Results: 24 of 32 and 3 of 31')],
     note: 'Desaturation meant SpO₂ below 95%.',
@@ -144,7 +145,7 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
   // Core and clear
   'microdebrider-speed': {
     label: 'Microdebrider speed',
-    value: '1,000 to 2,000 turns a minute',
+    value: '1,000 to 2,000 revolutions per minute',
     class: 'device',
     sources: [cite('ipm2', 2010, 'p. 20-22'), cite('lunn-2005', 2005, 'First airway series')],
     note: 'The first airway series used 1,000 to 3,000.',
@@ -287,9 +288,12 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
   },
   'cryo-contact': {
     label: 'Contact cryotherapy',
-    value: '30 s of freezing, then thaw, about 3 cycles at each spot',
+    value: '30 s of freezing, then thaw, about 3 cycles at each spot; spots 3 to 5 mm apart',
     class: 'device',
-    sources: [cite('ppip-cryo', 2026, 'p. 419')],
+    sources: [
+      cite('ppip-cryo', 2026, 'p. 419'),
+      cite('ipm3-cryo', 2023, 'Cryoablation, technique: spacing'),
+    ],
     checkedBy: FULL,
     ...CHECKED,
   },
@@ -313,6 +317,23 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
       cite('ipm3-cryo', 2023, 'Spray cryotherapy, venting'),
     ],
     checkedBy: FULL,
+    ...CHECKED,
+  },
+  'spray-dose': {
+    label: 'Spray cryotherapy',
+    value: '5 to 10 s at a time, 2 to 4 cycles',
+    class: 'device',
+    sources: [cite('ppip-cryo', 2026, 'p. 420')],
+    checkedBy: FULL,
+    ...CHECKED,
+  },
+  'spray-events': {
+    label: 'Events during spray cryotherapy',
+    value: '19% of 114 treatments; two deaths during the procedure in 80 patients',
+    appliesTo: 'First registry, six centers, malignant airway tumors',
+    class: 'consensus',
+    sources: [cite('finley-2012', 2012, 'Abstract, Results')],
+    checkedBy: ABSTRACT,
     ...CHECKED,
   },
   'nitrogen-expansion': {
@@ -372,7 +393,8 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
   },
   'subglottic-recurrence': {
     label: 'Another operation within 3 years',
-    value: '28% after dilation, 12% after laser with drugs, 1% after resection',
+    value:
+      '28% after dilation, 12% after laser resection with medical treatment, 1% after resection',
     appliesTo: 'Idiopathic subglottic stenosis, 810 patients, not randomized',
     class: 'consensus',
     sources: [cite('gelbard-2020', 2020, 'Abstract, Results')],
@@ -411,9 +433,10 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
   'stent-ratio': {
     label: 'Migration by stent-to-airway diameter',
     value: '5 to 6% at 80 to 100% of the airway, 15% below 80%',
+    appliesTo: 'Silicone stents in benign stenosis, one study',
     class: 'expert-reference',
-    sources: [cite('ipm3-stents', 2023, 'p. 282')],
-    note: 'Reported there from one study. Granulation tissue rises above about 90%.',
+    sources: [cite('ipm3-stents', 2023, 'p. 281-282')],
+    note: 'The chapter reports the study. In it, granulation tissue rose above a ratio of 90%. The best ratio is not known.',
     checkedBy: FULL,
     ...CHECKED,
   },
@@ -422,7 +445,8 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     value: 'no gain before first cancer treatment; less re-obstruction after it had failed',
     appliesTo: 'Randomized trial, 78 of 340 planned patients, silicone stents',
     class: 'consensus',
-    sources: [cite('spoc-2020', 2020, 'Abstract, Results')],
+    sources: [cite('spoc-2020', 2020, 'Abstract, Results and Conclusion')],
+    note: 'Too few patients to answer the main question: survival for one year without symptomatic recurrence.',
     checkedBy: ABSTRACT,
     ...CHECKED,
   },

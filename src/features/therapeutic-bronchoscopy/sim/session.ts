@@ -287,7 +287,10 @@ export class Session {
     this.burnTime = hit.kind === 'wall' ? this.burnTime + dt : 0
     if (this.burnTime > 3) {
       this.burnTime = 0
-      this.hurt(1, 'Three seconds on bare wall burns the cartilage. Keep the probe moving.')
+      this.hurt(
+        1,
+        'Too long on one spot of bare wall. Paint in short bursts and keep the probe moving.',
+      )
     }
   }
 

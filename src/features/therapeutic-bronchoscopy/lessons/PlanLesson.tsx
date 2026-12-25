@@ -162,8 +162,10 @@ export function PlanLesson() {
       <p>
         Before the airway is secure, keep the patient breathing. Do not push a tube through the
         tumor; if you must intubate, stop just above it. Once the rigid barrel is in, a muscle
-        relaxant helps. In a randomized trial of airway stenting, desaturation fell from 75% to 10%
-        of patients.
+        relaxant helps. In a randomized trial of airway stenting, 10% of patients desaturated with a
+        relaxant and controlled ventilation, against 75% who breathed on their own. There the
+        relaxant was given before the barrel went in. So the trial shows what controlled ventilation
+        is worth, not that paralysis is safe before a critical airway is secure.
       </p>
       <p>
         For a trachea that may close on induction, have ECMO ready before you start, not on the

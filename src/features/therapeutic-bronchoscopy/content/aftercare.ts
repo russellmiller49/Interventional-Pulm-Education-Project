@@ -41,7 +41,7 @@ export const events: CrisisEvent[] = [
       },
       {
         text: 'Gas embolism from the argon',
-        why: 'Carbon dioxide and blood pressure fall within a breath or two while airway pressure stays the same. The heart is pumping gas.',
+        why: 'Carbon dioxide and blood pressure fall within a breath or two while airway pressure stays the same. Gas has reached the left heart and the coronary arteries, and the heart is failing.',
       },
       {
         text: 'Vagal reflex from touching the carina',
@@ -92,8 +92,8 @@ export const events: CrisisEvent[] = [
     cause: 0,
     moves: [
       {
-        text: 'Get a portable chest film, then decide',
-        why: 'The heart cannot fill now. In a patient with shock, treat what you see and take the picture afterward.',
+        text: 'Get a portable chest radiograph, then decide',
+        why: 'The heart cannot fill now. In a patient with shock, treat first and take the picture afterward.',
       },
       {
         text: 'Decompress the left chest now, then place a tube',
@@ -106,7 +106,7 @@ export const events: CrisisEvent[] = [
     ],
     move: 1,
     seen: 'The left lung has collapsed. Air under pressure pushes the heart and trachea to the right.',
-    next: 'Look at the bronchus for the tear. Then take the chest film and keep airway pressure low.',
+    next: 'Look at the bronchus for the tear. Then take a chest radiograph and keep airway pressure low.',
   },
   {
     id: 'clot',
@@ -166,7 +166,7 @@ export const events: CrisisEvent[] = [
       },
       {
         text: 'Air trapped behind the barrel',
-        why: 'The jet pushes air in, and the narrow trachea leaves no way out around the barrel. Pressure adds up with every breath.',
+        why: 'The barrel is wedged in the narrow trachea, so nothing escapes around it. The only way out is the barrel itself, half filled by the telescope. Pressure adds up with every breath.',
       },
       {
         text: 'Loss of blood into the airway',
@@ -224,7 +224,7 @@ export const afterCheck: { prompt: string; options: DecisionOption[]; answer: nu
     },
     {
       text: 'A covered metal stent now, while the bronchus is wide',
-      why: 'In a randomized trial, patients who had a first treatment ahead of them gained nothing from a stent after debulking.',
+      why: 'In a randomized trial, patients with a first cancer treatment still ahead had no fewer recurrences with a stent.',
     },
     {
       text: 'Inhaled steroids and airway clearance for three months',

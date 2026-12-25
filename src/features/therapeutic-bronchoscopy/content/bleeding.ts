@@ -62,7 +62,7 @@ export const bleedSteps: LabStep[] = [
     teach: [
       'If it goes on bleeding, stop trying drugs and isolate the side.',
       'Pass a blocker or a 6 to 7 Fr Fogarty catheter beside the bronchoscope, so that you keep both suction and view. Inflate it under vision until the bleeding side is shut off.',
-      'Without a blocker, put a large tube into the main bronchus of the good lung.',
+      'Without a blocker, put a large tube into the main bronchus of the good lung. On the right it may cover the upper lobe.',
     ],
   },
   {

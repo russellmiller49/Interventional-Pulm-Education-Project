@@ -41,7 +41,7 @@ const endings: Record<Ending, { title: string; text?: string }> = {
   done: { title: 'How it went' },
   fire: {
     title: 'The airway caught fire',
-    text: 'Oxygen was still above 40% when the probe fired. Foot off, gas off, pull out what burns, then pour in saline. Next time, wait until both the inspired and the expired reading are down.',
+    text: 'Oxygen was still above 40% when the probe fired. Foot off. Then, at the same moment, gas off and out with what burns: a tracheal tube too, but never the metal barrel. Then saline. Next time, wait until both the inspired and the expired reading are down.',
   },
   hole: {
     title: 'There is a hole in the wall',

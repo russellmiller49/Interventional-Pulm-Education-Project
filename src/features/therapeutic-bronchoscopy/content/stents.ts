@@ -230,15 +230,21 @@ export function judgeStent(length: number, diameter: number) {
         : { good: true, text: `${Math.round(overhang)} mm of cover beyond each end of the tumor.` }
   const fit =
     ratio < 0.8
-      ? { good: false, text: 'Loose: below 80% of the airway, about 15% of stents migrated.' }
-      : ratio > 1
+      ? {
+          good: false,
+          text: 'Loose: under 80% of the airway. In one series of silicone stents, 15% this loose migrated.',
+        }
+      : ratio > 1.1
         ? {
             good: false,
-            text: 'Tight: wider than the airway. It presses on the wall, which answers with granulation tissue.',
+            text: 'Too wide for this airway: it cannot open fully, so it folds and presses on the wall.',
           }
         : {
             good: true,
-            text: `${Math.round(ratio * 100)}% of the airway: 5 to 6% migrated in this range. Granulation rises above about 90%.`,
+            text:
+              ratio > 1
+                ? `${Math.round(ratio * 100)}% of the airway: it grips well, and presses harder on the wall.`
+                : `${Math.round(ratio * 100)}% of the airway: it touches the wall all around, and can open fully.`,
           }
   return { ends, fit, ratio, overhang }
 }
@@ -249,7 +255,7 @@ export const stentCheck: { prompt: string; options: DecisionOption[]; answer: nu
   options: [
     {
       text: 'A silicone stent, to keep the tumor from growing back',
-      why: 'In a randomized trial of 78 such patients, a silicone stent after successful clearance did not improve survival, and local recurrence overall was the same.',
+      why: 'A randomized trial enrolled 78 of the 340 patients it planned. Survival was the same. Relief lasted longer with a stent, but not in patients who had not yet had cancer treatment.',
     },
     {
       text: 'A fully covered metal stent before discharge',
@@ -257,7 +263,7 @@ export const stentCheck: { prompt: string; options: DecisionOption[]; answer: nu
     },
     {
       text: 'No stent. Start cancer treatment and look again if symptoms return',
-      why: 'The lumen is open and the wall is sound, and treatment still has its best chance to work. In that trial only patients beyond first-line treatment had fewer recurrences with a stent.',
+      why: 'The lumen is open and the wall is sound, and treatment still has its best chance to work. A stent has more to offer once first treatment has failed.',
     },
     {
       text: 'Photodynamic therapy to the base this week',

@@ -93,7 +93,7 @@ export const questions: AssessmentQuestion<LessonId>[] = [
       },
       {
         text: 'Once the rigid barrel is in and ventilates',
-        why: 'In a randomized trial of airway stenting, desaturation fell from 75% to 10% of patients with a relaxant and controlled ventilation.',
+        why: 'In a randomized trial of airway stenting, 10% desaturated with a relaxant and controlled ventilation, against 75% breathing on their own. With a critical trachea, wait until the barrel holds the airway.',
       },
       {
         text: 'Never in central airway obstruction',
@@ -119,7 +119,7 @@ export const questions: AssessmentQuestion<LessonId>[] = [
       },
       {
         text: 'The dial has been at 30% for 30 seconds',
-        why: 'At 5 L/min the expired oxygen took 104 seconds to fall, and at 2 L/min more than four minutes.',
+        why: 'On the bench, with the dial at 21%, the expired oxygen took 104 seconds to fall below 30% at 5 L/min, and more than four minutes at 2 L/min.',
       },
       {
         text: 'The inspired oxygen reads 38%',
@@ -137,7 +137,7 @@ export const questions: AssessmentQuestion<LessonId>[] = [
     id: 'rigid-fire',
     lesson: 'fire',
     prompt:
-      'You are working through a rigid barrel in the trachea. A laser fiber and a suction catheter catch fire. After energy and gas are off, what do you pull out?',
+      'You are working through a rigid barrel in the trachea. A laser fiber and a suction catheter catch fire. Foot off, gases off. What do you pull out at the same moment?',
     options: [
       {
         text: 'The burning fiber and catheter; the barrel stays',
@@ -162,11 +162,10 @@ export const questions: AssessmentQuestion<LessonId>[] = [
   {
     id: 'microdebrider',
     lesson: 'mechanical',
-    prompt:
-      'The microdebrider runs at 6,000 turns a minute and removes almost nothing. What do you change?',
+    prompt: 'The microdebrider runs at 6,000 rpm and removes almost nothing. What do you change?',
     options: [
       {
-        text: 'Raise the speed further, to 10,000 turns a minute',
+        text: 'Raise the speed further, to 10,000 rpm',
         why: 'The faster the window opens and closes, the less tissue enters it.',
       },
       {
@@ -174,7 +173,7 @@ export const questions: AssessmentQuestion<LessonId>[] = [
         why: 'The blade makes no spark. Oxygen has nothing to do with cutting.',
       },
       {
-        text: 'Slow it to 1,000 to 2,000 and check the suction',
+        text: 'Slow it to 1,000 to 2,000 rpm and check the suction',
         why: 'Suction has to draw tissue into the window before the blade comes around.',
       },
       {
@@ -323,7 +322,7 @@ export const questions: AssessmentQuestion<LessonId>[] = [
     options: [
       {
         text: '9 mm wide, 40 mm long',
-        why: 'At 70% of the airway it is loose. Below 80%, about 15% of stents migrated.',
+        why: 'At 70% of the airway it is loose. In one series of silicone stents, 15% migrated below 80%.',
       },
       {
         text: '12 mm wide, 25 mm long',
@@ -331,11 +330,11 @@ export const questions: AssessmentQuestion<LessonId>[] = [
       },
       {
         text: '16 mm wide, 40 mm long',
-        why: 'It is wider than the bronchus. It folds or presses on the wall, and granulation tissue answers.',
+        why: 'It is 3 mm wider than the bronchus. It cannot open fully, so it folds and presses on the wall.',
       },
       {
         text: '12 mm wide, 40 mm long',
-        why: 'A little narrower than the airway, and at least 5 mm longer than the lesion at each end.',
+        why: 'It fills the healthy bronchus without stretching it, and reaches more than 5 mm past the lesion at each end.',
       },
     ],
     answer: 3,
@@ -386,8 +385,8 @@ export const questions: AssessmentQuestion<LessonId>[] = [
         why: 'The blood drains into the right lung, the one that has to keep the patient alive.',
       },
       {
-        text: 'Call for a chest film to find the source',
-        why: 'You already know the side. A film takes minutes and changes nothing you do now.',
+        text: 'Call for a chest radiograph to find the source',
+        why: 'You already know the side. The image takes minutes and changes nothing you do now.',
       },
     ],
     answer: 0,

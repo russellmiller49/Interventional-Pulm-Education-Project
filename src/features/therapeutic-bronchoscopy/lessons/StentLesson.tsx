@@ -172,9 +172,18 @@ export function StentLesson() {
           <h2>Size it</h2>
           <p>
             Move the sliders until both messages turn green. The stent must pass the tumor by at
-            least 5 mm at each end, and be a little narrower than the healthy airway.
+            least 5 mm at each end, and fill the healthy airway next to it.
           </p>
         </>
+      )}
+      {!lab && (
+        <p>
+          Too narrow, and it migrates. Too wide, and it presses on the wall and brings granulation
+          tissue. In one series of silicone stents for benign stenosis, 15% migrated when the stent
+          was under 80% of the airway, and granulation rose above about 90%. In a fistula or a
+          floppy airway nothing grips the stent, so go slightly wider. Follow the sizing chart of
+          the stent you use.
+        </p>
       )}
       <h2>Which material</h2>
       <ul>
@@ -209,7 +218,7 @@ export function StentLesson() {
         stent first: an expanding esophageal stent can close an unprotected airway. A benign fistula
         in a patient who is fit belongs to the surgeon.
       </p>
-      <h2>Afterwards</h2>
+      <h2>Afterward</h2>
       <ul>
         <li>Saline nebulizer two or three times a day, for as long as the stent is in.</li>
         <li>

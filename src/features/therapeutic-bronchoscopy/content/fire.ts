@@ -95,10 +95,10 @@ export const fireActions: Record<AirwayId, FireAction[]> = {
     },
     {
       id: 'pieces',
-      label: 'Burning instrument out',
+      label: 'Burning pieces out',
       order: 2,
-      why: 'Foot off and gases off come first. Then pull out what burns.',
-      done: 'The burning catheter is out. The barrel stays, so you keep the airway.',
+      why: 'The burning instrument is the largest piece. It goes first, with the gases off.',
+      done: 'Charred pieces and swabs are out. The barrel stays, so you keep the airway.',
     },
     {
       id: 'saline',
@@ -109,10 +109,10 @@ export const fireActions: Record<AirwayId, FireAction[]> = {
     },
     {
       id: 'gases',
-      label: 'Gases off, stop ventilating',
+      label: 'Instrument out, gases off',
       order: 1,
-      why: 'The spark is still on. Foot off first.',
-      done: 'No more oxygen reaches the flame.',
+      why: 'The spark is still on. Foot off first, then the burning instrument comes out.',
+      done: 'The burning instrument is out and no oxygen reaches the flame. Neither one waits for the other.',
     },
     {
       id: 'oxygen',

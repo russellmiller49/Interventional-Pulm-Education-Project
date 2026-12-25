@@ -67,8 +67,8 @@ export function MechanicalLesson() {
         </li>
         <li>
           <strong>Microdebrider.</strong> A rotating blade in a suction tube. Run it slowly, at
-          1,000 to 2,000 turns a minute, so that suction can draw tissue into the window. Faster
-          turning cuts less. Keep the window away from the wall.
+          1,000 to 2,000 revolutions per minute, so that suction can draw tissue into the window.
+          Faster cuts less. Keep the window away from the wall.
         </li>
         <li>
           <strong>Snare.</strong> A lesion on a stalk. It uses current, so the oxygen comes down

@@ -135,9 +135,9 @@ export function BalloonLesson() {
         <section>
           <h2>Why it comes back</h2>
           <p>
-            Press “Dilate it”. The balloon stretches the scar, but nothing holds the wall
-            afterwards. Most complex stenoses recur after dilation alone, so use it to buy time, not
-            as the plan.
+            Press “Dilate it”. The balloon stretches the scar, but nothing holds the wall afterward.
+            Most complex stenoses recur after dilation alone, so use it to buy time, not as the
+            plan.
           </p>
           <p>
             Ask a surgeon about resection before a stent, before heat, and before the third repeat.
@@ -150,9 +150,9 @@ export function BalloonLesson() {
       <h2>Look for the cause</h2>
       <p>
         Intubation and tracheostomy lead the list. Test for granulomatosis with polyangiitis when
-        nothing explains the scar, and treat active disease before you touch it. Steroid injected
-        into the scar helps some patients. The small trials of mitomycin have not shown a lasting
-        benefit.
+        nothing explains the scar, and treat active disease first, unless the airway cannot wait.
+        Steroid injected into the scar helps some patients. In the one trial of mitomycin against
+        saline, with 15 patients, the time to the next procedure was the same.
       </p>
       <h2>After a tear</h2>
       <p>

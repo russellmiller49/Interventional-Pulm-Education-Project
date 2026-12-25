@@ -201,8 +201,8 @@ function FireStage() {
       { glow: 0 },
       rest
         ? { oxygen: 0, tube: -210, tool: -210, cam: -66, scope: 0, fire: 0.45 }
-        : { oxygen: 0, fire: 0.5 },
-      rest ? { fire: 0.16 } : { fire: 0.16, tool: -210 },
+        : { oxygen: 0, tool: -210, fire: 0.45 },
+      { fire: 0.16 },
       { saline: 1, fire: 0, angry: 0.9, white: 0.35 },
     ]
     goal.current = { ...goal.current, ...moves[done] }
@@ -338,8 +338,8 @@ export function FireLesson() {
       <h2>Turning the dial is not enough</h2>
       <p>
         Bring inspired <em>and</em> expired oxygen to 40% or less before every activation, and give
-        no nitrous oxide. The circuit empties slowly. In a bench study that started at 60%, reaching
-        30% took:
+        no nitrous oxide. The circuit empties slowly. In a bench study that started at 60% and
+        turned the dial to 21%, falling below 30% took:
       </p>
       <LessonTable>
         <thead>
@@ -366,6 +366,10 @@ export function FireLesson() {
         Lower is safer, as long as the patient tolerates it. If they need more than 40%, use the
         barrel, forceps or cold instead.
       </p>
+      <p>
+        With a jet through an open barrel there may be no expired reading. Set the blender to 40% or
+        less, wait several breaths, and say so aloud before you press.
+      </p>
       <h2>Say it before you press</h2>
       <p>
         “Oxygen is down. Expired is down. The field is dry. The tip is clear of the scope, the tube
@@ -376,11 +380,11 @@ export function FireLesson() {
       <p>
         Try it on the right with the dial still high. With a tracheal tube in place: energy off,
         then the tube out and the gases off together, burning pieces out, saline in. With a rigid
-        barrel, pull out the instrument that burns and keep the barrel, which is metal and is the
-        airway.
+        barrel the order is the same, but only the instrument that burns comes out. The barrel
+        stays: it is metal, and it is the airway.
       </p>
       <p>
-        If it goes on burning, use a carbon dioxide extinguisher. Afterwards look for burns and for
+        If it goes on burning, use a carbon dioxide extinguisher. Afterward look for burns and for
         pieces of the tube with a bronchoscope, preferably rigid, even when the patient looks well.
       </p>
       <Check {...fireCheck} />

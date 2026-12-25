@@ -221,7 +221,7 @@ export function ObstructionLesson() {
           </li>
         ))}
       </ul>
-      <h2>Say area, not percent</h2>
+      <h2>Say diameter or area</h2>
       <p>
         Central airway obstruction usually means that at least half of the airway is lost. Say
         whether you mean diameter or area: a trachea that loses half of its <em>diameter</em> has
