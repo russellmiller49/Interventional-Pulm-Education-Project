@@ -425,9 +425,11 @@ export const RIGID_NUMBERS = defineTeachingNumbers('rigid-bronchoscopy', {
   'mode-complications': {
     label: 'Complications by mode of ventilation',
     value: 'ventilator 3.5%, jet 2.6%, spontaneous 7.6%',
-    appliesTo: 'AQuIRE registry, 1,115 procedures, rigid and flexible, unadjusted',
+    appliesTo:
+      'AQuIRE registry, 1,115 procedures, rigid and flexible, unadjusted; no difference after adjustment for anesthesia',
     class: 'expert-reference',
-    sources: [cite('ost-complications-2015', 2015, 'Results')],
+    sources: [cite('ost-complications-2015', 2015, 'Table 2 and Discussion')],
+    note: 'Assisted spontaneous breathing was counted with the ventilator, so 7.6% (13 of 171) is unassisted breathing.',
     checkedBy: FULL,
     ...CHECKED,
   },

@@ -268,15 +268,18 @@ export function VentilationLesson() {
         <li>
           <strong>Spontaneous, assisted.</strong> The patient keeps breathing and you help by hand
           at the side port. It keeps muscle tone and negative pressure, which suits a fistula, a
-          tear or a mediastinal mass. The price is movement, low oxygen and high CO₂. In AQuIRE it
-          had the most complications: 7.6%, against 3.5% on a ventilator and 2.6% on a jet,
-          unadjusted.
+          tear or a mediastinal mass. The price is movement, low oxygen and high CO₂.
         </li>
         <li>
           <strong>No breaths at all.</strong> After 100% oxygen, for a very short task. CO₂ climbs
           from the first minute.
         </li>
       </ul>
+      <p>
+        In the AQuIRE registry, complications followed 7.6% of procedures in patients left to
+        breathe on their own, 3.5% on a ventilator or with assisted breaths, and 2.6% on a jet.
+        After adjustment for the type of anesthesia the mode made no difference.
+      </p>
       <p>
         Manual jet: 10–14 breaths a minute, each one watched until the chest has fallen.
         High-frequency jet: start at 15–25 psi, 60–150 a minute, with an inspiratory fraction of

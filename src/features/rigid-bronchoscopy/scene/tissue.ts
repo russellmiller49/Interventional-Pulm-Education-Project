@@ -7,8 +7,10 @@ import {
 } from 'three'
 
 import {
+  axisOf,
   BARREL_RADIUS,
   barrelAxis,
+  BLADE_LINE,
   EPIGLOTTIS_ROOT,
   GAPE,
   JAW_JOINT,
@@ -18,6 +20,8 @@ import {
   RAD,
   SKULL_JOINT,
   SKULL_TURN,
+  STOMA,
+  STOMA_RADIUS,
   type YZ,
 } from './space'
 import type { RigidPose } from './pose'
@@ -31,9 +35,11 @@ export interface TissueUniforms {
   uBend: IUniform<Vector4>
   /** tip y, tip z, angle, radius */
   uBarrel: IUniform<Vector4>
-  /** epiglottis: lift angle, side of the barrel it lies on; closure of the larynx */
+  /** epiglottis: lift angle, side of the barrel it lies on; closure of the larynx; room a blade makes */
   uFlap: IUniform<Vector4>
   uGlow: IUniform<Vector2>
+  /** 1 when the neck has a stoma */
+  uStoma: IUniform<number>
 }
 
 export function createTissue(cut: boolean): TissueUniforms {
@@ -42,11 +48,15 @@ export function createTissue(cut: boolean): TissueUniforms {
     uBarrel: { value: new Vector4(300, 0, 0, 0) },
     uFlap: { value: new Vector4(0, 1, 0, 0) },
     uGlow: { value: new Vector2(0, 0) },
+    uStoma: { value: 0 },
   }
 }
 
 export function setTissue(uniforms: TissueUniforms, pose: RigidPose) {
-  const { tip } = barrelAxis(pose.depth, pose.angle, pose.rise)
+  // Until the barrel has passed it, the blade of a laryngoscope is what holds the way open.
+  const bladed = pose.blade > 0 && (pose.barrel < 0.5 || pose.depth < BLADE_LINE.depth)
+  const { tip } = bladed ? barrelAxis(BLADE_LINE.depth, BLADE_LINE.angle) : axisOf(pose)
+  const open = bladed ? pose.blade : pose.barrel > 0.5 ? 1 : 0
   uniforms.uBend.value.set(
     1 - pose.jaw,
     SKULL_TURN * (1 - pose.head),
@@ -56,12 +66,13 @@ export function setTissue(uniforms: TissueUniforms, pose: RigidPose) {
   uniforms.uBarrel.value.set(
     tip[0],
     tip[1],
-    pose.angle * RAD,
-    pose.barrel > 0.5 ? BARREL_RADIUS + 0.25 : 0,
+    (bladed ? BLADE_LINE.angle : pose.angle) * RAD,
+    open * (BARREL_RADIUS + 0.25),
   )
+  uniforms.uStoma.value = pose.stoma
   // Down it falls on the back wall, up it lies against the root of the tongue.
   const lift = pose.epiglottis * (pose.epiglottis > 0 ? 52 : 32)
-  uniforms.uFlap.value.set(lift * RAD, pose.over > 0.5 ? -1 : 1, pose.spasm, 0)
+  uniforms.uFlap.value.set(lift * RAD, pose.over > 0.5 ? -1 : 1, pose.spasm, 4.6 * pose.blade)
 }
 
 /** Where stretching has turned a surface away from its stored normal, light it by its real slope. */
@@ -78,6 +89,7 @@ attribute float aSide;
 uniform vec4 uBend;
 uniform vec4 uBarrel;
 uniform vec4 uFlap;
+uniform float uStoma;
 varying vec3 vRest;
 varying float vPress;
 vec2 turnBy(vec2 p, vec2 c, float a) {
@@ -104,7 +116,12 @@ vec3 press(vec3 p, float depth, float side) {
   vec2 n = vec2(-sin(uBarrel.z), cos(uBarrel.z));
   vec2 o = p.yz - uBarrel.xy;
   float s = -dot(o, d);
-  float r = uBarrel.w * smoothstep(-6.0, 2.0, s);
+  // A laryngoscope holds the mouth and throat open wider than the barrel does.
+  float wider = uFlap.w * smoothstep(48.0, 62.0, p.y) * (1.0 - smoothstep(126.0, 142.0, p.y));
+  float r = (uBarrel.w + wider) * smoothstep(-6.0, 2.0, s);
+  // Through a stoma the barrel stands free in the trachea until it is lowered, and lies in front of
+  // the larynx.
+  r *= 1.0 - uStoma * max(smoothstep(0.45, 0.8, uBarrel.z), smoothstep(-20.0, -10.0, p.y));
   vPress = 0.0;
   if (r < 0.05) return p;
   depth = max(depth, 0.0);
@@ -129,6 +146,29 @@ vec3 press(vec3 p, float depth, float side) {
   float dx = p.x * grow / rad * (1.0 - oneWay);
   float dh = mix(h * grow / rad, flatMove, oneWay);
   return vec3(p.x + dx, p.yz + n * dh);
+}
+`
+
+/**
+ * Opening of the stoma in the midline: its own round channel, and above it the soft tissue that the
+ * barrel presses out of its way as the handle comes down toward the chin. Negative inside.
+ */
+export const STOMA_GAP = /* glsl */ `
+#define STOMA_Y ${STOMA[0].toFixed(1)}
+uniform float uStoma;
+float pressedGap(vec3 p, vec4 barrel) {
+  if (barrel.w < 0.05) return 9.0;
+  vec2 o = p.yz - barrel.xy;
+  float behind = dot(o, vec2(cos(barrel.z), sin(barrel.z)));
+  float above = dot(o, vec2(-sin(barrel.z), cos(barrel.z)));
+  if (behind < 0.0) return 9.0;
+  // Above the stoma everything in front of the barrel has given way; below it, only its own width.
+  return p.y < STOMA_Y ? length(vec2(p.x, above)) - barrel.w : max(-above - barrel.w, abs(p.x) - barrel.w);
+}
+float stomaGap(vec3 p, vec4 barrel) {
+  if (uStoma < 0.5 || p.z < 5.0 || p.y < ${(STOMA[0] - STOMA_RADIUS - 3).toFixed(1)} || p.y > 60.0) return 9.0;
+  float hole = length(p.xy - vec2(0.0, STOMA_Y)) - ${STOMA_RADIUS.toFixed(1)};
+  return min(hole, pressedGap(p, barrel));
 }
 `
 
@@ -170,7 +210,7 @@ export function yielding<T extends Material>(
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\nuniform vec4 uBend;\nvarying vec3 vRest;\nvarying float vPress;`,
+        `#include <common>\nuniform vec4 uBend;\nuniform vec4 uBarrel;\nvarying vec3 vRest;\nvarying float vPress;\n${STOMA_GAP}`,
       )
       .replace(
         '#include <normal_fragment_maps>',
@@ -179,6 +219,9 @@ export function yielding<T extends Material>(
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
+         float gap = stomaGap(vRest, uBarrel);
+         if (gap < 0.0) discard;
+         diffuseColor.rgb = mix(vec3(0.74, 0.36, 0.33), diffuseColor.rgb, smoothstep(0.9, 1.5, gap));
          ${kind === 'section' || kind === 'flap' ? '' : `if (uBend.w > 0.5 && (vRest.x < 0.0 || vRest.y < ${kind === 'skin' ? '64.0' : '-119.0'})) discard;`}
          ${kind === 'lining' ? 'if (uBend.w > 0.5) diffuseColor.rgb *= 0.12 + 0.88 * smoothstep(-117.0, -101.0, vRest.y);' : ''}
          ${kind === 'lining' ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.60, 0.56), clamp(vPress * 0.09, 0.0, 0.3));' : ''}`,

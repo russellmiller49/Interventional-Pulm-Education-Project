@@ -9,6 +9,7 @@ import { rigidCourse } from '../course/course'
 import { beforeOut, bridges, leavers, rates } from '../course/finish'
 import { intubationSteps } from '../course/intubation'
 import { kitParts } from '../course/kit'
+import { ways } from '../course/otherWays'
 import { landmarks } from '../course/path'
 import { readyItems, roles, schools } from '../course/preparation'
 import { questions } from '../course/questions'
@@ -46,6 +47,7 @@ describe('rigid bronchoscopy content', () => {
           intubationSteps,
           kitParts,
           landmarks,
+          ways,
           readyItems,
           roles,
           schools,
@@ -66,8 +68,8 @@ describe('rigid bronchoscopy content', () => {
     ).toEqual([])
   })
 
-  it('has sixteen questions, ten cases and a view for each lesson', () => {
-    expect(questions).toHaveLength(16)
+  it('has seventeen questions, ten cases and a view for each lesson', () => {
+    expect(questions).toHaveLength(17)
     expect(cases).toHaveLength(10)
     const map = lessonFiles.find(({ name }) => name === 'Lesson.tsx')?.text ?? ''
     for (const { id } of rigidCourse.lessons) expect(map).toContain(id)

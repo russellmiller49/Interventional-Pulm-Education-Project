@@ -79,6 +79,37 @@ export function barrelAxis(depth: number, angle: number, rise = 0): BarrelAxis {
   }
 }
 
+/** Middle of a tracheostomy, where the barrel turns, and the radius of the opening. */
+export const STOMA: YZ = [-22, 11]
+export const STOMA_RADIUS = 7.6
+
+/** The barrel through a stoma. `depth` is how far the tip has passed the front wall of the trachea. */
+export function stomaAxis(depth: number, angle: number): BarrelAxis {
+  const a = angle * RAD
+  const along: YZ = [-Math.cos(a), -Math.sin(a)]
+  return {
+    tip: [STOMA[0] + along[0] * depth, STOMA[1] + along[1] * depth],
+    along,
+    front: [-Math.sin(a), Math.cos(a)],
+  }
+}
+
+/** Where the barrel lies, whichever way it came in. */
+export const axisOf = ({
+  depth,
+  angle,
+  rise,
+  stoma = 0,
+}: {
+  depth: number
+  angle: number
+  rise: number
+  stoma?: number
+}) => (stoma > 0.5 ? stomaAxis(depth, angle) : barrelAxis(depth, angle, rise))
+
+/** The line that a laryngoscope opens for the barrel. */
+export const BLADE_LINE = { depth: 102, angle: 3 }
+
 /** Biting edge of the lower incisors with the mouth open. */
 export const LOWER_INCISOR: YZ = [122.6, 10]
 

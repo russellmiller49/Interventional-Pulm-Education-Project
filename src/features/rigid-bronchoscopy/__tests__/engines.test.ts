@@ -1,4 +1,7 @@
-import { BARREL_RADIUS, barrelAxis, CARINA, CORDS } from '../scene/space'
+import { poseAt, startOfStep } from '@/features/procedure-course/stage/pose'
+
+import { ways } from '../course/otherWays'
+import { axisOf, BARREL_RADIUS, barrelAxis, CARINA, CORDS, STOMA } from '../scene/space'
 import {
   connect,
   type Hands,
@@ -213,6 +216,47 @@ describe('hints of the trainer', () => {
       log: true,
     })
     expect(connect(state)).toBe('both-lungs')
+  })
+})
+
+describe('the other ways in', () => {
+  const at = (id: string, step: number, t = 1) => {
+    const { rest, steps } = ways.find((way) => way.id === id)!
+    return poseAt(startOfStep(rest, steps, step), steps[step].keys, t)
+  }
+
+  it('end with the tip in the trachea, above the carina', () => {
+    for (const { id, steps } of ways) {
+      const pose = at(id, steps.length - 1)
+      const [y] = axisOf(pose).tip
+      expect(y).toBeGreaterThan(CARINA + 20)
+      expect(y).toBeLessThan(STOMA[0] - 20)
+      expect(pose).toMatchObject({ barrel: 1, roll: 180, blade: 0, spasm: 0 })
+    }
+  })
+
+  it('keep a barrel through the stoma between the front and back walls', () => {
+    const { steps } = ways.find(({ id }) => id === 'stoma')!
+    for (let step = 1; step < steps.length; step += 1)
+      for (let t = 0.05; t <= 1; t += 0.05) {
+        const pose = at('stoma', step, t)
+        const { tip } = axisOf(pose)
+        // Centre of the tip never closer to the back wall (z = -7) than its own radius.
+        expect(tip[1]).toBeGreaterThan(-7 + (pose.angle > 60 ? 1 : BARREL_RADIUS - 0.5))
+      }
+  })
+
+  it('never have the larynx empty and the tube beyond reach before the barrel is in', () => {
+    const { steps } = ways.find(({ id }) => id === 'tube')!
+    steps.forEach((_, step) => {
+      for (let t = 0; t <= 1; t += 0.05) {
+        const pose = at('tube', step, t)
+        const through = axisOf(pose).tip[0] < CORDS - 20
+        // The cuff is empty before the tube moves, and the tube waits in the throat.
+        if (pose.drawn > 0.5) expect(pose.cuff).toBe(0)
+        if (!through) expect(pose.drawn).toBeLessThanOrEqual(108)
+      }
+    })
   })
 })
 

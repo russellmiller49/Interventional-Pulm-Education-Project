@@ -8,7 +8,7 @@ import { questions } from '@/features/rigid-bronchoscopy/course/questions'
 
 export const metadata: Metadata = {
   title: 'Assessment · Rigid Bronchoscopy',
-  description: 'Sixteen questions on rigid bronchoscopy, with a reason for every option.',
+  description: 'Seventeen questions on rigid bronchoscopy, with a reason for every option.',
 }
 
 interface PageProps {

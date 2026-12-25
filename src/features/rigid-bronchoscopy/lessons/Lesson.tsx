@@ -37,6 +37,10 @@ const views = {
     ssr: false,
     loading: Loading,
   }),
+  'other-ways': dynamic(() => import('./OtherWaysLesson').then((m) => m.OtherWaysLesson), {
+    ssr: false,
+    loading: Loading,
+  }),
   ventilation: dynamic(() => import('./VentilationLesson').then((m) => m.VentilationLesson), {
     ssr: false,
     loading: Loading,

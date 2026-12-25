@@ -103,7 +103,17 @@ export const sources: CourseSources = {
       citation:
         'Giovacchini CX, Mahmood K. Chapter 6 in: Wahidi MM, Ost DE, eds. Practical Guide to Interventional Pulmonology. Elsevier; 2023:51-62.',
       url: PRACTICAL_GUIDE,
-      use: 'Airway examination, position, jet settings, and entry into the main bronchi.',
+      use: 'Airway examination, position, jet settings, and every way of passing the barrel.',
+    },
+    {
+      id: 'beamis-2000',
+      short: 'Beamis',
+      topic: 'technique',
+      title: 'Modern use of rigid bronchoscopy',
+      citation:
+        'Beamis JF. In: Bolliger CT, Mathur PN, eds. Interventional Bronchoscopy. Progress in Respiratory Research, vol 30. Karger; 2000:22-30.',
+      url: 'https://doi.org/10.1159/000062110',
+      use: 'Entry with a laryngoscope, beside a tracheal tube, and through a stoma.',
     },
     {
       id: 'colt-murgu-2012',

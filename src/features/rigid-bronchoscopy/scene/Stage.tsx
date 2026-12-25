@@ -16,9 +16,10 @@ import {
 
 import { BRONCHI_MODEL, FACE_MODEL, HEAD_MODEL, MidlineSection, Parts, SECTION } from './Anatomy'
 import { BarrelInUse } from './Barrel'
+import { Laryngoscope, StomaTract, TrachealTube } from './OtherWays'
 import type { RigidStore } from './pose'
 import { Guarding, InstrumentHead } from './Tools'
-import { barrelAxis, TABLE_TILT } from './space'
+import { axisOf, TABLE_TILT } from './space'
 import { createTissue, setTissue, type TissueUniforms } from './tissue'
 
 export function StillAirway({ note }: { note: string }) {
@@ -61,6 +62,26 @@ export function TissueDriver({ store, uniforms }: { store: RigidStore; uniforms:
   return null
 }
 
+/** What leads the barrel in, when it does not find its own way through the mouth. */
+export type WayIn = 'blade' | 'tube' | 'stoma'
+
+function WayOf({
+  way,
+  store,
+  uniforms,
+  half,
+}: {
+  way?: WayIn
+  store: RigidStore
+  uniforms: TissueUniforms
+  half?: boolean
+}) {
+  if (way === 'blade') return <Laryngoscope store={store} />
+  if (way === 'tube') return <TrachealTube store={store} />
+  if (way === 'stoma') return <StomaTract uniforms={uniforms} half={half} />
+  return null
+}
+
 export function useTissue(cut: boolean) {
   return useMemo(() => createTissue(cut), [cut])
 }
@@ -70,6 +91,7 @@ export const VIEWS = {
   throat: { view: { position: [0.1, 0.16, 1], target: [-62, -16, 0] }, width: 230, height: 150 },
   larynx: { view: { position: [0.12, 0.2, 1], target: [-34, -8, 0] }, width: 130, height: 92 },
   trachea: { view: { position: [0.1, 0.16, 1], target: [6, 4, 0] }, width: 230, height: 130 },
+  neck: { view: { position: [0.1, 0.2, 1], target: [14, 20, 0] }, width: 210, height: 130 },
 } satisfies Record<string, { view: View; width: number; height: number }>
 
 const CUT_HEAD = [
@@ -88,12 +110,14 @@ export function CutawayScene({
   labels = [],
   view = 'throat',
   still,
+  way,
   children,
 }: {
   store: RigidStore
   labels?: SceneLabel[]
   view?: keyof typeof VIEWS
   still?: boolean
+  way?: WayIn
   children?: ReactNode
 }) {
   const uniforms = useTissue(true)
@@ -112,10 +136,11 @@ export function CutawayScene({
           <Parts url={FACE_MODEL} names={['face']} uniforms={uniforms} />
           <Parts url={BRONCHI_MODEL} names={['bronchi']} uniforms={uniforms} />
           <MidlineSection uniforms={uniforms} />
-          <BarrelInUse store={store}>
+          <BarrelInUse store={store} length={way === 'stoma' ? 300 : 400} holes={way !== 'stoma'}>
             <InstrumentHead />
           </BarrelInUse>
           <Guarding store={store} uniforms={uniforms} />
+          <WayOf way={way} store={store} uniforms={uniforms} half />
           <SceneLabels labels={labels} />
           {children}
         </OnTable>
@@ -129,7 +154,7 @@ function OpticCamera({ store }: { store: RigidStore }) {
   const light = useRef<PointLight>(null)
   const { camera } = useThree()
   usePoseFrame(store, (pose) => {
-    const { tip, along, front } = barrelAxis(pose.depth, pose.angle, pose.rise)
+    const { tip, along, front } = axisOf(pose)
     const y = tip[0] - along[0] * pose.optic
     const z = tip[1] - along[1] * pose.optic
     camera.up.set(0, front[0], front[1])
@@ -141,7 +166,15 @@ function OpticCamera({ store }: { store: RigidStore }) {
 }
 
 /** What the telescope shows: front of the patient at 12 o'clock, patient's right on the right. */
-export function TelescopeScene({ store, children }: { store: RigidStore; children?: ReactNode }) {
+export function TelescopeScene({
+  store,
+  way,
+  children,
+}: {
+  store: RigidStore
+  way?: WayIn
+  children?: ReactNode
+}) {
   const uniforms = useTissue(false)
   return (
     <StageCanvas
@@ -158,7 +191,8 @@ export function TelescopeScene({ store, children }: { store: RigidStore; childre
         <Parts url={HEAD_MODEL} names={INSIDE_HEAD} uniforms={uniforms} inside />
         <Parts url={BRONCHI_MODEL} names={['bronchi']} uniforms={uniforms} inside />
         <Parts url={FACE_MODEL} names={['face']} uniforms={uniforms} inside />
-        <BarrelInUse store={store} />
+        <BarrelInUse store={store} holes={way !== 'stoma'} />
+        <WayOf way={way} store={store} uniforms={uniforms} />
         {children}
         <TissueDriver store={store} uniforms={uniforms} />
       </Suspense>
@@ -183,9 +217,11 @@ export function TelescopeFrame({
   store,
   clock = true,
   className = '',
+  way,
   children,
 }: {
   store: RigidStore
+  way?: WayIn
   clock?: boolean
   className?: string
   children?: ReactNode
@@ -193,7 +229,9 @@ export function TelescopeFrame({
   return (
     <figure className={`relative aspect-square ${className}`}>
       <div className="absolute inset-0 overflow-hidden rounded-full bg-black ring-2 ring-slate-600">
-        <TelescopeScene store={store}>{children}</TelescopeScene>
+        <TelescopeScene store={store} way={way}>
+          {children}
+        </TelescopeScene>
         <div className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_44px_14px_rgba(0,0,0,.85)]" />
       </div>
       {clock && (

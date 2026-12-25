@@ -13,7 +13,7 @@ import {
 import { usePoseFrame } from '@/features/procedure-course/stage/Stage'
 
 import type { RigidStore } from './pose'
-import { BARREL_RADIUS, barrelAxis, RAD } from './space'
+import { axisOf, BARREL_RADIUS, RAD } from './space'
 
 const SIDES = 72
 /** Bevel: how far the lip stands ahead of the heel, mm. */
@@ -171,10 +171,12 @@ export function useBarrelMaterial(length: number, holes: boolean) {
 export function BarrelInUse({
   store,
   length = 400,
+  holes = true,
   children,
 }: {
   store: RigidStore
   length?: number
+  holes?: boolean
   /** Drawn from the back end of the barrel toward the operator. */
   children?: ReactNode
 }) {
@@ -182,7 +184,7 @@ export function BarrelInUse({
   const optic = useRef<Group>(null)
   const geometry = useMemo(() => barrelGeometry(length), [length])
   useEffect(() => () => geometry.dispose(), [geometry])
-  const material = useBarrelMaterial(length, true)
+  const material = useBarrelMaterial(length, holes)
   usePoseFrame(store, (pose) => {
     if (!group.current) return
     group.current.visible = pose.barrel > 0.5
@@ -218,9 +220,9 @@ const spin = new Matrix4()
 
 export function placeBarrel(
   group: Group,
-  { depth, angle, rise, roll }: { depth: number; angle: number; rise: number; roll: number },
+  pose: { depth: number; angle: number; rise: number; roll: number; stoma?: number },
 ) {
-  const { tip, along, front } = barrelAxis(depth, angle, rise)
+  const { tip, along, front } = axisOf(pose)
   // Local +y points back along the barrel, local +z to the front of the patient.
   basis.set(
     1, 0, 0, 0,
@@ -229,7 +231,7 @@ export function placeBarrel(
     0, 0, 0, 1,
   ) // prettier-ignore
   // Seen down the barrel, clockwise takes the lip from 12 o'clock to the patient's right.
-  spin.makeRotationY(-roll * RAD)
+  spin.makeRotationY(-pose.roll * RAD)
   group.matrix.multiplyMatrices(basis, spin)
   group.matrixWorldNeedsUpdate = true
 }

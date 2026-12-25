@@ -3,6 +3,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { cases } from '../src/features/rigid-bronchoscopy/course/cases'
 import { rigidCourse } from '../src/features/rigid-bronchoscopy/course/course'
 import { intubationSteps } from '../src/features/rigid-bronchoscopy/course/intubation'
+import { ways } from '../src/features/rigid-bronchoscopy/course/otherWays'
 import { questions } from '../src/features/rigid-bronchoscopy/course/questions'
 import { connections } from '../src/features/rigid-bronchoscopy/course/trainer'
 import { troubles } from '../src/features/rigid-bronchoscopy/course/troubles'
@@ -44,7 +45,7 @@ test('the module page starts at lesson 1 and continues after it', async ({ page 
   await expect(page).toHaveURL(/learn\/candidates$/)
   await page.goto('/en/rigid-bronchoscopy')
   await expect(page.getByRole('link', { name: `Continue: ${lessons[1].title}` })).toBeVisible()
-  await expect(page.getByText('1 of 12 lessons done')).toBeVisible()
+  await expect(page.getByText('1 of 13 lessons done')).toBeVisible()
 })
 
 test('the old lesson address leads to the first lesson', async ({ page }) => {
@@ -61,6 +62,21 @@ test('the intubation plays through its steps', async ({ page }) => {
     await expect(page.getByRole('slider', { name: `Move through step ${step}` })).toBeVisible()
   }
   await expect(button(page, /Next step/)).toHaveCount(0)
+})
+
+test('each other way in plays through its steps', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await openLesson(page, 'other-ways')
+  for (const { tab, steps } of ways) {
+    await button(page, tab).click()
+    await expect(page.getByRole('heading', { name: steps[0].title })).toBeVisible()
+    await expect(page.locator('canvas').first()).toBeVisible()
+    for (const { title } of steps.slice(1)) {
+      await button(page, /Next step/).click()
+      await expect(page.getByRole('heading', { name: title })).toBeVisible()
+    }
+    await expect(button(page, /Next step/)).toHaveCount(0)
+  }
 })
 
 test('the hints lead a learner’s hands from the lips to both lungs', async ({ page }) => {
@@ -146,7 +162,7 @@ test('the assessment scores and names the lesson to repeat', async ({ page }) =>
     await button(page, options[pick].text).click()
     await button(page, i < questions.length - 1 ? 'Next question' : 'See your result').click()
   }
-  await expect(page.getByRole('heading', { name: '15 of 16' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '16 of 17' })).toBeVisible()
   const missed = lessons.find(({ id }) => id === questions[0].lesson)!
   await expect(page.getByRole('main').getByRole('link', { name: missed.title })).toBeVisible()
 })

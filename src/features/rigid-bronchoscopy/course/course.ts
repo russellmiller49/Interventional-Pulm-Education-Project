@@ -65,6 +65,12 @@ export const rigidCourse = defineCourse({
       summary: 'Depth, angle, rotation and lift are in your hands.',
     },
     {
+      id: 'other-ways',
+      part: 'in',
+      title: 'Three other ways in',
+      summary: 'With a laryngoscope, beside a tracheal tube, and through a stoma.',
+    },
+    {
       id: 'ventilation',
       part: 'in',
       title: 'Ventilating through the barrel',
@@ -113,7 +119,7 @@ export const rigidCourse = defineCourse({
       href: '/rigid-bronchoscopy/assessment',
       icon: 'assessment',
       title: 'Check yourself',
-      text: 'Sixteen questions across the whole module, with the reasoning for every option.',
+      text: 'Seventeen questions across the whole module, with the reasoning for every option.',
     },
   ],
   tabs: [

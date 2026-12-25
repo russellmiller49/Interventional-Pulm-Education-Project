@@ -210,6 +210,32 @@ export const questions: AssessmentQuestion<RigidLessonId>[] = [
     referenceIds: ['ppip-rigid', 'flannery-2018'],
   },
   {
+    id: 'tube-back',
+    lesson: 'other-ways',
+    prompt:
+      'You pass the barrel beside a tracheal tube. The cuff is down and the tube has been drawn back into the throat. The cords close around the lip, the barrel does not pass, and saturation falls through 88%. What now?',
+    options: [
+      {
+        text: 'Turn and push the barrel until the cords give way',
+        why: 'Force dislocates an arytenoid or tears a cord. If it still does not pass, there is no airway at all.',
+      },
+      {
+        text: 'Tube back between the cords, cuff up, ventilate',
+        why: 'This is why the tube stayed in the throat. Recover the saturation, deepen the anesthesia, then try again, perhaps with a smaller barrel.',
+      },
+      {
+        text: 'Start the jet through the barrel from above the cords',
+        why: 'The holes and the lip lie in the pharynx. Gas goes to the stomach and into the tissues.',
+      },
+      {
+        text: 'Take both out and ventilate by mask until the saturation has recovered',
+        why: 'It may work, but it gives up a tube that lies a few centimeters from the trachea.',
+      },
+    ],
+    answer: 1,
+    referenceIds: ['beamis-2000', 'pg-anesthesia'],
+  },
+  {
     id: 'cap',
     lesson: 'ventilation',
     prompt: 'What makes caps on the barrel dangerous during jet ventilation?',

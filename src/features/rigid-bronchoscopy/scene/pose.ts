@@ -26,6 +26,16 @@ export interface RigidPose {
   guard: number
   /** 0 cords apart, 1 larynx closed in spasm */
   spasm: number
+  /** laryngoscope blade: 0 out of the mouth, 1 lifting the tongue */
+  blade: number
+  /** 1 when a tracheal tube is in use */
+  tube: number
+  /** how far the tracheal tube has been drawn back, mm */
+  drawn: number
+  /** cuff of the tracheal tube: 0 empty, 1 full */
+  cuff: number
+  /** 1 when the barrel enters through a stoma in the neck; depth then counts from the stoma */
+  stoma: number
 }
 
 export const REST: RigidPose = {
@@ -41,6 +51,11 @@ export const REST: RigidPose = {
   over: 0,
   guard: 0,
   spasm: 0,
+  blade: 0,
+  tube: 0,
+  drawn: 0,
+  cuff: 0,
+  stoma: 0,
 }
 
 export type RigidStore = PoseStore<RigidPose>
