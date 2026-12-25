@@ -151,8 +151,8 @@ export function BalloonLesson() {
       <p>
         Intubation and tracheostomy lead the list. Test for granulomatosis with polyangiitis when
         nothing explains the scar, and treat active disease first, unless the airway cannot wait.
-        Steroid injected into the scar helps some patients. In the one trial of mitomycin against
-        saline, with 15 patients, the time to the next procedure was the same.
+        Steroid injected into the scar helps some patients. In a trial of mitomycin against saline
+        after endoscopic treatment, with 15 patients, the time to the next procedure was the same.
       </p>
       <h2>After a tear</h2>
       <p>

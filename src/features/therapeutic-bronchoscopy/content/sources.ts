@@ -25,7 +25,7 @@ export const sources: CourseSources = {
         'Management of central airway obstruction: an American College of Chest Physicians clinical practice guideline',
       citation: 'Mahmood K, Frazer-Green L, Gonzalez AV, et al. Chest. 2025;167(1):283-295.',
       url: pubmed(39029785),
-      use: 'One good practice statement and 10 graded recommendations. The certainty of the evidence was very low overall.',
+      use: 'Twelve statements: one good practice statement and 11 conditional recommendations, all on very low certainty evidence.',
     },
     {
       id: 'wabip-2024',
