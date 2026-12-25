@@ -1,4 +1,4 @@
-import type { Tumor, TissueEdit } from '../tissue/tumor'
+import type { TissueEdit } from '../tissue/tumor'
 import { narrow, narrowingAt, type Site } from './site'
 import { add, clamp, pathTo, type Vec3 } from './space'
 
@@ -8,7 +8,8 @@ export interface Blockage {
   half: number
   squeeze?: number
   ring?: number
-  tumor?: Tumor | null
+  /** Surface of the tumor, negative inside. */
+  tumor?: { natural: (p: Vec3) => number } | null
   edit?: TissueEdit
 }
 

@@ -6,7 +6,7 @@ import { HIDDEN, type Pose } from './pose'
 import { toolRoute } from './route'
 import { Round } from './Round'
 import { narrow, narrowingAt, type Site } from './site'
-import { add, clamp, mix, pathTo, smoothstep, type Vec3 } from './space'
+import { add, clamp, lumenAround, mix, pathTo, smoothstep, unit, type Vec3 } from './space'
 import { type PoseStore, usePoseFrame } from './store'
 
 export interface StentSpec {
@@ -322,7 +322,31 @@ export const Y_STENT = '/therapeutic-bronchoscopy/airway/v1/y-stent.glb'
 export function YStent({ store }: { store: PoseStore }) {
   const { nodes } = useGLTF(Y_STENT, '/fluoroview/draco/')
   const group = useRef<Group>(null)
-  const geometry = (Object.values(nodes) as Mesh[]).find((node) => node.isMesh)!.geometry
+  const source = (Object.values(nodes) as Mesh[]).find((node) => node.isMesh)!.geometry
+  const geometry = useMemo(() => {
+    // Seated silicone lies on the mucosa: what would stand in the wall is moved inside it.
+    const seated = source.clone()
+    const position = seated.attributes.position
+    const near = lumenAround([0, 10, 0], 70, ['trachea', 'right-main', 'left-main'])
+    const made = new BufferAttribute(new Float32Array(position.count * 3), 3)
+    const e = 0.4
+    for (let i = 0; i < position.count; i += 1) {
+      const p: Vec3 = [position.getX(i) * 1000, position.getY(i) * 1000, position.getZ(i) * 1000]
+      const d = near(p)
+      const goal = d < -3 ? d : -3 + 2.6 * smoothstep(-3, 3.2, d)
+      const slope = unit([
+        near([p[0] + e, p[1], p[2]]) - near([p[0] - e, p[1], p[2]]),
+        near([p[0], p[1] + e, p[2]]) - near([p[0], p[1] - e, p[2]]),
+        near([p[0], p[1], p[2] + e]) - near([p[0], p[1], p[2] - e]),
+      ])
+      const q = add(p, slope, goal - d)
+      made.setXYZ(i, q[0] / 1000, q[1] / 1000, q[2] / 1000)
+    }
+    seated.setAttribute('position', made)
+    seated.computeVertexNormals()
+    return seated
+  }, [source])
+  useEffect(() => () => geometry.dispose(), [geometry])
   usePoseFrame(store, (pose) => {
     if (!group.current) return
     group.current.visible = pose.stent > 0.5

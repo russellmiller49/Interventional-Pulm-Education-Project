@@ -35,6 +35,8 @@ export interface SceneSpec {
   toolSize?: number
   balloonLength?: number
   stent?: StentSpec
+  /** Room in front of the lens, mm, when the scene draws its own tumor. */
+  ahead?: (from: Vec3, along: Vec3) => number
 }
 
 const tumors = new Map<string, Tumor>()
@@ -196,13 +198,15 @@ function ScopeCamera({ store, spec }: { store: PoseStore; spec: SceneSpec }) {
     camera.lookAt(...goal)
     light.current?.position.set(...add(add(p.at, p.left, -1.2), p.front, 1))
     // The camera turns its own light down when tissue fills the view.
-    const near = spec.tumor
-      ? tumorOf({ ...spec.tumor, site }).ahead(
-          p.at,
-          p.along,
-          spec.edit?.(pose) ?? { grow: pose.grow },
-        )
-      : 30
+    const near = spec.ahead
+      ? spec.ahead(p.at, p.along)
+      : spec.tumor
+        ? tumorOf({ ...spec.tumor, site }).ahead(
+            p.at,
+            p.along,
+            spec.edit?.(pose) ?? { grow: pose.grow },
+          )
+        : 30
     if (light.current) light.current.intensity = 105 * clamp(near / 13, 0.12)
   })
   return <pointLight ref={light} color="#fff4e4" intensity={105} distance={0} decay={1.25} />

@@ -113,6 +113,7 @@ export function dressTissue<T extends Material>(
         float vessels = smoothstep(0.86, 0.97, ridge(vRest * 0.55 + 0.6 * vnoise(vRest * 0.9))) + 0.6 * smoothstep(0.88, 0.98, ridge(vRest * 1.25 + 5.0));
         fleshy = mix(fleshy, vec3(0.50, 0.05, 0.06), clamp(vessels, 0.0, 1.0) * 0.8);
         ${inside ? 'fleshy *= vec3(0.98, 0.84, 0.8);' : ''}
+        fleshy *= diffuse;
         // Cut face: fleshy tumor in pale bands, soft necrosis, a red vascular margin.
         float swirl = fbm(vRest * 0.24 + 1.3 * vec3(fbm(vRest * 0.12), fbm(vRest * 0.12 + 9.0), 0.0));
         float strands = 0.5 + 0.5 * sin(34.0 * swirl + 5.0 * bump);
@@ -120,7 +121,7 @@ export function dressTissue<T extends Material>(
         cutface = mix(cutface, vec3(0.90, 0.71, 0.60), 0.45 * strands * smoothstep(0.35, 0.6, bump));
         cutface = mix(cutface, vec3(0.80, 0.66, 0.38), smoothstep(0.60, 0.72, fbm(vRest * 0.17 + 3.0)) * smoothstep(0.15, 0.45, vLook.x) * 0.85);
         cutface = mix(cutface, vec3(0.45, 0.06, 0.06), smoothstep(0.70, 0.80, fbm(vRest * 1.15 + 21.0)) * 0.7);
-        cutface *= 0.90 + 0.16 * grain;
+        cutface *= (0.90 + 0.16 * grain) * mix(vec3(1.0), diffuse, 0.6);
         cutface = mix(vec3(0.50, 0.11, 0.10), cutface, smoothstep(0.0, 0.12, vLook.x));
         vec3 raw = mix(vec3(0.46, 0.035, 0.03), vec3(0.68, 0.17, 0.13), grain);
         vec3 c = mix(fleshy, cutface, vLook.w);

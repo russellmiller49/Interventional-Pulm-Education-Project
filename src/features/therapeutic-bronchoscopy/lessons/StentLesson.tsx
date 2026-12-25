@@ -26,6 +26,7 @@ import { AirwayLab, TwinView } from './AirwayLab'
 import { metalStent, siliconeStent, yStent } from './scenes'
 import { StageTabs } from './StageTabs'
 import { StepText } from './StepText'
+import { LessonTable } from './LessonTable'
 
 type Mode = 'size' | 'metal' | 'silicone' | 'y'
 
@@ -146,11 +147,11 @@ export function StentLesson() {
       ) : (
         <>
           <h2>Who needs one</h2>
-          <table>
+          <LessonTable>
             <thead>
               <tr>
-                <th>Place</th>
-                <th>Hold off</th>
+                <th scope="col">Place</th>
+                <th scope="col">Hold off</th>
               </tr>
             </thead>
             <tbody>
@@ -167,7 +168,7 @@ export function StentLesson() {
                 <td>Benign stenosis that a surgeon can resect</td>
               </tr>
             </tbody>
-          </table>
+          </LessonTable>
           <h2>Size it</h2>
           <p>
             Move the sliders until both messages turn green. The stent must pass the tumor by at

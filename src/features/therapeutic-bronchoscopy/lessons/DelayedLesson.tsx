@@ -24,6 +24,7 @@ import { AirwayLab, TwinView } from './AirwayLab'
 import { brachytherapy, photodynamic } from './scenes'
 import { StageTabs } from './StageTabs'
 import { StepText } from './StepText'
+import { LessonTable } from './LessonTable'
 
 type Mode = 'brachy' | 'pdt'
 
@@ -194,11 +195,11 @@ export function DelayedLesson() {
       )}
       <Check {...delayedCheck} />
       <h2>Who should not have them</h2>
-      <table>
+      <LessonTable>
         <thead>
           <tr>
-            <th>Brachytherapy</th>
-            <th>Photodynamic therapy</th>
+            <th scope="col">Brachytherapy</th>
+            <th scope="col">Photodynamic therapy</th>
           </tr>
         </thead>
         <tbody>
@@ -215,7 +216,7 @@ export function DelayedLesson() {
             <td>Severe breathlessness now</td>
           </tr>
         </tbody>
-      </table>
+      </LessonTable>
       <h2>Living with a light-sensitive skin</h2>
       <p>
         After porfimer the patient covers skin and eyes outdoors for at least 30 days. Sunscreen

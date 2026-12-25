@@ -15,6 +15,7 @@ import { cn } from '@/lib/cn'
 import { ChestScene } from '../chest/ChestModel'
 import { outlook, planCheck, toolMap } from '../content/plan'
 import { course } from '../course'
+import { LessonTable } from './LessonTable'
 
 function LungStage() {
   const still = useReducedMotion()
@@ -132,12 +133,12 @@ export function PlanLesson() {
         start there.
       </p>
       <h2>Match the tool to the lesion</h2>
-      <table>
+      <LessonTable>
         <thead>
           <tr>
-            <th>Lesion</th>
-            <th>Start with</th>
-            <th>Avoid</th>
+            <th scope="col">Lesion</th>
+            <th scope="col">Start with</th>
+            <th scope="col">Avoid</th>
           </tr>
         </thead>
         <tbody>
@@ -149,7 +150,7 @@ export function PlanLesson() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </LessonTable>
       <h2>Flexible or rigid</h2>
       <p>
         Both opened the airway equally often in that registry. Choose rigid when the airway is

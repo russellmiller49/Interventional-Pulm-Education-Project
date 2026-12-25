@@ -29,6 +29,7 @@ import {
 import { course } from '../course'
 import { TwinView } from './AirwayLab'
 import { StageTabs } from './StageTabs'
+import { LessonTable } from './LessonTable'
 
 /** Seconds on the clock per second of watching. */
 const SPEED = 10
@@ -64,8 +65,8 @@ function Washout({ trace, now }: { trace: Trace[]; now: AirwayOxygen }) {
       .map((p, i) => `${i ? 'L' : 'M'}${x(p.at).toFixed(1)} ${y(p[key]).toFixed(1)}`)
       .join(' ')
   return (
-    <figure className="w-[17rem] rounded-xl bg-slate-950/85 p-3 text-xs text-slate-200">
-      <figcaption className="flex justify-between gap-3 text-sm">
+    <figure className="rounded-xl bg-slate-950/85 p-3 text-xs text-slate-200 sm:w-[17rem]">
+      <figcaption className="flex flex-col justify-between gap-x-3 text-sm sm:flex-row">
         <span>
           In <strong className="tabular-nums text-cyan-200">{Math.round(now.inspired)}%</strong>
         </span>
@@ -75,7 +76,7 @@ function Washout({ trace, now }: { trace: Trace[]; now: AirwayOxygen }) {
       </figcaption>
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="mt-1 w-full"
+        className="mt-1 hidden w-full sm:block"
         role="img"
         aria-label={`Oxygen in the airway: ${Math.round(now.inspired)} percent breathed in, ${Math.round(now.expired)} percent breathed out. The limit for heat is ${OXYGEN_LIMIT} percent.`}
       >
@@ -224,7 +225,7 @@ function FireStage() {
           : 'The fire is out. Ventilate again through the barrel, wash out soot and debris, look at the burn, and plan intensive care and another look in a few days.'
         : phase === 'burnt'
           ? 'A clean, white spot and no flame. Inspired and expired oxygen were both under the limit.'
-          : 'Turn the dial, watch both lines fall, and activate when you are sure.'
+          : 'Turn the dial, watch both readings fall, and activate when you are sure.'
   return (
     <>
       <StageTabs
@@ -250,7 +251,7 @@ function FireStage() {
           </>
         )}
       >
-        <div className="absolute left-3 top-3 hidden sm:block">
+        <div className="absolute left-3 top-3">
           <Washout trace={trace} now={oxygen} />
         </div>
         <p
@@ -340,12 +341,12 @@ export function FireLesson() {
         no nitrous oxide. The circuit empties slowly. In a bench study that started at 60%, reaching
         30% took:
       </p>
-      <table>
+      <LessonTable>
         <thead>
           <tr>
-            <th>Fresh gas</th>
-            <th>Breathed in</th>
-            <th>Breathed out</th>
+            <th scope="col">Fresh gas</th>
+            <th scope="col">Breathed in</th>
+            <th scope="col">Breathed out</th>
           </tr>
         </thead>
         <tbody>
@@ -360,7 +361,7 @@ export function FireLesson() {
             <td>255 s</td>
           </tr>
         </tbody>
-      </table>
+      </LessonTable>
       <p>
         Lower is safer, as long as the patient tolerates it. If they need more than 40%, use the
         barrel, forceps or cold instead.

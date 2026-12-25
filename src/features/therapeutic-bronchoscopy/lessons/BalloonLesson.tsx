@@ -15,6 +15,7 @@ import { AirwayLab, TwinView } from './AirwayLab'
 import { complexScar, web } from './scenes'
 import { StageTabs } from './StageTabs'
 import { StepText } from './StepText'
+import { LessonTable } from './LessonTable'
 
 const scarred: Pose = { ...restPose, cam: -48, ring: 0.5, squeeze: 3.5, scar: 1 }
 const attempt = [
@@ -102,12 +103,12 @@ export function BalloonLesson() {
         A balloon works at once and burns nothing. How long the result lasts depends on the
         stenosis, not on the balloon.
       </p>
-      <table>
+      <LessonTable>
         <thead>
           <tr>
-            <th />
-            <th>Simple</th>
-            <th>Complex</th>
+            <td />
+            <th scope="col">Simple</th>
+            <th scope="col">Complex</th>
           </tr>
         </thead>
         <tbody>
@@ -127,7 +128,7 @@ export function BalloonLesson() {
             <td>Surgeon first; silicone stent if not operable</td>
           </tr>
         </tbody>
-      </table>
+      </LessonTable>
       {kind === 'web' ? (
         <StepText steps={webSteps} step={step} />
       ) : (

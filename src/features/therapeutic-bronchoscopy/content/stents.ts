@@ -162,7 +162,7 @@ export const ySteps: LabStep[] = [
     title: 'Barrel to just above the carina',
     short: 'Barrel down',
     seconds: 5,
-    scope: 'Tumor beside the carina narrows the lower trachea and both main bronchi.',
+    scope: 'Tumor beside the carina narrows the lower trachea and the left main bronchus.',
     keys: [
       { at: 0, pose: { barrel: -44 } },
       { at: 0.9, pose: { barrel: -14, squeeze: 3.5, cam: -26 } },

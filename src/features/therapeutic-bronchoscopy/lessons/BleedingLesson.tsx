@@ -149,7 +149,7 @@ function FloodStage() {
             <dd className="tabular-nums">{clock}</dd>
           </div>
         </dl>
-        <p className="pointer-events-none absolute right-3 top-3 rounded bg-slate-950/70 px-2 py-1 text-xs text-slate-200">
+        <p className="pointer-events-none absolute right-3 top-3 hidden rounded bg-slate-950/70 px-2 py-1 text-xs text-slate-200 sm:block">
           {position === 'back'
             ? 'Lying on the back, seen from the front'
             : `Lying on the ${position} side, seen from the front`}

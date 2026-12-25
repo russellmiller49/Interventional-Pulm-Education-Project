@@ -18,6 +18,7 @@ import { BlockFallback } from './BlockFallback'
 import { CRYO_PIECE, cryo, cryoHolds } from './scenes'
 import { StageTabs } from './StageTabs'
 import { StepText } from './StepText'
+import { LessonTable } from './LessonTable'
 
 type Mode = 'pull' | 'thaw' | 'spray'
 
@@ -287,12 +288,12 @@ export function ColdLesson() {
         Cold is used in three ways. They share a name and little else: one opens the airway at once,
         two work over days.
       </p>
-      <table>
+      <LessonTable>
         <thead>
           <tr>
-            <th>Use</th>
-            <th>Time</th>
-            <th>Works</th>
+            <th scope="col">Use</th>
+            <th scope="col">Time</th>
+            <th scope="col">Works</th>
           </tr>
         </thead>
         <tbody>
@@ -304,7 +305,7 @@ export function ColdLesson() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </LessonTable>
       {mode === 'pull' && <StepText steps={cryoSteps} step={step} />}
       {mode === 'thaw' && (
         <>

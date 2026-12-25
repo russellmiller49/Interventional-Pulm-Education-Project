@@ -11,6 +11,7 @@ import { afterCheck, type EventId, events, followUp } from '../content/aftercare
 import { course } from '../course'
 import { Monitor, type Vitals } from '../monitor/Monitor'
 import { StageTabs } from './StageTabs'
+import { LessonTable } from './LessonTable'
 
 type Phase = 'calm' | 'cause' | 'move' | 'safe'
 
@@ -75,7 +76,7 @@ function CrisisStage() {
         options={events.map((e) => ({ id: e.id, label: e.tab }))}
         onChange={open}
       />
-      <div className="grid min-h-0 flex-1 grid-rows-[minmax(10.5rem,38%)_minmax(0,1fr)] overflow-hidden">
+      <div className="grid min-h-0 flex-1 grid-rows-[11rem_minmax(0,1fr)] sm:grid-rows-[minmax(10.5rem,38%)_minmax(0,1fr)] overflow-hidden">
         <Monitor
           key={id}
           vitals={vitals}
@@ -84,8 +85,8 @@ function CrisisStage() {
           pressure={event.pressure}
           capnography={event.capnography}
         />
-        <div className="grid min-h-0 grid-cols-1 border-t border-white/10 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-          <div className="relative min-h-[14rem] sm:min-h-0">
+        <div className="grid min-h-0 grid-cols-1 grid-rows-[15rem_minmax(0,1fr)] border-t border-white/10 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] sm:grid-rows-1">
+          <div className="relative min-h-0">
             <EventScene key={id} event={id} active={phase === 'move'} still={still} />
           </div>
           <div className="min-h-0 overflow-y-auto border-white/10 p-4 text-sm leading-5 text-slate-100 sm:border-l">
@@ -161,7 +162,7 @@ function CrisisStage() {
 
 export function AftercareLesson() {
   return (
-    <LessonFrame course={course} id="aftercare" stage={<CrisisStage />}>
+    <LessonFrame course={course} id="aftercare" stage={<CrisisStage />} tall>
       <p>
         In a registry of 1,115 procedures, 3.9% had a complication, from 0.9% to 11.7% depending on
         the center. Urgent cases, sicker patients and repeat procedures carried more risk.
@@ -171,12 +172,12 @@ export function AftercareLesson() {
         Two numbers separate the four common causes of a sudden change: pressure in the airway and
         blood pressure.
       </p>
-      <table>
+      <LessonTable>
         <thead>
           <tr>
-            <th>Airway pressure</th>
-            <th>Blood pressure</th>
-            <th>Think of</th>
+            <th scope="col">Airway pressure</th>
+            <th scope="col">Blood pressure</th>
+            <th scope="col">Think of</th>
           </tr>
         </thead>
         <tbody>
@@ -196,7 +197,7 @@ export function AftercareLesson() {
             <td>Gas embolism, cardiac arrest</td>
           </tr>
         </tbody>
-      </table>
+      </LessonTable>
       <p>
         Work through the four patients. The first move is always the one that removes the cause with
         your own hands.
@@ -208,11 +209,11 @@ export function AftercareLesson() {
         between a covered stent and repair.
       </p>
       <h2>After the procedure</h2>
-      <table>
+      <LessonTable>
         <thead>
           <tr>
-            <th>Treatment</th>
-            <th>Look again</th>
+            <th scope="col">Treatment</th>
+            <th scope="col">Look again</th>
           </tr>
         </thead>
         <tbody>
@@ -223,7 +224,7 @@ export function AftercareLesson() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </LessonTable>
       <p>
         Keep the patient overnight after work close to the vocal cords or a new tracheal stent. See
         them in clinic within about a week.
