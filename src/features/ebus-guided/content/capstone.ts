@@ -8,7 +8,7 @@ import { locateLessons } from './locate'
  * A right upper lobe primary with four nodal targets, examined in the order the course teaches,
  * N3 then N2 then N1: 4L, 7, 4R, 11Ri. Each station is scanned in the lab the learner has already
  * used for it, so the capstone adds no new control and no new anatomy; what is new is doing the
- * four in order and carrying the findings to a report.
+ * four in order, deciding where sampling stops, and carrying the findings to a report.
  *
  * Every check retrieves something an earlier lesson taught (the landmarks that name a station,
  * what ROSE settles, a nonrepresentative sample, single- against multiple-station N2), applied to
@@ -20,14 +20,21 @@ import { locateLessons } from './locate'
  * is not asked.
  *
  * The findings: 4L lymphocytes only; 7 malignant cells; 4R blood only at first, then lymphocytes
- * only; 11Ri malignant cells. On today's findings that is N2a, with N1 also involved, all of it
- * provisional until final pathology.
+ * only. 11Ri is scanned and not sampled. On today's findings that is N2a, provisional until final
+ * pathology.
  *
  * Owner ruling `ebus-capstone-scenario` (2026-11-14): the scenario, the order and the station 7
  * key stand. Two wording refinements run through every unit: a negative on-site result at 4L or
  * 4R does not exclude malignancy (final cytopathology, its adequacy assessment and the overall
  * staging evaluation still count), and the blood-only first aspirate at 4R is nondiagnostic, never
  * a negative sample, with the later sample assessed on its own. The station labs stay prompted.
+ *
+ * Owner's stopping rule (2026-12-22): "it's appropriate to sample multiple N2 nodes after a
+ * positive one for multistation disease but there isn't a need to sample N1 after positive N2."
+ * 4R is still sampled after a positive 7, because the number of involved N2 stations sets N2a
+ * against N2b. 11Ri stays on the plan and is scanned, and its unit is the decision to stop: with 7
+ * positive, an N1 result would not change the N category. The quick challenge "Plan the staging"
+ * teaches the same rule on this patient.
  */
 const stationLab = (lessonId: string): Lab => {
   const lab = locateLessons.find((lesson) => lesson.id === lessonId)?.lab
@@ -74,18 +81,18 @@ export const CAPSTONE_STATIONS: CapstoneStation[] = [
     station: '11Ri',
     name: 'Right interlobar, inferior',
     category: 'N1',
-    finding: 'Malignant cells',
+    finding: 'Not sampled: with station 7 involved, an N1 result would not change the N category',
   },
 ]
 export const CAPSTONE_CONCLUSION =
-  'On today’s on-site findings: N2a, provisional until final pathology. Station 7 is the only N2 station with malignant cells, and 11Ri (N1) is also involved. At 4L and 4R the on-site smears showed lymphocytes without malignant cells, which does not exclude malignancy at those stations. The first 4R aspirate was blood only: nondiagnostic, and not counted as a negative sample. Final cytopathology, with its assessment of adequacy, and the overall staging evaluation settle the N category.'
+  'On today’s on-site findings: N2a, provisional until final pathology. Station 7 is the only N2 station with malignant cells. 11Ri (N1) was not sampled: with an N2 station involved, its result would not change the N category. At 4L and 4R the on-site smears showed lymphocytes without malignant cells, which does not exclude malignancy at those stations. The first 4R aspirate was blood only: nondiagnostic, and not counted as a negative sample. Final cytopathology, with its assessment of adequacy, and the overall staging evaluation settle the N category.'
 
 const visit = (
   entry: CapstoneStation,
   fields: Pick<
     Lesson,
     'title' | 'objective' | 'recall' | 'paragraphs' | 'observation' | 'question' | 'transfer'
-  > & { labFrom: string; takeaway: string },
+  > & { labFrom: string; takeaway: string; checklist?: string[] },
 ): Lesson => ({
   id: entry.unitId,
   title: fields.title,
@@ -95,7 +102,7 @@ const visit = (
   recall: fields.recall,
   concept: 'Station ' + entry.station + ': ' + entry.category + ' for a right lung primary',
   paragraphs: fields.paragraphs,
-  checklist: [
+  checklist: fields.checklist ?? [
     'Name the station from its landmarks.',
     'Sweep through the node before the needle.',
     'Read the on-site result for what it settles.',
@@ -129,17 +136,18 @@ export const capstoneLessons: Lesson[] = [
     paragraphs: [
       'The patient has a right upper lobe mass, suspected lung cancer, and no distant disease on PET-CT. PET-CT shows an avid right lower paratracheal node (4R), an enlarged subcarinal node (7), a small left lower paratracheal node (4L) and an avid right interlobar node (11Ri). The team has asked for systematic nodal staging by EBUS.',
       'All four nodes are on the plan. For a right lung primary, 4L is N3, 7 and 4R are N2, and 11Ri is N1. Sample in that order, so that a needle that has been through tumor is not carried into a station of a higher category.',
-      'At each station you will scan the node in the lab you used when you first met that station, and then read the on-site result. Keep each station’s specimen separate and labelled. On-site results are provisional until final pathology, and a negative on-site result does not exclude malignancy at that station.',
+      'Sample every N2 station, even after one is positive: the number of involved N2 stations sets N2a against N2b. Once one is positive, stop before 11Ri: as an N1 station it would not change the N category.',
+      'At each station you will scan the node in the lab you used when you first met that station, and then read the on-site result, or decide that the station need not be sampled. Keep each station’s specimen separate and labelled. On-site results are provisional until final pathology, and a negative on-site result does not exclude malignancy at that station.',
     ],
     checklist: [
       'State the side of the primary and each station’s category.',
-      'Sample N3, then N2, then N1.',
+      'Sample N3, then N2, then N1, and stop before N1 once an N2 station is positive.',
       'Report what was sampled, what it showed, and what is still pending.',
     ],
     worked: {
       context: 'Right upper lobe primary; targets at 4L, 7, 4R and 11Ri.',
       reasoning:
-        '4L is contralateral mediastinal (N3). Stations 7 and 4R are subcarinal and ipsilateral mediastinal (N2). 11Ri is ipsilateral interlobar (N1). The order is 4L, then 7 and 4R, then 11Ri.',
+        '4L is contralateral mediastinal (N3). Stations 7 and 4R are subcarinal and ipsilateral mediastinal (N2). 11Ri is ipsilateral interlobar (N1). The order is 4L, then 7 and 4R, then 11Ri. If 7 or 4R is involved, 11Ri is not sampled: it would not change the N category.',
     },
     question: q(
       'exam-first-station',
@@ -154,7 +162,7 @@ export const capstoneLessons: Lesson[] = [
       ],
       [
         '11Ri, the node nearest the tumor',
-        '11Ri is N1, the lowest category on the plan. It is sampled last.',
+        '11Ri is N1, the lowest category on the plan. It comes last.',
       ],
     ),
     observation: q(
@@ -182,20 +190,23 @@ export const capstoneLessons: Lesson[] = [
           '4R: blood only, then lymphocytes on further passes',
           'First aspirate nondiagnostic; later sample, assessed on its own, without malignant cells on site',
         ],
-        ['11Ri: malignant cells', 'N1 station involved on site'],
+        [
+          '11Ri: not sampled, with station 7 already involved',
+          'N1 station not sampled: its result would not change the N category',
+        ],
       ],
-      'Each station gets its own line: what was sampled and what it showed. A sample of blood alone does not represent the node: it is reported as nondiagnostic, not as negative, and the sample that follows it is judged on its own. Every line is provisional until final pathology.',
+      'Each station gets its own line: what was sampled and what it showed, or why it was not sampled. A sample of blood alone does not represent the node: it is reported as nondiagnostic, not as negative, and the sample that follows it is judged on its own. Every line is provisional until final pathology.',
     ),
     transfer: q(
       'exam-report',
       'The examination is finished. Which statement do today’s findings support?',
       [
-        'N2a on on-site findings: station 7 is involved, 4R and 4L were sampled without malignant cells, 11Ri is involved; final pathology is pending',
-        'One N2 station has malignant cells, which is N2a. 11Ri is N1 and does not add an N2 station. The on-site results at 4L and 4R do not exclude malignancy there, so the category is provisional and the report says what is pending.',
+        'N2a on on-site findings: station 7 is involved, 4R and 4L were sampled without malignant cells, 11Ri was not sampled; final pathology is pending',
+        'One N2 station has malignant cells, which is N2a. 11Ri is N1: with an N2 station involved, its result would not have changed the category. The on-site results at 4L and 4R do not exclude malignancy there, so the category is provisional and the report says what is pending.',
       ],
       [
-        'N2b: tumor was found at two stations, 7 and 11Ri',
-        'N2b is involvement of more than one N2 station. 11Ri is an N1 station. Count the involved mediastinal and subcarinal stations: here, one.',
+        'No N category yet: N1 cannot be assessed until 11Ri is sampled',
+        'The N category is the highest involved. With station 7 involved it is N2 whatever 11Ri would show, so leaving 11Ri unsampled does not hold up the report.',
       ],
       [
         'N3 is excluded: the 4L aspirate contained lymphocytes and no malignant cells',
@@ -204,6 +215,7 @@ export const capstoneLessons: Lesson[] = [
     ),
     takeaways: [
       'Order by N category for this primary: N3, then N2, then N1.',
+      'Once an N2 station is positive, sample the other N2 stations, because their number sets N2a against N2b, but not N1: it would not change the N category.',
       'A blood-only aspirate is nondiagnostic. A sample must represent the node before it can count as negative.',
       'A negative on-site result does not exclude malignancy; final cytopathology and the overall staging evaluation decide.',
       'Count involved N2 stations, not nodes or passes: one is N2a, more than one is N2b.',
@@ -259,7 +271,10 @@ export const capstoneLessons: Lesson[] = [
         'Station 7 or 4R: the N2 stations',
         'After the N3 station come the N2 stations. Either may be taken first.',
       ],
-      ['11Ri', '11Ri is N1 and is sampled after the N2 stations.'],
+      [
+        '11Ri',
+        '11Ri is N1: it comes after the N2 stations, and once an N2 station is positive it would not change the N category.',
+      ],
       [
         'The right upper lobe mass',
         'The primary, if it is sampled, comes after the nodes, so that tumor is not carried into a node.',
@@ -393,11 +408,17 @@ export const capstoneLessons: Lesson[] = [
   visit(elevenRi, {
     labFrom: 'hilar-interlobar',
     title: 'Station 11Ri',
-    objective: 'Scan the N1 station last, and state the N category the findings support.',
+    objective:
+      'Scan the N1 station last, and decide whether its sample could still change the N category.',
     recall:
       'Station 11Ri lies between the right middle- and lower-lobe bronchi. Station 11Rs lies between the right upper-lobe bronchus and the bronchus intermedius.',
     paragraphs: [
-      'Finish at 11Ri, the N1 station. The scope is in the right lower airway. Find the node and sweep through it.',
+      'Finish at 11Ri, the N1 station. The scope is in the right lower airway. Find the node and sweep through it, then decide whether it needs the needle.',
+    ],
+    checklist: [
+      'Name the station from its landmarks.',
+      'Sweep through the node before deciding on the needle.',
+      'Ask whether its result could change the N category.',
     ],
     observation: q(
       'exam-11ri-observe',
@@ -413,34 +434,38 @@ export const capstoneLessons: Lesson[] = [
       ['The right main bronchus', 'A node beside the main bronchus is hilar, station 10R.'],
     ),
     question: q(
-      'exam-11ri-result',
-      'On-site cytology from 11Ri: malignant cells. So far: 4L lymphocytes only, 7 malignant cells, 4R lymphocytes only. What N category do today’s findings support?',
+      'exam-11ri-decide',
+      'So far on site: 4L lymphocytes only, 7 malignant cells, 4R lymphocytes only on its later sample. 11Ri is in view and still on the plan. Do you sample it?',
       [
-        'N2a: one N2 station is involved, and 11Ri is N1',
-        'The category is the highest one involved, N2, and one involved N2 station is N2a. 11Ri is recorded as an involved N1 station; it does not add to the N2 count. The category is provisional: final cytopathology at 4L and 4R could still change it.',
+        'No: with station 7 involved, an N1 result would not change the N category',
+        'The N category is the highest one involved. Station 7 has made it N2, and both N2 stations have been sampled, so whatever 11Ri shows, today’s findings stay N2a. Record 11Ri as on the plan and not sampled, with the reason.',
       ],
       [
-        'N2b: two stations contain tumor',
-        'N2b needs more than one involved N2 station. Station 11Ri is N1.',
+        'Yes: every station on the plan is sampled to complete the examination',
+        'Once an N2 station is positive, the other N2 stations are still sampled, because their number sets N2a against N2b. An N1 station no longer changes the category, so 11Ri can be left.',
       ],
       [
-        'N1: the last station sampled sets the category',
-        'The category is the highest involved, whatever the order of sampling.',
+        'Yes: tumor at 11Ri would make the disease N2b',
+        'N2b needs more than one involved N2 station. 11Ri is an N1 station, so it cannot add to the N2 count.',
       ],
     ),
     transfer: q(
-      'exam-11ri-order',
-      'Why was 11Ri sampled last?',
+      'exam-11ri-change',
+      'Station 7 is involved on site. Which result at 11Ri would have changed today’s N category?',
       [
-        'It has the lowest N category on the plan',
-        'Sampling runs from N3 to N1, so tumor from a lower-category station cannot be carried into a higher one.',
+        'None: the category is already N2, and N1 lies below it',
+        'The N category is the highest involved. With station 7 involved, neither malignant cells nor lymphocytes at 11Ri would move it from N2a.',
       ],
-      ['It is the deepest station in the airway', 'Depth in the airway does not set the order.'],
       [
-        'Interlobar nodes are the least likely to be involved',
-        'Likelihood does not set the order; the N category does.',
+        'Malignant cells, which would make it N1',
+        'The category is the highest involved, not the last station looked at. N1 lies below the N2 already found.',
+      ],
+      [
+        'Either result, because the N category waits until every planned station is sampled',
+        'The category rests on the highest involved station. Once an N2 station is positive, an N1 station cannot change it, so the report does not wait for it.',
       ],
     ),
-    takeaway: 'The N category is the highest involved station’s, whatever the order of sampling.',
+    takeaway:
+      'Once an N2 station is positive, sample the other N2 stations but not N1: it would not change the N category.',
   }),
 ]

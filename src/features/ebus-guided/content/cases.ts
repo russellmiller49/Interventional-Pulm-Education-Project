@@ -236,7 +236,7 @@ export const FINAL_CASES: EbusCase[] = [
           ['4L', 'For a right lung primary, 4L is a contralateral mediastinal N3 target.'],
           [
             '11R',
-            'This ipsilateral interlobar N1 target is sampled after the higher-category targets.',
+            'This ipsilateral interlobar N1 target comes after the higher-category targets; once an N2 station is positive, it would not change the N category.',
           ],
           ['4R', '4R is ipsilateral N2 for a right primary and follows the N3 target.'],
         ),
