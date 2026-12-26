@@ -143,7 +143,7 @@ export const laserAirwayCheck: { prompt: string; options: DecisionOption[]; answ
   options: [
     {
       text: 'Laser through the middle of the tumor at 40 W until a lumen appears',
-      why: 'You would be drilling blind. The bronchus may curve away from the beam, and the pulmonary artery and aorta lie right beside it.',
+      why: 'You would be drilling blind. The bronchus may curve away from the beam. The pulmonary artery lies just in front of it, and the aortic arch just above.',
     },
     {
       text: 'Laser at 15 W, because low power cannot perforate',

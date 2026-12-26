@@ -206,7 +206,7 @@ export const lesions = [
       },
       laser: {
         grade: 'no',
-        text: 'An Nd:YAG beam reaches several millimeters past what you see. The artery can open days later, when the dead wall falls away.',
+        text: 'An Nd:YAG or diode beam reaches several millimeters past what you see, and even a shallow laser burns a wall that is already an ulcer. The artery can open days later.',
       },
       probe: {
         grade: 'no',
