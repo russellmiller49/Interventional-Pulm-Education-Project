@@ -25,7 +25,7 @@ const FAR: typeof NEAR = {
   frame: { width: 200, height: 270 },
 }
 const LABELS: (SceneLabel & { from: number })[] = [
-  { from: 0, text: 'Probe on the tumor', at: [19, 26, 2], dx: -90, dy: -30, tone: 'target' },
+  { from: 0, text: 'Argon probe', at: [19, 26, 2], dx: -44, dy: -40, tone: 'target' },
   { from: 1, text: 'Pulmonary vein', at: [30, 17, 16], dx: 70, dy: -40 },
   { from: 2, text: 'Left ventricle', at: [42, -32, 66], dx: 70, dy: 30 },
   { from: 2, text: 'Coronary arteries', at: [-6, 4, 50], dx: -90, dy: 24, tone: 'danger' },

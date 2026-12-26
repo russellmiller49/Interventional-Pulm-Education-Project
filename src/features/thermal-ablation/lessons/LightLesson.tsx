@@ -55,7 +55,7 @@ function LightStage() {
         />
         <p
           aria-live="polite"
-          className="absolute right-3 top-3 max-w-[17rem] rounded-xl bg-slate-950/80 px-4 py-3 text-sm leading-5 text-white"
+          className="absolute inset-x-3 bottom-3 rounded-xl bg-slate-950/80 px-4 py-3 text-sm leading-5 text-white sm:bottom-auto sm:left-auto sm:top-3 sm:max-w-[17rem]"
         >
           {lightNotes[id]}
         </p>

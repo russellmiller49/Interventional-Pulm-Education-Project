@@ -332,8 +332,8 @@ function Tip({ look }: { look: Hand['look'] }) {
           <cylinderGeometry args={[1.05, 0.75, 2.2, 40]} />
           {coat('#d3dae0', 0.85)}
         </mesh>
-        <mesh position={[0, 14.6, 0]}>
-          <cylinderGeometry args={[1.05, 1.05, 20, 40]} />
+        <mesh position={[0, 34.6, 0]}>
+          <cylinderGeometry args={[1.05, 1.05, 60, 40]} />
           {coat('#eef1f3')}
         </mesh>
       </>
@@ -341,8 +341,8 @@ function Tip({ look }: { look: Hand['look'] }) {
   if (look === 'argon')
     return (
       <>
-        <mesh position={[0, 11, 0]}>
-          <cylinderGeometry args={[1.15, 1.15, 22, 40, 1, true]} />
+        <mesh position={[0, 31, 0]}>
+          <cylinderGeometry args={[1.15, 1.15, 62, 40, 1, true]} />
           <meshPhysicalMaterial color="#e9eef2" roughness={0.3} clearcoat={0.6} side={DoubleSide} />
         </mesh>
         <mesh position={[0, 0.8, 0]}>
@@ -368,8 +368,8 @@ function Tip({ look }: { look: Hand['look'] }) {
           <cylinderGeometry args={[1.05, 0.7, 1.4, 40]} />
           {coat('#f3f5f6')}
         </mesh>
-        <mesh position={[0, 14.4, 0]}>
-          <cylinderGeometry args={[1.05, 1.05, 20, 40]} />
+        <mesh position={[0, 34.4, 0]}>
+          <cylinderGeometry args={[1.05, 1.05, 60, 40]} />
           {coat('#d7e8ee')}
         </mesh>
       </>
@@ -384,8 +384,8 @@ function Tip({ look }: { look: Hand['look'] }) {
         <sphereGeometry args={[0.95, 40, 20]} />
         {coat('#d9bd84', 0.75)}
       </mesh>
-      <mesh position={[0, 13, 0]}>
-        <cylinderGeometry args={[1.2, 1.2, 20, 40]} />
+      <mesh position={[0, 33, 0]}>
+        <cylinderGeometry args={[1.2, 1.2, 60, 40]} />
         {coat('#27303a')}
       </mesh>
     </>
@@ -637,6 +637,76 @@ export function BenchFallback({ children }: { children: ReactNode }) {
 }
 
 /** A block of airway wall under an instrument, cut through the middle and heated live. */
+/** Aims the camera and names the layers and depths. Names never cover each other, and are short on a phone. */
+function Frame({
+  tumor,
+  room,
+  panel,
+  marks,
+}: {
+  tumor: number
+  room: number
+  panel: number
+  marks: SceneLabel[]
+}) {
+  const size = useThree((state) => state.size)
+  const narrow = size.width < 480
+  // A phone needs more of its width for the names beside the block.
+  const left = narrow ? panel * 1.6 : panel
+  const width = (narrow ? 41 : 36) + left
+  // The line of text over the bottom of the stage must not cover the block.
+  const needed = DEPTH + room + 1.5
+  const scale = Math.min(size.width / width, (size.height - 56) / needed)
+  const height = size.height / scale
+  // On a phone the readings lie over the top, so the block sits low.
+  const spare = (height - needed - 56 / scale) * (narrow ? 0.85 : 0.5)
+  const view = useMemo(
+    () => ({
+      position: [0.14, 0.3, 1] as [number, number, number],
+      target: [0.8 - left / 2, room + spare - height / 2, 0] as [number, number, number],
+    }),
+    [height, left, room, spare],
+  )
+  const { cartilage, outside, artery } = wallLayers
+  const layers: [string, number][] = [
+    ['Tumor', tumor / 2],
+    ['Mucosa', tumor + 0.6],
+    ['Cartilage', tumor + (cartilage + outside) / 2],
+    [narrow ? 'Fat' : 'Fat, outside the airway', tumor + (outside + artery) / 2],
+    ['Artery', tumor + 7.2],
+  ]
+  const shown = layers.filter(([text, depth]) => depth < DEPTH && (text !== 'Tumor' || tumor > 0))
+  const places: number[] = []
+  for (const [, depth] of shown)
+    places.push(Math.max(depth * scale, (places.at(-1) ?? -Infinity) + 23))
+  return (
+    <>
+      <ViewControls view={view} width={width} height={height} minDistance={25} maxDistance={260} />
+      <SceneLabels
+        labels={[
+          ...shown.map(
+            ([text, depth], i): SceneLabel => ({
+              text,
+              at: [HALF_WIDTH, -depth, 0],
+              dx: narrow ? 8 : 18,
+              dy: places[i] - depth * scale + 0.01,
+            }),
+          ),
+          ...[5, 10].map(
+            (mm): SceneLabel => ({
+              text: `${mm} mm`,
+              at: [-HALF_WIDTH - 1.9, -mm, 0],
+              dx: narrow ? -5 : -10,
+              dy: 0.01,
+            }),
+          ),
+          ...marks,
+        ]}
+      />
+    </>
+  )
+}
+
 export function Bench({
   rig,
   report,
@@ -665,54 +735,17 @@ export function Bench({
   children?: ReactNode
 }) {
   const { block } = rig
-  const { tumor } = block
-  const layer = (text: string, depth: number): SceneLabel => ({
-    text,
-    at: [HALF_WIDTH, -depth, 0],
-    dx: 18,
-    dy: 0.01,
-  })
-  const labels = [
-    ...(tumor > 0 ? [layer('Tumor', tumor / 2)] : []),
-    layer('Mucosa', tumor + 0.6),
-    layer('Cartilage', tumor + (wallLayers.cartilage + wallLayers.outside) / 2),
-    layer('Fat, outside the airway', tumor + (wallLayers.outside + wallLayers.artery) / 2),
-    ...(tumor + 7.2 < DEPTH ? [layer('Artery', tumor + 7.2)] : []),
-    ...[5, 10].map(
-      (mm): SceneLabel => ({
-        text: `${mm} mm`,
-        at: [-HALF_WIDTH - 1.9, -mm, 0],
-        dx: -10,
-        dy: 0.01,
-      }),
-    ),
-    ...marks,
-  ]
-  const view = useMemo(
-    () => ({
-      position: [0.14, 0.3, 1] as [number, number, number],
-      target: [0.8 - panel / 2, (room - DEPTH) / 2, 0] as [number, number, number],
-    }),
-    [panel, room],
-  )
   return (
     <StageCanvas
       label={label}
-      camera={{ position: [10, 12, 60], fov: 26, near: 1, far: 300 }}
+      camera={{ position: [10, 12, 60], fov: 26, near: 1, far: 600 }}
       still={fallback}
     >
       <StudioLight />
-      <ViewControls
-        view={view}
-        width={35 + panel}
-        height={DEPTH + room + 2}
-        minDistance={25}
-        maxDistance={110}
-      />
       <Tissue rig={rig} block={block} guide={guide} onGrab={onGrab} />
       <Instrument key={rig.hand.look} rig={rig} block={block} />
       <Ruler />
-      <SceneLabels labels={labels} />
+      <Frame tumor={block.tumor} room={room} panel={panel} marks={marks} />
       {children}
       <Clock rig={rig} report={report} />
     </StageCanvas>

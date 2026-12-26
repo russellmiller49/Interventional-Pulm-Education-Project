@@ -51,6 +51,11 @@ export function heatVerdict({
           tone: 'plain',
         }
   if (peak >= 200) return { text: 'The dry surface is turning to char.', tone: 'plain' }
+  if (peak >= 110)
+    return {
+      text: 'The surface is dry and now heats up fast: char comes next. Below it, water still holds the temperature at 100 °C.',
+      tone: 'plain',
+    }
   if (peak >= 99)
     return {
       text: 'Boiling. The temperature holds at 100 °C while the water leaves, and the dead zone keeps growing below.',

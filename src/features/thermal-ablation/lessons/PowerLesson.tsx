@@ -58,7 +58,7 @@ function PowerStage() {
             { label: 'Dead tissue, deep', value: mm(found.depth), strong: true },
           ]}
         />
-        <div className="absolute right-3 top-3 w-[min(60%,30rem)] rounded-xl bg-slate-950/80 px-5 pb-3 pt-2">
+        <div className="absolute inset-x-3 top-24 rounded-xl bg-slate-950/80 px-5 pb-3 pt-2 sm:left-auto sm:top-3 sm:w-[min(60%,30rem)]">
           <DensityGauge value={density(power, gap)} />
         </div>
         <Verdict {...laserVerdict(found)} />

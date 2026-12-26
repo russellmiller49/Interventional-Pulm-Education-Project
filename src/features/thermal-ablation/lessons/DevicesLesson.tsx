@@ -57,7 +57,7 @@ function Devices({ data }: { data: Currents }) {
               dy: -34,
             },
             { text: 'Probe', at: data.tumor, dx: -70, dy: -52, tone: 'target' },
-            { text: 'Tip of the lead', at: data.lead[data.lead.length - 1], dx: 80, dy: 44 },
+            { text: 'Tip of the lead', at: data.lead[data.lead.length - 1], dx: 34, dy: 30 },
           ]}
           label={`Patient with a ${setup.kind === 'icd' ? 'defibrillator' : 'pacemaker'} on the left chest and a pad on the ${padSites[siteId].toLowerCase()}. Current from the left main bronchus passes the lead in the right ventricle.`}
           fallback={
@@ -67,9 +67,9 @@ function Devices({ data }: { data: Currents }) {
             </BenchFallback>
           }
         />
-        <div className="absolute left-3 top-3 w-60 rounded-xl bg-slate-950/80 px-4 py-3 text-sm text-slate-200">
+        <div className="absolute left-3 top-3 w-48 rounded-xl bg-slate-950/80 px-3 py-2 text-xs text-slate-200 sm:w-60 sm:px-4 sm:py-3 sm:text-sm">
           <p className="font-semibold text-white">Noise on the lead, by pad site</p>
-          <ul className="mt-2 space-y-1.5">
+          <ul className="mt-1.5 space-y-1 sm:mt-2 sm:space-y-1.5">
             {(Object.keys(padSites) as PadSiteId[]).map((id) => (
               <li key={id}>
                 <button

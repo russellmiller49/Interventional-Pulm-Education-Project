@@ -90,13 +90,16 @@ function WaveformStage() {
         />
         <p
           aria-live="polite"
-          className="absolute right-3 top-3 max-w-[17rem] rounded-xl bg-slate-950/80 px-4 py-3 text-sm leading-5 text-white"
+          className="absolute right-3 top-3 hidden max-w-[17rem] rounded-xl bg-slate-950/80 px-4 py-3 text-sm leading-5 text-white sm:block"
         >
           {note}
         </p>
         <Verdict {...contactVerdict(found)} />
       </div>
       <div className="border-t border-white/10 bg-slate-950/70 px-3 pt-1">
+        <p aria-live="polite" className="px-1 py-1 text-sm leading-5 text-slate-100 sm:hidden">
+          {note}
+        </p>
         <Oscilloscope mode={mode} effect={effect} live={rig.pressed} />
       </div>
       <ControlBar className="space-y-2 !border-t-0 !pt-1">

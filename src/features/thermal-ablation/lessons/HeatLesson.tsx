@@ -17,7 +17,7 @@ const place = (t: number) => `${((Math.min(TOP, Math.max(37, t)) - 37) / (TOP - 
 function Thermometer({ now, peak }: { now: number; peak: number }) {
   return (
     <figure
-      className="pointer-events-none absolute bottom-20 left-3 top-32 w-44 rounded-xl bg-slate-950/80 py-4 pl-5 pr-3 text-xs text-slate-200 [@media(max-height:760px)]:top-28"
+      className="pointer-events-none absolute bottom-24 left-3 top-24 w-[4.6rem] rounded-xl bg-slate-950/80 py-4 pl-5 pr-2 sm:bottom-20 sm:top-32 sm:w-44 sm:pr-3 text-xs text-slate-200 [@media(max-height:760px)]:top-28"
       aria-label={`Hottest tissue ${Math.round(now)} °C`}
     >
       <div className="relative h-full">
@@ -32,7 +32,7 @@ function Thermometer({ now, peak }: { now: number; peak: number }) {
             style={{ top: `calc(100% - ${place(at)})` }}
           >
             <span className="h-px w-5 bg-current" />
-            {at}° {name}
+            {at}° <span className="hidden sm:inline">{name}</span>
           </div>
         ))}
         <div
@@ -82,7 +82,7 @@ function HeatStage() {
         <Thermometer now={block.hottest} peak={peak} />
         <Verdict
           {...heatVerdict({ onTime: block.onTime, peak, crater, rim: depth - crater })}
-          className="left-52"
+          className="sm:left-52"
         />
       </div>
       <ControlBar className="flex flex-wrap items-center gap-x-6 gap-y-3">

@@ -53,7 +53,7 @@ function Circuit({ data }: { data: Currents }) {
     look === 'pad'
       ? []
       : [
-          { text: 'Probe on the tumor', at: data.tumor, dx: 90, dy: -46, tone: 'target' },
+          { text: 'Probe on the tumor', at: data.tumor, dx: 40, dy: -56, tone: 'target' },
           { text: 'Return pad', at: site.middle, dx: site.middle[0] > 0 ? 70 : -70, dy: 24 },
         ]
   return (
@@ -85,7 +85,7 @@ function Circuit({ data }: { data: Currents }) {
           ]}
         />
         <p
-          className={`absolute right-3 top-3 flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold ${
+          className={`absolute left-3 top-[6.5rem] flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-semibold sm:left-auto sm:right-3 sm:top-3 sm:px-4 sm:py-2 ${
             type === 'split' && contact !== '1.0'
               ? 'bg-rose-950/90 text-rose-100'
               : 'bg-emerald-950/90 text-emerald-100'

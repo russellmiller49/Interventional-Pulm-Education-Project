@@ -139,7 +139,7 @@ export function Readout({
   return (
     <dl
       className={cn(
-        'pointer-events-none absolute left-3 top-3 grid grid-cols-[auto_auto] gap-x-4 gap-y-1 rounded-xl bg-slate-950/80 px-4 py-3 text-sm text-slate-200',
+        'pointer-events-none absolute left-3 top-3 grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 rounded-xl bg-slate-950/80 px-3 py-2 text-xs text-slate-200 sm:gap-x-4 sm:gap-y-1 sm:px-4 sm:py-3 sm:text-sm',
         className,
       )}
     >

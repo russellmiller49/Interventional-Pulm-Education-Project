@@ -211,7 +211,7 @@ export function ElectrosurgeryLab() {
                 { label: 'Dead tissue, deep', value: mm(state.depth), strong: true },
               ]}
             />
-            <div className="absolute right-3 top-3 flex items-center gap-2 rounded-xl bg-slate-950/80 px-3 py-2 text-sm">
+            <div className="absolute right-3 top-3 flex items-center gap-2 rounded-xl bg-slate-950/80 px-3 py-2 text-xs sm:text-sm">
               <span
                 className={cn(
                   'h-3 w-3 rounded-full',
