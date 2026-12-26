@@ -645,6 +645,7 @@ export function Bench({
   room = 11,
   panel = 0,
   marks = [],
+  children,
 }: {
   rig: Rig
   report: () => void
@@ -659,6 +660,7 @@ export function Bench({
   /** Room kept free on the left for a panel, mm. */
   panel?: number
   marks?: SceneLabel[]
+  children?: ReactNode
 }) {
   const { block } = rig
   const { tumor } = block
@@ -709,6 +711,7 @@ export function Bench({
       <Instrument key={rig.hand.look} rig={rig} block={block} />
       <Ruler />
       <SceneLabels labels={labels} />
+      {children}
       <Clock rig={rig} report={report} />
     </StageCanvas>
   )

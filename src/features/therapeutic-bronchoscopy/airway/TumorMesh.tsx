@@ -47,6 +47,7 @@ const keyOf = (edit: TissueEdit) => {
     edit.core?.depth.toFixed(1),
     edit.removed?.map(ball),
     edit.coagulated?.map(ball),
+    edit.blanched?.map(ball),
     edit.frozen?.map(ball),
   ].join('|')
 }

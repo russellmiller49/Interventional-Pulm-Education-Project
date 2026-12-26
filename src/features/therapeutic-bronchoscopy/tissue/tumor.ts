@@ -44,6 +44,8 @@ export interface TissueEdit {
   core?: { from: Vec3; along: Vec3; radius: number; depth: number }
   removed?: Ball[]
   coagulated?: Ball[]
+  /** Heated enough to turn pale, without char. */
+  blanched?: Ball[]
   frozen?: Ball[]
   /** Layer shaved off the face, mm. */
   shave?: number
@@ -181,7 +183,9 @@ export class Tumor {
     const fresh = cap ? clamp(-base / 6) : smoothstep(0.35, 1.1, -base)
     const burn = edit.coagulated?.length ? ballDistance(edit.coagulated, ...p) : 99
     const ice = edit.frozen?.length ? ballDistance(edit.frozen, ...p) : 99
-    out.push(fresh, 1 - smoothstep(-1.6, 1.2, burn), 1 - smoothstep(-0.5, 0.35, ice), cap ? 1 : 0)
+    const pale = edit.blanched?.length ? ballDistance(edit.blanched, ...p) : 99
+    const heat = Math.max(1 - smoothstep(-1.6, 1.2, burn), 0.5 * (1 - smoothstep(-1.4, 1, pale)))
+    out.push(fresh, heat, 1 - smoothstep(-0.5, 0.35, ice), cap ? 1 : 0)
   }
 
   private finish(cut: boolean, edit: TissueEdit, shrink: number, values: Float32Array): TumorMesh {
@@ -242,11 +246,12 @@ export class Tumor {
   /** The part of the tumor inside `region` (negative inside), as a loose piece. */
   piece(region: (p: Vec3) => number, cut: boolean, edit: TissueEdit = untouched): TumorMesh {
     const { origin, size, step, values } = this.grid
+    const shrink = (1 - edit.grow) * 9
     let n = 0
     for (let k = 0; k < size[2]; k += 1)
       for (let j = 0; j < size[1]; j += 1)
         for (let i = 0; i < size[0]; i += 1, n += 1) {
-          let v = values[n]
+          let v = values[n] + shrink
           if (v < 2) {
             const p: Vec3 = [origin[0] + i * step, origin[1] + j * step, origin[2] + k * step]
             v = Math.max(v, region(p))
@@ -254,7 +259,7 @@ export class Tumor {
           }
           this.work[n] = v
         }
-    return this.finish(cut, edit, 0, this.work)
+    return this.finish(cut, edit, shrink, this.work)
   }
 
   /** Share of the lumen left open at its narrowest, 0 to 1. */

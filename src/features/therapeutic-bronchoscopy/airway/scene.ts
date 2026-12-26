@@ -46,4 +46,6 @@ export interface Framing {
   target: Vec3
   width: number
   height: number
+  /** Direction the camera looks from; straight from the front when absent. */
+  from?: Vec3
 }

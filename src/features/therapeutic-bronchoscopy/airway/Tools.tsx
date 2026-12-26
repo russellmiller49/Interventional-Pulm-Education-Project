@@ -589,7 +589,7 @@ export function Tool({
         store={store}
         route={route}
         kind={kind}
-        gap={kind === 'apc' ? 4 : kind === 'laser' ? 6 : 0.6}
+        gap={kind === 'apc' ? 4 : kind === 'laser' ? 10 : 0.6}
       />
     </>
   )

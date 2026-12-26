@@ -4,9 +4,10 @@ import { Segmented } from '@/features/procedure-course/lesson/controls'
 import { usePedal } from '@/features/therapeutic-bronchoscopy/block/usePedal'
 import { cn } from '@/lib/cn'
 
+import type { Finding, Said } from '../content/verdicts'
 import type { Hand } from '../engine/hand'
 import type { BlockOptions } from '../engine/heatBlock'
-import { type Drive, type Motion, Rig } from '../engine/rig'
+import { type Drive, type Motion, Rig, SWEEP } from '../engine/rig'
 
 /** Tissue on the bench, the instrument over it and the pedal. */
 export function useBench(options: BlockOptions, look: Hand['look']) {
@@ -159,11 +160,19 @@ export function Readout({
   )
 }
 
-export type Tone = 'plain' | 'good' | 'bad'
-export interface Said {
-  text: string
-  tone: Tone
+/** What the tissue under the instrument looks like now. */
+export function findings({ block, longest }: Rig): Finding & { longest: number } {
+  return {
+    onTime: block.onTime,
+    depth: block.deepest,
+    crater: block.deepestCrater,
+    char: block.charred(-SWEEP - 1, SWEEP + 1, 1.2) * ((2 * SWEEP + 2) / Math.max(2, block.width)),
+    popped: block.popped !== null,
+    tumor: block.tumor,
+    longest,
+  }
 }
+
 export function Verdict({ text, tone, className }: Said & { className?: string }) {
   return (
     <p

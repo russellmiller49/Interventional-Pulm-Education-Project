@@ -17,6 +17,22 @@ const views: Partial<Record<LessonId, React.ComponentType>> = {
     ssr: false,
     loading: Loading,
   }),
+  light: dynamic(() => import('./LightLesson').then((m) => m.LightLesson), {
+    ssr: false,
+    loading: Loading,
+  }),
+  power: dynamic(() => import('./PowerLesson').then((m) => m.PowerLesson), {
+    ssr: false,
+    loading: Loading,
+  }),
+  'airway-laser': dynamic(() => import('./AirwayLaserLesson').then((m) => m.AirwayLaserLesson), {
+    ssr: false,
+    loading: Loading,
+  }),
+  electrodes: dynamic(() => import('./ElectrodesLesson').then((m) => m.ElectrodesLesson), {
+    ssr: false,
+    loading: Loading,
+  }),
 }
 
 export function Lesson({ id }: { id: LessonId }) {

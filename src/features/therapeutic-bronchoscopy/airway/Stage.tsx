@@ -138,7 +138,7 @@ export function CutawayScene({
 }) {
   const uniforms = useMemo(() => createUniforms(true), [])
   const view = useMemo(
-    () => ({ position: [0.06, 0.05, 1] as Vec3, target: framing.target }),
+    () => ({ position: framing.from ?? ([0.06, 0.05, 1] as Vec3), target: framing.target }),
     [framing],
   )
   return (

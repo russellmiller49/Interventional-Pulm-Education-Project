@@ -356,6 +356,18 @@ export class HeatBlock {
       depth = Math.max(depth, this.depthAt((i + 0.5) * CELL - HALF_WIDTH))
     return depth
   }
+  /** Deepest crater along the cut face, mm. */
+  get deepestCrater() {
+    let cells = 0
+    for (let i = 0; i < NX; i += 1) cells = Math.max(cells, this.floor[i])
+    return cells * CELL
+  }
+  /** Length of surface that has died along the cut face, mm. */
+  get width() {
+    let cells = 0
+    for (let i = 0; i < NX; i += 1) if (this.floor[i] > 0 || this.dead(i) > 0.63) cells += 1
+    return cells * CELL
+  }
   /** Share of the surface between two places that has been coagulated or removed. */
   covered(from: number, to: number, back = 3) {
     let done = 0
