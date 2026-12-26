@@ -493,6 +493,16 @@ const nextConfig = {
   trailingSlash: false,
   generateEtags: false,
   webpack(config) {
+    // Next leaves the production build cache uncompressed because hosted builders pack it as a
+    // whole. Nothing does that on a developer machine, where every worktree keeps its own copy.
+    const isHostedBuild =
+      process.env.CI ||
+      process.env.VERCEL ||
+      process.env.RAILWAY_ENVIRONMENT_NAME ||
+      process.env.RAILWAY_ENVIRONMENT
+    if (!isHostedBuild && config.cache && typeof config.cache === 'object') {
+      config.cache.compression = 'gzip'
+    }
     config.resolve.alias = {
       ...(config.resolve.alias ?? {}),
       '@fluoroview': path.resolve(process.cwd(), 'fluoro-viewer/src'),
