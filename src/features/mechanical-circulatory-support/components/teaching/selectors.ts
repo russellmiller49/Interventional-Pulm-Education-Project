@@ -25,7 +25,11 @@ import {
   mcsCongestionProfileId,
   type McsCongestionProfileId,
 } from '../../content/congestionProfile'
-import { deriveIabpCycleState, LVAD_HIGH_AFTERLOAD_MAP_MMHG } from '../../engine/model'
+import {
+  deriveIabpCycleState,
+  IABP_INFLATION_AT_NOTCH_TOLERANCE_MS,
+  LVAD_HIGH_AFTERLOAD_MAP_MMHG,
+} from '../../engine/model'
 import type {
   McsAlarm,
   McsDerivedMetrics,
@@ -600,7 +604,11 @@ export function iabpTimingView(state: McsSimulationState): McsIabpTimingView | n
     assistedBeatNow: cycle.assistedBeat,
     timingQualityPercent: state.metrics.timingQualityPercent,
     inflationRelation:
-      inflation < -20 ? 'before the notch' : inflation > 20 ? 'after the notch' : 'at the notch',
+      inflation < -IABP_INFLATION_AT_NOTCH_TOLERANCE_MS
+        ? 'before the notch'
+        : inflation > IABP_INFLATION_AT_NOTCH_TOLERANCE_MS
+          ? 'after the notch'
+          : 'at the notch',
     deflationRelation: deflation > 20 ? 'into the next upstroke' : 'before the next upstroke',
   }
 }

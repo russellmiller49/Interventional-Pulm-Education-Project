@@ -116,7 +116,7 @@ export const MCS_IABP_LIVE_TRACE_LIMITS = Object.freeze({
   shows:
     'Where inflation and deflation fall inside the beat, which beats are assisted, and how each timing error changes the shape, all from the same clock the balloon and the 3D model use.',
   doesNotShow:
-    'With good timing, three things are true. The augmented diastolic peak stands above unassisted systole. The assisted end-diastolic pressure is lower than the unassisted one. The assisted systolic peak is lower than unassisted systole. Late deflation removes the last two; late or early inflation shrinks the first.',
+    'With good timing, three things are true. The augmented diastolic peak stands above unassisted systole. The assisted end-diastolic pressure is lower than the unassisted one. The assisted systolic peak is lower than unassisted systole. Late deflation removes the last two. Late inflation shrinks the first; early inflation runs the augmentation into systole, so the first cannot be read and the shape shows it instead.',
   soRead:
     'Set the ratio to 1:2 to check timing: the strip then shows an assisted beat and an unassisted beat side by side.',
 })

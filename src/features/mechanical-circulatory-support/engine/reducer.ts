@@ -304,11 +304,18 @@ export function mcsReducer(state: McsSimulationState, action: McsAction): McsSim
         return actionNotPermitted(state)
       const device = { ...state.device, [action.control]: action.value } as IabpDeviceState
       let criticalErrors = state.criticalErrors
+      // Logged only for a setting past 120 ms and later than the case began. IABP-01 opens at
+      // 150 ms and the slider moves in 5 ms steps, so judged on the value alone its first move
+      // toward the fix (150 to 145) was logged as creating the late deflation it was correcting.
+      // A learner who returns toward the case's own setting has not created it either.
+      const startingDevice = state.scenario?.initialDevice
+      const startingDeflation =
+        startingDevice?.kind === 'iabp' ? startingDevice.deflationOffsetMs : 0
       if (
         state.scenario &&
         action.control === 'deflationOffsetMs' &&
         typeof action.value === 'number' &&
-        action.value > 120
+        action.value > Math.max(120, startingDeflation)
       ) {
         criticalErrors = unique(criticalErrors, 'iabp-late-deflation-created')
       }

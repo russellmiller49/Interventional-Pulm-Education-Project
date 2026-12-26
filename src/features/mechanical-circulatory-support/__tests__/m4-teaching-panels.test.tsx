@@ -475,6 +475,46 @@ describe('M4 — nothing reveals the answer before it is committed', () => {
     after.unmount()
   })
 
+  it('does not offer the five pressures as a timing check while inflation runs into systole', () => {
+    // The section opens with inflation early. At 1:2, with deflation in place, the five numbers
+    // meet all three good-timing relationships, so the readout must not set them out as a check.
+    const contract = contractById('iabp-timing-triggering')
+    const early = tick(
+      mcsReducer(openedState(contract), {
+        type: 'SET_IABP_CONTROL',
+        control: 'assistRatio',
+        value: 2,
+      }),
+      40,
+    )
+    if (early.device.kind !== 'iabp') throw new Error('expected an IABP section')
+    expect(early.device.inflationOffsetMs).toBeLessThan(-20)
+    const view = renderPanel(contract, early, 'orientation')
+    const readout = view.container.querySelector('[data-iabp-landmark-readout]')
+    expect(readout?.querySelector('[data-landmark-merged]')?.textContent).toMatch(
+      /runs into systole and the two cannot be read apart/,
+    )
+    expect(readout?.textContent).not.toMatch(/Good timing/)
+    expect(readout?.querySelector('[data-landmark="unassisted-systolic"]')?.textContent).toBe(
+      'runs into the augmentation',
+    )
+    expect(readout?.querySelector('[data-landmark="augmented-diastolic"]')?.textContent).toMatch(
+      /mm Hg, systole and balloon together$/,
+    )
+    view.unmount()
+
+    // Inflation moved to the notch: the same readout is a timing check again.
+    const aligned = tick(
+      mcsReducer(early, { type: 'SET_IABP_CONTROL', control: 'inflationOffsetMs', value: 0 }),
+      40,
+    )
+    const fixed = renderPanel(contract, aligned, 'orientation')
+    const fixedReadout = fixed.container.querySelector('[data-iabp-landmark-readout]')
+    expect(fixedReadout?.querySelector('[data-landmark-merged]')).toBeNull()
+    expect(fixedReadout?.textContent).toMatch(/Good timing/)
+    fixed.unmount()
+  })
+
   it('covers the flow account on the signals panel while the monitor is covering it', () => {
     const contract = contractById('mcs-foundations-signals')
     const state = openedState(contract)
