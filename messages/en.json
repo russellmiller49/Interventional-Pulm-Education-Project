@@ -253,7 +253,7 @@
       "therapeuticBronchoscopy": {
         "title": "Therapeutic Bronchoscopy",
         "shortTitle": "Therapeutic Bronch",
-        "description": "Rigid bronchoscopy, thermal and peripheral ablation, and airway stents"
+        "description": "Open a blocked central airway: debulking, heat, cold, balloons and stents"
       },
       "thermalAblation": {
         "title": "Thermal Ablation",
@@ -371,10 +371,10 @@
         "cta": "Open EBUS Training"
       },
       "therapeuticBronchoscopy": {
-        "badge": "New collection",
+        "badge": "Airway",
         "title": "Therapeutic Bronchoscopy",
-        "description": "Explore Rigid Bronchoscopy, Thermal Ablation, Peripheral Ablation, and Airway Stent Mechanics from one learning hub.",
-        "cta": "Explore 4 Submodules"
+        "description": "Open a blocked central airway in 3D: core, freeze, coagulate, dilate and stent, prevent an airway fire, control bleeding, and debulk a tumor yourself in the simulator.",
+        "cta": "Open Therapeutic Bronchoscopy"
       },
       "tnm": {
         "badge": "Staging",
@@ -435,44 +435,6 @@
         "title": "Resource Library",
         "description": "Browse Creative Commons medical images and clinician-builder learning guides for teaching and development.",
         "cta": "Browse Resources"
-      }
-    }
-  },
-  "therapeuticBronchoscopy": {
-    "metaTitle": "Therapeutic Bronchoscopy",
-    "metaDescription": "One learning hub for rigid bronchoscopy, thermal ablation, peripheral lung tumor ablation, and airway stent mechanics.",
-    "eyebrow": "New learning collection",
-    "title": "Therapeutic Bronchoscopy",
-    "description": "Explore four complementary interactive modules spanning central-airway access, tissue ablation, peripheral tumor therapy, and airway-stent mechanics.",
-    "collectionLabel": "Four submodules · one collection",
-    "chooseTitle": "Choose a submodule to explore",
-    "chooseBody": "Start with the topic that matches your learning goal. Each submodule remains independently navigable, and you can return here to move across the collection.",
-    "disclaimerTitle": "Clinician education and simulation only",
-    "disclaimerBody": "These modules do not credential independent procedural practice or replace patient-specific assessment, device instructions, local protocols, supervision, or multidisciplinary clinical judgment.",
-    "modules": {
-      "rigidBronchoscopy": {
-        "badge": "Airway foundation",
-        "title": "Rigid Bronchoscopy",
-        "description": "Pass the barrel through a 3D airway, ventilate through it, enter each main bronchus, core a tumor, retrieve a foreign body, and handle complications.",
-        "cta": "Open Rigid Bronchoscopy"
-      },
-      "thermalAblation": {
-        "badge": "Central airway therapy",
-        "title": "Thermal Ablation",
-        "description": "Explore laser physics, electrosurgery, argon plasma coagulation, tissue effects, modality tradeoffs, and airway-fire prevention.",
-        "cta": "Open Thermal Ablation"
-      },
-      "peripheralAblation": {
-        "badge": "Peripheral therapy",
-        "title": "Peripheral Ablation",
-        "description": "Compare radiofrequency, microwave, cryoablation, and pulsed-field approaches with margin, heat-sink, route, and imaging-confirmation concepts.",
-        "cta": "Open Peripheral Ablation"
-      },
-      "airwayStents": {
-        "badge": "Airway devices",
-        "title": "Airway Stents",
-        "description": "Explore stent architecture, lumen geometry, motion, anatomic fit, clinically relevant failure modes, inspection, and rescue concepts.",
-        "cta": "Open Airway Stent Explorer"
       }
     }
   },

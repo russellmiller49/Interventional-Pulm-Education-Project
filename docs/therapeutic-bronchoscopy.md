@@ -1,5 +1,7 @@
 # Therapeutic bronchoscopy — instrument prototype
 
+This is the older admin prototype. The public module is described in `therapeutic-bronchoscopy-module.md`.
+
 ## Delivered boundary
 
 Owner request (11 September 2026): create a separate module using the Synchronized Airway Anatomy assets; add instruments for biopsy and tumor debulking, using the owner-authored review and supplied videos. The module is an unlisted admin preview at `/en/admin/therapeutic-bronchoscopy`. Its Overview, Learn, Practice and Assess views use the `mode` query; `lesson=forceps|cryoprobe|snare` opens a guided lesson. The existing `/en/learn/anatomy/airway` implementation is restored to the pre-abnormalities baseline `7da3886e`. No global navigation, authentication, release catalog, database, source CT or reviewed airway mesh is changed.

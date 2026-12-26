@@ -73,6 +73,7 @@ const PUBLIC_LISTED_PATH_PREFIXES = [
   '/medical-thoracoscopy/learn',
   '/rigid-bronchoscopy/learn',
   '/resources',
+  '/therapeutic-bronchoscopy',
   '/tracheostomy',
   '/xr',
 ] as const

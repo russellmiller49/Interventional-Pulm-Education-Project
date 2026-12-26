@@ -43,6 +43,8 @@ describe('sitemap', () => {
       '/rigid-bronchoscopy/learn/intubation',
       '/rigid-bronchoscopy/practice',
       '/therapeutic-bronchoscopy',
+      '/therapeutic-bronchoscopy/learn/heat',
+      '/therapeutic-bronchoscopy/simulator',
       '/thermal-ablation',
       '/tnm-9-staging',
       '/tracheostomy/learn/procedure',

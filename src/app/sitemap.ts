@@ -3,6 +3,7 @@ import type { MetadataRoute } from 'next'
 import { boardReviewChapters } from '@/data/board-review'
 import { publicEbusTrainingModules } from '@/data/ebus-training'
 import { lessonHref as courseLessonHref } from '@/features/procedure-course/course'
+import { course as therapeuticCourse } from '@/features/therapeutic-bronchoscopy/course'
 import { rigidCourse } from '@/features/rigid-bronchoscopy/course/course'
 import {
   lessonHref as thoracoscopyLessonHref,
@@ -26,6 +27,11 @@ const candidatePaths = [
   '/bronch-navigation-trainer',
   '/fluoroview',
   '/therapeutic-bronchoscopy',
+  ...therapeuticCourse.lessons.map(({ id }) => courseLessonHref(therapeuticCourse, id)),
+  '/therapeutic-bronchoscopy/simulator',
+  '/therapeutic-bronchoscopy/practice',
+  '/therapeutic-bronchoscopy/assessment',
+  '/therapeutic-bronchoscopy/references',
   '/airway-stent-mechanics',
   '/rigid-bronchoscopy',
   ...rigidCourse.lessons.map(({ id }) => courseLessonHref(rigidCourse, id)),

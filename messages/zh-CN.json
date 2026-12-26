@@ -253,7 +253,7 @@
       "therapeuticBronchoscopy": {
         "title": "治疗性支气管镜",
         "shortTitle": "治疗性支气管镜",
-        "description": "硬质支气管镜、热消融、外周消融和气道支架"
+        "description": "开通阻塞的中央气道：机械清除、热疗、冷冻、球囊与支架"
       },
       "thermalAblation": {
         "title": "热消融",
@@ -371,10 +371,10 @@
         "cta": "打开 EBUS 培训"
       },
       "therapeuticBronchoscopy": {
-        "badge": "全新课程集",
+        "badge": "气道",
         "title": "治疗性支气管镜",
-        "description": "从一个学习中心探索硬质支气管镜、热消融、外周消融和气道支架力学。",
-        "cta": "探索 4 个子模块"
+        "description": "在三维模型中开通阻塞的中央气道：铲切、冷冻、电凝、球囊扩张与支架置入，预防气道着火、控制出血，并在模拟器中亲手清除肿瘤。",
+        "cta": "打开治疗性支气管镜模块"
       },
       "tnm": {
         "badge": "分期",
@@ -435,44 +435,6 @@
         "title": "资源库",
         "description": "浏览知识共享许可的医学图像，以及面向临床开发者的教学和开发学习指南。",
         "cta": "浏览资源"
-      }
-    }
-  },
-  "therapeuticBronchoscopy": {
-    "metaTitle": "治疗性支气管镜",
-    "metaDescription": "整合硬质支气管镜、热消融、外周肺肿瘤消融和气道支架力学的学习中心。",
-    "eyebrow": "全新学习课程集",
-    "title": "治疗性支气管镜",
-    "description": "探索四个相互补充的互动模块，涵盖中央气道通路、组织消融、外周肿瘤治疗和气道支架力学。",
-    "collectionLabel": "四个子模块 · 一个课程集",
-    "chooseTitle": "选择一个子模块开始探索",
-    "chooseBody": "可从最符合您学习目标的主题开始。每个子模块都可独立浏览，并可随时返回此处继续探索整个课程集。",
-    "disclaimerTitle": "仅供临床教育与模拟",
-    "disclaimerBody": "这些模块不能授予独立操作资质，也不能替代患者个体化评估、器械说明、当地流程、监督或多学科临床判断。",
-    "modules": {
-      "rigidBronchoscopy": {
-        "badge": "气道基础",
-        "title": "硬质支气管镜",
-        "description": "在三维气道中置入硬镜，经硬镜通气，进入左右主支气管，铲切肿瘤，取出异物，并处理并发症。",
-        "cta": "打开硬质支气管镜"
-      },
-      "thermalAblation": {
-        "badge": "中央气道治疗",
-        "title": "热消融",
-        "description": "探索激光物理、电外科、氩等离子凝固、组织效应、方式取舍和气道火灾预防。",
-        "cta": "打开热消融"
-      },
-      "peripheralAblation": {
-        "badge": "外周治疗",
-        "title": "外周消融",
-        "description": "比较射频、微波、冷冻和脉冲电场方法，并学习消融边界、热沉效应、入路和影像确认概念。",
-        "cta": "打开外周消融"
-      },
-      "airwayStents": {
-        "badge": "气道器械",
-        "title": "气道支架",
-        "description": "探索支架结构、管腔几何、运动、解剖匹配、具有临床意义的失效模式、检查和救援概念。",
-        "cta": "打开气道支架探索器"
       }
     }
   },
