@@ -71,6 +71,7 @@ const PUBLIC_LISTED_PATH_PREFIXES = [
   '/ebus-training',
   // Not all of `/medical-thoracoscopy`: the manufacturer preview below it keeps its own rules.
   '/medical-thoracoscopy/learn',
+  '/peripheral-ablation',
   '/rigid-bronchoscopy/learn',
   '/resources',
   '/therapeutic-bronchoscopy',
@@ -83,7 +84,6 @@ const PUBLIC_EMBED_DOCUMENT_PATHS = new Set([
   '/bronch-navigation-trainer/app',
   '/bronch-navigation-trainer/app/',
   '/bronch-navigation-trainer/app/index.html',
-  '/peripheral-ablation/index.html',
   '/thermal-ablation/index.html',
 ])
 

@@ -2,9 +2,10 @@ import type { MetadataRoute } from 'next'
 
 import { boardReviewChapters } from '@/data/board-review'
 import { publicEbusTrainingModules } from '@/data/ebus-training'
+import { course as ablationCourse } from '@/features/peripheral-ablation/content/course'
 import { lessonHref as courseLessonHref } from '@/features/procedure-course/course'
-import { course as therapeuticCourse } from '@/features/therapeutic-bronchoscopy/course'
 import { rigidCourse } from '@/features/rigid-bronchoscopy/course/course'
+import { course as therapeuticCourse } from '@/features/therapeutic-bronchoscopy/course'
 import {
   lessonHref as thoracoscopyLessonHref,
   lessons as thoracoscopyLessons,
@@ -40,6 +41,11 @@ const candidatePaths = [
   '/rigid-bronchoscopy/references',
   '/thermal-ablation',
   '/peripheral-ablation',
+  ...ablationCourse.lessons.map(({ id }) => courseLessonHref(ablationCourse, id)),
+  '/peripheral-ablation/compare',
+  '/peripheral-ablation/practice',
+  '/peripheral-ablation/assessment',
+  '/peripheral-ablation/references',
   '/tracheostomy',
   ...tracheostomyLessons.map(({ id }) => lessonHref(id)),
   '/tracheostomy/practice',

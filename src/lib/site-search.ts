@@ -109,7 +109,7 @@ const localizedSearchOverrides: Partial<
     '/peripheral-ablation': {
       title: 'Ablación de tumores pulmonares periféricos',
       description:
-        'Física energía–tejido de RFA, microondas, crioablación y campo eléctrico pulsado (PEF, no térmico); simulador de zona de ablación con efecto sumidero de calor y el margen de 5 mm; confirmación de instrumento en la lesión; selección de modalidad y vía.',
+        'Ablación broncoscópica en 3D: selección del paciente, cómo actúan la radiofrecuencia, las microondas, el frío y el campo eléctrico pulsado (PEF), laboratorio de la zona con efecto sumidero de calor, margen de 5 mm en la TC de haz cónico, complicaciones, seguimiento y ocho casos.',
       section: 'Simulación',
       keywords: [
         'ablación periférica',
@@ -239,7 +239,7 @@ const localizedSearchOverrides: Partial<
     '/peripheral-ablation': {
       title: '外周肺肿瘤消融',
       description:
-        '射频、微波、冷冻与非热的脉冲电场(PEF)消融的能量-组织物理；消融区模拟器，演示热沉效应与 5 毫米安全边缘；器械到位确认；模式与路径选择；免疫效应；并发症与自测。',
+        '三维经支气管镜消融课程：患者选择；射频、微波、冷冻与脉冲电场(PEF)如何杀伤肿瘤；含热沉效应的消融区实验；在锥形束 CT 上证实 5 毫米边缘；并发症、随访影像与八个病例。',
       section: '模拟',
       keywords: [
         '外周消融',
@@ -604,11 +604,11 @@ const allStaticResults: SiteSearchResult[] = [
     ],
   },
   {
-    title: 'Peripheral Lung Tumor Ablation',
+    title: 'Peripheral Ablation of Lung Tumors',
     description:
-      'Energy–tissue physics of RFA, microwave, cryo, and non-thermal PEF (pulsed electric field); an ablation-zone simulator with heat-sink and the 5 mm margin; tool-in-lesion confirmation; modality/route selection; immune effects; complications and self-assessment.',
+      'Bronchoscopic ablation in 3D: who to treat, how radiofrequency, microwave, cryoablation and pulsed electric field kill, a zone lab with blood flow, the 5 mm margin on cone-beam CT, complications, follow-up scans, eight cases and an assessment.',
     href: '/peripheral-ablation',
-    section: 'Simulation',
+    section: 'Therapeutic Bronchoscopy',
     type: 'page',
     keywords: [
       'peripheral ablation',
