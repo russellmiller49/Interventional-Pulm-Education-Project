@@ -42,8 +42,7 @@ tmp-*.bin
 # Remote module payloads are uploaded to Supabase Storage and served through rewrites.
 public/bronch-navigation-trainer/app/cases
 public/fluoroview/cases
-# Keep remote model payloads out of the image, but retain the rigid-bronchoscopy
-# manifest because webpack imports it at build time. CARDIOHELP ECMO's compact
+# Keep remote model payloads out of the image. CARDIOHELP ECMO's compact
 # runtime models ship with the app and are copied into the standalone bundle.
 public/models/*
 !public/models/cardiohelp-ecmo/
@@ -52,11 +51,6 @@ public/models/*
 !public/models/cardiac/**
 !public/models/cardiac-devices/
 !public/models/cardiac-devices/**
-!public/models/rigid-bronchoscopy/
-public/models/rigid-bronchoscopy/*
-!public/models/rigid-bronchoscopy/v2/
-public/models/rigid-bronchoscopy/v2/*
-!public/models/rigid-bronchoscopy/v2/asset-manifest.json
 public/socal-ebus-course/app/media
 public/socal-ebus-course/app/pipelines
 public/socal-ebus-course/app/simulator
