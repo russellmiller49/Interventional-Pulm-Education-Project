@@ -1,3 +1,5 @@
+import { challengeReturn } from '@/features/module-beta/challenges/catalog'
+import { normalizePostAuthNextPath } from '@/lib/site-auth/auth-next-path'
 import type { Metadata, Route } from 'next'
 import Link from 'next/link'
 
@@ -19,7 +21,20 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return localizeHandoffServerValue(locale, handoffMetadata)
 }
 
-export default function VerifyEmailPage() {
+export default async function VerifyEmailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>
+  searchParams: Promise<{ next?: string | string[] }>
+}) {
+  const { locale } = await params
+  const { next } = await searchParams
+  const challenge = challengeReturn(
+    normalizePostAuthNextPath(typeof next === 'string' ? next : null, locale),
+  )
+  const login =
+    '/' + locale + '/login' + (challenge ? '?next=' + encodeURIComponent(challenge) : '')
   return (
     <HandoffContent>
       {
@@ -33,7 +48,7 @@ export default function VerifyEmailPage() {
               address.
             </p>
             <Button asChild>
-              <Link href={'/login' as Route}>Back to sign in</Link>
+              <Link href={login as Route}>Back to sign in</Link>
             </Button>
           </div>
         </AuthShell>
