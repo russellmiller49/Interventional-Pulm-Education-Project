@@ -100,9 +100,9 @@ const localizedSearchOverrides: Partial<
       ],
     },
     '/thermal-ablation': {
-      title: 'Módulos interactivos de ablación térmica',
+      title: 'Ablación térmica de la vía aérea',
       description:
-        'Física del láser, densidad de potencia, formas de onda de electrocauterio en una consola ERBE VIO 3 simulada, APC y seguridad contra incendios de la vía aérea.',
+        'Láser, electrocirugía y plasma de argón en 3D: qué hace el calor al tejido, laboratorio de láser, laboratorio de electrocirugía con las formas de onda de una consola VIO 3, seguridad contra incendios y para los ojos, marcapasos y desfibriladores, embolia gaseosa y ocho casos.',
       section: 'Simulación',
       keywords: ['ablación térmica', 'láser', 'electrocauterio', 'apc', 'vio 3', 'incendio'],
     },
@@ -230,9 +230,9 @@ const localizedSearchOverrides: Partial<
       keywords: ['治疗性支气管镜', '中央气道阻塞', '电凝', '冷冻', '球囊扩张', '气道支架', '咯血'],
     },
     '/thermal-ablation': {
-      title: '热消融交互模块',
+      title: '气道热消融',
       description:
-        '激光物理、功率密度、模拟 ERBE VIO 3 主机上的电灼波形、APC 以及气道防火安全，含病例自测。',
+        '三维激光、电外科与氩等离子体课程：热对组织的作用；激光实验室；含 VIO 3 主机波形的电外科实验室；防火与护眼；起搏器与除颤器；气体栓塞；八个病例。',
       section: '模拟',
       keywords: ['热消融', '激光', '电灼', 'apc', 'vio 3', '气道火灾'],
     },
@@ -499,11 +499,11 @@ const allStaticResults: SiteSearchResult[] = [
     ],
   },
   {
-    title: 'Thermal Ablation Interactive Modules',
+    title: 'Thermal Ablation in the Airway',
     description:
-      'Laser physics, power density, electrocautery waveforms on a simulated ERBE VIO 3 console, APC, and airway-fire safety with case-based self-assessment.',
+      'Laser, electrosurgery and argon plasma in 3D: what heat does to tissue, a laser lab, an electrosurgery lab with VIO 3 modes and waveforms, fire and eye safety, pacemakers and defibrillators, gas embolism, eight cases and an assessment.',
     href: '/thermal-ablation',
-    section: 'Simulation',
+    section: 'Therapeutic Bronchoscopy',
     type: 'page',
     keywords: [
       'thermal ablation',
@@ -515,6 +515,10 @@ const allStaticResults: SiteSearchResult[] = [
       'apc',
       'argon plasma',
       'airway fire',
+      'snare',
+      'gas embolism',
+      'pacemaker',
+      'defibrillator',
     ],
   },
   {

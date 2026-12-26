@@ -44,7 +44,7 @@ test('the module page starts at lesson 1, continues after it and links the relat
   await page.goto(`/en${base}`)
   for (const name of [
     'Rigid bronchoscopy',
-    'Thermal ablation lab',
+    'Thermal ablation',
     'Airway stent mechanics',
     'Peripheral ablation',
   ])

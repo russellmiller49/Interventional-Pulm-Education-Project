@@ -200,6 +200,16 @@ export const sources: CourseSources = {
       use: 'Power, gas flow, distance, radial cuts, pacemakers.',
     },
     {
+      id: 'practical-guide',
+      short: 'Practical Guide',
+      topic: 'tools',
+      title: 'Rapid ablative techniques: laser, electrocautery and argon plasma',
+      citation:
+        'Lazarus DR. In: Wahidi MM, Ost DE, editors. Practical Guide to Interventional Pulmonology. Elsevier; 2022. Chapter 8.',
+      url: 'https://shop.elsevier.com/books/practical-guide-to-interventional-pulmonology/wahidi/978-0-323-70954-5',
+      use: 'Distance of the argon catheter from the tissue.',
+    },
+    {
       id: 'ppip-laser',
       short: 'PPIP, lasers',
       topic: 'tools',

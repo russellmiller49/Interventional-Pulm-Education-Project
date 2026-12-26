@@ -47,6 +47,8 @@ describe('sitemap', () => {
       '/therapeutic-bronchoscopy/learn/heat',
       '/therapeutic-bronchoscopy/simulator',
       '/thermal-ablation',
+      '/thermal-ablation/laser-lab',
+      '/thermal-ablation/learn/argon',
       '/tnm-9-staging',
       '/tracheostomy/learn/procedure',
       '/tracheostomy/practice',

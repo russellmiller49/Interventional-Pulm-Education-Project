@@ -6,7 +6,7 @@ This is the older admin prototype. The public module is described in `therapeuti
 
 Owner request (11 September 2026): create a separate module using the Synchronized Airway Anatomy assets; add instruments for biopsy and tumor debulking, using the owner-authored review and supplied videos. The module is an unlisted admin preview at `/en/admin/therapeutic-bronchoscopy`. Its Overview, Learn, Practice and Assess views use the `mode` query; `lesson=forceps|cryoprobe|snare` opens a guided lesson. The existing `/en/learn/anatomy/airway` implementation is restored to the pre-abnormalities baseline `7da3886e`. No global navigation, authentication, release catalog, database, source CT or reviewed airway mesh is changed.
 
-The three original Blender abnormality GLBs remain independent of the source airway. Forceps, cryoprobe and snare are articulated Three.js meshes, with physical placement in patient LPS millimetres. The thermal-ablation module contains a standalone canvas application rather than reusable 3D tool assets; this module links its principles and uses blue cryo/yellow energy controls.
+The three original Blender abnormality GLBs remain independent of the source airway. Forceps, cryoprobe and snare are articulated Three.js meshes, with physical placement in patient LPS millimetres. This module links the principles in `/thermal-ablation` and uses blue cryo/yellow energy controls.
 
 ## What can be done
 

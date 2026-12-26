@@ -15,7 +15,7 @@ export const heatTools: Record<HeatId, { label: string; start: number; teach: st
     label: 'Argon plasma',
     start: 30,
     teach:
-      'The arc jumps 1 to 3 mm to the nearest wet tissue and leaves it once it is dry, so it coagulates 1 to 3 mm and stops. That makes it a tool for oozing surfaces, not for bulk. Use 20 to 40 W and less than 1 L/min of gas.',
+      'Hold the tip 1 to 5 mm from the tissue. The arc jumps to the nearest wet tissue and leaves it once it is dry, so it coagulates 1 to 3 mm and stops. That makes it a tool for oozing surfaces, not for bulk. Use 20 to 40 W and less than 1 L/min of gas.',
   },
   ndyag: {
     label: 'Nd:YAG laser',

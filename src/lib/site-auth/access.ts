@@ -75,6 +75,7 @@ const PUBLIC_LISTED_PATH_PREFIXES = [
   '/rigid-bronchoscopy/learn',
   '/resources',
   '/therapeutic-bronchoscopy',
+  '/thermal-ablation',
   '/tracheostomy',
   '/xr',
 ] as const
@@ -84,7 +85,6 @@ const PUBLIC_EMBED_DOCUMENT_PATHS = new Set([
   '/bronch-navigation-trainer/app',
   '/bronch-navigation-trainer/app/',
   '/bronch-navigation-trainer/app/index.html',
-  '/thermal-ablation/index.html',
 ])
 
 const PUBLIC_UNLISTED_EXACT_PATHS = new Set([

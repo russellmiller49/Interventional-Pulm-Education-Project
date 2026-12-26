@@ -208,14 +208,20 @@ export const THERAPEUTIC_NUMBERS = defineTeachingNumbers('therapeutic-bronchosco
     ...CHECKED,
     ...SIGNED_2026_12_25,
   },
+  // The distance was 1 to 3 mm on the worksheet. Later on 2026-12-25 Russell Miller chose, in writing,
+  // 1 to 5 mm for this module and thermal ablation; that decision signs the value below.
   'argon-settings': {
     label: 'Argon plasma settings',
-    value: '20 to 40 W, less than 1 L/min, 1 to 3 mm from the tissue',
+    value: '20 to 40 W, less than 1 L/min, 1 to 5 mm from the tissue',
     class: 'device',
-    sources: [cite('ppip-cautery', 2026, 'p. 408')],
-    note: 'More than 1 L/min has been linked to gas embolism.',
+    sources: [
+      cite('ppip-cautery', 2026, 'p. 408: 1 to 3 mm'),
+      cite('practical-guide', 2022, 'p. 86: about 4 mm'),
+    ],
+    note: 'Other books allow up to 1 cm. More than 1 L/min has been linked to gas embolism.',
     checkedBy: FULL,
     ...CHECKED,
+    checkedOn: '2026-12-25',
     ...SIGNED_2026_12_25,
   },
   'yag-depth': {

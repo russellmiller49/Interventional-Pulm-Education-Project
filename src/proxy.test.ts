@@ -159,6 +159,6 @@ it('lets released pages be indexed, but not search results, framed documents or 
   expect(await robots('/en')).toBeNull()
   expect(await robots('/en/tnm-9-staging')).toBeNull()
   expect(await robots('/en/search')).toBe('noindex, follow')
-  expect(await robots('/thermal-ablation/index.html')).toBe('noindex, indexifembedded')
+  expect(await robots('/bronch-navigation-trainer/app/index.html')).toBe('noindex, indexifembedded')
   expect(await robots('/en/mechanical-ventilation')).toBe('noindex, nofollow, noarchive')
 })

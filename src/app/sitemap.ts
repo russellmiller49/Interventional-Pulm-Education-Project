@@ -6,6 +6,7 @@ import { course as ablationCourse } from '@/features/peripheral-ablation/content
 import { lessonHref as courseLessonHref } from '@/features/procedure-course/course'
 import { rigidCourse } from '@/features/rigid-bronchoscopy/course/course'
 import { course as therapeuticCourse } from '@/features/therapeutic-bronchoscopy/course'
+import { course as thermalCourse } from '@/features/thermal-ablation/content/course'
 import {
   lessonHref as thoracoscopyLessonHref,
   lessons as thoracoscopyLessons,
@@ -40,6 +41,12 @@ const candidatePaths = [
   '/rigid-bronchoscopy/assessment',
   '/rigid-bronchoscopy/references',
   '/thermal-ablation',
+  ...thermalCourse.lessons.map(({ id }) => courseLessonHref(thermalCourse, id)),
+  '/thermal-ablation/laser-lab',
+  '/thermal-ablation/electrosurgery-lab',
+  '/thermal-ablation/practice',
+  '/thermal-ablation/assessment',
+  '/thermal-ablation/references',
   '/peripheral-ablation',
   ...ablationCourse.lessons.map(({ id }) => courseLessonHref(ablationCourse, id)),
   '/peripheral-ablation/compare',
