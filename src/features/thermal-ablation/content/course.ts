@@ -74,7 +74,7 @@ export const course = defineCourse({
       id: 'argon',
       part: 'current',
       title: 'Argon plasma',
-      summary: 'Paint a bleeding surface with a beam that stops by itself.',
+      summary: 'Paint a bleeding surface without touching it, and keep the gas out of the wall.',
     },
     {
       id: 'time-out',

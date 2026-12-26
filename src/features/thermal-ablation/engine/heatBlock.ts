@@ -388,6 +388,10 @@ export class HeatBlock {
     for (let c = 0; c < COLUMNS; c += 1) cells += this.floor[c]
     return cells * CELL ** 3 * 2
   }
+  /** How black the surface is under the tip, 0 to 1. */
+  charUnder(x: number) {
+    return this.char[this.column(x)]
+  }
   /** Share of a stretch of surface that is black. */
   charred(from = -HALF_WIDTH, to = HALF_WIDTH, back = 2) {
     let sum = 0

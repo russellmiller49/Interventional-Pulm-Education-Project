@@ -122,9 +122,10 @@ def source():
 
 
 # Middle of each pad on the skin, the way the skin faces there, and the long axis of the pad.
+# The long edge faces the chest, as the makers of the pads ask.
 PADS = {
-    'thigh-right': dict(at=(-112, 60, -690), out=(-0.45, 0.9, 0), long=(0, 0, 1)),
-    'thigh-left': dict(at=(112, 60, -690), out=(0.45, 0.9, 0), long=(0, 0, 1)),
+    'thigh-right': dict(at=(-112, 60, -690), out=(-0.45, 0.9, 0), long=(0.9, 0.45, 0)),
+    'thigh-left': dict(at=(112, 60, -690), out=(0.45, 0.9, 0), long=(-0.9, 0.45, 0)),
     'back-right': dict(at=(-96, -170, 96), out=(0, -1, 0), long=(0, 0, 1)),
     'back-left': dict(at=(96, -170, 96), out=(0, -1, 0), long=(0, 0, 1)),
     'buttock-right': dict(at=(-86, -176, -470), out=(0, -1, 0), long=(1, 0, 0)),
@@ -206,14 +207,21 @@ def view(q):
 
 
 def spread(pad, leaving, sink):
-    """Current density over the pad, relative to an even spread, on a 7 mm grid (rows along it)."""
+    """Current density over the pad, relative to an even spread, on a 7 mm grid (rows along it).
+
+    The skin is made of cells, so neighbors are averaged where the pad touches.
+    """
     n, u, w = frame(pad)
     q = centers[sink] - np.array(pad['at'], float)
     a = np.floor((q @ u + LONG) / H).astype(int)
     b = np.floor((q @ w + WIDE) / H).astype(int)
     grid = np.zeros((int(2 * LONG / H) + 1, int(2 * WIDE / H) + 1))
     np.add.at(grid, (np.clip(a, 0, grid.shape[0] - 1), np.clip(b, 0, grid.shape[1] - 1)), leaving[sink])
-    return grid
+    touches = np.zeros_like(grid)
+    rows = np.flatnonzero(grid.sum(1))
+    touches[rows.min() : rows.max() + 1] = 1
+    soft = ndi.gaussian_filter(grid, 1.6) / np.maximum(ndi.gaussian_filter(touches, 1.6), 1e-6)
+    return soft * touches
 
 
 result = {}

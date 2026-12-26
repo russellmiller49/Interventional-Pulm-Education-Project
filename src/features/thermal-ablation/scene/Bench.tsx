@@ -447,9 +447,11 @@ function Instrument({ rig, block }: { rig: Rig; block: HeatBlock }) {
     root.current?.position.set(x, height, 0)
     const reach = height - ground
     const on = source !== null
+    // Current below the voltage of a spark heats without light.
+    const dark = source?.kind === 'contact' && source.spark === 0
     if (light.current) {
       light.current.intensity =
-        on && reachesTissue ? (look === 'argon' ? 60 : look === 'fiber' ? 46 : 26) : 0
+        on && reachesTissue && !dark ? (look === 'argon' ? 60 : look === 'fiber' ? 46 : 26) : 0
       light.current.color.set(look === 'fiber' ? colour : look === 'argon' ? '#a99bff' : '#ffb25e')
       light.current.position.set(0, -reach + 1.2, 2)
     }
@@ -526,7 +528,7 @@ function Instrument({ rig, block }: { rig: Rig; block: HeatBlock }) {
       sprite.scale.set(size, size, 1)
     })
     if (flash.current) {
-      flash.current.visible = on && reachesTissue
+      flash.current.visible = on && reachesTissue && !dark
       const size = (look === 'fiber' ? spot * 3 : 4.2) * (0.9 + 0.1 * Math.sin(time.current * 40))
       flash.current.scale.set(size, size, 1)
       flash.current.position.set(0, -reach + 0.15, 0.3)

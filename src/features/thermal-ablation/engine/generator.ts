@@ -236,7 +236,8 @@ export function output(
     }
   }
   if (hand.gap > 0.3) return { ...none, idle: 'far' }
-  if (autoStop && dry > 0.5) return { ...none, idle: 'dry' }
+  // Dry tissue ends the activation: a spark in the forced mode, a fall in current in the soft one.
+  if (autoStop && dry > (sparks ? 0.5 : 0.12)) return { ...none, idle: 'dry' }
   const watts = Math.min(mode.watts, rms ** 2 / ohms, 90) * wet
   const cutting = mode.pedal === 'cut'
   // Cutting and coagulation take turns: a short cut, then a longer rest that seals.

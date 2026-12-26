@@ -58,6 +58,50 @@ export function laserVerdict({ onTime, depth, crater, char, popped, tumor }: Fin
   }
 }
 
+/** What an argon beam has done, and where the gas has gone. */
+export function argonVerdict(
+  { onTime, depth, char, tumor, longest }: Finding & { longest: number },
+  {
+    gas,
+    idle,
+    dry,
+    lit,
+  }: { gas: number; idle: 'far' | 'touching' | 'dry' | null; dry: boolean; lit: boolean },
+): Said {
+  if (lit && idle === 'touching')
+    return {
+      text: 'The tip is on the tissue. Gas goes into the wall, and from there into a vein. Let go and draw back.',
+      tone: 'bad',
+    }
+  if (lit && idle === 'far')
+    return {
+      text: 'Gas flows, but no plasma forms: the tip is too far away. Come closer, without touching.',
+      tone: 'plain',
+    }
+  if (gas > 0)
+    return {
+      text: 'Argon is in the wall. That can happen at any flow once the tip touches.',
+      tone: 'bad',
+    }
+  if (onTime === 0)
+    return { text: 'The surface oozes. Hold the pedal and paint it dry.', tone: 'plain' }
+  const wall = depth > 0.1 ? deeper[layerAt(depth - 0.05, tumor)] : undefined
+  if (wall) return wall
+  if (char > 0.3)
+    return { text: 'The surface is charring. Move faster, or use shorter bursts.', tone: 'bad' }
+  if (longest > 3.2)
+    return {
+      text: 'That burst was longer than 3 seconds. Stop, clear the smoke, look, then go again.',
+      tone: 'bad',
+    }
+  if (dry)
+    return {
+      text: `Dry, with ${depth.toFixed(1)} mm of dead tissue at the deepest point.`,
+      tone: 'good',
+    }
+  return { text: 'The beam jumps to tissue that still conducts. Keep moving.', tone: 'plain' }
+}
+
 /** What a contact electrode has done to tissue on the wall. */
 export function contactVerdict({ onTime, depth, crater, char, tumor }: Finding): Said {
   if (onTime === 0) return { text: 'Touch the tissue, then hold the pedal.', tone: 'plain' }

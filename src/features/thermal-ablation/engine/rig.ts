@@ -9,6 +9,8 @@ export const SPEED: Record<Motion, number> = { still: 0, slow: 2, fast: 6 }
 /** Half of the stretch that painting covers, and how far the tool can be carried, mm. */
 export const SWEEP = 6
 export const EDGE = 9
+/** Share of a wall full of gas that one second of contact at 1 L/min leaves behind. */
+const LEAK = 0.45
 
 /** What the instrument delivers while the pedal is down, asked again on every step. */
 export type Drive = (hand: Hand, block: HeatBlock, on: number) => Source | null
@@ -22,6 +24,10 @@ export class Rig {
   /** Length of this activation and of the longest one, s. */
   on = 0
   longest = 0
+  /** Argon that has entered the wall, 0 to 1, and where. */
+  gas = 0
+  gasAt = 0
+  private flow = 0
   private way = 1
   private drive: Drive = () => null
 
@@ -35,6 +41,7 @@ export class Rig {
     this.block = new HeatBlock(options)
     this.press(false)
     this.longest = 0
+    this.gas = 0
     this.hand.x = this.motion === 'still' ? 0 : -SWEEP
   }
   hold(change: Partial<Hand>) {
@@ -42,6 +49,10 @@ export class Rig {
   }
   use(drive: Drive) {
     this.drive = drive
+  }
+  /** Argon flow, L/min. */
+  feed(flow: number) {
+    this.flow = flow
   }
   move(x: number) {
     this.hand.x = clamp(x, -EDGE, EDGE)
@@ -70,6 +81,10 @@ export class Rig {
         }
       }
       hand.source = this.drive(hand, block, this.on)
+      if (this.flow > 0 && hand.gap < 0.6) {
+        if (this.gas === 0) this.gasAt = hand.x
+        this.gas = Math.min(1, this.gas + dt * LEAK * (0.4 + 0.6 * this.flow))
+      }
     }
     if (!this.pressed && block.hottest < 39) return false
     block.step(dt, hand.source, hand.x)

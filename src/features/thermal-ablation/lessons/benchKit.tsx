@@ -161,12 +161,15 @@ export function Readout({
 }
 
 /** What the tissue under the instrument looks like now. */
-export function findings({ block, longest }: Rig): Finding & { longest: number } {
+export function findings({ block, longest, hand }: Rig): Finding & { longest: number } {
   return {
     onTime: block.onTime,
     depth: block.deepest,
     crater: block.deepestCrater,
-    char: block.charred(-SWEEP - 1, SWEEP + 1, 1.2) * ((2 * SWEEP + 2) / Math.max(2, block.width)),
+    char: Math.max(
+      block.charred(-SWEEP - 1, SWEEP + 1, 1.2) * ((2 * SWEEP + 2) / Math.max(2, block.width)),
+      block.charUnder(hand.x),
+    ),
     popped: block.popped !== null,
     tumor: block.tumor,
     longest,
@@ -193,3 +196,31 @@ export function Verdict({ text, tone, className }: Said & { className?: string }
 }
 
 export const mm = (value: number) => `${value.toFixed(1)} mm`
+
+/** A pedal without a bench: tells when it is down. */
+export function HoldButton({
+  onChange,
+  children,
+  downText = 'Pedal down',
+  tone = 'bg-cyan-300 hover:bg-cyan-200',
+}: {
+  onChange: (down: boolean) => void
+  children: ReactNode
+  downText?: string
+  tone?: string
+}) {
+  const { down, props } = usePedal(onChange)
+  return (
+    <button
+      type="button"
+      aria-pressed={down}
+      {...props}
+      className={cn(
+        'touch-none select-none rounded-lg px-5 py-2 text-sm font-bold text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
+        down ? 'bg-amber-400 ring-2 ring-amber-200' : tone,
+      )}
+    >
+      {down ? downText : children}
+    </button>
+  )
+}
