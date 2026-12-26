@@ -26,7 +26,7 @@ All paths are under `src/features/therapeutic-bronchoscopy/`.
 
 - `course.ts`: lesson list, tabs, cover, the one boundary statement.
 - `content/`: every learner text, check, case and question. `teachingNumbers.ts` is the numbers register
-  (all rows unsigned: `npm run numbers:signoff -- therapeutic-bronchoscopy`), `sources.ts` the references.
+  (`npm run numbers:signoff -- therapeutic-bronchoscopy`), `sources.ts` the references.
   Content and `sim/patients.ts` must not import from 3D files, not even a type: the browser tests read
   them, and a type check without the cache fails. `airway/scene.ts` and `monitor/vitals.ts` hold the
   shared types, and `__tests__/content.test.ts` guards this.
@@ -61,5 +61,4 @@ thread. The prototype has a snare and free steering, which the simulator does no
 
 ## Open for the owner
 
-Numbers are unsigned, and keyed answers await review. The questions that need a decision are in one
-table in the pull request.
+The owner signed all numbers on 2026-12-25. Keyed answers and cases await review.
