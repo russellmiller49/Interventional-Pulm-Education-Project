@@ -32,9 +32,9 @@ const MODEL = '/thermal-ablation/body/v1/body.glb'
 const DRACO = '/fluoroview/draco/'
 
 /** Glass skin: clear in front of you, bright at the edge. */
-function glass(colour: string, strength: number) {
+function glass(color: string, strength: number) {
   return new ShaderMaterial({
-    uniforms: { uColour: { value: new Color(colour) }, uStrength: { value: strength } },
+    uniforms: { uColor: { value: new Color(color) }, uStrength: { value: strength } },
     transparent: true,
     depthWrite: false,
     side: DoubleSide,
@@ -48,13 +48,13 @@ void main() {
   gl_Position = projectionMatrix * p;
 }`,
     fragmentShader: /* glsl */ `
-uniform vec3 uColour;
+uniform vec3 uColor;
 uniform float uStrength;
 varying vec3 vNormal;
 varying vec3 vEye;
 void main() {
   float edge = 1.0 - abs(dot(normalize(vNormal), normalize(vEye)));
-  gl_FragColor = vec4(uColour, uStrength * (0.07 + 0.93 * pow(edge, 2.2)));
+  gl_FragColor = vec4(uColor, uStrength * (0.07 + 0.93 * pow(edge, 2.2)));
 }`,
   })
 }
@@ -192,7 +192,7 @@ void main() {
 
 /** Color of the pad by how dense the current is under it: cool when even, red when it burns. */
 const RAMP = ['#2c6fae', '#5fb0c9', '#f1d27a', '#ef8a3c', '#d42a22'].map((c) => new Color(c))
-export function padColour(density: number) {
+export function padColor(density: number) {
   const t = Math.min(0.999, Math.max(0, Math.log2(Math.max(density, 0.5) / 0.5) / 4)) * 4
   return RAMP[Math.floor(t)].clone().lerp(RAMP[Math.floor(t) + 1], t % 1)
 }
@@ -225,7 +225,7 @@ function Pad({
     const ray = new Raycaster()
     const [N, M] = [28, 20]
     const position: number[] = []
-    const colour: number[] = []
+    const color: number[] = []
     const index: number[] = []
     const loose = new Color('#c9d3da')
     // Walks over the skin from a point, a few millimeters at a time, so that the pad wraps around.
@@ -274,8 +274,8 @@ function Pad({
         const row =
           density[Math.min(density.length - 1, Math.round((i / N) * (density.length - 1)))]
         const value = row[Math.min(row.length - 1, Math.round((j / M) * (row.length - 1)))]
-        const c = free > 0 ? loose : padColour(value)
-        colour.push(c.r, c.g, c.b)
+        const c = free > 0 ? loose : padColor(value)
+        color.push(c.r, c.g, c.b)
         if (i < N && j < M) {
           const k = i * (M + 1) + j
           index.push(k, k + M + 1, k + 1, k + 1, k + M + 1, k + M + 2)
@@ -283,7 +283,7 @@ function Pad({
       }
     const g = new BufferGeometry()
     g.setAttribute('position', new BufferAttribute(new Float32Array(position), 3))
-    g.setAttribute('color', new BufferAttribute(new Float32Array(colour), 3))
+    g.setAttribute('color', new BufferAttribute(new Float32Array(color), 3))
     g.setIndex(index)
     g.computeVertexNormals()
     return g
@@ -296,7 +296,7 @@ function Pad({
   )
 }
 
-function Tube({ points, radius, colour }: { points: Vec3[]; radius: number; colour: string }) {
+function Tube({ points, radius, color }: { points: Vec3[]; radius: number; color: string }) {
   const geometry = useMemo(
     () =>
       new TubeGeometry(
@@ -310,7 +310,7 @@ function Tube({ points, radius, colour }: { points: Vec3[]; radius: number; colo
   useEffect(() => () => geometry.dispose(), [geometry])
   return (
     <mesh geometry={geometry} renderOrder={7}>
-      <meshPhysicalMaterial color={colour} roughness={0.35} metalness={0.2} clearcoat={0.5} />
+      <meshPhysicalMaterial color={color} roughness={0.35} metalness={0.2} clearcoat={0.5} />
     </mesh>
   )
 }
@@ -324,7 +324,7 @@ function Device({ can, lead }: { can: Vec3; lead: Vec3[] }) {
         <cylinderGeometry args={[27, 27, 9, 48]} />
         <meshPhysicalMaterial color="#8e9aa3" metalness={0.55} roughness={0.42} />
       </mesh>
-      <Tube points={lead} radius={2.2} colour="#7fe3f2" />
+      <Tube points={lead} radius={2.2} color="#7fe3f2" />
       <mesh position={tip} renderOrder={8}>
         <sphereGeometry args={[4, 20, 14]} />
         <meshPhysicalMaterial color="#fff3c4" metalness={0.4} roughness={0.3} />

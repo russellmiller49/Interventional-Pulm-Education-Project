@@ -2,10 +2,10 @@ import type { DecisionOption } from '@/features/procedure-course/course'
 
 /** What one second of near infrared light at a power density usually does, W per cm². */
 export const bands = [
-  { from: 50, to: 300, name: 'little in 1 s' },
+  { from: 50, to: 300, name: 'warms' },
   { from: 300, to: 1200, name: 'coagulates' },
-  { from: 1200, to: 2400, name: 'time decides' },
-  { from: 2400, to: 10000, name: 'chars, vaporizes' },
+  { from: 1200, to: 2400, name: 'both' },
+  { from: 2400, to: 10000, name: 'vaporizes' },
 ] as const
 
 export const powerCheck: { prompt: string; options: DecisionOption[]; answer: number } = {

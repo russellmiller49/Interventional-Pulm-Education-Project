@@ -12,7 +12,7 @@ export interface Hand {
   /** False when the pedal is down but the energy does not reach the tissue. */
   reachesTissue: boolean
   /** Color of the working beam, and of the aiming beam. */
-  colour: string
+  color: string
   aim: string
   /** Radius of the beam on the tissue, mm. */
   spot: number
@@ -24,7 +24,7 @@ export const restHand: Hand = {
   gap: 10,
   source: null,
   reachesTissue: true,
-  colour: '#ff5a3c',
+  color: '#ff5a3c',
   aim: '#ff3a2c',
   spot: 1.4,
 }

@@ -55,13 +55,13 @@ const FIELD = {
   cut: /* glsl */ `
 uniform sampler2D uField;
 uniform vec4 uBeam;
-uniform vec3 uBeamColour;
+uniform vec3 uBeamColor;
 vec4 field() { return texture2D(uField, ${uv('vTissue.x', 'vTissue.y', DEPTH)}); }
 vec3 shine() {
   float r2 = (vTissue.x - uBeam.x) * (vTissue.x - uBeam.x) + vTissue.z * vTissue.z;
   float below = max(0.0, vTissue.y - uBeam.w);
   float wide = uBeam.y * uBeam.y * 0.5 + pow(below * 0.32, 2.0);
-  return uBeamColour * exp(-r2 / wide) * exp(-below / uBeam.z) * step(uBeam.w - 0.1, vTissue.y);
+  return uBeamColor * exp(-r2 / wide) * exp(-below / uBeam.z) * step(uBeam.w - 0.1, vTissue.y);
 }`,
   top: /* glsl */ `
 uniform sampler2D uTop;
@@ -170,7 +170,7 @@ function Tissue({
       uTumor: { value: 0 },
       uGuide: { value: 1 },
       uBeam: { value: new Vector4(0, 1, 1, 0) },
-      uBeamColour: { value: new Color(0, 0, 0) },
+      uBeamColor: { value: new Color(0, 0, 0) },
     }
     return {
       field,
@@ -241,14 +241,14 @@ function Tissue({
     filmMap.needsUpdate = true
     made.film.visible = wet
 
-    const { source, x, colour } = rig.hand
+    const { source, x, color } = rig.hand
     const beam = uniforms.uBeam.value
     if (source?.kind === 'light') {
       const floor = block.craterAt(x)
       beam.set(x, source.spot, Math.max(0.25, source.reach), floor)
       const strength = clamp(source.power / 40, 0.3, 1.2) * source.enters * 1.6
-      uniforms.uBeamColour.value.set(colour).multiplyScalar(strength)
-    } else uniforms.uBeamColour.value.setRGB(0, 0, 0)
+      uniforms.uBeamColor.value.set(color).multiplyScalar(strength)
+    } else uniforms.uBeamColor.value.setRGB(0, 0, 0)
 
     // The crater left by tissue that has vaporized.
     const place = faces.top.attributes.position as BufferAttribute
@@ -315,8 +315,8 @@ function Tissue({
   )
 }
 
-const coat = (colour: string, metal = 0, roughness = 0.3) => (
-  <meshPhysicalMaterial color={colour} metalness={metal} roughness={roughness} clearcoat={0.5} />
+const coat = (color: string, metal = 0, roughness = 0.3) => (
+  <meshPhysicalMaterial color={color} metalness={metal} roughness={roughness} clearcoat={0.5} />
 )
 
 /** The tips, drawn from the point nearest the tissue upward. */
@@ -440,7 +440,7 @@ function Instrument({ rig, block }: { rig: Rig; block: HeatBlock }) {
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05)
     time.current += dt
-    const { x, gap, source, colour, aim, spot, reachesTissue } = rig.hand
+    const { x, gap, source, color, aim, spot, reachesTissue } = rig.hand
     const crater = block.craterAt(x)
     const ground = relief(x, 0, block.tumor) - crater
     const height = look === 'fiber' || look === 'argon' ? relief(x, 0, block.tumor) + gap : ground
@@ -452,7 +452,7 @@ function Instrument({ rig, block }: { rig: Rig; block: HeatBlock }) {
     if (light.current) {
       light.current.intensity =
         on && reachesTissue && !dark ? (look === 'argon' ? 60 : look === 'fiber' ? 46 : 26) : 0
-      light.current.color.set(look === 'fiber' ? colour : look === 'argon' ? '#a99bff' : '#ffb25e')
+      light.current.color.set(look === 'fiber' ? color : look === 'argon' ? '#a99bff' : '#ffb25e')
       light.current.position.set(0, -reach + 1.2, 2)
     }
     if (beam.current) {
@@ -465,7 +465,7 @@ function Instrument({ rig, block }: { rig: Rig; block: HeatBlock }) {
       }
       p.needsUpdate = true
       const m = beam.current.material as MeshBasicMaterial
-      m.color.set(on ? colour : aim)
+      m.color.set(on ? color : aim)
       m.opacity = on ? 0.42 : 0.14
     }
     if (arcs.current) {
@@ -533,12 +533,12 @@ function Instrument({ rig, block }: { rig: Rig; block: HeatBlock }) {
       flash.current.scale.set(size, size, 1)
       flash.current.position.set(0, -reach + 0.15, 0.3)
       ;(flash.current.material as unknown as MeshBasicMaterial).color.set(
-        look === 'fiber' ? colour : look === 'argon' ? '#8f7dff' : '#ffb25e',
+        look === 'fiber' ? color : look === 'argon' ? '#8f7dff' : '#ffb25e',
       )
     }
   }, -1)
   const disc = softDisc()
-  const arcColour = look === 'argon' ? '#c9bfff' : '#ffd9a0'
+  const arcColor = look === 'argon' ? '#c9bfff' : '#ffd9a0'
   return (
     <group ref={root}>
       <Tip look={look} />
@@ -554,7 +554,7 @@ function Instrument({ rig, block }: { rig: Rig; block: HeatBlock }) {
         {bolts.map((g, i) => (
           <mesh key={i} geometry={g} renderOrder={5} frustumCulled={false}>
             <meshBasicMaterial
-              color={arcColour}
+              color={arcColor}
               transparent
               opacity={0.95}
               blending={AdditiveBlending}

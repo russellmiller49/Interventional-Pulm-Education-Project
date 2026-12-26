@@ -32,7 +32,7 @@ function PowerStage() {
   const [motion, setMotion] = useState<Motion>('still')
   const bench = useBench({ tumor: TUMOR }, 'fiber')
   const { rig, report, fresh, move } = bench
-  useHand(bench, { gap, spot: spotRadius(gap), colour: laser.tint })
+  useHand(bench, { gap, spot: spotRadius(gap), color: laser.tint })
   const drive = useCallback(() => lightOf(laser.nm, power, gap, 'mucosa'), [gap, power])
   const found = findings(rig)
   return (

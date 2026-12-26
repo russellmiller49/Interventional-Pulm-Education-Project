@@ -51,11 +51,11 @@ export function DeviceStrip({
       draw.fillText('Pulse', 10, 98)
       draw.lineWidth = 1.7
       draw.lineJoin = 'round'
-      for (const [key, colour, base, scale] of [
+      for (const [key, color, base, scale] of [
         ['ecg', '#86efac', 42, 19],
         ['pulse', '#fca5a5', 116, 34],
       ] as const) {
-        draw.strokeStyle = colour
+        draw.strokeStyle = color
         draw.beginPath()
         sim.samples.forEach((sample, i) => {
           const y = base - sample[key] * scale

@@ -25,7 +25,7 @@ function LightStage() {
   const laser = laserOf(id)
   const still = useReducedMotion()
   const bench = useBench({ tumor: TUMOR }, 'fiber')
-  useHand(bench, { gap: 4, spot: 0.9, aim: laser.tint, colour: laser.tint })
+  useHand(bench, { gap: 4, spot: 0.9, aim: laser.tint, color: laser.tint })
   const flight = useMemo(() => fly(laser.nm, kind), [kind, laser.nm])
   return (
     <>

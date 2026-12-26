@@ -34,11 +34,11 @@ export type BenchState = ReturnType<typeof useBench>
 
 /** Puts the instrument over the tissue as the controls have it. */
 export function useHand({ rig, report }: BenchState, hand: Partial<Hand>) {
-  const { look, gap, spot, colour, aim, reachesTissue } = { ...rig.hand, ...hand }
+  const { look, gap, spot, color, aim, reachesTissue } = { ...rig.hand, ...hand }
   useEffect(() => {
-    rig.hold({ look, gap, spot, colour, aim, reachesTissue })
+    rig.hold({ look, gap, spot, color, aim, reachesTissue })
     report()
-  }, [aim, colour, gap, look, reachesTissue, report, rig, spot])
+  }, [aim, color, gap, look, reachesTissue, report, rig, spot])
 }
 
 export function PedalButton({

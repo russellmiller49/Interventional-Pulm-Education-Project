@@ -49,7 +49,7 @@ function HeatStage() {
   const bench = useBench({ tumor: 6 }, 'fiber')
   const { rig, report, fresh, move } = bench
   const { spot, source, gap } = pace[speed]
-  useHand(bench, { spot, gap, colour: '#ffb45e', aim: '#ffb45e' })
+  useHand(bench, { spot, gap, color: '#ffb45e', aim: '#ffb45e' })
   const { block } = rig
   const { x } = rig.hand
   const depth = block.depthAt(x)

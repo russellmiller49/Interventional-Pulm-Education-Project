@@ -14,12 +14,11 @@ const RANGES = [250, 500, 1000, 2000, 5000]
 function wave({ wave: shape, crest }: Mode, t: number) {
   if (shape !== 'bursts') return Math.sin((2 * Math.PI * t) / CYCLE)
   const every = crest > 5 ? 30 : 15
-  const into = t % every
   // A train of sparks that dies away; the higher the crest factor, the shorter it is.
-  return (
-    Math.sin((2 * Math.PI * into) / CYCLE) *
-    Math.exp(-into / (crest > 5 ? (crest > 7 ? 1.7 : 2.6) : 4.4))
-  )
+  const fade = crest > 5 ? (crest > 7 ? 1.7 : 2.6) : 4.4
+  const omega = (2 * Math.PI) / CYCLE
+  const ring = (at: number) => Math.sin(omega * at) * Math.exp(-at / fade)
+  return ring(t % every) / ring(Math.atan(omega * fade) / omega)
 }
 
 /** The voltage at the tip against time, with the level above which sparks fly. */
@@ -50,7 +49,7 @@ export function Oscilloscope({
     }).join('')
   }, [mid, mode, peak, phases, range])
   const spark = peak > SPARK * 1.02
-  const colour = mode.pedal === 'cut' ? '#facc15' : '#38bdf8'
+  const ink = mode.pedal === 'cut' ? '#facc15' : '#38bdf8'
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
@@ -90,7 +89,7 @@ export function Oscilloscope({
       <path
         d={path}
         fill="none"
-        stroke={colour}
+        stroke={ink}
         strokeWidth={live ? 2 : 1.4}
         strokeLinejoin="round"
         opacity={live ? 1 : 0.75}

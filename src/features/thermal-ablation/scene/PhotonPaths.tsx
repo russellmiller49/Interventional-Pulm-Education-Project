@@ -11,7 +11,7 @@ const SPEED = 16
 
 const material = (points: boolean) =>
   new ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uColour: { value: new Color() } },
+    uniforms: { uTime: { value: 0 }, uColor: { value: new Color() } },
     transparent: true,
     depthTest: false,
     depthWrite: false,
@@ -29,15 +29,15 @@ void main() {
 }`,
     fragmentShader: /* glsl */ `
 uniform float uTime;
-uniform vec3 uColour;
+uniform vec3 uColor;
 varying float vFlown;
 varying float vKind;
 void main() {
   if (vFlown > uTime) discard;
   ${
     points
-      ? 'float r = length(gl_PointCoord - 0.5); if (r > 0.5) discard; gl_FragColor = vec4(mix(uColour, vec3(1.0), 0.65), 0.9 * smoothstep(0.5, 0.2, r));'
-      : 'float head = smoothstep(2.5, 0.0, uTime - vFlown); gl_FragColor = vec4(mix(uColour, vec3(1.0), 0.25 + 0.6 * head), (vKind > 0.5 ? 0.16 : 0.34) + 0.5 * head);'
+      ? 'float r = length(gl_PointCoord - 0.5); if (r > 0.5) discard; gl_FragColor = vec4(mix(uColor, vec3(1.0), 0.65), 0.9 * smoothstep(0.5, 0.2, r));'
+      : 'float head = smoothstep(2.5, 0.0, uTime - vFlown); gl_FragColor = vec4(mix(uColor, vec3(1.0), 0.25 + 0.6 * head), (vKind > 0.5 ? 0.16 : 0.34) + 0.5 * head);'
   }
 }`,
   })
@@ -120,7 +120,7 @@ export function PhotonPaths({
     time.current += Math.min(delta, 0.05) * SPEED
     for (const { uniforms } of [made.ray, made.dot]) {
       uniforms.uTime.value = time.current
-      uniforms.uColour.value.set(tint)
+      uniforms.uColor.value.set(tint)
     }
     if (time.current < made.longest + 5) invalidate()
   })
