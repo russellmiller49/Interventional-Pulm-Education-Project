@@ -65,8 +65,8 @@ On 2026-12-25 Russell Miller signed the 44 numbers one at a time, agreed with th
 and the 8 patients, and answered the four questions of the pull request. `numbersSignoff.test.ts` pins
 the signed values. A changed value, or a new number, needs a new signature.
 
-Therapeutic bronchoscopy teaches the argon tip 1 to 3 mm from the tissue, this module 1 to 5 mm. Both
-are signed.
+This module and therapeutic bronchoscopy both teach the argon tip 1 to 5 mm from the tissue, by the
+owner's written decision of the same day. Change them together.
 
 Not reviewed on their own: the checks inside the lessons, the best tool for each lesion
 (`content/choose.ts`), the faults in the room, and the order of the first moves in gas embolism.

@@ -25,7 +25,8 @@ const SIGNED_ON_2026_12_25: Record<string, string> = {
   'argon-depth': '1 to 3 mm',
   'argon-stents':
     'covered metal damaged even at 21% oxygen; silicone intact up to 40%, on fire at 100%',
-  'argon-settings': '20 to 40 W, less than 1 L/min, 1 to 3 mm from the tissue',
+  // Signed at 1 to 3 mm on the worksheet, then at 1 to 5 mm by a written decision later that day.
+  'argon-settings': '20 to 40 W, less than 1 L/min, 1 to 5 mm from the tissue',
   'yag-depth': '5 to 15 mm',
   'laser-power': '40 W',
   'pulse-length': 'contact cautery 1 to 2 s, laser up to 1 s',
