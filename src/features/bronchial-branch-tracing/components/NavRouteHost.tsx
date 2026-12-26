@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useRef } from 'react'
 import type { TripPlan } from '../engine/trip-session'
+import { useStepPolicy } from '@/features/lms/step-policy'
 import { Link } from '@/i18n/navigation'
 import { TEACHING_SIMULATOR_STATEMENT, summaryLines } from '../content/bench-copy'
 import { NAMING_KEY, NAMING_USE, SLICE_DIRECTION_NOTE, targetNaming } from '../content/course-guide'
 import type { CtNoduleTarget } from '../content/ct-types'
-import { BASE_PATH } from '../content/module'
+import { BASE_PATH, CATALOG_MODULE_ID } from '../content/module'
 import { routePlan } from '../content/nav-lessons'
 import {
   ASSESS_TARGET_IDS,
@@ -36,6 +37,10 @@ type Mode = 'practice' | 'assess'
  * offers every lesion with help on. The closing set (the `assess` address) is three lesions in
  * three lobes with the help off: openings are numbered but not named until chosen, a miss is told
  * that it missed, not which way to move, and a turn into a branch that leads away is counted.
+ *
+ * Where a program requires each step (`@/features/lms/step-policy`) the benches offer "Show me"
+ * for a step only after the learner's own attempt at it, here as in the lessons. A lesion is not a
+ * lesson: reaching one is kept in this module's own results, as before, and reported nowhere else.
  */
 export function NavRouteHost({ mode, requestedTarget }: { mode: Mode; requestedTarget?: string }) {
   const hydrated = useHydrated()
@@ -74,6 +79,7 @@ function RouteRun({ mode, target }: { mode: Mode; target: CtNoduleTarget }) {
     [trace, target.id],
   )
   const storageKey = navKey(mode, target.id)
+  const stepPolicy = useStepPolicy(CATALOG_MODULE_ID)
   const [session, dispatch] = useTrip(trace, target, trip, storageKey, 0)
   // Reaching the lesion is recorded once, when it happens: a trip opened already at its end (a
   // reload on the closing screen) was recorded when it got there.
@@ -109,6 +115,7 @@ function RouteRun({ mode, target }: { mode: Mode; target: CtNoduleTarget }) {
       help={mode === 'practice'}
       session={session}
       dispatch={dispatch}
+      stepPolicy={stepPolicy}
       closing={{
         heading: 'You have reached the lesion',
         body: [

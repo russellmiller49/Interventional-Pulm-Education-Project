@@ -19,6 +19,12 @@ import { StageSourcesScope } from '@/features/learning-module/stage/StageSources
 import { StageTeachingScope } from '@/features/learning-module/stage/StageTeachingScope'
 import shellStyles from '@/features/learning-module/stage/lesson-shell.module.css'
 import stageStyles from '@/features/learning-module/stage/lesson-stage.module.css'
+import {
+  readStepsDone,
+  recordStepsDone,
+  recordUnitFinished,
+  useStepPolicy,
+} from '@/features/lms/step-policy'
 import { Link, useRouter } from '@/i18n/navigation'
 
 import { ScopePane } from '../scope/ScopePane'
@@ -37,6 +43,7 @@ import {
   benchTargetObservation,
 } from '../../engine/scope/scopeBenchTarget'
 import {
+  BRONCH_MODULE_ID,
   bronchSection,
   bronchoscopyFoundationsPathway,
   type BronchSectionId,
@@ -92,7 +99,10 @@ import {
   ledgerCommitment,
   reportCommitment,
   scenarioCommitment,
+  stepAttempted,
   stepWorkDone,
+  doneStepIds,
+  undoneStepCount,
   type BronchStageSession,
 } from '../../engine/stageSession'
 import { BronchoscopyFoundationsModuleFrame } from '../BronchoscopyFoundationsModuleFrame'
@@ -134,6 +144,13 @@ import { inspectionReport } from '../../engine/inspectionReport'
  * attempts or assistance is persisted. The only writes are to the self-paced record: the section
  * opened, the reviewed mark when the learner finishes (with undo), a review-later mark, and the
  * lower-airway survey when the learner actually met its goals.
+ *
+ * Step policy (owner decision 2026-11-29, `@/features/lms/step-policy`): a program may ask its
+ * trainees to complete each step. While it does, the way on without doing a step is not offered,
+ * Continue waits for the learner's own attempt (never for a keyed answer), an explanation that
+ * states the answer opens after that attempt, and the program's notice stands where the way on
+ * was. Under either policy the end of a section reports how many of its steps were not done in
+ * this run: a count, with nothing about any answer.
  */
 export function BronchStageHost({
   sectionId,
@@ -205,6 +222,7 @@ function BronchStageSessionView({
   readonly onRestart: () => void
 }) {
   const router = useRouter()
+  const stepPolicy = useStepPolicy(BRONCH_MODULE_ID)
   const [initialRecord] = useState(readBronchSelfPacedRecord)
   const lesson = useMemo(() => {
     const base = bronchStageLesson(sectionId as BronchStageLesson['sectionId'])
@@ -293,7 +311,14 @@ function BronchStageSessionView({
   const finished = commitments.finished
   const interaction = activeStep.interaction
   const workDone = stepWorkDone(lesson, activeStep, activeIndex, session)
-  const explanationOpen = explanationShown[activeStep.id] === true
+  /** The learner's own attempt at this step, right or not: what a required step waits for. */
+  const attempted = stepAttempted(lesson, activeStep, activeIndex, session)
+  /**
+   * Whether this step may show what its answer is. Always, at the learner's own pace; where each
+   * step is required, once the learner has made their own attempt at it.
+   */
+  const revealOffered = stepPolicy.allowSkip || attempted
+  const explanationOpen = explanationShown[activeStep.id] === true && revealOffered
   /*
    * The frame whose feedback the learner is reading after a keyed decision, before choosing
    * "Continue to the next observation" (fellow walkthrough A13). Only while this session actually
@@ -402,6 +427,13 @@ function BronchStageSessionView({
     writeBronchSectionPlace(lesson.sectionId, place)
   }, [resumeIndex, finished, liveIndex, lesson])
 
+  // The learning record keeps which steps were done across visits, so a section left part-way and
+  // returned to can still end with every step done. Step ids only.
+  const [earlierDone] = useState(() => readStepsDone(BRONCH_MODULE_ID, sectionId))
+  useEffect(() => {
+    recordStepsDone(BRONCH_MODULE_ID, lesson.sectionId, doneStepIds(lesson, session, resumeIndex))
+  }, [lesson, session, resumeIndex])
+
   useEffect(() => {
     if (!finished || completionRecorded.current) return
     completionRecorded.current = true
@@ -418,14 +450,12 @@ function BronchStageSessionView({
       const reviewed = withSectionReviewed(record, lesson.sectionId, true)
       return surveyState ? withSurveySnapshot(reviewed, surveyState.ledger) : reviewed
     })
-  }, [
-    finished,
-    lesson.sectionId,
-    lesson.steps,
-    session.scope,
-    commitments.performedIds,
-    saveRecord,
-  ])
+    // What the learning record is told about the inside of a section: that it was finished, and
+    // how many of its steps were not done, in this run or on an earlier visit.
+    recordUnitFinished(BRONCH_MODULE_ID, lesson.sectionId, {
+      undoneSteps: undoneStepCount(lesson, session, resumeIndex, earlierDone),
+    })
+  }, [finished, lesson, session, resumeIndex, earlierDone, commitments.performedIds, saveRecord])
 
   /* ---------------------------------------------------------------- *
    * Progression
@@ -443,6 +473,18 @@ function BronchStageSessionView({
   function skipPast(index: number) {
     demonstration.stop()
     dispatch({ type: 'SKIP_PAST', index })
+    if (index === lesson.steps.length - 1) dispatch({ type: 'FINISH' })
+    setViewIndex(null)
+    setSpotlight(null)
+  }
+
+  /**
+   * Where each step is required: moves on from a step the learner attempted without reaching its
+   * keyed end, so an answer that did not hold never keeps them there. On the last step, finishes.
+   */
+  function continueAttempted(index: number) {
+    demonstration.stop()
+    dispatch({ type: 'CONFIRM_ATTEMPTED', index })
     if (index === lesson.steps.length - 1) dispatch({ type: 'FINISH' })
     setViewIndex(null)
     setSpotlight(null)
@@ -664,12 +706,29 @@ function BronchStageSessionView({
     icon: <ArrowRight aria-hidden="true" />,
   }
   const skipText = skipLabel(interaction.kind, isLastStep)
+  /** This step has work the learner has not done, and is the one they are on. */
+  const wayOnWithheld = !!skipText && !workDone && !lookingBack && !finished
   const skipAction: NowCardAction | undefined =
-    skipText && !workDone && !lookingBack && !finished
+    wayOnWithheld && stepPolicy.allowSkip
       ? { label: skipText, onActivate: () => skipPast(activeIndex) }
       : undefined
-  const goalsReason =
-    'Continue opens once the goals are met. You can also continue without completing them.'
+  // Where each step is required the program's notice stands where the way on was, until the
+  // learner has made their own attempt at the step.
+  const policyNotice =
+    wayOnWithheld && !stepPolicy.allowSkip && !attempted ? stepPolicy.notice : null
+  const goalsReason = stepPolicy.allowSkip
+    ? 'Continue opens once the goals are met. You can also continue without completing them.'
+    : 'Continue opens once the goals are met.'
+  /**
+   * Where each step is required, the way on from an accounting card, a report or a case: held
+   * until the learner has answered, then open whether or not the answer held.
+   */
+  const requiredContinue: NowCardAction = {
+    label: isLastStep ? 'Finish the section' : 'Continue',
+    onActivate: () => continueAttempted(activeIndex),
+    icon: <ArrowRight aria-hidden="true" />,
+    disabled: !attempted,
+  }
 
   const nowModel: NowCardModel = (() => {
     const base: NowCardModel = {
@@ -800,6 +859,14 @@ function BronchStageSessionView({
             status: 'Done. The record allows that statement.',
             primary: continueAction,
           }
+        if (!stepPolicy.allowSkip)
+          return {
+            ...base,
+            status: attempted
+              ? 'Choose another statement and check it, open the worked arithmetic, or continue.'
+              : 'Work through the accounting on this card.',
+            primary: requiredContinue,
+          }
         return {
           ...base,
           status:
@@ -813,6 +880,14 @@ function BronchStageSessionView({
             ...base,
             status: 'Done. Every field says only what the evidence supports.',
             primary: continueAction,
+          }
+        if (!stepPolicy.allowSkip)
+          return {
+            ...base,
+            status: attempted
+              ? 'Give each field a statement the evidence supports, open what it supports, or continue.'
+              : 'Give each field a statement the evidence supports.',
+            primary: requiredContinue,
           }
         return {
           ...base,
@@ -830,8 +905,18 @@ function BronchStageSessionView({
         if (scenarioFeedbackFrameId)
           return {
             ...base,
-            status:
-              'Read the feedback on your decision, then continue to the next observation. You can also continue without completing the case.',
+            status: stepPolicy.allowSkip
+              ? 'Read the feedback on your decision, then continue to the next observation. You can also continue without completing the case.'
+              : 'Read the feedback on your decision, then continue to the next observation.',
+            ...(stepPolicy.allowSkip ? {} : { primary: requiredContinue }),
+          }
+        if (!stepPolicy.allowSkip)
+          return {
+            ...base,
+            status: attempted
+              ? 'Decide again on this observation, open its reasoning, or continue.'
+              : 'Decide on this card.',
+            primary: requiredContinue,
           }
         const scenario = scenarioCommitment(session, activeStep.id)
         const frame = interaction.scenario.frames[scenario.frameIndex]
@@ -1066,20 +1151,24 @@ function BronchStageSessionView({
             ))}
           </fieldset>
         )}
-        <div className={styles.pilotButtons} data-question-help>
-          {explanationToggle(step, 'Show the explanation')}
-          {teachingIndex >= 0 ? (
-            <button
-              type="button"
-              className={shellStyles.nowSecondary}
-              data-review-teaching
-              onClick={() => setViewIndex(teachingIndex)}
-            >
-              Review the teaching
-            </button>
-          ) : null}
-        </div>
-        {explanationShown[step.id] ? (
+        {/* The explanation names the best-supported option, so where each step is required it
+            waits for the learner's own answer; the way back to the teaching does not. */}
+        {revealOffered || teachingIndex >= 0 ? (
+          <div className={styles.pilotButtons} data-question-help>
+            {revealOffered ? explanationToggle(step, 'Show the explanation') : null}
+            {teachingIndex >= 0 ? (
+              <button
+                type="button"
+                className={shellStyles.nowSecondary}
+                data-review-teaching
+                onClick={() => setViewIndex(teachingIndex)}
+              >
+                Review the teaching
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+        {explanationShown[step.id] && revealOffered ? (
           <>
             <BronchExplanation item={stage.item} note={EXPLANATION_NOTE} />
             {policiesLine(stage)}
@@ -1103,7 +1192,7 @@ function BronchStageSessionView({
       case 'sort':
         return (
           <>
-            {!commitments.sorts[activeStep.id]
+            {!commitments.sorts[activeStep.id] && revealOffered
               ? explanationToggle(activeStep, 'Show the worked matches')
               : null}
             <BronchSortControl
@@ -1120,7 +1209,7 @@ function BronchStageSessionView({
       case 'identify':
         return (
           <>
-            {!commitments.identifies[activeStep.id]
+            {!commitments.identifies[activeStep.id] && revealOffered
               ? explanationToggle(activeStep, 'Show the names')
               : null}
             <BronchIdentifyControl
@@ -1137,7 +1226,7 @@ function BronchStageSessionView({
       case 'find':
         return (
           <>
-            {!workDone ? explanationToggle(activeStep, 'Show the answers') : null}
+            {!workDone && revealOffered ? explanationToggle(activeStep, 'Show the answers') : null}
             <BronchFindControl
               key={`${activeStep.id}:${findRound}`}
               find={interaction.find}
@@ -1158,7 +1247,7 @@ function BronchStageSessionView({
       case 'sequence':
         return (
           <>
-            {!commitments.sequences[activeStep.id]
+            {!commitments.sequences[activeStep.id] && revealOffered
               ? explanationToggle(activeStep, 'Show the worked order')
               : null}
             <BronchSequenceControl
@@ -1175,11 +1264,14 @@ function BronchStageSessionView({
       case 'ledger':
         return (
           <>
-            {!workDone ? explanationToggle(activeStep, 'Show the worked arithmetic') : null}
+            {!workDone && revealOffered
+              ? explanationToggle(activeStep, 'Show the worked arithmetic')
+              : null}
             <BronchLedgerControl
               ledger={interaction.ledger}
               commitment={ledgerCommitment(session, activeStep.id)}
               revealed={explanationOpen}
+              revealOffered={revealOffered}
               onEntry={(rowId, mg) =>
                 dispatch({ type: 'LEDGER_ENTRY', stepId: activeStep.id, rowId, mg })
               }
@@ -1192,7 +1284,9 @@ function BronchStageSessionView({
       case 'report':
         return (
           <>
-            {!workDone ? explanationToggle(activeStep, 'Show what the evidence supports') : null}
+            {!workDone && revealOffered
+              ? explanationToggle(activeStep, 'Show what the evidence supports')
+              : null}
             <BronchReportControl
               report={interaction.report}
               commitment={reportCommitment(session, activeStep.id)}
@@ -1212,12 +1306,13 @@ function BronchStageSessionView({
       case 'scenario':
         return (
           <>
-            {!workDone && !scenarioFeedbackFrameId
+            {!workDone && !scenarioFeedbackFrameId && revealOffered
               ? explanationToggle(activeStep, 'Show the reasoning')
               : null}
             <BronchScenarioControl
               scenario={interaction.scenario}
               integrated
+              revealOffered={revealOffered}
               feedbackFrameId={scenarioFeedbackFrameId}
               onFeedbackFrameChange={(frameId) =>
                 setScenarioFeedback(frameId ? { stepId: activeStep.id, frameId } : null)
@@ -1280,7 +1375,14 @@ function BronchStageSessionView({
               <BronchExplanation
                 item={stage.item}
                 heading="The reasoning behind the earlier question"
-                note="You continued without answering that question. Its reasoning is here to read."
+                // Where each step is required the question cannot be left unanswered: it has no
+                // answer here only because the section opened at a saved place, and answers are
+                // not kept. The reasoning is shown without saying the learner left it.
+                note={
+                  stepPolicy.allowSkip
+                    ? 'You continued without answering that question. Its reasoning is here to read.'
+                    : undefined
+                }
               />
             )}
           </div>
@@ -1561,10 +1663,12 @@ function BronchStageSessionView({
       </p>
       {lookInLine}
       {activeStep.rationale ? <p>{activeStep.rationale}</p> : null}
-      <p>
-        You can open the explanation before answering, try again, go back to the teaching, or
-        continue without answering.
-      </p>
+      {stepPolicy.allowSkip ? (
+        <p>
+          You can open the explanation before answering, try again, go back to the teaching, or
+          continue without answering.
+        </p>
+      ) : null}
       {firstUnmetKey && !workDone ? (
         <button
           type="button"
@@ -1595,6 +1699,7 @@ function BronchStageSessionView({
           header={header}
           model={nowModel}
           skip={skipAction}
+          notice={policyNotice}
           teaching={teaching}
           workspace={simulator}
           response={nowBody}

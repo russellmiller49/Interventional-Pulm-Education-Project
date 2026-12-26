@@ -98,6 +98,19 @@ export default async function AdminModulesPage({ params }: PageProps) {
       </section>
 
       <section
+        className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-5"
+        aria-label="Rebuilt interface"
+      >
+        <Button asChild variant="outline">
+          <Link href={`/${locale}/admin/interface` as Route}>Preview the rebuilt interface</Link>
+        </Button>
+        <p className="w-full text-sm text-muted-foreground">
+          The new shell, catalog, learner home, study plans and program tools. Only site admins can
+          switch it on, and only for their own browser, until it is launched.
+        </p>
+      </section>
+
+      <section
         aria-label="What the access labels mean"
         className="rounded-2xl border border-border/70 bg-muted/30 p-5 text-sm"
       >

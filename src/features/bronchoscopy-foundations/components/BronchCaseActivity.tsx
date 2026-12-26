@@ -7,11 +7,12 @@ import { AnswerVerdict } from '@/features/learning-module/components/AnswerVerdi
 import { orderChoices } from '@/features/learning-module/stage/choiceOrder'
 import stageStyles from '@/features/learning-module/stage/lesson-stage.module.css'
 import shellStyles from '@/features/learning-module/stage/lesson-shell.module.css'
+import { useStepPolicy } from '@/features/lms/step-policy'
 import { Link } from '@/i18n/navigation'
 
 import { configuredLocalPolicies } from '../content/localPolicies'
 import { bronchMicroCaseById, bronchMicroCasesInPathwayOrder } from '../content/microCases'
-import { bronchSection } from '../content/pathway'
+import { BRONCH_MODULE_ID, bronchSection } from '../content/pathway'
 import { PRACTICE_SETS, practiceSet } from '../content/practiceSets'
 import { bronchSectionLinkTarget } from '../content/pathwayResolver'
 import { BRONCHOSCOPY_FOUNDATIONS_PRACTICE_HREF, bronchCaseLinkTarget } from '../content/routes'
@@ -27,6 +28,10 @@ import { BronchExplanation } from './stage/BronchExplanation'
  * to storage. The local policies an answer depends on are named with the feedback or the
  * explanation, because the course holds no institution's numbers and never calculates for a
  * patient.
+ *
+ * Where a program requires each step (`@/features/lms/step-policy`) the explanation, which names
+ * the best-supported option, is not offered ahead of the learner's own answer. The cases stay
+ * open in any order.
  */
 export function BronchCaseActivity({
   caseId,
@@ -39,7 +44,9 @@ export function BronchCaseActivity({
   const microCase = bronchMicroCaseById.get(caseId)
   const [selected, setSelected] = useState<string | null>(null)
   const [committed, setCommitted] = useState<string | null>(null)
-  const [explanationOpen, setExplanationOpen] = useState(false)
+  const [explanationShown, setExplanationOpen] = useState(false)
+  const stepPolicy = useStepPolicy(BRONCH_MODULE_ID)
+  const explanationOpen = explanationShown && stepPolicy.allowSkip
 
   if (!microCase) {
     return (
@@ -159,15 +166,17 @@ export function BronchCaseActivity({
             >
               Check my answer <ArrowRight aria-hidden="true" />
             </button>
-            <button
-              type="button"
-              className={shellStyles.nowSecondary}
-              data-show-explanation
-              aria-expanded={explanationOpen}
-              onClick={() => setExplanationOpen((open) => !open)}
-            >
-              {explanationOpen ? 'Hide the explanation' : 'Show the explanation'}
-            </button>
+            {stepPolicy.allowSkip ? (
+              <button
+                type="button"
+                className={shellStyles.nowSecondary}
+                data-show-explanation
+                aria-expanded={explanationOpen}
+                onClick={() => setExplanationOpen((open) => !open)}
+              >
+                {explanationOpen ? 'Hide the explanation' : 'Show the explanation'}
+              </button>
+            ) : null}
           </div>
           {explanationOpen ? (
             <BronchExplanation

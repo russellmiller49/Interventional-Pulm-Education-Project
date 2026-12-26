@@ -18,16 +18,21 @@ import { StageSourcesScope } from '@/features/learning-module/stage/StageSources
 import { StageTeachingScope } from '@/features/learning-module/stage/StageTeachingScope'
 import shellStyles from '@/features/learning-module/stage/lesson-shell.module.css'
 import stageStyles from '@/features/learning-module/stage/lesson-stage.module.css'
+import { recordUnitFinished, useStepPolicy } from '@/features/lms/step-policy'
 import { Link, useRouter } from '@/i18n/navigation'
 
 import { imagingCaseById } from '../../content/cases'
 import { microCasesForSection } from '../../content/microCases'
 import { relatedPracticeCase } from '../../content/relatedCases'
 import { IMAGING_SHARED_BOUNDARY } from '../../content/sectionSpecs'
-import { transferOrigin } from '../../content/transferOrigins'
+import {
+  transferOrigin,
+  transferReviewInstruction,
+  transferReviewTitle,
+} from '../../content/transferOrigins'
 import { isOffChainTarget } from '../../content/chainAnswerTargets'
 import { chainCaption, type ChainStopId } from '../../content/imagingChain'
-import { peripheralImagingPathway } from '../../content/pathway'
+import { PERIPHERAL_IMAGING_MODULE_ID, peripheralImagingPathway } from '../../content/pathway'
 import { imagingSectionLinkTarget } from '../../content/pathwayResolver'
 import {
   PERIPHERAL_IMAGING_INTEGRATED_CASES_HREF,
@@ -56,7 +61,7 @@ import {
   recordImagingLocation,
   setImagingSectionReviewLater,
 } from '../../engine/selfPacedProgress'
-import { deriveStageProgress, stepWorkDone } from '../../engine/stageSession'
+import { deriveStageProgress, stepWorkDone, undoneStepCount } from '../../engine/stageSession'
 import { ImagingExplanation } from '../ImagingExplanation'
 import { PeripheralImagingModuleFrame } from '../PeripheralImagingModuleFrame'
 import { ImagingSuitePane } from '../suite/ImagingSuitePane'
@@ -94,6 +99,13 @@ import styles from './imaging-stage.module.css'
  * counts as done only when its goals are met on a loaded image, and a check's example image stays
  * fixed while it is being read. Nothing about an answer is saved. The section writes only that it
  * was opened and, when the learner finishes it, that they marked it reviewed.
+ *
+ * Step policy (owner decision 2026-11-29, `@/features/lms/step-policy`): a program may ask its
+ * trainees to complete each step. While it does, a step with work to do cannot be skipped, the
+ * explanation and the matches (which state the answer) wait for the learner's own answer, and the
+ * program's notice stands where the skip control was. A step is done when it was attempted: an
+ * answer checked or a set placed, right or not; a checklist met. Finishing a section then reports
+ * how many of its steps were not done, as a count with nothing about any answer.
  */
 export function ImagingStageHost({
   sectionId,
@@ -195,6 +207,7 @@ function ImagingStageSession({
     [sectionId],
   )
   const router = useRouter()
+  const stepPolicy = useStepPolicy(PERIPHERAL_IMAGING_MODULE_ID)
   const { session, dispatch } = useImagingStageSession(lesson)
   const nextSection = nextPathwaySection(peripheralImagingPathway, sectionId)
   const stageSources = useMemo(() => imagingStageSources(lesson.sectionId), [lesson.sectionId])
@@ -245,7 +258,11 @@ function ImagingStageSession({
   /** A check with no answer yet. Its example image is held fixed; its explanation opens on request. */
   const checkPending =
     interaction.kind === 'prediction' && commitments.choices[activeStep.id] === undefined
-  const explanationOpen = explanationsOpen[activeStep.id] === true
+  // The explanation and the matches state the answer: where each step is required they are
+  // offered once the learner has answered, which is when the feedback shows them anyway. A step
+  // the learner is looking back at is behind them, and its explanation opens as before.
+  const explanationOpen =
+    explanationsOpen[activeStep.id] === true && (stepPolicy.allowSkip || lookingBack)
   const needsImage =
     interaction.kind === 'lab-task' || interaction.kind === 'observe' || interaction.kind === 'walk'
   const workDone =
@@ -277,7 +294,14 @@ function ImagingStageSession({
     if (!finished || reviewRecorded.current) return
     reviewRecorded.current = true
     markImagingSectionReviewed(lesson.sectionId)
-  }, [finished, lesson.sectionId])
+    // What the learning record is told about the inside of a section: that it was finished, and
+    // how many of its steps were not done. Called under either policy; it writes only where a
+    // learning record is kept (`isLearningRecordOn`), so on the current site this module still
+    // writes its one declared record and nothing else.
+    recordUnitFinished(PERIPHERAL_IMAGING_MODULE_ID, lesson.sectionId, {
+      undoneSteps: undoneStepCount(lesson, session),
+    })
+  }, [finished, lesson, session])
 
   /* The readouts before the hands-on work, for the "what changed" table. */
   const snapshotKey = (step: ImagingStageStep) =>
@@ -499,12 +523,42 @@ function ImagingStageSession({
     label,
     onActivate: () => skipPast(activeIndex),
   })
+  /**
+   * The way past a step without its work: offered at the learner's own pace. Where a program
+   * requires each step, the program's notice stands in its place.
+   */
+  const wayPast = (skip: NowCardAction) =>
+    stepPolicy.allowSkip ? { skip } : { notice: stepPolicy.notice ?? undefined }
+  /** Where each step is required, Continue is in view on a hands-on step and waits for its work. */
+  const heldContinue = stepPolicy.allowSkip
+    ? {}
+    : { primary: { ...continueAction, disabled: true } }
+
+  // A reused closing question is headed as the optional review it is. Where a program requires
+  // each step it is still that review, and no longer one to leave: the heading and the instruction
+  // say so by dropping "optional" and the ways round it.
+  const requiredReview =
+    !stepPolicy.allowSkip && interaction.kind === 'prediction' && interaction.round === 1
+      ? transferOrigin(lesson.sectionId)
+      : null
+  const stepHeading = requiredReview ? transferReviewTitle(requiredReview, false) : activeStep.title
+  const stepInstruction = requiredReview
+    ? transferReviewInstruction(requiredReview, false)
+    : activeStep.instruction
+  // The footer names the next step; the same holds for a review that is next.
+  const nextStep = lesson.steps[activeIndex + 1]
+  const nextReview =
+    !stepPolicy.allowSkip &&
+    nextStep?.interaction.kind === 'prediction' &&
+    nextStep.interaction.round === 1
+      ? transferOrigin(lesson.sectionId)
+      : null
 
   const nowModel: ImagingNowModel = (() => {
     const base: ImagingNowModel = {
       kicker: stepPosition,
-      heading: activeStep.title,
-      body: activeStep.instruction,
+      heading: stepHeading,
+      body: stepInstruction,
       why: activeStep.rationale,
       ...(canGoBack
         ? {
@@ -556,10 +610,12 @@ function ImagingStageSession({
               }
             : {
                 ...base,
-                status:
-                  'All six components visited. Finish the checklist to continue, or skip this step.',
+                status: stepPolicy.allowSkip
+                  ? 'All six components visited. Finish the checklist to continue, or skip this step.'
+                  : 'All six components visited. Finish the checklist to continue.',
+                ...heldContinue,
                 secondary: showWhereAction,
-                skip: skipStep('Skip this step'),
+                ...wayPast(skipStep('Skip this step')),
               }
         }
         const last = commitments.walkStop >= interaction.stops.length - 1
@@ -571,7 +627,7 @@ function ImagingStageSession({
             onActivate: () => dispatch({ type: 'WALK_NEXT', stopCount: interaction.stops.length }),
             icon: <ArrowRight aria-hidden="true" />,
           },
-          skip: skipStep('Skip the walk'),
+          ...wayPast(skipStep('Skip the walk')),
         }
       }
       case 'prediction': {
@@ -590,9 +646,11 @@ function ImagingStageSession({
           }
         return {
           ...base,
-          status: explanationOpen
-            ? 'The explanation is open. You can still choose an interpretation and check it, or continue without answering.'
-            : 'Choose an interpretation and check it, show the explanation first, or continue without answering.',
+          status: !stepPolicy.allowSkip
+            ? 'Choose an interpretation and check it.'
+            : explanationOpen
+              ? 'The explanation is open. You can still choose an interpretation and check it, or continue without answering.'
+              : 'Choose an interpretation and check it, show the explanation first, or continue without answering.',
           primary: {
             label: activeStep.actionLabel,
             onActivate: () => commitChoice(activeStep),
@@ -606,14 +664,20 @@ function ImagingStageSession({
               ? 'Choose a component on the image-formation map to enable this.'
               : 'Choose one option to enable this.',
           },
-          secondary: {
-            label: explanationOpen ? 'Hide the explanation' : 'Show the explanation',
-            onActivate: () => toggleExplanation(activeStep.id),
-            expanded: explanationOpen,
-          },
-          skip: isLastStep
-            ? { label: 'Finish without answering', onActivate: finishWithoutAnswer }
-            : skipStep('Continue without answering'),
+          ...(stepPolicy.allowSkip
+            ? {
+                secondary: {
+                  label: explanationOpen ? 'Hide the explanation' : 'Show the explanation',
+                  onActivate: () => toggleExplanation(activeStep.id),
+                  expanded: explanationOpen,
+                },
+              }
+            : {}),
+          ...wayPast(
+            isLastStep
+              ? { label: 'Finish without answering', onActivate: finishWithoutAnswer }
+              : skipStep('Continue without answering'),
+          ),
         }
       }
       case 'sort': {
@@ -633,8 +697,11 @@ function ImagingStageSession({
         const remaining = interaction.sort.rows.filter((row) => !sortDraft[row.id]).length
         return {
           ...base,
-          status:
-            remaining > 0
+          status: !stepPolicy.allowSkip
+            ? remaining > 0
+              ? `${remaining} of ${interaction.sort.rows.length} still to place.`
+              : 'Every statement is placed. Check the matches.'
+            : remaining > 0
               ? `${remaining} of ${interaction.sort.rows.length} still to place. You can show the matches, or continue without matching.`
               : 'Every statement is placed. Check the matches, or continue without checking.',
           primary: {
@@ -643,12 +710,16 @@ function ImagingStageSession({
             disabled: remaining > 0,
             disabledReason: `${remaining} of ${interaction.sort.rows.length} still to place.`,
           },
-          secondary: {
-            label: explanationOpen ? 'Hide the matches' : 'Show the matches',
-            onActivate: () => toggleExplanation(activeStep.id),
-            expanded: explanationOpen,
-          },
-          skip: skipStep('Continue without matching'),
+          ...(stepPolicy.allowSkip
+            ? {
+                secondary: {
+                  label: explanationOpen ? 'Hide the matches' : 'Show the matches',
+                  onActivate: () => toggleExplanation(activeStep.id),
+                  expanded: explanationOpen,
+                },
+              }
+            : {}),
+          ...wayPast(skipStep('Continue without matching')),
         }
       }
       case 'lab-task':
@@ -660,11 +731,16 @@ function ImagingStageSession({
           }
         return {
           ...base,
-          status: !imageReady
-            ? 'The required image is unavailable or loading. Retry the view; text explanations remain available, and you can skip this step.'
-            : 'Work through the checklist and watch the image change, or skip this step.',
+          status: !stepPolicy.allowSkip
+            ? !imageReady
+              ? 'The required image is unavailable or loading. Retry the view; text explanations remain available.'
+              : 'Work through the checklist and watch the image change.'
+            : !imageReady
+              ? 'The required image is unavailable or loading. Retry the view; text explanations remain available, and you can skip this step.'
+              : 'Work through the checklist and watch the image change, or skip this step.',
+          ...heldContinue,
           secondary: showWhereAction,
-          skip: skipStep('Skip this step'),
+          ...wayPast(skipStep('Skip this step')),
         }
       case 'observe': {
         if (workDone) return { ...base, status: 'Done.', primary: continueAction }
@@ -673,11 +749,16 @@ function ImagingStageSession({
         const nothingChangedYet = !!imageReady && goals.length > 0 && goalsMetNow.every(Boolean)
         return {
           ...base,
-          status: nothingChangedYet
-            ? 'This comparison starts from the change in the step before. Go back to make it, change the view here, or skip this step.'
-            : 'Finish the checklist to continue, or skip this step.',
+          status: !stepPolicy.allowSkip
+            ? nothingChangedYet
+              ? 'This comparison starts from the change in the step before. Go back to make it, or change the view here.'
+              : 'Finish the checklist to continue.'
+            : nothingChangedYet
+              ? 'This comparison starts from the change in the step before. Go back to make it, change the view here, or skip this step.'
+              : 'Finish the checklist to continue, or skip this step.',
+          ...heldContinue,
           secondary: showWhereAction,
-          skip: skipStep('Skip this step'),
+          ...wayPast(skipStep('Skip this step')),
         }
       }
       case 'explain':
@@ -788,7 +869,7 @@ function ImagingStageSession({
                 className={stageStyles.taskInstruction}
                 data-transfer-origin={review.origin.sectionId}
               >
-                Optional review of{' '}
+                {stepPolicy.allowSkip ? 'Optional review of' : 'Review of'}{' '}
                 <Link
                   className={styles.completionLink}
                   href={imagingSectionLinkTarget(review.origin.sectionId)}
@@ -1049,11 +1130,12 @@ function ImagingStageSession({
   const helpDialog = (
     <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} returnFocusTo={helpButtonRef}>
       <p>
-        <strong>{activeStep.title}.</strong> {activeStep.instruction}
+        <strong>{stepHeading}.</strong> {stepInstruction}
       </p>
       <p>
-        Any step can be skipped, and any check can show its explanation before you answer. Answers
-        are not saved; they only change the feedback on this page.
+        {stepPolicy.allowSkip
+          ? 'Any step can be skipped, and any check can show its explanation before you answer. Answers are not saved; they only change the feedback on this page.'
+          : 'Answers are not saved; they only change the feedback on this page.'}
       </p>
       <p>
         This device keeps the sections you open, where you were, and the sections you mark reviewed
@@ -1123,6 +1205,7 @@ function ImagingStageSession({
           nextTitle={
             nextSection ? `Continue to ${nextSection.title}` : 'Go to the integrated cases'
           }
+          nextStepTitle={nextReview ? transferReviewTitle(nextReview, false) : undefined}
           references={
             <StageSourcesFooter
               count={stageSources.evidenceIds.length}

@@ -2,6 +2,10 @@ import type { Route } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { Hero } from '@/components/home/hero'
+import { learningPaths } from '@/features/lms/catalog'
+import { getCatalogModules } from '@/features/lms/catalog/resolve'
+import { LearnerHome } from '@/features/lms/components/LearnerHome'
+import { resolveInterfaceViewer } from '@/features/site-interface/server'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Link } from '@/i18n/navigation'
@@ -71,6 +75,12 @@ interface HomePageProps {
 export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params
   setRequestLocale(locale)
+
+  // The rebuilt interface replaces this page with the learner home for a viewer who is shown it.
+  if ((await resolveInterfaceViewer()).active) {
+    return <LearnerHome modules={getCatalogModules()} paths={learningPaths} />
+  }
+
   const t = await getTranslations('home')
   const canViewDrafts = await canCurrentUserViewDraftModules()
   const showEbusCourse = isVisibleModulePath('/socal-ebus-course')

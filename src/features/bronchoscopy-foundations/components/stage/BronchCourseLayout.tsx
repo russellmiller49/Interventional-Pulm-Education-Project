@@ -11,6 +11,9 @@ import styles from './course-flow.module.css'
  *
  * `skip` is the self-paced way on (BF-01): "Continue without answering" and its siblings, offered
  * whenever the current activity is not done. It moves the learner on and records nothing.
+ *
+ * `notice` takes its place where a program requires each step (`@/features/lms/step-policy`): the
+ * program's own sentence, shown while the way on is withheld. The host supplies the words.
  */
 export function BronchCourseLayout({
   stepId,
@@ -19,6 +22,7 @@ export function BronchCourseLayout({
   header,
   model,
   skip,
+  notice,
   teaching,
   workspace,
   response,
@@ -34,6 +38,7 @@ export function BronchCourseLayout({
   readonly header: ReactNode
   readonly model: NowCardModel
   readonly skip?: NowCardAction
+  readonly notice?: string | null
   readonly teaching: ReactNode
   readonly workspace: ReactNode
   readonly response: ReactNode
@@ -127,6 +132,7 @@ export function BronchCourseLayout({
           {model.primary.disabledReason}
         </p>
       ) : null}
+      {notice ? <p data-step-policy-notice>{notice}</p> : null}
     </div>
   )
   return (

@@ -15,6 +15,7 @@ import {
   type HemodynamicsStoryProblem,
 } from '../../content/storyProblems'
 import { HemodynamicsExplanation } from './HemodynamicsQuestion'
+import { useStepWork } from './stepWork'
 import styles from './hemodynamics-stage.module.css'
 
 /**
@@ -33,6 +34,7 @@ export function HemodynamicsStoryProblems({
   readonly sectionId: HemodynamicsSectionId
 }) {
   const stories = hemodynamicsStoryProblemsFor(sectionId)
+  const { answerFirst } = useStepWork()
   if (stories.length === 0) return null
   return (
     <section className={styles.stories} data-story-problems aria-label="Story problems">
@@ -42,7 +44,11 @@ export function HemodynamicsStoryProblems({
           : `${stories.length === 2 ? 'Two' : stories.length} story problems`}
       </p>
       <h3>A colleague reaches for the tempting control</h3>
-      <p>Decide what happens and check it, or open what happens directly.</p>
+      <p>
+        {answerFirst
+          ? 'Decide what happens and check it.'
+          : 'Decide what happens and check it, or open what happens directly.'}
+      </p>
       {stories.map((story) => (
         <StoryProblem key={story.id} story={story} />
       ))}
@@ -50,11 +56,17 @@ export function HemodynamicsStoryProblems({
   )
 }
 
+/** The part a story notes when its answer is checked; the host asks for one per story. */
+export function storyPart(storyId: string): string {
+  return `story:${storyId}`
+}
+
 function StoryProblem({ story }: { readonly story: HemodynamicsStoryProblem }) {
   const [selected, setSelected] = useState<string | null>(null)
   const [committed, setCommitted] = useState<string | null>(null)
   const [shown, setShown] = useState(false)
-  const revealed = committed !== null || shown
+  const { answerFirst, noteAnswered } = useStepWork()
+  const revealed = committed !== null || (shown && !answerFirst)
   const run = useMemo(() => (revealed ? runHemodynamicsStory(story) : null), [revealed, story])
 
   return (
@@ -112,22 +124,28 @@ function StoryProblem({ story }: { readonly story: HemodynamicsStoryProblem }) {
               type="button"
               className={shellStyles.nowSecondary}
               disabled={!selected}
-              onClick={() => selected && setCommitted(selected)}
+              onClick={() => {
+                if (!selected) return
+                setCommitted(selected)
+                noteAnswered(storyPart(story.id))
+              }}
             >
               Check, then watch the move
             </button>
-            <button
-              type="button"
-              className={shellStyles.nowSecondary}
-              aria-expanded={shown}
-              onClick={() => setShown((current) => !current)}
-            >
-              {shown ? 'Hide what happens' : 'Show what happens'}
-            </button>
+            {answerFirst ? null : (
+              <button
+                type="button"
+                className={shellStyles.nowSecondary}
+                aria-expanded={shown}
+                onClick={() => setShown((current) => !current)}
+              >
+                {shown ? 'Hide what happens' : 'Show what happens'}
+              </button>
+            )}
           </>
         )}
       </div>
-      {shown && !committed ? (
+      {shown && !committed && !answerFirst ? (
         <HemodynamicsExplanation
           item={story.item}
           heading="What happens"

@@ -18,6 +18,7 @@ import { useRef, useState, type Dispatch, type KeyboardEvent } from 'react'
 
 import type { CriticalCareActivityPhase } from '@/features/learning-module/activity'
 import { ActivityStepper } from '@/features/learning-module/components/ActivityStepper'
+import { useStepPolicy } from '@/features/lms/step-policy'
 
 import { selectCrrtCaseEvidence } from '../caseEvidence'
 import { getCrrtWorkedCaseExample } from '../content/workedCaseExamples'
@@ -240,6 +241,13 @@ function CrrtCasePlayerContent({
   const usedHintSet = new Set(session.usedHintIds)
   const performedSet = new Set(session.performedInterventionIds)
   const hasRun = hasCrrtRunActivity(session)
+  /*
+   * A program that asks for every step (owner decision of 2026-11-29): the debrief is the step
+   * after the run, so it waits until this run has at least one recorded action or time advance.
+   * What was done in the run, and how well, never holds it.
+   */
+  const stepPolicy = useStepPolicy('baxter-crrt')
+  const debriefHeld = !stepPolicy.allowSkip && !hasRun && !session.debriefRevealed
   const runReview = selectCrrtActualRunReview(session)
   const performedUnsafeIds = new Set(runReview.unsafeActionsPerformed.map((e) => e.actionId))
   const notPerformedUnsafe = unsafeTeaching.filter(
@@ -314,6 +322,7 @@ function CrrtCasePlayerContent({
     dispatch({ type: 'COMMIT_REASSESSMENT', optionIds: actualReassessmentIds })
   }
   function revealDebrief() {
+    if (debriefHeld) return
     dispatch({ type: 'REVEAL_DEBRIEF' })
   }
 
@@ -864,9 +873,20 @@ function CrrtCasePlayerContent({
                 observations you actually made in this session. Reset case opens a new run.
               </p>
             ) : null}
-            <button type="button" className={styles.commitButton} onClick={revealDebrief}>
+            <button
+              type="button"
+              className={styles.commitButton}
+              disabled={debriefHeld || undefined}
+              aria-describedby={debriefHeld ? scopedId('crrt-debrief-held') : undefined}
+              onClick={revealDebrief}
+            >
               End run and review debrief <ArrowRight aria-hidden="true" />
             </button>
+            {debriefHeld && stepPolicy.notice ? (
+              <p id={scopedId('crrt-debrief-held')} data-step-policy-notice>
+                {stepPolicy.notice}
+              </p>
+            ) : null}
           </>
         ) : debrief ? (
           <div className={styles.debriefBody}>

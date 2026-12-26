@@ -40,6 +40,11 @@ export type ImagingNowModel = Omit<NowCardModel, 'secondary'> & {
   readonly secondary?: ImagingNowAction
   /** Move on without this step's work. It never answers, performs, captures or snapshots. */
   readonly skip?: NowCardAction
+  /**
+   * Where a program requires each step (`@/features/lms/step-policy`): the program's own sentence,
+   * shown in place of `skip`. The host supplies the words.
+   */
+  readonly notice?: string
 }
 
 export function ImagingActivityShell({
@@ -64,6 +69,7 @@ export function ImagingActivityShell({
   finished,
   nextHref,
   nextTitle,
+  nextStepTitle,
 }: {
   lesson: ImagingStageLesson
   index: number
@@ -88,6 +94,8 @@ export function ImagingActivityShell({
   finished: boolean
   nextHref: string | ReturnType<typeof imagingSectionLinkTarget>
   nextTitle: string
+  /** What the footer calls the next step, where that differs from the step's own title. */
+  nextStepTitle?: string
 }) {
   const activity = lesson.steps[index].activity
   const earlierSteps = lesson.steps.slice(0, liveIndex)
@@ -259,7 +267,8 @@ export function ImagingActivityShell({
           {model.status ??
             (model.primary?.disabled
               ? model.primary.disabledReason
-              : `Next: ${lesson.steps[index + 1]?.title ?? nextTitle}`)}
+              : `Next: ${nextStepTitle ?? lesson.steps[index + 1]?.title ?? nextTitle}`)}
+          {!finished && model.notice ? <p data-step-policy-notice>{model.notice}</p> : null}
         </div>
         <div className={styles.buttons}>
           {model.back && (

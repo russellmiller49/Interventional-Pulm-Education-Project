@@ -971,6 +971,14 @@
   border-color: #69cfc5;
   background: #173e47;
 }
+/* A task the outline cannot open yet, where a program asks for every step in order. */
+.outlineTasks button:disabled,
+.outlineTasks button:disabled:hover {
+  border-color: #345363;
+  background: #102735;
+  opacity: 0.55;
+  cursor: default;
+}
 .lessonFlow .embed {
   min-height: 0;
 }

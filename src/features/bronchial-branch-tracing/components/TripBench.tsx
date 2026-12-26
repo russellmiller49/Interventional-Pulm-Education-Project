@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, type Dispatch, type ReactNode } from 'react'
+import type { StepPolicyView } from '@/features/lms/step-policy'
 import type { CtNoduleTarget, CtTrace } from '../content/ct-types'
 import {
   RIMS,
@@ -50,6 +51,8 @@ export interface TripBenchProps {
   exit: ReactNode
   /** The trip is being demonstrated: see the benches' `narration`. */
   narration?: ReactNode
+  /** The module's step policy: see the benches' `stepPolicy`. */
+  stepPolicy?: StepPolicyView
 }
 
 /**
@@ -143,6 +146,7 @@ export function TripBench(props: TripBenchProps) {
         exit={props.exit}
         onRestart={restart}
         narration={props.narration}
+        stepPolicy={props.stepPolicy}
       />
     )
   if (!session.nav || !trip.nav) throw new Error(`Trip on ${trace.id} has nothing to show`)
@@ -165,6 +169,7 @@ export function TripBench(props: TripBenchProps) {
       map={map}
       onRestart={restart}
       narration={props.narration}
+      stepPolicy={props.stepPolicy}
     />
   )
 }

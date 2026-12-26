@@ -3,6 +3,7 @@
 import { Play, RotateCcw, RotateCw } from 'lucide-react'
 import { useCallback, useMemo, useReducer, useState, type ReactNode } from 'react'
 import { LessonShell, NowCard, type NowCardModel } from '@/features/learning-module/stage'
+import type { StepPolicyView } from '@/features/lms/step-policy'
 import { TEACHING_SIMULATOR_STATEMENT, openingNumber } from '../content/bench-copy'
 import {
   ROLL_CHOICE_DECLINED,
@@ -29,6 +30,7 @@ import {
   startRollDrill,
   summarizeRoll,
 } from '../engine/roll-drill'
+import { rollStepAttempted, rollUndoneSteps } from '../engine/step-outcomes'
 import { falloffMmFor, routeRadiusMm } from '../geometry/airway-radius'
 import { openingAnchors } from '../geometry/opening-anchors'
 import {
@@ -57,20 +59,31 @@ const ease = (t: number) => t * t * (3 - 2 * t)
  * beside it with its own turn buttons. The scope drives to each division with the roll applied,
  * stops with a rim that says nothing, and the learner turns the map to it and takes the opening
  * the map marks. Nothing is saved: the drill is five divisions and starts where it is opened.
+ *
+ * Where a program requires each step (`stepPolicy`, `@/features/lms/step-policy`), "Show me" is
+ * offered for a step only after the learner's own attempt at it, and the program's notice stands
+ * where it was until then.
  */
 export function RollDrillBench({
   exit,
   next,
   onDone,
+  stepPolicy,
 }: {
   exit: ReactNode
   /** Where the closing card leads. */
   next: { label: string; href: string }
-  /** Told once, when the last division has been driven. */
-  onDone?: () => void
+  /**
+   * Told once, when the last division has been driven, with how many of the drill's steps the
+   * bench showed before the learner had tried them: a count, nothing else.
+   */
+  onDone?: (outcome: { undoneSteps: number }) => void
+  stepPolicy?: StepPolicyView
 }) {
   const [session, dispatch] = useReducer(rollReducer, null, startRollDrill)
   const { phase } = session
+  // Where each step is required: this step is not shown before the learner has tried it.
+  const showHeld = Boolean(stepPolicy && !stepPolicy.allowSkip) && !rollStepAttempted(session)
   const geometry = useMemo(() => rollForkGeometry(session.fork), [session.fork])
   const { trace, target, fork, frame, camera } = geometry
   const checkpoint = trace.checkpoints[geometry.checkpointIndex]
@@ -167,16 +180,20 @@ export function RollDrillBench({
               kicker: `${count} · turn the map`,
               ...rollTurnCard(divisionNumber),
               primary: { label: 'Check the map', onActivate: () => dispatch({ type: 'check' }) },
-              secondary: { label: 'Show me', onActivate: () => dispatch({ type: 'show-turn' }) },
+              secondary: showHeld
+                ? undefined
+                : { label: 'Show me', onActivate: () => dispatch({ type: 'show-turn' }) },
             }
           : phase === 'choose'
             ? {
                 kicker: `${count} · choose`,
                 ...rollChooseCard(),
-                secondary: {
-                  label: 'Show me',
-                  onActivate: () => dispatch({ type: 'show-choice' }),
-                },
+                secondary: showHeld
+                  ? undefined
+                  : {
+                      label: 'Show me',
+                      onActivate: () => dispatch({ type: 'show-choice' }),
+                    },
               }
             : phase === 'ready'
               ? {
@@ -185,7 +202,7 @@ export function RollDrillBench({
                   primary: {
                     label: last ? 'Finish' : nextRoute ? 'On to the next route' : 'Drive on',
                     onActivate: () => {
-                      if (last) onDone?.()
+                      if (last) onDone?.({ undoneSteps: rollUndoneSteps(session) })
                       dispatch({ type: 'drive' })
                     },
                   },
@@ -278,6 +295,11 @@ export function RollDrillBench({
                   )
                 })}
               </div>
+            )}
+            {showHeld && stepPolicy?.notice && (phase === 'turn' || choosing) && (
+              <p className={styles.note} data-step-policy-notice>
+                {stepPolicy.notice}
+              </p>
             )}
             {phase === 'done' && (
               <div className={styles.closing} data-bench-closing>
