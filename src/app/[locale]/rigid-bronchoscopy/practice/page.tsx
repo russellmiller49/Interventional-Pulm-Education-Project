@@ -1,61 +1,40 @@
 import type { Metadata } from 'next'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { setRequestLocale } from 'next-intl/server'
 
-import { ModuleHeader } from '@/features/learning-module/components/ModuleHeader'
-import { ModuleProgressToggle } from '@/features/learning-module/components/ModuleProgressToggle'
-import { RigidBronchoscopyAssemblyLabDynamic } from '@/features/rigid-bronchoscopy/components/RigidBronchoscopyAssemblyLabDynamic'
-import { RigidBronchoscopyNav } from '@/features/rigid-bronchoscopy/components/RigidBronchoscopyNav'
-import { RigidBronchoscopyPractice } from '@/features/rigid-bronchoscopy/components/RigidBronchoscopyPractice'
-import { buildRigidBronchoscopyAssemblyCopy } from '@/features/rigid-bronchoscopy/components/assemblyLabCopy'
-import { HandoffContent } from '@/i18n/handoff'
+import { ModuleTabs } from '@/features/procedure-course/components/ModuleTabs'
+import { PracticeCases } from '@/features/procedure-course/components/PracticeCases'
+import { cases } from '@/features/rigid-bronchoscopy/course/cases'
+import { rigidCourse } from '@/features/rigid-bronchoscopy/course/course'
+import { intubationSequence } from '@/features/rigid-bronchoscopy/course/sequence'
+import { StepSequencer } from '@/features/skill-lab/components/StepSequencer'
+
+export const metadata: Metadata = {
+  title: 'Practice · Rigid Bronchoscopy',
+  description:
+    'Ten rigid bronchoscopy patients with decisions to make, and the intubation to put in order.',
+}
 
 interface PageProps {
   params: Promise<{ locale: string }>
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { locale } = await params
-  const t = await getTranslations({ locale, namespace: 'rigidBronchoscopy.practice' })
-
-  return {
-    title: t('metaTitle'),
-    description: t('metaDescription'),
-  }
-}
-
 export default async function RigidBronchoscopyPracticePage({ params }: PageProps) {
   const { locale } = await params
   setRequestLocale(locale)
-  const t = await getTranslations('rigidBronchoscopy')
-  const nav = await getTranslations('navigation')
-
   return (
-    <HandoffContent>
-      {
-        <div className="space-y-10 py-16">
-          <ModuleHeader
-            eyebrow={nav('items.rigidBronchoscopy.title')}
-            title={t('practice.headerTitle')}
-            description={t('practice.headerDescription')}
-            disclaimer={t('about.body')}
-          />
-          <RigidBronchoscopyNav activeHref="/rigid-bronchoscopy/practice" />
-
-          <div className="container max-w-6xl">
-            <RigidBronchoscopyAssemblyLabDynamic
-              copy={buildRigidBronchoscopyAssemblyCopy((key) => t(key))}
-            />
+    <>
+      <ModuleTabs course={rigidCourse} active={`${rigidCourse.base}/practice`} title="Practice" />
+      <div className="container space-y-12 pb-16 pt-6">
+        <PracticeCases course={rigidCourse} cases={cases} heading="Ten patients" />
+        <section aria-labelledby="order-heading" className="space-y-4">
+          <h2 id="order-heading" className="text-xl font-semibold">
+            The intubation from memory
+          </h2>
+          <div className="max-w-4xl">
+            <StepSequencer sequence={intubationSequence} />
           </div>
-
-          <RigidBronchoscopyPractice />
-
-          <ModuleProgressToggle
-            moduleId="rigid-bronchoscopy"
-            section="practice"
-            label={t('practice.progressLabel')}
-          />
-        </div>
-      }
-    </HandoffContent>
+        </section>
+      </div>
+    </>
   )
 }
