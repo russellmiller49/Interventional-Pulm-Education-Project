@@ -1124,8 +1124,11 @@ export function deriveMcsMetrics(
     3,
     80,
   )
+  // Blood a left-sided pump moves has crossed the lungs first, so it counts here with native flow.
+  // What leaks back through the valve or the pump has not.
   const modeledPulmonaryThroughput = Math.max(
     support.nativeFlowLMin,
+    support.nativeFlowLMin + support.leftDeviceFlowLMin - support.recirculatingFlowLMin,
     support.nativeFlowLMin * 0.72 + support.rightDeviceFlowLMin,
   )
   const papMean = clamp(

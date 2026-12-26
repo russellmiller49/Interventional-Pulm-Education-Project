@@ -1,3 +1,4 @@
+import { challengeForPath, libraryPath } from './challenges/catalog'
 import { unlocalizedPathname } from '@/i18n/path'
 import { betaModuleById, betaModuleReviewPath } from './catalog'
 
@@ -15,6 +16,8 @@ export function isOwnerLocalFeedbackPage(path: string) {
   if (feedbackMode() !== 'owner-local') return false
   const pathname = unlocalizedPathname(path)
   if (pathname === '/development-beta' || pathname === '/admin/module-feedback') return true
+  if (pathname === libraryPath || challengeForPath(pathname) || challengeForPath(pathname, true))
+    return true
   const match = /^\/development-beta\/([^/]+)/.exec(pathname)
   const entry = match && betaModuleById(match[1])
   return Boolean(entry && (pathname === match[0] || pathname === betaModuleReviewPath(entry)))

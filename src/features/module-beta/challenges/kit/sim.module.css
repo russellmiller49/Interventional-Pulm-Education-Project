@@ -1,0 +1,114 @@
+/*
+ * The dark simulator surface the guided modules' lesson stages draw on.
+ *
+ * The modules' stage widgets read their palette from the lesson shell (`--ink`, `--muted`,
+ * `--panel`, `--line`, `--cyan-bright`, `--amber`, `--red`, `--green` and the `--stage-*` names).
+ * A challenge mounts those widgets without the shell, so this class supplies the same tokens with
+ * the critical-care values the shell falls back to.
+ */
+.dark {
+  --ink: #eaf4f4;
+  --muted: #9fb4b7;
+  --panel: #10262b;
+  --panel-2: #17343a;
+  --line: rgba(163, 206, 209, 0.22);
+  --cyan-bright: #71e1e5;
+  --amber: #ffbf62;
+  --red: #ff6b73;
+  --green: #76d69b;
+  --stage-type-floor: 0.875rem;
+  --stage-ink: var(--ink);
+  --stage-muted: var(--muted);
+  --stage-panel: var(--panel);
+  --stage-panel-2: var(--panel-2);
+  --stage-line: var(--line);
+  --stage-accent: var(--cyan-bright);
+  --stage-amber: var(--amber);
+  --stage-red: var(--red);
+  --stage-green: var(--green);
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: #0b1d21;
+  color: var(--ink);
+  font-size: var(--stage-type-floor);
+  color-scheme: dark;
+}
+
+.controls {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .controls {
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+}
+
+.group {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.6rem 0.75rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: rgba(16, 46, 52, 0.35);
+}
+
+.group legend {
+  padding: 0 0.3rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.button {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--panel-2);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--cyan-bright);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--cyan-bright);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* A one-answer choice locks once made: the answer given stays legible and marked among the rest. */
+.button[aria-pressed='true']:disabled {
+  border: 2px solid var(--cyan-bright);
+  opacity: 0.9;
+}
+
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}

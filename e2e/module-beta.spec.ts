@@ -4,7 +4,7 @@ import { betaModuleReviewPath } from '../src/features/module-beta/catalog'
 
 const id = 'b8b3da51-5068-4c58-9ebd-3f846a27b337'
 const guideSeenKey = 'module-beta:feedback-guide-seen:v1'
-// The hub opens its feedback guide on a first visit; every test but the guide's own starts past it.
+// The first course opens its feedback guide on a first visit; every test but the guide's own starts past it.
 test.beforeEach(async ({ context }, testInfo) => {
   if (!testInfo.title.startsWith('feedback guide'))
     await context.addInitScript((key) => window.localStorage.setItem(key, '1'), guideSeenKey)
@@ -973,7 +973,7 @@ test('all 12 visible hub wrappers resolve their catalog module and frame route',
   }
 })
 
-test('feedback guide: opens on the first hub visit only, reopens from the hub and the module bar', async ({
+test('feedback guide: opens on the first course visit only, reopens from the hub and the module bar', async ({
   page,
   context,
 }) => {
@@ -996,6 +996,9 @@ test('feedback guide: opens on the first hub visit only, reopens from the hub an
   )
   const guide = page.getByRole('dialog', { name: 'How to give feedback' })
   await page.goto('/en/development-beta')
+  await expect(page.getByRole('button', { name: 'How to give feedback' })).toBeVisible()
+  await expect(guide).toBeHidden()
+  await page.goto('/en/development-beta/ebus-guided')
   await expect(guide).toBeVisible()
   await expect(guide.getByRole('listitem')).toHaveCount(4)
   // The whole guide fits the reviewers' window without scrolling.
@@ -1004,11 +1007,11 @@ test('feedback guide: opens on the first hub visit only, reopens from the hub an
     path: 'artifacts/module-beta-feedback-guide.png',
     animations: 'disabled',
   })
-  await guide.getByRole('button', { name: 'Start testing' }).click()
+  await guide.getByRole('button', { name: 'Back to the module' }).click()
   await expect(guide).toBeHidden()
 
-  // Seen once on this browser: a reload leaves it closed, and the hub button brings it back.
-  await page.reload()
+  // Returning to the hub leaves the guide closed.
+  await page.goto('/en/development-beta')
   await expect(page.getByRole('heading', { name: 'Help shape the next modules' })).toBeVisible()
   await expect(page.getByText('Overall review: not yet').first()).toBeVisible()
   await expect(guide).toBeHidden()
@@ -1017,7 +1020,7 @@ test('feedback guide: opens on the first hub visit only, reopens from the hub an
   await page.keyboard.press('Escape')
   await expect(guide).toBeHidden()
 
-  // In a module the guide never opens by itself; the top bar's button opens it.
+  // On return to a module the guide stays closed; the top bar's button opens it.
   await page.goto('/en/development-beta/ebus-guided')
   await expect(
     page.frameLocator('iframe').getByRole('heading', { name: 'EBUS Guided' }),
@@ -1037,7 +1040,7 @@ test('feedback guide: opens on the first hub visit only, reopens from the hub an
   // On a phone the steps stack and the guide scrolls inside its own window.
   await page.evaluate((key) => window.localStorage.removeItem(key), guideSeenKey)
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/en/development-beta')
+  await page.goto('/en/development-beta/ebus-guided')
   await expect(guide).toBeVisible()
   await page.screenshot({
     path: 'artifacts/module-beta-feedback-guide-mobile.png',

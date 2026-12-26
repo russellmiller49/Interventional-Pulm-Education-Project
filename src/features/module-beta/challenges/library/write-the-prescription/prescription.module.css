@@ -1,0 +1,138 @@
+/*
+ * The prescription settings, what they work out to, and the CRRT module's circuit drawing on one
+ * screen. The drawing's own heading, legend, pan hint and expand button are trimmed by attribute
+ * and element, never by a module class name.
+ */
+.results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  .results {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.results > div {
+  display: grid;
+  gap: 0.1rem;
+  align-content: start;
+  min-width: 0;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: var(--panel);
+}
+
+.results dt {
+  font-weight: 650;
+  font-size: 0.82rem;
+}
+
+.results dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.results .value {
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings {
+  display: grid;
+  gap: 0.35rem 1.25rem;
+}
+
+@media (min-width: 900px) {
+  .settings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 0.4rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.setting .step {
+  min-width: 2.75rem;
+  padding-inline: 0;
+}
+
+.setting input {
+  width: 5.25rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: #071a20;
+  color: var(--ink);
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.setting input:focus-visible {
+  outline: 2px solid var(--cyan-bright);
+  outline-offset: 2px;
+}
+
+.setting input:disabled {
+  opacity: 0.6;
+}
+
+.setting small {
+  color: var(--muted);
+}
+
+.write {
+  border-color: var(--cyan-bright);
+  background: #155e63;
+}
+
+.board {
+  min-width: 0;
+}
+
+.board svg[data-overlay][role='img'] {
+  min-width: 0;
+  min-height: 0;
+  max-height: max(240px, min(320px, 40dvh));
+}
+
+.board section[data-presentation] > h3,
+.board section[data-presentation] > [role='group'][aria-label='Line pattern legend'],
+.board section[data-presentation] > div:has([data-crrt-circuit-expand]),
+.board section[data-presentation] > div[role='group'] ~ p {
+  display: none;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.table th,
+.table td {
+  padding: 0.3rem 0.35rem;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th:first-child {
+  text-align: left;
+  font-weight: 600;
+}
