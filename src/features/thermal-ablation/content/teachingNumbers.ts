@@ -8,6 +8,14 @@ import {
  * the note says how. `npm run numbers:signoff -- thermal-ablation` lists unsigned rows.
  */
 const CHECKED = { checkedOn: '2026-12-25', signedBy: null, signedOn: null } as const
+/**
+ * Russell Miller signed these rows one at a time on the sign-off worksheet of 2026-12-25. Spread it
+ * into a row they signed, never into `CHECKED`. `numbersSignoff.test.ts` pins the values they signed.
+ */
+const SIGNED_2026_12_25 = {
+  signedBy: 'Russell Miller, written decision of 2026-12-25 (sources checked by Claude)',
+  signedOn: '2026-12-25',
+} as const
 const FULL = 'Claude, against the chapter or article text'
 const ABSTRACT = 'Claude, against the PubMed abstract'
 const PRODUCT = 'Claude, against the product document'
@@ -35,6 +43,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'Books give 60 to 80 °C, or about 70 °C, for coagulation.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Where light goes
@@ -47,6 +56,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'One pulse reaches less: 1.8 mm in dog trachea at 20 W for 1 second.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'laser-watts': {
     label: 'Usual power, by laser',
@@ -56,6 +66,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     sources: [cite('ppip-laser', 2026, 'Table 1, p. 427')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'thulium-depth': {
     label: 'Thulium laser, depth of coagulation',
@@ -65,6 +76,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     sources: [cite('kirschbaum-2016', 2016, 'Abstract')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'thulium-watts': {
     label: 'Thulium laser, power in the airway',
@@ -74,6 +86,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     sources: [cite('gesierich-2014', 2014, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'water-absorption': {
     label: 'Water, 1,340 against 1,064 nm',
@@ -83,6 +96,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'At 1,470 nm it is about 200 times more, and at 1,940 nm about 1,000 times.',
     checkedBy: WEB,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Power density
@@ -94,6 +108,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     sources: [cite('colt-murgu-2012', 2012, 'p. 33')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'density-30w': {
     label: 'Power density at 30 W',
@@ -103,6 +118,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'Power divided by the area of the spot.',
     checkedBy: MATH,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'coagulate-or-vaporize': {
     label: 'Distance and effect, Nd:YAG at 30 to 45 W for 1 second',
@@ -111,6 +127,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     sources: [cite('cavaliere-2000', 2000, 'p. 112')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'dog-trachea': {
     label: 'Depth of injury in trachea, 20 W of near infrared light',
@@ -121,6 +138,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'After 2 seconds more than two thirds of the cartilage was destroyed.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'wall-thickness': {
     label: 'Thickness of the tracheal wall',
@@ -133,6 +151,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     ],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   popcorn: {
     label: 'Popcorn effect',
@@ -143,6 +162,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'Sooner at high power density. Move the beam after one or two pulses.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // A laser in the airway
@@ -158,6 +178,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'Some experts go to 45 W, or to 60 W to vaporize. One chapter allows pulses of 1 to 3 seconds.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'fiber-out': {
     label: 'Laser fiber beyond a flexible bronchoscope',
@@ -166,6 +187,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     sources: [cite('khemasuwan-2015', 2015, 'Technique')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'laser-series': {
     label: 'Complications of 5,049 laser procedures',
@@ -175,6 +197,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     sources: [cite('cavaliere-2000', 2000, 'p. 114-115, table 4')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // The circuit
@@ -186,6 +209,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     sources: [cite('zenker-2008', 2008, 'Section 2.2: heat rises with the square of density')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'probe-and-pad': {
     label: 'Current density at a 2 mm probe against the pad',
@@ -195,6 +219,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'The pad in the picture measures 16 by 12 cm.',
     checkedBy: MATH,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'rigid-probe': {
     label: 'Cautery probe beyond a rigid barrel',
@@ -203,6 +228,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     sources: [cite('practical-guide', 2022, 'p. 82')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   frequency: {
     label: 'Frequency of the current',
@@ -215,6 +241,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     ],
     checkedBy: PRODUCT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Cut and coagulate
@@ -229,6 +256,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     ],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'crest-factor': {
     label: 'Crest factor',
@@ -240,6 +268,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     ],
     checkedBy: PRODUCT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'vio-modes': {
     label: 'Highest peak voltage at the top effect',
@@ -250,6 +279,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     sources: [cite('vio3-manual', 2025, 'p. 81-119, technical data of each mode')],
     checkedBy: PRODUCT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'cautery-watts': {
     label: 'Contact cautery, power to start',
@@ -263,6 +293,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'No source converts these watts to the effect scale of a VIO 3.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Electrodes
@@ -275,6 +306,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'Cartilage was damaged from 3 seconds on.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'soft-depth': {
     label: 'Low-voltage coagulation, depth of dead tissue',
@@ -285,6 +317,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'Another generator than the VIO 3, and liver rather than bronchus.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'probe-time': {
     label: 'Contact probe, length of one touch',
@@ -293,6 +326,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     sources: [cite('practical-guide', 2022, 'p. 82')],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'knife-cuts': {
     label: 'Knife cuts in a web',
@@ -302,6 +336,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'One textbook figure shows a KTP laser cut at 6 o’clock (PPIP, lasers, p. 435).',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Argon plasma
@@ -316,6 +351,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'Other books allow up to 1 cm.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'argon-out': {
     label: 'Argon tip beyond the bronchoscope',
@@ -327,6 +363,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     ],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'argon-power': {
     label: 'Argon plasma, power and burst',
@@ -339,6 +376,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     ],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'argon-flow': {
     label: 'Argon flow',
@@ -351,6 +389,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'Not a safe level: gas embolism has happened at 0.8 to 1 L/min.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'argon-reach': {
     label: 'Argon plasma, depth of coagulation',
@@ -362,6 +401,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     ],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'argon-cartilage': {
     label: 'Argon plasma at 30 W on healthy trachea',
@@ -372,6 +412,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'At 60 W it reached the outer coat.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'argon-contact': {
     label: 'Gas in the wall when the argon probe touches it',
@@ -381,6 +422,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     sources: [cite('oberg-2021', 2021, 'Abstract, Results')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Before the pedal
@@ -392,6 +434,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'Remz calls a limit below 30% generally accepted. The ASA advisory prints no number. It says to lower the oxygen as far as the patient allows, and to wait.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'oxygen-washout': {
     label: 'Time for exhaled oxygen to fall from 60 to 30%',
@@ -401,6 +444,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     sources: [cite('remz-2013', 2013, 'Abstract, Results: medians')],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'argon-and-stents': {
     label: 'Stents under argon plasma',
@@ -412,6 +456,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'Bare nitinol was damaged at 80 W. A bare Wallstent was damaged at 40 W.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'laser-and-stents': {
     label: 'Covered metal stents under an Nd:YAG laser',
@@ -422,6 +467,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'Bare metal and silicone stents stayed intact at 10 W and were damaged at 30 W from 2 cm.',
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'eye-wavelengths': {
     label: 'Wavelengths that reach the retina',
@@ -431,6 +477,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'Longer waves injure the cornea.',
     checkedBy: WEB,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Pacemakers and defibrillators
@@ -442,6 +489,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'The European statement of 2022 asks for short bursts and gives no number.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'pad-distance': {
     label: 'Current path to the generator of a cardiac device',
@@ -453,6 +501,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     ],
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'magnet-beats': {
     label: 'Magnet on a pacemaker',
@@ -465,6 +514,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'On a defibrillator it suspends shocks and leaves pacing unchanged.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
   'device-interference': {
     label: 'Interference with a cardiac device during monopolar surgery',
@@ -476,6 +526,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     ],
     checkedBy: ABSTRACT,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 
   // Gas embolism
@@ -488,5 +539,6 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
     note: 'The first CT of the head was normal.',
     checkedBy: FULL,
     ...CHECKED,
+    ...SIGNED_2026_12_25,
   },
 })

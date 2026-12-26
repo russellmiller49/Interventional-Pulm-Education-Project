@@ -113,10 +113,6 @@ describe('thermal ablation content', () => {
     expect(sources.references.map(({ id }) => id).filter((id) => !cited.has(id))).toEqual([])
   })
 
-  it('leaves new numbers to the owner to sign', () => {
-    expect(THERMAL_NUMBERS.rows.filter(({ signedBy }) => signedBy !== null)).toEqual([])
-  })
-
   it('judges every tool at every lesion, and has a best answer for each', () => {
     for (const { id, verdicts } of lesions) {
       for (const tool of tools) expect({ id, has: verdicts[tool.id] }).toHaveProperty('has.text')
