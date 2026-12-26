@@ -43,15 +43,20 @@ export interface Firing {
   power: number
 }
 
-const PAINT = /* glsl */ `
+/** Reads the temperature field, which is round about the instrument. */
+const FIELD = /* glsl */ `
 uniform sampler2D uField;
-uniform float uTumor;
-uniform float uGuide;
-varying vec3 vTissue; // x across, depth under the natural surface, distance behind the front face
 vec4 field() {
   float r = length(vec2(vTissue.x, vTissue.z));
   return texture2D(uField, vec2(r / ${(NR * CELL).toFixed(2)}, vTissue.y / ${(NZ * CELL).toFixed(2)}));
 }
+vec3 shine() { return vec3(0.0); }
+`
+
+const PAINT = /* glsl */ `
+uniform float uTumor;
+uniform float uGuide;
+varying vec3 vTissue; // x across, depth under the natural surface, distance behind the front face
 vec2 cell(vec3 p) { // distance to the nearest and second nearest seed
   vec3 i = floor(p), f = fract(p);
   vec2 d = vec2(9.0);
@@ -106,10 +111,15 @@ vec3 wall(vec3 p) {
 }
 `
 
-function paint(
+/**
+ * Paints living, dead, charred and frozen tissue from a temperature field. `field()` returns
+ * temperature, share killed, char, and 1 where the tissue has gone; `shine()` adds light.
+ */
+export function paintWall(
   material: MeshPhysicalMaterial,
   uniforms: Record<string, { value: unknown }>,
   face: 'top' | 'cut',
+  { field, key }: { field: string; key: string } = { field: FIELD, key: 'wall-block' },
 ) {
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     Object.assign(shader.uniforms, uniforms)
@@ -120,7 +130,7 @@ function paint(
       )
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTissue = tissue;')
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${NOISE}${PAINT}`)
+      .replace('#include <common>', `#include <common>\n${NOISE}${PAINT}${field}`)
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
@@ -159,7 +169,7 @@ function paint(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
          totalEmissiveRadiance += diffuseColor.rgb * ${face === 'cut' ? '0.34' : '0.06'};
-         totalEmissiveRadiance += vec3(1.0, 0.34, 0.06) * smoothstep(180.0, 420.0, field().r) * 1.6;`,
+         totalEmissiveRadiance += vec3(1.0, 0.34, 0.06) * smoothstep(180.0, 420.0, field().r) * 1.6 + shine();`,
       )
       .replace(
         '#include <normal_fragment_maps>',
@@ -171,7 +181,7 @@ function paint(
           : '#include <normal_fragment_maps>',
       )
   }
-  material.customProgramCacheKey = () => `wall-block-${face}`
+  material.customProgramCacheKey = () => `${key}-${face}`
   return material
 }
 
@@ -246,12 +256,12 @@ function Block({ block, guide }: { block: ThermalBlock; guide: boolean }) {
     return {
       texture: map,
       uniforms: u,
-      cut: paint(
+      cut: paintWall(
         new MeshPhysicalMaterial({ roughness: 0.52, clearcoat: 0.25, clearcoatRoughness: 0.4 }),
         u,
         'cut',
       ),
-      top: paint(
+      top: paintWall(
         new MeshPhysicalMaterial({ roughness: 0.34, clearcoat: 0.8, clearcoatRoughness: 0.24 }),
         u,
         'top',
