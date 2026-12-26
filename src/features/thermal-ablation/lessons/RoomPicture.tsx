@@ -76,8 +76,32 @@ const AREA: Record<ItemId, [number, number, number, number]> = {
   suction: [66, 60, 86, 110],
   pad: [560, 372, 96, 56],
   cable: [340, 250, 96, 76],
-  prep: [500, 268, 74, 66],
+  tube: [208, 50, 186, 130],
   device: [352, 340, 84, 62],
+}
+
+/** The end of the tube inside the trachea, enlarged beside the patient. */
+function TubeView({ clear }: { clear: boolean }) {
+  const tip = clear ? 378 : 288
+  return (
+    <g>
+      <path d="M300 178 L312 346" stroke="#90a6b8" strokeWidth={1.5} strokeDasharray="5 5" />
+      <rect x={210} y={52} width={182} height={126} rx={10} fill="#0b1524" stroke="#90a6b8" />
+      <text x={222} y={75} fill={clear ? '#6ee7b7' : '#fca5a5'} fontSize={15} fontWeight={700}>
+        {clear ? 'Tip past the tube' : 'Tip in the tube'}
+      </text>
+      <path d="M218 92 H384 M218 160 H384" stroke="#d99a8b" strokeWidth={7} />
+      <path
+        d="M258 109 C262 92 286 92 290 109 Z M258 143 C262 160 286 160 290 143 Z"
+        fill={clear ? '#38bdf8' : '#cbd5e1'}
+        opacity={0.9}
+      />
+      <rect x={218} y={108} width={96} height={36} fill="#bfe3f2" opacity={0.3} />
+      <path d="M218 108 H314 M218 144 H314" stroke="#bfe3f2" strokeWidth={4} />
+      <path d={`M218 126 H${tip - 10}`} stroke="#e2e8f0" strokeWidth={8} />
+      <path d={`M${tip - 10} 126 H${tip}`} stroke="#e0ad45" strokeWidth={8} />
+    </g>
+  )
 }
 
 /** The room before the first burst. Press what you want to check. */
@@ -352,6 +376,7 @@ export function RoomPicture({
       />
       <rect x={420} y={240} width={34} height={44} rx={8} fill="#111827" />
       <circle cx={312} cy={358} r={7} fill="#cbd5e1" />
+      {!laser && <TubeView clear={ok('tube')} />}
 
       {!laser && (
         <>
@@ -409,41 +434,15 @@ export function RoomPicture({
         </>
       )}
 
-      {/* Side table: saline, and the prep bottle */}
+      {/* Side table with saline */}
       <rect x={500} y={330} width={82} height={7} rx={3} fill="url(#room-steel)" />
       <path d="M512 300 h38 l-5 30 h-28 Z" fill="#e2f3fa" opacity={0.95} />
       <path d="M514 308 h34 l-4 20 h-26 Z" fill="#8fd0ea" />
       <text x={531} y={295} textAnchor="middle" fill="#e2e8f0" fontSize={12} fontWeight={600}>
         Saline
       </text>
-      {!laser && !ok('prep') && (
-        <g>
-          <rect
-            x={586}
-            y={318}
-            width={24}
-            height={36}
-            rx={4}
-            fill="#fbbf24"
-            stroke="#92400e"
-            strokeWidth={2}
-          />
-          <rect x={592} y={308} width={12} height={12} fill="#92400e" />
-          <text x={598} y={302} textAnchor="middle" fill="#fde68a" fontSize={12} fontWeight={600}>
-            Alcohol
-          </text>
-          <path
-            d="M470 352 q16 10 34 4 t34 8"
-            stroke="#fde68a"
-            strokeWidth={5}
-            fill="none"
-            opacity={0.8}
-          />
-        </g>
-      )}
-
       {items.map(({ id, name, unsafe }) => {
-        const [x, y, w, h] = id === 'prep' ? [580, 284, 48, 78] : AREA[id]
+        const [x, y, w, h] = AREA[id]
         const seen = fixed.includes(id)
         const press = () => onPick(id)
         return (

@@ -94,7 +94,9 @@ export function LightLesson() {
       <p>
         At 1,470 nm and beyond, water stops most of the light within half a millimeter. The energy
         lands in a thin layer, which vaporizes. CO₂, thulium and Ho:YAG lasers act within about 1
-        mm. They are precise, and they seal vessels poorly.
+        mm, so they are precise. CO₂ closes only small vessels. Thulium and Ho:YAG leave a thin
+        coagulated rim that stops bleeding at the surface. From the surface none of them reaches the
+        vessels deep in a bulky tumor.
       </p>
       <h2>Absorbed weakly: it coagulates</h2>
       <p>

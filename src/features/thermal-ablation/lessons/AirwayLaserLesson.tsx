@@ -102,6 +102,25 @@ export function AirwayLaserLesson() {
         same: see, coagulate, remove, then treat the base gently.
       </p>
       <StepText steps={laserSteps} step={step} />
+      <h2>If yours is another laser</h2>
+      <p>
+        These rules come from the Nd:YAG laser, which has become hard to find in the United States.
+      </p>
+      <ul>
+        <li>
+          <strong>Diode, 980 nm:</strong> the same steps at about 20 W. It reaches 2 to 4 mm, and
+          red tissue chars sooner.
+        </li>
+        <li>
+          <strong>Thulium, Ho:YAG, CO₂:</strong> 4 to 20 W, and within about 1 mm. Use them for
+          webs, granulation and thin tumor, with the fiber close to the tissue. They do not dry out
+          a bulky tumor before you core it.
+        </li>
+        <li>
+          <strong>Fiber touching the tissue:</strong> it cuts and burns more than it coagulates, and
+          the tip has to be cleaned often.
+        </li>
+      </ul>
       <h2>When not to use it</h2>
       <ul>
         <li>

@@ -141,7 +141,8 @@ export function HeatLesson() {
       <h2>The edge you see is not the edge</h2>
       <p>
         Heat keeps spreading for seconds after you lift the pedal, and injured tissue goes on dying
-        for days. Stop a little before the result looks finished.
+        for days. Stop a little before the result looks finished. Later the dead tissue falls away,
+        so tell the patient to report new bleeding or breathlessness.
       </p>
     </LessonFrame>
   )

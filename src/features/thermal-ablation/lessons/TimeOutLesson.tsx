@@ -88,12 +88,19 @@ export function TimeOutLesson() {
       <h2>Always</h2>
       <ul>
         <li>
-          <strong>Oxygen at 40% or less,</strong> inspired and expired. After you turn the dial,
-          wait for both numbers.
+          <strong>Oxygen at 40% or less,</strong> inspired and expired. Many anesthesia teams aim
+          below 30%. After you turn the dial, wait for both numbers. In a test circuit the expired
+          one took more than 4 minutes to fall from 60 to 30% at 2 L/min of fresh gas, and under 2
+          minutes at 5 L/min.
         </li>
         <li>
-          <strong>Nothing that burns near the tip:</strong> no plastic tube, silicone stent, dry
-          gauze or wet alcohol prep.
+          <strong>Nothing that burns near the tip:</strong> plastic tube, covered metal stent,
+          suction catheter, dry gauze. The flexible bronchoscope burns too, and in 100% oxygen any
+          stent does.
+        </li>
+        <li>
+          <strong>If there is a tube:</strong> saline in the cuff, and your tip well beyond its end.
+          For a laser, use a laser-resistant tube.
         </li>
         <li>
           <strong>Saline within reach,</strong> and everyone knows their part in a fire.
@@ -117,10 +124,17 @@ export function TimeOutLesson() {
         Pad, cables, metal, implanted devices. Cautery and argon need no laser goggles. Ordinary eye
         protection against splashes is enough.
       </p>
+      <h2>If you see a flame</h2>
+      <ol>
+        <li>Foot off the pedal.</li>
+        <li>Instrument and plastic tube out, all gases off, at the same moment.</li>
+        <li>Burning pieces out, then saline in.</li>
+        <li>Ventilate by mask again, then look at the whole airway.</li>
+      </ol>
       <p>
-        What to do when an airway burns is in{' '}
-        <Link href={'/therapeutic-bronchoscopy/learn/fire' as Route}>the airway fire lesson</Link>,
-        where you can practice it.
+        A rigid barrel stays in: metal does not burn, and it is your airway. Practice the sequence
+        in{' '}
+        <Link href={'/therapeutic-bronchoscopy/learn/fire' as Route}>the airway fire lesson</Link>.
       </p>
       <Check {...roomCheck} />
     </LessonFrame>

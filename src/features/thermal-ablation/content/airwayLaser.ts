@@ -25,7 +25,7 @@ export const laserSteps: LabStep[] = [
     ],
     teach: [
       'You need to know where the lumen goes before you burn. If you cannot see it, or show it with a small bronchoscope or on CT, do not fire.',
-      'Ask what lies behind each wall: esophagus at the back, innominate artery in front, pulmonary artery beside the main bronchi.',
+      'Ask what lies behind each wall. Esophagus: behind the trachea and the left main bronchus. Innominate artery: in front of the trachea. Pulmonary artery: in front of both main bronchi. Aortic arch: above the left one.',
     ],
   },
   {

@@ -1,4 +1,4 @@
-import type { Goal, LabState } from './content/labs'
+import { type Goal, goalSays, harm, type LabState } from './content/labs'
 import { electrodes, type Electrode, modeOf, type ModeId, output } from './engine/generator'
 import { laserOf, type LaserId } from './engine/lasers'
 import { lightOf } from './engine/optics'
@@ -34,13 +34,11 @@ interface Try {
   flow?: number
   drive: Drive
   extra?: () => Partial<LabState>
+  /** AUTO STOP of the generator. */
+  stops?: boolean
 }
-export function play(
-  { tissue, met, lost }: Goal,
-  attempt: Try,
-  seconds = 15,
-): 'met' | 'lost' | 'open' {
-  const rig = new Rig(tissue, attempt.look)
+function* hold(goal: Goal, attempt: Try, seconds: number) {
+  const rig = new Rig(goal.tissue, attempt.look)
   rig.hold({ gap: attempt.gap })
   rig.pace(attempt.motion ?? 'still')
   if (attempt.rinse) rig.rinse()
@@ -49,11 +47,20 @@ export function play(
   rig.press(true)
   for (let t = 0; t < seconds; t += 0.2) {
     for (let i = 0; i < 5; i += 1) rig.step(0.04)
-    const state = stateOf(rig, attempt.extra?.() ?? {})
-    if (lost?.(state)) return 'lost'
-    if (met(state)) return 'met'
+    yield stateOf(rig, attempt.extra?.() ?? {})
+  }
+}
+export function play(goal: Goal, attempt: Try, seconds = 15): 'met' | 'lost' | 'open' {
+  for (const state of hold(goal, attempt, seconds)) {
+    if (harm(state, goal) ?? goal.lost?.(state)) return 'lost'
+    if (goal.met(state)) return 'met'
   }
   return 'open'
+}
+/** What the lab says after the goal was met and the pedal stayed down for so many seconds. */
+export function holdOn(goal: Goal, attempt: Try, seconds: number) {
+  const last = [...hold(goal, attempt, seconds)].at(-1)
+  return last && goalSays(goal, last, 'The goal.')?.text
 }
 export const laser = (
   id: LaserId,
@@ -71,7 +78,7 @@ export function current(
   more: Partial<Try>,
 ): Try {
   let stopped = false
-  const stops = mode === 'softCOAG' || mode === 'forcedCOAG'
+  const stops = more.stops ?? (mode === 'softCOAG' || mode === 'forcedCOAG')
   return {
     look: tool,
     gap: 0,

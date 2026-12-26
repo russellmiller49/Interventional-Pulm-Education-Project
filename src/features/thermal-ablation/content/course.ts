@@ -137,7 +137,7 @@ export const course = defineCourse({
     { href: '/thermal-ablation/references', label: 'Numbers and sources' },
   ],
   boundary:
-    'For education. The depths, currents and temperatures here are calculated for teaching. They do not replace the maker’s instructions for your laser or generator, your hospital’s safety rules, supervised training or your own judgment at the bedside.',
+    'For education. The depths, currents and temperatures here are calculated for teaching. They do not replace the manufacturer’s instructions for your laser or generator, your hospital’s safety rules, supervised training or your own judgment at the bedside.',
 })
 
 export type LessonId = (typeof course.lessons)[number]['id']

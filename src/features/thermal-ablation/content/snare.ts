@@ -103,7 +103,7 @@ export const snareSteps: LabStep[] = [
     ],
     teach: [
       'Catch the tumor at once with forceps, a basket or a cryoprobe. Loose in the airway it can block the good lung.',
-      'Check the base for bleeding, and mark it for the pathologist.',
+      'Check the base for bleeding, and mark the cut end of the stalk for the pathologist.',
     ],
   },
 ]
@@ -113,25 +113,25 @@ export const electrodeUses = [
     name: 'Snare',
     lesion: 'Tumor on a stalk',
     how: 'Around the stalk. Close and activate together.',
-    care: 'Never on a broad base',
+    care: 'A broad base: it cannot close',
   },
   {
     name: 'Blunt probe',
     lesion: 'Small base, a bleeding point',
     how: 'Touch, then 1 to 2 seconds. Look, repeat.',
-    care: 'Depth follows time',
+    care: 'Time: every second goes deeper',
   },
   {
     name: 'Knife',
     lesion: 'Thin web',
     how: 'Light touch, under 1 second a cut, at 9, 12 and 3 o’clock.',
-    care: 'Never at 6 o’clock',
+    care: 'Not at 6 o’clock: no cartilage there',
   },
   {
     name: 'Hot forceps',
     lesion: 'A piece you want in the pathology jar',
     how: 'Close, lift, a brief burst.',
-    care: 'Bleeding is no less than with cold forceps',
+    care: 'Bleeding, no less than with cold forceps',
   },
 ] as const
 

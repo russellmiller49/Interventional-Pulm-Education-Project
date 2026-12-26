@@ -67,7 +67,7 @@ export const gasMoves: Move[] = [
     label: 'Energy and gas off, probe out',
     order: 0,
     why: '',
-    done: 'Nothing more goes in. The argon stops only when the pedal is up and the probe is out.',
+    done: 'Nothing more goes in. Say it aloud, so that everyone acts on it: gas embolism.',
   },
   {
     id: 'continue',
@@ -88,6 +88,12 @@ export const gasMoves: Move[] = [
     order: 2,
     why: 'Almost. Take away the gas and give oxygen first: both take seconds.',
     done: 'Flat on the back, fluids and vasopressors, CPR if there is no pulse. Echocardiography at the bedside shows gas in the heart.',
+  },
+  {
+    id: 'left-side',
+    label: 'Head down, left side down',
+    order: null,
+    why: 'That is taught for air in the veins, on its way to the right heart. This gas is in arteries and goes where the blood goes. Keep the patient flat.',
   },
 ]
 

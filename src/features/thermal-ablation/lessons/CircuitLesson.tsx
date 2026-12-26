@@ -196,6 +196,12 @@ export function CircuitLesson() {
         Metal is a shortcut. Keep a rigid probe at least 1 to 2 cm beyond the barrel, and never
         touch a metal stent with it.
       </p>
+      <h2>Bipolar: both poles at the tip</h2>
+      <p>
+        Here the current only crosses the tissue between two electrodes on one instrument. It needs
+        no pad and stays out of the chest. Most instruments for the bronchoscope, argon included,
+        are monopolar, so ask what you have before you count on it.
+      </p>
       <h2>Why it does not stimulate the heart</h2>
       <p>
         Household current turns 50 or 60 times a second and makes muscle contract. A generator turns

@@ -46,7 +46,7 @@ export function deviceVerdict(
     }
   if (plan === 'magnet' && kind === 'pacemaker')
     return {
-      text: 'Most pacemakers pace at a fixed rate while the magnet is on. Some do so for only ten beats: check the model first.',
+      text: 'Most pacemakers pace at a fixed rate while the magnet is on. Some do so for only ten beats, and a leadless one may not respond at all: check the model first.',
       tone: 'good',
     }
   if (plan === 'magnet')

@@ -13,7 +13,7 @@ export type ItemId =
   | 'suction'
   | 'pad'
   | 'cable'
-  | 'prep'
+  | 'tube'
   | 'device'
 
 export interface RoomItem {
@@ -109,10 +109,10 @@ export const room: Record<Energy, RoomItem[]> = {
       text: 'Its therapies were still on. They are off now, pacing is asynchronous if the patient depends on it, and an external defibrillator stands ready.',
     },
     {
-      id: 'prep',
-      name: 'Skin prep',
+      id: 'tube',
+      name: 'Airway tube',
       unsafe: true,
-      text: 'Alcohol prep was still wet under the drape, and its vapor burns. You wait until it is dry, and the bottle leaves the table.',
+      text: 'The probe tip was still inside the plastic tube, and plastic burns. Now the tip is well beyond its end, and the cuff holds saline.',
     },
     {
       id: 'operator',

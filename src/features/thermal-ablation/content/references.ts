@@ -158,7 +158,7 @@ const references: CourseReference[] = [
     citation:
       'Gesierich W, Reichenberger F, Fertl A, et al. J Thorac Cardiovasc Surg. 2014;147(6):1827-1832.',
     url: pubmed(24521960),
-    use: 'Power of a thulium laser in 187 bronchoscopies.',
+    use: 'Power of a thulium laser in 187 bronchoscopies, and how well it stopped bleeding.',
   },
   {
     id: 'shih-1997',
@@ -209,6 +209,16 @@ const references: CourseReference[] = [
     url: pubmed(10713021),
     use: 'Depth of necrosis against time with a contact probe.',
   },
+  {
+    id: 'oyama-2021',
+    short: 'Oyama',
+    topic: 'current',
+    title:
+      'A new method using a vessel-sealing system provides coagulation effects to various types of bleeding with less thermal damage',
+    citation: 'Oyama S, Nonaka T, Matsumoto K, et al. Surg Endosc. 2021;35(3):1453-1464.',
+    url: pubmed(33063194),
+    use: 'Depth of low-voltage coagulation in pig liver after 1 and 5 seconds.',
+  },
 
   {
     id: 'zenker-2008',
@@ -233,7 +243,7 @@ const references: CourseReference[] = [
     short: 'Oberg',
     topic: 'argon',
     title: 'Argon plasma coagulation: elucidation of the mechanism of gas embolism',
-    citation: 'Oberg CL, Ronaghi R, Folch EE, et al. Respiration. 2021;100:510-514.',
+    citation: 'Oberg CL, Ronaghi R, Folch EE, et al. Respiration. 2021;100(3):510-514.',
     url: pubmed(33540412),
     use: 'Gas entered the wall whenever the probe touched it.',
   },
@@ -412,7 +422,17 @@ const references: CourseReference[] = [
       'In vitro study of the safety limits of bronchoscopic argon plasma coagulation in the presence of airway stents',
     citation: 'Colt HG, Crawford SW. Respirology. 2006;11(5):643-647.',
     url: pubmed(16916340),
-    use: 'Argon plasma damaged covered metal stents at 21% oxygen.',
+    use: 'Which stents argon plasma damaged at 21, 40 and 100% oxygen.',
+  },
+  {
+    id: 'zhang-j-2010',
+    short: 'Zhang J',
+    topic: 'room',
+    title:
+      'Effect of three interventional bronchoscopic methods on tracheal stenosis and the formation of granulation tissues in dogs',
+    citation: 'Zhang J, Wang T, Wang J, et al. Chin Med J (Engl). 2010;123(5):621-627.',
+    url: pubmed(20367992),
+    use: 'Granulation around tracheal stents after argon plasma, mechanical injury and cryotherapy.',
   },
 ]
 

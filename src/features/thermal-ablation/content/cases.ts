@@ -24,7 +24,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
         options: [
           {
             text: 'Start: the inspired oxygen is already below 40%',
-            why: 'The gas around your fiber is a mixture of what goes in and what comes out. At 55% expired, char or a glove tip can still flare.',
+            why: 'The gas around your fiber is a mixture of what goes in and what comes out. At 55% expired, char or a suction catheter can still flare.',
           },
           {
             text: 'Start with half the power, and rinse with saline between pulses',
@@ -104,11 +104,11 @@ export const practiceCases: PracticeCase<LessonId>[] = [
       { label: 'Done so far', value: 'Bulk cored out, the lobe is aerated again' },
       {
         label: 'What is left',
-        value: 'A rim of tumor 2 mm thick on the front wall of the orifice',
+        value: 'A rim of tumor 2 mm thick on the upper and back wall of the orifice',
       },
       {
         label: 'CT',
-        value: 'No fat between the bronchus and the vessel in front of it',
+        value: 'No fat between the bronchus and the vessel above and behind it',
         alarm: true,
       },
     ],
@@ -119,7 +119,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
         options: [
           {
             text: 'The left pulmonary artery',
-            why: 'It arches over the left main bronchus and runs in front of and above the upper lobe orifice. Nowhere in the airway does it come closer.',
+            why: 'It arches over the left main bronchus and runs down behind the upper lobe bronchus. The vessel in front of this bronchus is the upper pulmonary vein.',
           },
           {
             text: 'The esophagus',
@@ -407,8 +407,8 @@ export const practiceCases: PracticeCase<LessonId>[] = [
             why: 'Oxygen draws gas out of the bubbles, and pressure pushes them through. Be ready to start compressions.',
           },
           {
-            text: 'Head up 30 degrees, to keep bubbles from the brain',
-            why: 'It lowers the blood flow to the brain at a pressure of 64, and bubbles in arteries go where the blood goes.',
+            text: 'Head down and left side down, to trap the gas in the heart',
+            why: 'That is taught for air in the veins, on its way to the right heart. This gas is in arteries and goes where the blood goes, so the patient lies flat.',
           },
           {
             text: 'CT of head and chest at once',
@@ -522,7 +522,7 @@ export const practiceCases: PracticeCase<LessonId>[] = [
         options: [
           {
             text: 'The same way, with bursts of up to 5 seconds',
-            why: 'You have just seen what 4 seconds do. The limit holds for a heart that does not need its pacing.',
+            why: 'You have just seen what 4 seconds do in this patient. Five is an upper limit, not a promise.',
           },
           {
             text: 'Take the magnet off, so that the device can pace',
@@ -533,8 +533,8 @@ export const practiceCases: PracticeCase<LessonId>[] = [
             why: 'Its current runs through the chest to the same pad, and the device hears the same noise.',
           },
           {
-            text: 'Stop the current: finish cold, or have the pacing set to asynchronous',
-            why: 'Barrel, forceps and cryoprobe make no noise. If you need current, the device clinic programs it to pace without listening.',
+            text: 'Finish cold, or in bursts of 1 to 2 seconds while someone watches the pulse',
+            why: 'Barrel, forceps and cryoprobe make no noise. This heart rarely needs pacing, so very short bursts with long pauses are the second choice. A patient with no rhythm of their own needs asynchronous pacing first.',
           },
         ],
         answer: 3,
@@ -702,6 +702,6 @@ export const practiceCases: PracticeCase<LessonId>[] = [
     outcome:
       'A small burn at the lower end of the stent is healing. The granulation comes off with forceps and a cryoprobe. Since the tumor has shrunk, the stent is removed three weeks later.',
     lesson: 'choose',
-    referenceIds: ['colt-2006', 'dalupang-2001', 'colt-murgu-2012'],
+    referenceIds: ['colt-2006', 'dalupang-2001', 'colt-murgu-2012', 'zhang-j-2010'],
   },
 ]

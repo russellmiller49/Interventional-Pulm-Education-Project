@@ -175,7 +175,7 @@ export function ElectrodesLesson() {
             <th>Tool</th>
             <th>Lesion</th>
             <th>How</th>
-            <th>Mind</th>
+            <th>Watch for</th>
           </tr>
         </thead>
         <tbody>

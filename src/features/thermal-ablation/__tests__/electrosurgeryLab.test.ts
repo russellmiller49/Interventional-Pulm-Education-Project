@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import { currentGoals } from '../content/labs'
 import type { Motion } from '../engine/rig'
-import { current, goal, play } from '../testing'
+import { current, goal, holdOn, play } from '../testing'
 
 describe('electrosurgery goals', () => {
   it('closes a vessel without sparks', () => {
@@ -25,6 +25,21 @@ describe('electrosurgery goals', () => {
     expect(argon(3, 'slow')).toBe('met')
     expect(argon(0, 'slow')).toBe('lost')
     expect(argon(3, 'still')).not.toBe('met')
+  })
+
+  it('reports harm after the goal was met, and the wall before the char', () => {
+    const touching = current('forcedAPC', 3, 'argon', { gap: 0, flow: 0.8 })
+    expect(holdOn(goal(currentGoals, 'ooze'), touching, 3)).toBe(
+      'You met the goal, then went on. Argon is in the wall. Start again on fresh tissue. Keep the tip off it.',
+    )
+    const hot = (seconds: number) =>
+      holdOn(
+        goal(currentGoals, 'vessel'),
+        current('forcedCOAG', 6, 'probe', { stops: false }),
+        seconds,
+      )
+    expect(hot(1.6)).toMatch(/went on\. (The surface is black|The cartilage is burned)/)
+    expect(hot(8)).toMatch(/through the wall, down to the artery/)
   })
 
   it('lets soft coagulation end by itself', () => {

@@ -68,7 +68,7 @@ function Devices({ data }: { data: Currents }) {
           }
         />
         <div className="absolute left-3 top-3 w-48 rounded-xl bg-slate-950/80 px-3 py-2 text-xs text-slate-200 sm:w-60 sm:px-4 sm:py-3 sm:text-sm">
-          <p className="font-semibold text-white">Noise on the lead, by pad site</p>
+          <p className="font-semibold text-white">Calculated noise on the lead</p>
           <ul className="mt-1.5 space-y-1 sm:mt-2 sm:space-y-1.5">
             {(Object.keys(padSites) as PadSiteId[]).map((id) => (
               <li key={id}>
@@ -171,16 +171,30 @@ export function DevicesLesson() {
           <strong>On a defibrillator:</strong> no shocks. Pacing does <em>not</em> change.
         </li>
       </ul>
-      <p>
-        So a patient who needs every paced beat and has a defibrillator must be reprogrammed. No
-        magnet replaces that.
-      </p>
+      <h2>What each patient needs</h2>
+      <ul>
+        <li>
+          <strong>Any defibrillator:</strong> shocks off for every case with current in the airway,
+          by programming or by a magnet that stays on. Short bursts are no substitute.
+        </li>
+        <li>
+          <strong>Needs every paced beat:</strong> asynchronous pacing. A magnet does that on most
+          pacemakers. On a defibrillator only programming does it, and no magnet replaces that.
+        </li>
+        <li>
+          <strong>Pacemaker, but own rhythm:</strong> no change. Short bursts, a magnet within
+          reach, and an eye on the pulse.
+        </li>
+      </ul>
       <h2>Plan it before the day</h2>
       <ol>
         <li>
           Which device, which model, when was it last checked, and does the patient depend on it?
         </li>
-        <li>Can laser, cold or steel do the job? None of them sends current through the chest.</li>
+        <li>
+          Can laser, cold, steel or a bipolar instrument do the job? None of them sends current
+          through the chest.
+        </li>
         <li>
           Pad where the path stays clear of generator and lead, more than 15 cm from the generator.
           A thigh is the usual choice. Try the right back here: the current then leaves away from

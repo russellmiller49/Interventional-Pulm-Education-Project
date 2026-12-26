@@ -157,8 +157,9 @@ export function WaveformsLesson() {
           small part of the time, and heat spreads in the pauses.
         </li>
         <li>
-          <strong>Continuous, below 200 V:</strong> it coagulates too, slowly and deeper, and
-          nothing turns black.
+          <strong>Continuous, below 200 V:</strong> it coagulates too, without sparks or char. It
+          goes deep while the surface stays white: in pig liver 1.8 mm in 1 second and 3.4 mm in 5.
+          At the wall, count seconds.
         </li>
       </ul>
       <p>
@@ -167,9 +168,10 @@ export function WaveformsLesson() {
       </p>
       <h2>Effect, not watts</h2>
       <p>
-        Older generators and most airway texts use watts: 20 to 40 W to start. The Erbe VIO 3 is set
-        by <strong>effect</strong>, which holds the voltage. The generator then gives as many watts
-        as the tissue takes. So never carry a watt number over to an effect scale.
+        Older generators and most airway texts use watts: 20 to 40 W to start. Some newer ones, such
+        as the Erbe VIO 3, are set by <strong>effect</strong>, which holds the voltage. The
+        generator then gives as many watts as the tissue takes. So never carry a watt number over to
+        an effect scale.
       </p>
       <h2>Try this</h2>
       <ol>

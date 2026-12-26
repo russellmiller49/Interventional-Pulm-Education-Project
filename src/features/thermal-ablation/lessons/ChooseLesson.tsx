@@ -136,13 +136,15 @@ export function ChooseLesson() {
       <ul>
         <li>oxygen cannot come down to 40% or less;</li>
         <li>the airway is pressed shut from outside;</li>
-        <li>a stent or a plastic tube lies in the path of the energy;</li>
+        <li>a covered metal stent or a plastic tube lies in the path of the energy;</li>
         <li>a large vessel or the esophagus touches the lesion;</li>
-        <li>you cannot see where the energy will go.</li>
+        <li>you cannot see where the energy will go;</li>
+        <li>no open lung lies beyond the tumor.</li>
       </ul>
       <p>
-        In each of these a cold tool still works. Forceps, the rigid barrel, a balloon and a
-        cryoprobe do not mind oxygen.
+        In most of these a cold tool still works. Forceps, the rigid barrel, a balloon and a
+        cryoprobe do not mind oxygen. The last one is different: opening the airway by any means
+        brings no breath.
       </p>
       <Check {...chooseCheck} />
     </LessonFrame>

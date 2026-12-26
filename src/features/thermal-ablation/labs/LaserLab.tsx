@@ -134,11 +134,15 @@ export function LaserLab() {
               text={`${gap} mm`}
               onChange={setGap}
             />
+            <p className="text-xs leading-4 text-slate-300">
+              Here the beam points straight at the wall, the worst case. In the airway you fire
+              along it.
+            </p>
           </div>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm leading-5 text-slate-300">
             {[
               ['Usual power', laser.usual],
-              ['Coagulates', laser.depth],
+              ['Reaches, pulse after pulse', laser.depth],
               ['Used for', laser.use],
               [
                 'Light in this tissue',

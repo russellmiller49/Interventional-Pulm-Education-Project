@@ -3,8 +3,7 @@ import { type ReactNode, useCallback, useState } from 'react'
 
 import { cn } from '@/lib/cn'
 
-import type { Goal, LabState } from '../content/labs'
-import type { Said } from '../content/verdicts'
+import { type Goal, goalSays, harm, type LabState } from '../content/labs'
 import { SWEEP } from '../engine/rig'
 import { type BenchState, findings } from '../lessons/benchKit'
 
@@ -54,7 +53,7 @@ export function useGoals(goals: Goal[], bench: BenchState, extra: Partial<LabSta
   const report = useCallback(() => {
     refresh()
     const now = read()
-    if (now.onTime === 0 || !goal.met(now)) return
+    if (now.onTime === 0 || harm(now, goal) || !goal.met(now)) return
     setAnswer((old) => old ?? (typeof goal.done === 'string' ? goal.done : goal.done(now)))
     setDone((old) => (old.includes(goal.id) ? old : [...old, goal.id]))
   }, [goal, read, refresh])
@@ -67,13 +66,7 @@ export function useGoals(goals: Goal[], bench: BenchState, extra: Partial<LabSta
     [fresh, goals, index],
   )
   const state = read()
-  const lost = answer ? null : goal.lost?.(state)
-  const said: Said | null = answer
-    ? { text: `Done. ${answer}`, tone: 'good' }
-    : lost && state.onTime > 0
-      ? { text: lost, tone: 'bad' }
-      : null
-  return { goal, index, done, state, said, report, renew }
+  return { goal, index, done, state, said: goalSays(goal, state, answer), report, renew }
 }
 
 export function GoalList({

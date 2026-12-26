@@ -1,7 +1,7 @@
 import type { DecisionOption } from '@/features/procedure-course/course'
 
 export const tools = [
-  { id: 'laser', label: 'Nd:YAG laser' },
+  { id: 'laser', label: 'Laser' },
   { id: 'snare', label: 'Hot snare' },
   { id: 'probe', label: 'Probe or knife' },
   { id: 'argon', label: 'Argon plasma' },
@@ -29,7 +29,7 @@ export const lesions = [
       },
       laser: {
         grade: 'works',
-        text: 'A few pulses along the airway cut the stalk. The snare is quicker and aims nothing at the wall.',
+        text: 'Any laser cuts the stalk with a few pulses along the airway. The snare is quicker and aims nothing at the wall.',
       },
       probe: {
         grade: 'works',
@@ -52,7 +52,7 @@ export const lesions = [
     verdicts: {
       laser: {
         grade: 'best',
-        text: 'It coagulates deep into the bulk before you touch it: pulses of up to 1 second, 1 cm away, along the airway. Then core out the dead tumor with the barrel.',
+        text: 'An Nd:YAG or 980 nm diode laser coagulates the bulk before you touch it: pulses of up to 1 second, 1 cm away, along the airway. Then core out the dead tumor with the barrel.',
       },
       snare: {
         grade: 'no',
@@ -107,7 +107,7 @@ export const lesions = [
       },
       laser: {
         grade: 'works',
-        text: 'It can make the same three cuts. Keep the beam along the airway, and leave healthy mucosa between the cuts.',
+        text: 'A CO₂, thulium, Ho:YAG or KTP laser makes the same three cuts and stays shallow. Keep the beam along the airway, and leave healthy mucosa between the cuts.',
       },
       argon: {
         grade: 'no',
@@ -127,11 +127,11 @@ export const lesions = [
     verdicts: {
       cold: {
         grade: 'best',
-        text: 'Take it off with forceps, or freeze it. Neither harms the stent, and cold is less likely to bring the granulation back.',
+        text: 'Take it off with forceps, or freeze it. Neither harms the stent. In a small dog study, granulation around stents grew more after argon than after cold.',
       },
       laser: {
         grade: 'no',
-        text: 'The cover of a metal stent is damaged even at 10 W, and it can burn.',
+        text: 'An Nd:YAG laser damaged covered metal stents at every setting tested, down to 10 W from 2 cm. The cover can also burn.',
       },
       probe: {
         grade: 'no',
@@ -139,7 +139,7 @@ export const lesions = [
       },
       argon: {
         grade: 'no',
-        text: 'The arc jumps to the metal. It damages the cover, even in room air, and heat makes granulation grow.',
+        text: 'The arc jumps to the metal. At 40 W it damaged covered metal stents even in room air. Silicone and bare nitinol stents withstood 40 W, as long as oxygen was 40% or less.',
       },
       snare: {
         grade: 'no',
@@ -206,7 +206,7 @@ export const lesions = [
       },
       laser: {
         grade: 'no',
-        text: 'It reaches several millimeters past what you see. The artery can open days later, when the dead wall falls away.',
+        text: 'An Nd:YAG beam reaches several millimeters past what you see. The artery can open days later, when the dead wall falls away.',
       },
       probe: {
         grade: 'no',
@@ -224,23 +224,23 @@ export type LesionId = (typeof lesions)[number]['id']
 
 export const chooseCheck: { prompt: string; options: DecisionOption[]; answer: number } = {
   prompt:
-    'Tumor fills the right main bronchus. You see no lumen, but CT shows open bronchi beyond it. Oxygen is 30%, and a laser is ready. What is your first step?',
+    'Tumor closes the right main bronchus. A thin bronchoscope slips past it, and you find every bronchus beyond it filled with tumor. Oxygen is 30%, and a laser is ready. What now?',
   options: [
     {
-      text: 'Fire into the middle of the tumor until a hole appears',
-      why: 'You do not know where the bronchus runs. The axis of the beam may point at the pulmonary artery.',
+      text: 'Open the main bronchus, so that the lung behind it can drain',
+      why: 'Nothing drains through bronchi that are closed themselves. The patient would take the risk and gain no breath.',
     },
     {
-      text: 'Paint the surface with argon until it shrinks away from the wall',
-      why: 'That dries the front millimeters. It does not show you where the lumen is.',
+      text: 'Stent the main bronchus and give the lung time to open',
+      why: 'A stent holds a way open. This one would end at the next wall of tumor.',
     },
     {
-      text: 'Pass a thin suction catheter or a small bronchoscope beside the tumor, to find the lumen',
-      why: 'Once you know the way the bronchus runs, you can keep heat parallel to it and stop at the wall.',
+      text: 'Leave it, and treat the breathlessness another way',
+      why: 'Opening a bronchus helps only when open lung lies beyond it. Here no tool brings air back, and every tool can bleed.',
     },
     {
-      text: 'Cancel: without a visible lumen no treatment is possible',
-      why: 'Open bronchi beyond the tumor make this worth treating. The missing lumen is a reason to look for it first.',
+      text: 'Laser each lobe in turn, as far out as the fiber goes',
+      why: 'Farther out the walls are thinner and an artery runs beside each bronchus. You would perforate long before a lobe opens.',
     },
   ],
   answer: 2,

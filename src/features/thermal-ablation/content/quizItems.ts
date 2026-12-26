@@ -321,8 +321,8 @@ export const assessmentQuestions: AssessmentQuestion<LessonId>[] = [
       'You have finished cautery in a patient whose defibrillator was programmed with its therapies off. What must happen before the monitor comes off?',
     options: [
       {
-        text: 'A chest film to look for a broken lead',
-        why: 'Cautery at a distance does not break leads. A film would not show you the settings.',
+        text: 'A chest radiograph to look for a broken lead',
+        why: 'Cautery at a distance does not break leads. A radiograph would not show you the settings.',
       },
       {
         text: 'A test shock',

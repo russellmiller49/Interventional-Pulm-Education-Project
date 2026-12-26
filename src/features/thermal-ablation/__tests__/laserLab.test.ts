@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import { laserGoals } from '../content/labs'
-import { goal, laser, play } from '../testing'
+import { goal, holdOn, laser, play } from '../testing'
 
 describe('laser goals', () => {
   it('rewards deep, gentle coagulation and refuses a close beam', () => {
@@ -20,6 +20,12 @@ describe('laser goals', () => {
     const bleed = goal(laserGoals, 'bleed')
     expect(play(bleed, laser('ndyag', 30, 10, bleed.kind))).toBe('lost')
     expect(play(bleed, laser('ndyag', 30, 10, bleed.kind, { rinse: true }))).toBe('met')
+  })
+
+  it('reports a pop after the goal was met', () => {
+    const bulk = goal(laserGoals, 'bulk')
+    expect(holdOn(bulk, laser('ndyag', 30, 10, bulk.kind), 3)).toBe('Done. The goal.')
+    expect(holdOn(bulk, laser('ndyag', 30, 10, bulk.kind), 15)).toMatch(/went on\. It popped/)
   })
 
   it('pops only after long seconds on one spot', () => {

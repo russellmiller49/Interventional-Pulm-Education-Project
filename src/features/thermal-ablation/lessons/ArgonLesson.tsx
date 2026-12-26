@@ -144,6 +144,10 @@ export function ArgonLesson() {
         It also means the beam does not always go where you point. Look at what lies closest to the
         tip.
       </p>
+      <p>
+        <strong>Forced</strong> is the standard beam. <strong>Precise</strong> stays shallower and
+        changes little with distance, so it suits a thin wall.
+      </p>
       <h2>Set it up</h2>
       <ul>
         <li>

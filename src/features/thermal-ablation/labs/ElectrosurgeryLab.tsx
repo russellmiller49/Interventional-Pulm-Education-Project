@@ -153,6 +153,8 @@ export function ElectrosurgeryLab() {
         text: 'The pad light is red, and the generator gives nothing. Look at the pad, its cable and the skin under it.',
         tone: rig.pressed ? 'bad' : 'plain',
       }
+    if (isArgon && rig.pressed && now.idle === 'touching')
+      return argonVerdict(state, { gas: rig.gas, idle: now.idle, dry: false, lit: true })
     if (said) return said
     if (rig.stopped)
       return {
