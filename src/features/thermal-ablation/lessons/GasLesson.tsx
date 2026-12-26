@@ -181,7 +181,8 @@ export function GasLesson() {
       <h2>Treat it</h2>
       <p>
         Open “The first minute” and put the moves in order. Stop the source, then 100% oxygen: in
-        this emergency, unlike a fire, oxygen is the treatment.
+        this emergency, unlike a fire, oxygen is the treatment. After any new deficit call the
+        hyperbaric unit, even if the deficit clears: it can come back.
       </p>
       <Check {...gasCheck} />
     </LessonFrame>

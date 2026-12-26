@@ -23,9 +23,8 @@ export const pace: Record<Pace, { label: string; spot: number; gap: number; sour
 export const ladder = [
   { at: 37, name: 'body' },
   { at: 60, name: 'coagulates' },
-  { at: 100, name: 'boils and dries' },
+  { at: 100, name: 'boils' },
   { at: 200, name: 'chars' },
-  { at: 300, name: 'vaporizes' },
 ] as const
 
 export function heatVerdict({
@@ -51,7 +50,7 @@ export function heatVerdict({
           text: 'Vaporized, with a thick dead rim. The heat had time to spread.',
           tone: 'plain',
         }
-  if (peak >= 180) return { text: 'The dry surface is turning to char.', tone: 'plain' }
+  if (peak >= 200) return { text: 'The dry surface is turning to char.', tone: 'plain' }
   if (peak >= 99)
     return {
       text: 'Boiling. The temperature holds at 100 °C while the water leaves, and the dead zone keeps growing below.',

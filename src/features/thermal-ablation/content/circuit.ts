@@ -44,7 +44,7 @@ export const circuitCheck: { prompt: string; options: DecisionOption[]; answer: 
     },
     {
       text: 'Lift the drape and check pad, cable and plug',
-      why: 'Look for a lifted edge, a crease, fluid, a pulled cable or a pad lying the wrong way around. Replace a pad that has come off; do not press it back on.',
+      why: 'Look for a lifted edge, a crease, fluid, a pulled cable or a pad whose long edge does not face the chest. Replace a pad that has come off; do not press it back on.',
     },
   ],
   answer: 3,

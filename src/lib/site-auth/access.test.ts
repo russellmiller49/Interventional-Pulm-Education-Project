@@ -47,6 +47,9 @@ describe('main site auth access helpers', () => {
       '/therapeutic-bronchoscopy/simulator',
       '/therapeutic-bronchoscopy/practice',
       '/thermal-ablation',
+      '/thermal-ablation/laser-lab',
+      '/thermal-ablation/learn',
+      '/thermal-ablation/learn/argon',
       '/tnm-9-staging',
       '/tracheostomy/practice',
       '/medical-thoracoscopy',
@@ -110,7 +113,6 @@ describe('main site auth access helpers', () => {
     for (const path of [
       '/bronch-navigation-trainer/app',
       '/bronch-navigation-trainer/app/index.html',
-      '/thermal-ablation/index.html',
     ]) {
       expect(isPublicPath(path)).toBe(true)
       expect(isPublicEmbedDocumentPath(path)).toBe(true)
@@ -515,10 +517,10 @@ describe('main site auth access helpers', () => {
   it('tracks the released thermal and peripheral ablation modules without an entitlement', () => {
     expect(getRequiredEntitlement('/thermal-ablation', params())).toBeNull()
     expect(getRequiredEntitlement('/zh-CN/thermal-ablation', params())).toBeNull()
-    expect(getRequiredEntitlement('/thermal-ablation/index.html', params())).toBeNull()
+    expect(getRequiredEntitlement('/es/thermal-ablation/laser-lab', params())).toBeNull()
     expect(getRequiredEntitlement('/peripheral-ablation', params())).toBeNull()
     expect(getRequiredEntitlement('/es/peripheral-ablation/compare', params())).toBeNull()
-    expect(isPublicPath('/thermal-ablation/any-asset.js')).toBe(true)
+    expect(isPublicPath('/thermal-ablation/body/v1/body.glb')).toBe(true)
     expect(isPublicPath('/peripheral-ablation/block/v1/block.glb')).toBe(true)
     expect(resolveSiteModuleId('/thermal-ablation')).toBe('thermal-ablation')
     expect(resolveSiteModuleId('/peripheral-ablation')).toBe('peripheral-ablation')

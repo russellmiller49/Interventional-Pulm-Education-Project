@@ -27,13 +27,14 @@ export const HEAT = 3.7e-3 // J per mm³ and °C
 export const STEAM = 440
 /** Energy content at which a cell has turned to vapor. */
 const GONE = 100 + STEAM + 220
-/** Energy content at which the surface has charred. */
+/** Energy content at which the surface has charred: 160 °C on average over a cell, more on top. */
 export const CHAR = 600
 const DT = 0.02
 /**
  * Share of the light entering tissue that stays as heat. Smoke, cooling gas and the whitening of
- * cooked tissue take the rest. Fitted to a 20 W beam on dog trachea, 1.8 mm deep after 1 s and
- * 2.6 mm after 2 s (Tong 2017).
+ * cooked tissue take the rest. A balance between two reports: 30 to 40 W from 3 mm chars and
+ * vaporizes tumor within a second or two (Cavaliere 2000), and 20 W reached 1.8 mm after 1 s and
+ * 2.6 mm after 2 s in dog trachea (Tong 2017). This share gives 2.4 and 3.3 mm there.
  */
 export const KEPT = 0.3
 /** How much the radius of a fiber's beam grows per mm. */

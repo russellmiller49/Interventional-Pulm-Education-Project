@@ -114,7 +114,10 @@ export function PowerLesson() {
           <strong>About 3 mm, same settings:</strong> the surface chars and vaporizes.
         </li>
       </ul>
-      <p>Try both on new tissue. Then hold the pedal at 1 cm and count.</p>
+      <p>
+        When a narrow bronchus forces the fiber close, turn the watts down instead. Try both
+        distances on new tissue. Then hold the pedal at 1 cm and count.
+      </p>
       <h2>Time is the other half</h2>
       <p>
         In dog trachea, 20 W of near infrared light reached 1.8 mm after 1 second and 2.6 mm after

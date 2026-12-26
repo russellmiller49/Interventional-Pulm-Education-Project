@@ -10,7 +10,7 @@ import { heatCheck, heatVerdict, ladder, pace, type Pace } from '../content/heat
 import { Bench, BenchFallback } from '../scene/Bench'
 import { mm, PedalButton, Readout, useBench, useHand, Verdict } from './benchKit'
 
-const TOP = 420
+const TOP = 300
 const place = (t: number) => `${((Math.min(TOP, Math.max(37, t)) - 37) / (TOP - 37)) * 100}%`
 
 /** Thermometer with what happens at each temperature. */
@@ -54,7 +54,7 @@ function HeatStage() {
   const { x } = rig.hand
   const depth = block.depthAt(x)
   const crater = block.craterAt(x)
-  const peak = block.onTime === 0 ? 37 : Math.max(block.hottest, crater > 0 ? 330 : 0)
+  const peak = block.onTime === 0 ? 37 : Math.max(block.hottest, crater > 0 ? 200 : 0)
   return (
     <>
       <div className="relative min-h-0 flex-1 overflow-hidden">
@@ -118,16 +118,13 @@ export function HeatLesson() {
           shrink and close. This is coagulation, and the cells are dead.
         </li>
         <li>
-          <strong>100 °C.</strong> Water boils. Tissue dries and shrinks. The temperature waits here
-          until the water is gone.
+          <strong>100 °C.</strong> Water boils, and the temperature waits here until it is gone.
+          Heated slowly, tissue dries and shrinks. Heated fast, steam bursts the cells and the
+          tissue is gone: it vaporizes.
         </li>
         <li>
-          <strong>Above 150 to 200 °C.</strong> What is left turns to carbon. Char absorbs light,
+          <strong>Above about 200 °C.</strong> What is left turns to carbon. Char absorbs light,
           resists current, sticks to the tool and burns easily.
-        </li>
-        <li>
-          <strong>Above 300 °C.</strong> Tissue vaporizes. This is how a laser or a cutting current
-          opens a path.
         </li>
       </ul>
       <h2>Slow heat goes deep. Fast heat cuts.</h2>

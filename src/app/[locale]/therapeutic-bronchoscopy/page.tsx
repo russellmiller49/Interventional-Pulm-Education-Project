@@ -24,8 +24,8 @@ const related = [
   },
   {
     href: '/thermal-ablation',
-    title: 'Thermal ablation lab',
-    text: 'Laser physics, cautery waveforms and argon plasma on a generator.',
+    title: 'Thermal ablation',
+    text: 'Laser, electrosurgery and argon plasma in twelve lessons and two labs.',
   },
   {
     href: '/airway-stent-mechanics',

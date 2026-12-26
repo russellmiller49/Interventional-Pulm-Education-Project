@@ -16,8 +16,9 @@ assessment and a page of numbers and sources. It runs on the shared kit in
 | Keep it open and safe | Place a stent, Treatments that work later, Stop airway bleeding, Complications and follow-up |
 
 Rigid intubation and ventilation through the barrel belong to `/rigid-bronchoscopy` and are not taught
-again here. `/thermal-ablation` and `/airway-stent-mechanics` stay as they are and are linked from the
-module page.
+again here. The physics of laser, current and argon belongs to `/thermal-ablation`, which shares the block
+of airway wall and the snare scene of this module. `/airway-stent-mechanics` stays as it is. Both are
+linked from the module page.
 
 ## Where things are
 

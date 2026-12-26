@@ -258,7 +258,7 @@
       "thermalAblation": {
         "title": "Thermal Ablation",
         "shortTitle": "Thermal",
-        "description": "Laser, electrocautery & APC interactive physics modules"
+        "description": "Laser, electrosurgery and argon plasma in twelve lessons and two labs"
       },
       "peripheralAblation": {
         "title": "Peripheral Ablation",
