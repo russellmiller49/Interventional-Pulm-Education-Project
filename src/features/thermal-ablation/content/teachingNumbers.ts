@@ -232,7 +232,7 @@ export const THERMAL_NUMBERS = defineTeachingNumbers('thermal-ablation', {
   },
   'crest-factor': {
     label: 'Crest factor',
-    value: 'about 1.6 for a cutting wave, 6 or more for coagulation with sparks',
+    value: 'about 1.6 for a cutting wave, about 6 to 8 for coagulation with sparks',
     class: 'device',
     sources: [
       cite('vio3-manual', 2025, 'p. 81-97: autoCUT 1.62, forcedCOAG 5.8, sprayCOAG 7.7'),

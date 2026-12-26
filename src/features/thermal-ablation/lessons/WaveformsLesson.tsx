@@ -163,7 +163,7 @@ export function WaveformsLesson() {
       </ul>
       <p>
         The <strong>crest factor</strong>, peak divided by effective voltage, tells them apart. A
-        cutting wave has about 1.6. Coagulation with sparks has 6 or more.
+        cutting wave has about 1.6. Coagulation with sparks has about 6 to 8.
       </p>
       <h2>Effect, not watts</h2>
       <p>
