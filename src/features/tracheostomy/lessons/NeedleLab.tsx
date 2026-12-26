@@ -1,11 +1,13 @@
 'use client'
 
+import { TriangleAlert } from 'lucide-react'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import { Quaternion, Vector3 } from 'three'
+import { BufferGeometry, DoubleSide, Float32BufferAttribute, Quaternion, Vector3 } from 'three'
 
 import { NeckModel } from '../neck/NeckModel'
-import { needlePass, type NeedleSetup, tenting } from '../neck/needlePass'
+import { cartilageWarning, needlePass, type NeedleSetup, tenting } from '../neck/needlePass'
 import { PoseStore, withPose } from '../neck/pose'
+import { LUMEN_FRONT, LUMEN_HALF_WIDTH, RING_HALF_HEIGHT, ringY } from '../neck/space'
 import {
   Loading,
   ScopeFrame,
@@ -64,6 +66,41 @@ function FreeNeedle({ setup, inside }: { setup: NeedleSetup; inside?: boolean })
   )
 }
 
+/** Lights the front of the ring the needle has met. From outside it shows through the skin. */
+function RingMark({ ring, inside }: { ring: number; inside?: boolean }) {
+  const geometry = useMemo(() => {
+    const out = inside ? -0.25 : 2.4
+    const steps = 40
+    const points: number[] = []
+    const faces: number[] = []
+    for (let i = 0; i <= steps; i += 1) {
+      const a = (i / steps - 0.5) * Math.PI
+      const x = Math.sin(a) * (LUMEN_HALF_WIDTH + out)
+      const z = Math.cos(a) * (LUMEN_FRONT + out)
+      points.push(x, RING_HALF_HEIGHT, z, x, -RING_HALF_HEIGHT, z)
+      if (i < steps) faces.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2)
+    }
+    const band = new BufferGeometry()
+    band.setAttribute('position', new Float32BufferAttribute(points, 3))
+    band.setIndex(faces)
+    return band
+  }, [inside])
+  useEffect(() => () => geometry.dispose(), [geometry])
+  return (
+    <mesh geometry={geometry} position={[0, ringY(ring), 0]} renderOrder={3}>
+      <meshBasicMaterial
+        color="#ff3b5c"
+        transparent
+        opacity={inside ? 0.5 : 0.62}
+        side={DoubleSide}
+        depthTest={Boolean(inside)}
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </mesh>
+  )
+}
+
 const VIEWS: Record<'front' | 'side', View> = {
   front: { position: [0.12, 0.22, 1], target: [0, -6, 24] },
   side: { position: [-1, 0.12, 0.25], target: [0, -6, 24] },
@@ -119,6 +156,9 @@ export function NeedleLab({
     setPressing(false)
     onSetup({ ...setup, ...part })
   }
+  const hit = pass.cartilage
+  const warning = hit && cartilageWarning(hit)
+  const ring = hit?.on.kind === 'ring' ? hit.on.ring : undefined
   const air = pass.place === 'lumen' || pass.hitsTube
   const mm = (value: number, a: string, b: string) =>
     Math.abs(value) < 0.3 ? 'Midline' : `${Math.abs(value).toFixed(0)} mm ${value > 0 ? a : b}`
@@ -135,6 +175,7 @@ export function NeedleLab({
           <Suspense fallback={<Loading />}>
             <group rotation-x={0.2}>
               <NeckModel uniforms={uniforms} show={show} ghost={ghost} />
+              {ring && <RingMark ring={ring} />}
               <FreeNeedle setup={setup} />
             </group>
             <TissueDriver store={store} uniforms={uniforms} />
@@ -144,9 +185,11 @@ export function NeedleLab({
           store={store}
           className="absolute right-3 top-3 w-[min(40%,19rem)] [@media(max-height:820px)]:w-[14rem]"
         >
+          {/* Before the needle is through, the dent it makes would bury the front of the band. */}
+          {ring && hit?.through && <RingMark ring={ring} inside />}
           <FreeNeedle setup={setup} inside />
         </ScopeFrame>
-        <div className="absolute left-3 top-3 space-y-2">
+        <div className="absolute left-3 top-3 max-w-[calc(60%-1.75rem)] space-y-2">
           <Segmented
             label="View"
             value={view}
@@ -165,6 +208,22 @@ export function NeedleLab({
               {air ? 'air bubbles' : 'no air'}
             </strong>
           </p>
+        </div>
+        {/* Along the foot of a phone stage, so it never covers the ring; beside the neck otherwise. */}
+        <div
+          aria-live="polite"
+          className="pointer-events-none absolute inset-x-2 bottom-2 sm:inset-x-auto sm:bottom-auto sm:left-3 sm:top-[5.875rem] sm:w-[19rem]"
+        >
+          {warning && (
+            <div className="rounded-lg bg-rose-950/90 px-3 py-2 text-sm leading-5 text-rose-50 ring-1 ring-rose-300/60">
+              <p className="flex items-center gap-2 font-semibold">
+                <TriangleAlert className="h-4 w-4 shrink-0 text-rose-300" aria-hidden />
+                {warning.title}
+              </p>
+              <p className="mt-1">{warning.risk}</p>
+              <p className="mt-1 font-medium">{warning.move}</p>
+            </div>
+          )}
         </div>
       </div>
       <ControlBar>

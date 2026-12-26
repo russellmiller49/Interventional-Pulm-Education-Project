@@ -5,7 +5,14 @@ import { judgeMark, patientNecks, structureNames } from '../content/necks'
 import { procedureStart, procedureSteps, stepStart } from '../content/procedure'
 import { emergencies } from '../content/emergencies'
 import { troubles } from '../content/troubles'
-import { clockLabel, gapAt, judge, needlePass, type NeedleSetup } from '../neck/needlePass'
+import {
+  cartilageWarning,
+  clockLabel,
+  gapAt,
+  judge,
+  needlePass,
+  type NeedleSetup,
+} from '../neck/needlePass'
 import { poseAt, restPose } from '../neck/pose'
 import {
   arcStart,
@@ -60,6 +67,46 @@ describe('needle pass', () => {
 
   it('reports a line that misses the trachea', () => {
     expect(judge(setup({ side: 20 }))).toHaveLength(1)
+  })
+
+  it('warns as soon as the needle reaches a ring, before anyone checks the pass', () => {
+    const { wallDepth } = needlePass(setup({}, ringY(2)))
+    const at = (depth: number) => needlePass(setup({ depth }, ringY(2))).cartilage
+    expect(at(0)).toBeUndefined()
+    expect(at(wallDepth! - 4)).toBeUndefined()
+    expect(at(wallDepth! - 1)).toEqual({ on: { kind: 'ring', ring: 2 }, through: false })
+    expect(at(wallDepth! + 1)).toEqual({ on: { kind: 'ring', ring: 2 }, through: true })
+    expect(cartilageWarning(at(wallDepth! + 1)!).title).toBe('Needle through ring 2')
+  })
+
+  it('warns for the pass the owner reported: 11 mm below the cricoid, straight back, 22 mm deep', () => {
+    const pass = needlePass({ entry: -11, side: 0, tilt: 0, lean: 0, depth: 22, ettTip: -2 })
+    expect(pass.place).toBe('lumen')
+    expect(pass.cartilage).toEqual({ on: { kind: 'ring', ring: 2 }, through: true })
+  })
+
+  it('stays quiet in every space between rings and off the trachea, at any depth', () => {
+    for (let depth = 0; depth <= 50; depth += 1) {
+      for (const ring of [1, 2, 3, 4])
+        expect(needlePass(setup({ depth }, interspaceY(ring))).cartilage).toBeUndefined()
+      expect(needlePass(setup({ side: 20, depth })).cartilage).toBeUndefined()
+    }
+  })
+
+  it('agrees with the check, and always sends the learner to a level it accepts', () => {
+    for (let entry = -42; entry <= 16; entry += 1) {
+      const line = { entry, side: 0, tilt: 20, lean: 0, depth: 30, ettTip: 6 }
+      const { gap, cartilage } = needlePass(line)
+      const level = judge(line).find(({ title }) => title === 'Level')!
+      expect(Boolean(cartilage)).toBe(gap!.kind === 'ring' || gap!.kind === 'cricoid')
+      if (cartilage) expect(level.ok).toBe(false)
+    }
+    const move = (ring: number) =>
+      cartilageWarning({ on: { kind: 'ring', ring }, through: true }).move
+    expect(move(1)).toMatch(/down to the space below/)
+    expect(move(2)).toMatch(/just above or below/)
+    expect(move(3)).toMatch(/up to the space above/)
+    expect(move(5)).toMatch(/rings 2 and 3/)
   })
 
   it('names rings, spaces, cricoid and membrane', () => {

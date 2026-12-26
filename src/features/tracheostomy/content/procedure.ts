@@ -104,7 +104,7 @@ export const procedureSteps: ProcedureStep[] = [
       'Accept the pass only if the bronchoscope shows it between 11 and 1 o’clock, between two rings.',
       'Move the endotracheal tube 1 cm in and out. The needle must stay still. If it moves with the tube, it has pierced it.',
     ],
-    why: 'The dilators follow this hole. An off-center needle becomes an off-center tube and a fractured ring.',
+    why: 'The dilators follow this hole. A needle through a ring or off center makes a fractured ring more likely, and with it tracheal stenosis.',
     stop: 'If the needle shows at 10 or 2 o’clock, or through a ring, take it out and start again. If no air comes back, do not go deeper: withdraw and redirect.',
     scope: 'The wall tents, then the needle tip appears at 12 o’clock and points down the trachea.',
     keys: [

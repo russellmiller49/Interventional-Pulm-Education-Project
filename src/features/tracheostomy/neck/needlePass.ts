@@ -43,16 +43,24 @@ export interface NeedlePass {
   /** Clock face on the bronchoscope, 12 = front; between -6 and 6 hours from 12. */
   hours?: number
   place: TipPlace
+  /** Cartilage the needle has reached, live: it does not wait for the learner to ask. */
+  cartilage?: { on: Extract<Gap, { kind: 'ring' | 'cricoid' }>; through: boolean }
   /** The endotracheal tube or its cuff lies across the puncture level. */
   hitsTube: boolean
 }
 
 const RAD = Math.PI / 180
 
-/** Cross-section of the lumen: rounded in front, flat behind. */
-export function inLumen(x: number, z: number) {
-  const wide = x / LUMEN_HALF_WIDTH
-  if (z >= 0) return wide ** 2 + (z / LUMEN_FRONT) ** 2 < 1
+/** How far the front of the cartilage stands off the lumen, mm (neck_shapes.py). */
+const CARTILAGE_DEPTH = { ring: 2.35, cricoid: 3.9 }
+
+/**
+ * Cross-section of the lumen: rounded in front, flat behind. `out` widens the front half, to find
+ * the outer face of the cartilage.
+ */
+export function inLumen(x: number, z: number, out = 0) {
+  const wide = x / (LUMEN_HALF_WIDTH + out)
+  if (z >= 0) return wide ** 2 + (z / (LUMEN_FRONT + out)) ** 2 < 1
   return z > -LUMEN_BACK && wide ** 2 + (z / (LUMEN_BACK * 1.5)) ** 2 < 1
 }
 
@@ -104,15 +112,27 @@ export function needlePass(setup: NeedleSetup): NeedlePass {
   else if (wallDepth === undefined) place = tip[2] < LUMEN_FRONT - 2 ? 'beside' : 'tissue'
   else if (setup.depth >= wallDepth) place = 'lumen'
   if (wallDepth === undefined && place !== 'tissue') place = 'beside'
+  const gap = crossing && gapAt(crossing[1])
+  let cartilage: NeedlePass['cartilage']
+  if (wallDepth !== undefined && (gap?.kind === 'ring' || gap?.kind === 'cricoid')) {
+    let face = wallDepth
+    while (face > 0) {
+      const [x, , z] = at(face - 0.1)
+      if (!inLumen(x, z, CARTILAGE_DEPTH[gap.kind])) break
+      face -= 0.1
+    }
+    if (setup.depth >= face) cartilage = { on: gap, through: setup.depth >= wallDepth }
+  }
   return {
     skin,
     direction,
     tip,
     wallDepth,
     crossing,
-    gap: crossing && gapAt(crossing[1]),
+    gap,
     hours: crossing && clockHours(crossing[0], crossing[2]),
     place,
+    cartilage,
     hitsTube: Boolean(
       crossing &&
       wallDepth !== undefined &&
@@ -133,6 +153,31 @@ export interface Finding {
   ok: boolean
   title: string
   text: string
+}
+
+/** Which way to go from a ring to the nearest space that takes a tube. */
+const nextSpace = (ring: number) =>
+  ring === 1
+    ? 'down to the space below it'
+    : ring === 2
+      ? 'to the space just above or below it'
+      : ring === 3
+        ? 'up to the space above it'
+        : 'up to the space between rings 2 and 3'
+
+/** What to show the moment the needle reaches cartilage. */
+export function cartilageWarning({ on, through }: NonNullable<NeedlePass['cartilage']>) {
+  if (on.kind === 'cricoid')
+    return {
+      title: 'Needle at the cricoid',
+      risk: 'A tube this high raises the risk of subglottic stenosis.',
+      move: 'Withdraw and come down past ring 1.',
+    }
+  return {
+    title: `Needle ${through ? 'through' : 'on'} ring ${on.ring}`,
+    risk: 'Dilating here makes a fractured ring more likely, and with it tracheal stenosis.',
+    move: `Withdraw and move ${nextSpace(on.ring)}.`,
+  }
 }
 
 const spaceName = (ring: number) => `between rings ${ring} and ${ring + 1}`
@@ -161,7 +206,9 @@ export function judge(setup: NeedleSetup): Finding[] {
         : gap.kind === 'cricoid'
           ? 'Against the cricoid. A tube here risks subglottic stenosis.'
           : gap.kind === 'ring'
-            ? `Through ring ${gap.ring} itself. The dilator would break it. Move half a ring up or down.`
+            ? pass.cartilage
+              ? `In ring ${gap.ring}, not between two rings. Withdraw and move ${nextSpace(gap.ring)}.`
+              : `This line runs into ring ${gap.ring}. Dilating there makes a fractured ring more likely, and with it tracheal stenosis. Move ${nextSpace(gap.ring)}.`
             : right
               ? `Clean, ${spaceName(gap.ring)}${gap.ring === 2 ? ', the preferred level' : ', the usual alternative'}.`
               : `Between rings ${gap.ring} and ${gap.ring + 1}: too low. The trachea is deeper here and the innominate artery is closer.`,
