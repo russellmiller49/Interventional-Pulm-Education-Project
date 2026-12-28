@@ -1,6 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { recordUnitFinished, useStepPolicy, type StepPolicyView } from '@/features/lms/step-policy'
 import { Link } from '@/i18n/navigation'
 import { TEACHING_SIMULATOR_STATEMENT, summaryLines } from '../content/bench-copy'
 import {
@@ -9,7 +10,7 @@ import {
   SLICE_DIRECTION_NOTE,
   SUBSEGMENT_NOTE,
 } from '../content/course-guide'
-import { BASE_PATH, METHOD_SOURCE, SOURCE, lessonHref } from '../content/module'
+import { BASE_PATH, CATALOG_MODULE_ID, METHOD_SOURCE, SOURCE, lessonHref } from '../content/module'
 import {
   MATCH_REQUIRED_LESSONS,
   NAV_LESSONS,
@@ -22,6 +23,7 @@ import {
   lessonById,
   lessonLabel,
   type NavLesson,
+  type NavTripSpec,
 } from '../content/nav-lessons'
 import { planSummaryLines } from '../content/plan-copy'
 import { ROLL_TITLE } from '../content/roll-copy'
@@ -39,6 +41,7 @@ import {
 import { summarizePlan } from '../engine/plan-session'
 import { readPrefs } from '../engine/prefs-storage'
 import { recordLessonOpened, setLessonReviewed } from '../engine/selfPacedProgress'
+import { tripStepCount, tripUndoneSteps } from '../engine/step-outcomes'
 import { ModuleFrame } from './ModuleFrame'
 import { TripBench, tripOver } from './TripBench'
 import { useHydrated } from './useHydrated'
@@ -49,6 +52,16 @@ import styles from './nav-bench.module.css'
 import { DemoPlayer } from './DemoPlayer'
 import { RollDrillBench } from './RollDrillBench'
 
+/**
+ * One lesson, the demonstration or the drill, at the Learn address.
+ *
+ * Step policy (owner decision 2026-11-29, `@/features/lms/step-policy`). No step here is passed by
+ * leaving it: a check lands, or the bench is asked to show it. Where a program requires each step,
+ * the benches offer "Show me" for a step only after the learner's own attempt at it, and a lesson's
+ * trip list does not open a trip ahead of the one reached. Under either policy the end of a lesson
+ * reports how many of its steps were not done in this run (`engine/step-outcomes.ts`): a count,
+ * with nothing about a mark, a choice or a try.
+ */
 export function NavLessonHost({ requestedId }: { requestedId?: string }) {
   const lesson = lessonById(requestedId) ?? NAV_LESSONS[0]
   const hydrated = useHydrated()
@@ -78,8 +91,27 @@ export function NavLessonHost({ requestedId }: { requestedId?: string }) {
   )
 }
 
+/**
+ * Turning the CT is asked for in the first lesson, and afterwards until the learner has shown it,
+ * on a drive that reads the CT at each fork. A drive that follows a map never waits for it: the CT
+ * was read in planning, and past the ostium the map is what sits beside the scope.
+ */
+function matchOptionalFor(lesson: NavLesson, spec: NavTripSpec) {
+  const drivesWithMap = Boolean(spec.from && spec.plan?.parts.includes('arcs'))
+  return (
+    !MATCH_REQUIRED_LESSONS.includes(lesson.id) &&
+    (drivesWithMap || orientationShown(readOrientationProgress()))
+  )
+}
+const buildLessonTrip = (lesson: NavLesson, index: number) =>
+  buildTrip(lesson.trips[index], {
+    matchOptional: matchOptionalFor(lesson, lesson.trips[index]),
+    cruise: !readPrefs().everyFork,
+  })
+
 function LessonTrips({ lesson }: { lesson: NavLesson }) {
   const key = navKey('learn', lesson.id)
+  const stepPolicy = useStepPolicy(CATALOG_MODULE_ID)
   const [tripIndex, setTripIndex] = useState(() => {
     const saved = readNavEntry(key).entry
     if (!saved) return 0
@@ -94,6 +126,28 @@ function LessonTrips({ lesson }: { lesson: NavLesson }) {
   useEffect(() => {
     recordLessonOpened(lesson.id)
   }, [lesson.id])
+  // The furthest trip the learner has come to on this visit, by finishing the one before it or by
+  // opening the lesson at a saved place. Where each step is required, the trip list opens none
+  // beyond it.
+  const [furthestTrip, setFurthestTrip] = useState(tripIndex)
+  // What each trip finished on this visit came to: its steps the bench showed untried.
+  const tripUndone = useRef<Record<number, number>>({})
+  const onTripOver = useCallback(
+    (index: number, undone: number) => {
+      tripUndone.current[index] = undone
+      if (index !== lesson.trips.length - 1) return
+      // The end of the lesson. A trip not driven to its end on this visit was not reached in this
+      // run, so every one of its steps counts as not done.
+      const undoneSteps = lesson.trips.reduce((sum, _, i) => {
+        const finished = tripUndone.current[i]
+        if (finished !== undefined) return sum + finished
+        const built = buildLessonTrip(lesson, i)
+        return sum + tripStepCount(built.trip, built.trace, built.target)
+      }, 0)
+      recordUnitFinished(CATALOG_MODULE_ID, lesson.id, { undoneSteps })
+    },
+    [lesson],
+  )
   // The orientation check: which of its forks matched at the first check, on this visit.
   const [firstCheck, setFirstCheck] = useState<Record<number, boolean>>({})
   const onFirstCheck = useCallback(
@@ -109,8 +163,19 @@ function LessonTrips({ lesson }: { lesson: NavLesson }) {
       storageKey={key}
       firstCheck={firstCheck}
       onFirstCheck={onFirstCheck}
-      onNext={() => setTripIndex((index) => Math.min(lesson.trips.length - 1, index + 1))}
-      onTrip={setTripIndex}
+      onNext={() => {
+        const next = Math.min(lesson.trips.length - 1, tripIndex + 1)
+        setFurthestTrip((furthest) => Math.max(furthest, next))
+        setTripIndex(next)
+      }}
+      onTrip={(index) => {
+        if (!stepPolicy.allowSkip && index > furthestTrip) return
+        setFurthestTrip((furthest) => Math.max(furthest, index))
+        setTripIndex(index)
+      }}
+      stepPolicy={stepPolicy}
+      furthestTrip={furthestTrip}
+      onTripOver={onTripOver}
     />
   )
 }
@@ -123,6 +188,9 @@ function Trip({
   onFirstCheck,
   onNext,
   onTrip,
+  stepPolicy,
+  furthestTrip,
+  onTripOver,
 }: {
   lesson: NavLesson
   tripIndex: number
@@ -131,25 +199,20 @@ function Trip({
   onFirstCheck: (index: number, clean: boolean) => void
   onNext: () => void
   onTrip: (index: number) => void
+  stepPolicy: StepPolicyView
+  furthestTrip: number
+  /** Told when this trip is over: how many of its steps the bench showed untried. */
+  onTripOver: (index: number, undoneSteps: number) => void
 }) {
-  // Turning the CT is asked for in the first lesson, and afterwards until the learner has shown
-  // it, on a drive that reads the CT at each fork. A drive that follows a map never waits for it:
-  // the CT was read in planning, and past the ostium the map is what sits beside the scope.
-  const spec = lesson.trips[tripIndex]
-  const drivesWithMap = Boolean(spec.from && spec.plan?.parts.includes('arcs'))
-  const matchOptional = useMemo(
-    () =>
-      !MATCH_REQUIRED_LESSONS.includes(lesson.id) &&
-      (drivesWithMap || orientationShown(readOrientationProgress())),
-    [lesson.id, drivesWithMap],
-  )
-  const trip = useMemo(
-    () => buildTrip(lesson.trips[tripIndex], { matchOptional, cruise: !readPrefs().everyFork }),
-    [lesson, tripIndex, matchOptional],
-  )
+  const trip = useMemo(() => buildLessonTrip(lesson, tripIndex), [lesson, tripIndex])
   const [session, dispatch] = useTrip(trip.trace, trip.target, trip.trip, storageKey, tripIndex)
   const lastTrip = tripIndex === lesson.trips.length - 1
   const over = tripOver(session)
+  // Counted once, when the trip ends. Restarting the trip and ending it again counts it again.
+  const undoneHere = over ? tripUndoneSteps(trip.trip, session) : null
+  useEffect(() => {
+    if (undoneHere !== null) onTripOver(tripIndex, undoneHere)
+  }, [undoneHere, tripIndex, onTripOver])
   useEffect(() => {
     // Reaching the end of a lesson is the learner's place in the course, not a result.
     if (over && lastTrip) setLessonReviewed(lesson.id, true)
@@ -202,6 +265,7 @@ function Trip({
       help={!lesson.unaided}
       session={session}
       dispatch={dispatch}
+      stepPolicy={stepPolicy}
       closing={
         lastTrip
           ? {
@@ -244,7 +308,8 @@ function Trip({
             <ol className={styles.tripList}>
               {lesson.trips.map((spec, index) => (
                 <li key={spec.title} data-trip-current={index === tripIndex || undefined}>
-                  {index === tripIndex ? (
+                  {/* Where each step is required, a trip ahead of the one reached is named, not opened. */}
+                  {index === tripIndex || (!stepPolicy.allowSkip && index > furthestTrip) ? (
                     spec.title
                   ) : (
                     <button onClick={() => onTrip(index)}>{spec.title}</button>
@@ -280,6 +345,7 @@ function Trip({
 
 /** The drill, opened: its place in the course is that it was opened, and then that it was done. */
 function RollDrill() {
+  const stepPolicy = useStepPolicy(CATALOG_MODULE_ID)
   useEffect(() => {
     recordLessonOpened(ROLL_DRILL_ID)
   }, [])
@@ -287,7 +353,11 @@ function RollDrill() {
     <RollDrillBench
       exit={<Link href={BASE_PATH}>Course overview</Link>}
       next={{ label: 'Practice: pick a lesion', href: `${BASE_PATH}/practice` }}
-      onDone={() => setLessonReviewed(ROLL_DRILL_ID, true)}
+      stepPolicy={stepPolicy}
+      onDone={({ undoneSteps }) => {
+        setLessonReviewed(ROLL_DRILL_ID, true)
+        recordUnitFinished(CATALOG_MODULE_ID, ROLL_DRILL_ID, { undoneSteps })
+      }}
     />
   )
 }

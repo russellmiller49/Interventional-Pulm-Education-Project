@@ -20,6 +20,7 @@ import {
 } from '../engine'
 import { ThermodilutionCurveFigure } from './ThermodilutionTrialReview'
 import styles from './icu-hemodynamics.module.css'
+import { PRACTICE_PART, useStepWork } from './stage/stepWork'
 
 /**
  * The disagreement lab.
@@ -76,6 +77,8 @@ function ScenarioCard({
     false,
   )
   const [shown, setShown] = useHemodynamicsTaskDraft(`ScenarioCard:${scenario.id}:shown`, false)
+  // While a program asks for every step, the reasoning follows the learner's own position.
+  const { answerFirst, noteAnswered } = useStepWork()
   const defensible = scenario.options.find((option) => option.id === scenario.defensibleOptionId)
 
   const trials = useMemo(() => buildTrials(scenario), [scenario])
@@ -204,6 +207,7 @@ function ScenarioCard({
           disabled={choiceId === null || committed}
           onClick={() => {
             setCommitted(true)
+            noteAnswered(PRACTICE_PART)
             if (chosen?.verdict === 'defensible') onResolved()
           }}
         >
@@ -219,7 +223,7 @@ function ScenarioCard({
           >
             Try again
           </button>
-        ) : (
+        ) : answerFirst ? null : (
           <button type="button" aria-expanded={shown} onClick={() => setShown(!shown)}>
             {shown ? 'Hide the reasoning' : 'Show the reasoning'}
           </button>

@@ -527,6 +527,7 @@ export function CrrtRecordedBalanceQuestion({
   onFeedbackDisplayed,
   onContinue,
   onRetry,
+  everyStepAsked = false,
 }: {
   run: CrrtOperationalRun
   evidence?: CrrtLearnEvidence
@@ -534,6 +535,8 @@ export function CrrtRecordedBalanceQuestion({
   onFeedbackDisplayed: () => void
   onContinue: () => void
   onRetry?: () => void
+  /** The learner's program asks for every step: the entry is not described as optional. */
+  everyStepAsked?: boolean
 }) {
   const [raw, setRaw] = useState('')
   const [explanationVisible, setExplanationVisible] = useState(false)
@@ -554,10 +557,17 @@ export function CrrtRecordedBalanceQuestion({
   return (
     <section aria-label="Recorded balance calculation" className={styles.numericQuestion}>
       <h3>Recorded balance calculation</h3>
-      <p>
-        Optional try: enter your balance and check it, or open the worked calculation first. Nothing
-        you enter here is saved or counted, and you can try again or move on at any time.
-      </p>
+      {everyStepAsked ? (
+        <p>
+          Enter your balance and check it, or open the worked calculation first. Nothing you enter
+          here is saved or counted, and you can try again.
+        </p>
+      ) : (
+        <p>
+          Optional try: enter your balance and check it, or open the worked calculation first.
+          Nothing you enter here is saved or counted, and you can try again or move on at any time.
+        </p>
+      )}
       {!evidence ? (
         <button type="button" onClick={() => setExplanationVisible((visible) => !visible)}>
           {explanationVisible ? 'Hide worked calculation' : 'Show worked calculation'}

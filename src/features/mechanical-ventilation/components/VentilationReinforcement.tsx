@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+
+import { useVentilationStepWork } from './stage/stepWork'
 import styles from './ventilation-course.module.css'
 
 export interface VentilationReinforcementChoice {
@@ -76,6 +78,8 @@ export function VentilationReinforcement({
   const [compared, setCompared] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const [hintOpen, setHintOpen] = useState(false)
+  // While a program asks for every step, the explanation follows the learner's own compared choice.
+  const { answerFirst, noteAnswered } = useVentilationStepWork()
   const choice = choices.find((item) => item.id === selected)
   /*
    * "Compare the possibilities" is offered only when there is something in it (C12). The case
@@ -110,7 +114,10 @@ export function VentilationReinforcement({
           className={styles.secondary}
           disabled={!selected}
           onClick={() => {
-            if (selected) onChoose?.(selected)
+            if (selected) {
+              onChoose?.(selected)
+              noteAnswered(id)
+            }
             setCompared(true)
             setRevealed(true)
           }}
@@ -125,14 +132,16 @@ export function VentilationReinforcement({
         >
           Hint
         </button>
-        <button
-          type="button"
-          className={styles.secondary}
-          aria-expanded={revealed}
-          onClick={() => setRevealed(true)}
-        >
-          Show explanation
-        </button>
+        {answerFirst && !compared ? null : (
+          <button
+            type="button"
+            className={styles.secondary}
+            aria-expanded={revealed}
+            onClick={() => setRevealed(true)}
+          >
+            Show explanation
+          </button>
+        )}
         <button
           type="button"
           className={styles.secondary}
@@ -147,7 +156,7 @@ export function VentilationReinforcement({
         </button>
       </div>
       {hintOpen ? <p role="status">{hint}</p> : null}
-      {revealed ? (
+      {revealed && !(answerFirst && !compared) ? (
         <div className={styles.feedback} data-reinforcement-explanation>
           <h3>Explanation</h3>
           {compared && choice ? (

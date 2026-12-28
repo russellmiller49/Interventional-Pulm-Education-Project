@@ -157,6 +157,12 @@ export type BronchStageAction =
   | { readonly type: 'CONFIRM_THROUGH'; readonly index: number }
   /** Move past the next step without doing it. Records nothing about the step. */
   | { readonly type: 'SKIP_PAST'; readonly index: number }
+  /**
+   * Move past the next step once the learner has made their own attempt at it, whether or not the
+   * attempt reached the step's keyed end. Used only where a program requires each step
+   * (`@/features/lms/step-policy`): there a wrong answer must still let the learner go on.
+   */
+  | { readonly type: 'CONFIRM_ATTEMPTED'; readonly index: number }
   | { readonly type: 'FINISH' }
 
 export function emptyCommitments(): BronchCommitments {
@@ -258,6 +264,81 @@ export function stepWorkDone(
     default:
       return false
   }
+}
+
+/**
+ * Whether the learner has made their own attempt at a step. A step whose work is done counts; so
+ * does one answered without reaching its keyed end: a statement checked on the accounting card, a
+ * statement given for every field of the report (held or refused), a decision made on the
+ * observation a case is on. Correctness is never asked for here.
+ */
+export function stepAttempted(
+  lesson: BronchStageLesson,
+  step: BronchStageStep,
+  index: number,
+  session: BronchStageSession,
+): boolean {
+  if (stepWorkDone(lesson, step, index, session)) return true
+  const interaction = step.interaction
+  switch (interaction.kind) {
+    case 'ledger':
+      return ledgerCommitment(session, step.id).lastTotalChoiceId !== null
+    case 'report': {
+      const report = reportCommitment(session, step.id)
+      return interaction.report.fields.every(
+        (field) => report.chosen[field.id] !== undefined || report.refused[field.id] !== undefined,
+      )
+    }
+    case 'scenario': {
+      const scenario = scenarioCommitment(session, step.id)
+      const frame = interaction.scenario.frames[scenario.frameIndex]
+      return frame ? scenario.lastChoices[frame.id] !== undefined : scenario.done
+    }
+    default:
+      return false
+  }
+}
+
+/**
+ * The steps of a section the learner has done in this run.
+ *
+ * A reading step is done when it is shown. Any other step is done when the learner attempted it
+ * (`stepAttempted`) or continued past it with its work done. A step before `firstReachedIndex` was
+ * not reached in this run (the section opened at a saved place), whatever it is. Only step ids
+ * leave this function: nothing about an answer.
+ */
+export function doneStepIds(
+  lesson: BronchStageLesson,
+  session: BronchStageSession,
+  firstReachedIndex = 0,
+): string[] {
+  const { commitments } = session
+  return lesson.steps
+    .filter((step, index) => {
+      if (index < firstReachedIndex) return false
+      if (step.interaction.kind === 'read' || step.interaction.kind === 'explain')
+        return commitments.confirmed >= index
+      return (
+        commitments.performedIds.includes(step.id) || stepAttempted(lesson, step, index, session)
+      )
+    })
+    .map((step) => step.id)
+}
+
+/**
+ * How many of a section's steps the learner has not done, counted when the section ends: the steps
+ * not done in this run (`doneStepIds`) and not done on an earlier visit to the section either
+ * (`earlierDone`, kept by the learning record so that a section left part-way and returned to can
+ * still be finished with every step done).
+ */
+export function undoneStepCount(
+  lesson: BronchStageLesson,
+  session: BronchStageSession,
+  firstReachedIndex = 0,
+  earlierDone: ReadonlySet<string> = new Set(),
+): number {
+  const done = new Set(doneStepIds(lesson, session, firstReachedIndex))
+  return lesson.steps.filter((step) => !done.has(step.id) && !earlierDone.has(step.id)).length
 }
 
 function withPerformed(commitments: BronchCommitments, stepId: string): BronchCommitments {
@@ -493,6 +574,13 @@ export function bronchStageReducer(lesson: BronchStageLesson) {
         if (action.index !== commitments.confirmed + 1 || !lesson.steps[action.index])
           return session
         return { ...session, commitments: { ...commitments, confirmed: action.index } }
+      }
+      case 'CONFIRM_ATTEMPTED': {
+        const current = lesson.steps[action.index]
+        if (action.index !== commitments.confirmed + 1 || !current) return session
+        if (!stepAttempted(lesson, current, action.index, session)) return session
+        const moved: BronchCommitments = { ...commitments, confirmed: action.index }
+        return { ...session, commitments: withPerformed(moved, current.id) }
       }
       case 'FINISH':
         if (commitments.confirmed < lesson.steps.length - 1) return session

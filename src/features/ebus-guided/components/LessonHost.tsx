@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from '@/i18n/navigation'
 import { HelpDialog } from '@/features/learning-module/stage/HelpDialog'
+import { recordUnitFinished, useStepPolicy } from '@/features/lms/step-policy'
 import { EMPTY_EBUS_OBSERVATION, type EbusObservation } from '@/lib/ebus-guided-bridge'
 import { CONTACT_MODE_LABELS } from '@/lib/ebus-model-contract'
 import {
@@ -43,6 +44,7 @@ import { GlossaryTerms } from './Glossary'
 import { CaseSpecimens } from './CaseSpecimens'
 import { TroubleshootingFlow } from './TroubleshootingFlow'
 import { GLOSSARY, glossaryForLesson } from '../content/glossary'
+import { READING_ITEMS } from '../content/node-features'
 import styles from './course.module.css'
 import { chapterReview, reviewHref } from '../content/chapter-reviews'
 import { ClipFigure } from './ClipFigure'
@@ -78,6 +80,11 @@ export function LessonHost({ lesson, locale = 'en' }: { lesson: Lesson; locale?:
 }
 type TaskOutcome = 'completed' | 'shown' | 'skipped'
 const TASK_INTERACTIONS = ['matching', 'sequence', 'record']
+/** This course in the module catalog: the step policy and the unit outcomes are kept under it. */
+const CATALOG_ID = 'ebus-guided'
+/** Keys of the session's attempt marks: one per check and one per task, never a response. */
+const checkKey = (questionId: string) => 'check:' + questionId
+const taskKey = (activityId: string) => 'task:' + activityId
 /**
  * What each kind of activity is, in the learner's words (EBUS-PRE-REVIEW-04, part H). The eyebrow
  * printed the internal kind ("transfer", "application", "interpretation"); a check that sits beside
@@ -128,6 +135,20 @@ function LessonSession({
   const [continueWhenReady, setContinueWhenReady] = useState(false)
   const [dialogTrigger, setDialogTrigger] = useState<'outline' | 'help' | 'stations'>('help')
   const [dialog, setDialog] = useState<'outline' | 'help' | 'stations' | null>(null)
+  /*
+   * Whether a program asks this learner for every step (owner decision of 2026-11-29), and what
+   * was done in this session to answer it: the tasks that have been on screen, and the checks and
+   * tasks that were attempted. An attempt is a response checked, a matching or ordering checked, or
+   * a record checked, whatever the result; it is never which response. Session only, like the
+   * rest of this component's state.
+   */
+  const stepPolicy = useStepPolicy(CATALOG_ID)
+  const [shownIds, setShownIds] = useState<Record<string, true>>(() => ({
+    [activities[0].id]: true,
+  }))
+  const [attempted, setAttempted] = useState<Record<string, true>>({})
+  const markAttempted = (key: string) =>
+    setAttempted((marks) => (marks[key] ? marks : { ...marks, [key]: true }))
   const helpButton = useRef<HTMLButtonElement>(null)
   const outlineButton = useRef<HTMLButtonElement>(null)
   // The nodal map is one press away in every lesson (2026-11-10): it is the course's own map of
@@ -185,6 +206,25 @@ function LessonSession({
   const unitOf = (activity: LessonActivity) =>
     units.find((unit) => unit.id === activity.lessonId) ?? lesson
   const content = unitOf(current)
+  /** The figure an activity shows, when it shows one. */
+  const figureOf = (activity: LessonActivity) =>
+    activity.image === 'diagram' ? (activity.figure ?? unitOf(activity).diagram) : undefined
+  /** The image-reading figure is a task of eight checks inside one reading step. */
+  const readingOpen = (activity: LessonActivity) =>
+    figureOf(activity) === 'node-reading' &&
+    !READING_ITEMS.every((item) => attempted[checkKey(item.question.id)])
+  /**
+   * Whether an activity's work was done in this session: it was on screen, and whatever it asks
+   * for was attempted. An acquisition is done when its image was held; a reading step when shown.
+   * `held` names an acquisition whose image is being held by the action in progress.
+   */
+  const activityDone = (activity: LessonActivity, held?: string) =>
+    !!shownIds[activity.id] &&
+    (activity.interaction !== 'acquire' || !!heldFor[activity.id] || activity.id === held) &&
+    (!TASK_INTERACTIONS.includes(activity.interaction) || !!attempted[taskKey(activity.id)]) &&
+    !readingOpen(activity) &&
+    activity.questions.every((slot) => attempted[checkKey(unitOf(activity)[slot].id)])
+  const firstUndone = activities.findIndex((activity) => !activityDone(activity))
   // A lesson built from two units states its own objective once, on its first briefing.
   const firstBriefingId = activities.find((activity) =>
     activity.teaching.includes('foundation'),
@@ -283,11 +323,22 @@ function LessonSession({
       setHoldRequested(false)
     }
     setReviewId(null)
-    setActiveId(id)
+    activate(id)
   }
-  function moveOn() {
+  /** Put an activity in front of the learner, and note that it has been shown. */
+  function activate(id: string) {
+    setActiveId(id)
+    setShownIds((shown) => (shown[id] ? shown : { ...shown, [id]: true }))
+  }
+  function moveOn(held?: string) {
     if (!current.transitions.next) {
       setLessonReviewed(lesson.id, true)
+      // The end was reached, and how many of the lesson's tasks were left undone on the way:
+      // nothing about answers. Called under either policy; it writes only where a learning record
+      // is kept (`isLearningRecordOn`), so the course's own storage boundary holds elsewhere.
+      recordUnitFinished(CATALOG_ID, lesson.id, {
+        undoneSteps: activities.filter((activity) => !activityDone(activity, held)).length,
+      })
       setFinished(true)
       return
     }
@@ -297,7 +348,7 @@ function LessonSession({
     setRetained(value)
     setHeldFor((held) => ({ ...held, [current.id]: true }))
     setHoldRequested(false)
-    moveOn()
+    moveOn(current.id)
   }
   /** The primary action: hold a real acquisition, or move on past whatever is in front of the learner. */
   function advance() {
@@ -320,6 +371,7 @@ function LessonSession({
       holdAndMove(observation)
       return
     }
+    if (policyHold) return
     if (taskOpen) {
       setTaskOutcomes((outcomes) => ({ ...outcomes, [current.id]: 'skipped' }))
       if (current.questions.length) return
@@ -350,13 +402,14 @@ function LessonSession({
     setRetained(null)
     setHoldRequested(false)
     setReviewId(null)
-    setActiveId(runtimeActivity.id)
+    activate(runtimeActivity.id)
   }
   function checkAnswer(item: Question) {
     if (missingImage) return
     const id = selected[item.id]
     if (!item.choices.some((choice) => choice.id === id)) return
     setAnswers((value) => ({ ...value, [item.id]: id }))
+    markAttempted(checkKey(item.id))
   }
   function retryAnswer(item: Question) {
     setAnswers((value) => {
@@ -370,6 +423,21 @@ function LessonSession({
     ? activities.find((activity) => activity.id === current.transitions.next)!.title
     : null
   const finishOrNext = nextTitle ? 'Continue to ' + nextTitle : 'Finish lesson'
+  /*
+   * A program that asks for every step: the way on from a task or a check waits until it has been
+   * attempted in this session, and the button is then not a way past it, so it keeps its ordinary
+   * label. An attempt opens it whatever the result. Review, an acquisition (which keeps its own
+   * gate) and the finish are not held here.
+   */
+  const policyHold =
+    !stepPolicy.allowSkip &&
+    !reviewId &&
+    !finished &&
+    !holdRequested &&
+    !acquireStep &&
+    ((taskOpen && !attempted[taskKey(current.id)]) ||
+      (!!question && !committed && !attempted[checkKey(question.id)]) ||
+      (!taskOpen && !question && readingOpen(current)))
   const primaryLabel = holdRequested
     ? 'Holding the selected frame…'
     : reviewId
@@ -378,15 +446,17 @@ function LessonSession({
         ? 'Continue with this image'
         : taskOpen
           ? (nextTitle || current.questions.length ? 'Continue' : 'Finish lesson') +
-            (current.interaction === 'record'
-              ? ' without completing this record'
-              : ' without completing this task')
-          : question && !committed
+            (!stepPolicy.allowSkip
+              ? ''
+              : current.interaction === 'record'
+                ? ' without completing this record'
+                : ' without completing this task')
+          : question && !committed && stepPolicy.allowSkip
             ? (nextTitle || !lastQuestion ? 'Continue' : 'Finish lesson') + ' without answering'
             : question && !lastQuestion
               ? 'Next check'
               : finishOrNext
-  const primaryDisabled = holdRequested || (acquireStep && !labShownDone)
+  const primaryDisabled = holdRequested || (acquireStep && !labShownDone) || policyHold
   /*
    * The filled button is always the task: hold the acquisition, move on once a task is done.
    * When the same control would instead leave a task or a check unanswered, it is a text link,
@@ -417,13 +487,26 @@ function LessonSession({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [continueWhenReady, labDone, labSettling, acquireStep])
   const advanceIsSkip =
-    !reviewId && !holdRequested && !acquireStep && (taskOpen || (!!question && !committed))
+    stepPolicy.allowSkip &&
+    !reviewId &&
+    !holdRequested &&
+    !acquireStep &&
+    (taskOpen || (!!question && !committed))
   const advanceIsProminent = !advanceIsSkip
   const disabledReason = holdRequested
     ? 'Waiting for the workbench to acknowledge the paused frame.'
     : labOutstanding.length
       ? 'To turn this on: ' + labOutstanding[0].text
       : 'Loading the simulator…'
+  /*
+   * The program's own sentence, where the way past a step used to be: under the advance row while
+   * a task or check is waiting for an attempt, and on an acquisition, where "Continue without an
+   * image" is not offered.
+   */
+  const policyNotice =
+    !stepPolicy.allowSkip && !reviewId && !finished && (policyHold || acquireStep)
+      ? stepPolicy.notice
+      : null
   useEffect(() => {
     if (
       !holdRequested ||
@@ -438,7 +521,9 @@ function LessonSession({
     setRetained(observation)
     setHeldFor((held) => ({ ...held, [current.id]: true }))
     setHoldRequested(false)
-    setActiveId(current.transitions.next)
+    const next = current.transitions.next
+    setActiveId(next)
+    setShownIds((shown) => (shown[next] ? shown : { ...shown, [next]: true }))
   }, [holdRequested, current, observation, labDone])
   const showRuntime = !reviewId && ['live', 'held'].includes(current.image)
   /** The lesson's figure, when this activity shows one (EBUS-PRE-REVIEW-04: none for four lessons). */
@@ -560,7 +645,9 @@ function LessonSession({
          */
         evidenceKind === 'held-missing'
         ? current.questions.length
-          ? 'No image of yours is held for this task. The checks below stay open: go back to the acquisition to hold one, read the explanation, or continue.'
+          ? stepPolicy.allowSkip
+            ? 'No image of yours is held for this task. The checks below stay open: go back to the acquisition to hold one, read the explanation, or continue.'
+            : 'No image of yours is held for this task. The checks below stay open: go back to the acquisition to hold one, or read the explanation.'
           : 'No image of yours is held for this task. Go back to the acquisition to hold one, or continue.'
         : question?.id === 'cutaway-observe'
           ? 'Compare the air-gap and reflector states you inspected in the echo schematic. Your held image stays as you acquired it; this comparison does not depend on which contact condition you held.'
@@ -578,8 +665,12 @@ function LessonSession({
     : !missingImage
       ? undefined
       : retained
-        ? 'The held image is unavailable in the current view. Return to a supported width, or go back to the acquisition to hold a new image. The explanation stays open, and you can continue without answering.'
-        : 'No image is held for this check because the acquisition was not completed in this session. Read the explanation, go back to acquire an image, or continue without answering.'
+        ? stepPolicy.allowSkip
+          ? 'The held image is unavailable in the current view. Return to a supported width, or go back to the acquisition to hold a new image. The explanation stays open, and you can continue without answering.'
+          : 'The held image is unavailable in the current view. Return to a supported width, or go back to the acquisition to hold a new image. The explanation stays open.'
+        : stepPolicy.allowSkip
+          ? 'No image is held for this check because the acquisition was not completed in this session. Read the explanation, go back to acquire an image, or continue without answering.'
+          : 'No image is held for this check because the acquisition was not completed in this session. Read the explanation, or go back to acquire an image.'
 
   /** What happened to an activity in this session — truthfully, for the outline and the finish card. */
   function activityStatus(activity: LessonActivity, index: number): string {
@@ -1007,7 +1098,7 @@ function LessonSession({
               ) : figure === 'node-features' ? (
                 <NodeFeatureAtlas />
               ) : figure === 'node-reading' ? (
-                <NodeFeatureReading />
+                <NodeFeatureReading onAttempt={(id) => markAttempted(checkKey(id))} />
               ) : clipSlug ? (
                 // Labels on its paused frame open once the step's question is answered or explained.
                 <ClipFigure
@@ -1124,6 +1215,7 @@ function LessonSession({
                       : undefined
                   }
                   readOnly={!!reviewId}
+                  onAttempt={() => markAttempted(taskKey(current.id))}
                   onComplete={() =>
                     setTaskOutcomes((outcomes) => ({ ...outcomes, [current.id]: 'completed' }))
                   }
@@ -1187,6 +1279,8 @@ function LessonSession({
                   {current.interaction === 'matching' && content.matching && (
                     <MatchingActivity
                       activity={content.matching}
+                      onAttempt={() => markAttempted(taskKey(current.id))}
+                      revealWithheld={!stepPolicy.allowSkip && !attempted[taskKey(current.id)]}
                       onComplete={() =>
                         setTaskOutcomes((outcomes) => ({ ...outcomes, [current.id]: 'completed' }))
                       }
@@ -1198,6 +1292,8 @@ function LessonSession({
                   {current.interaction === 'sequence' && content.sequence && (
                     <SequenceActivity
                       sequence={content.sequence}
+                      onAttempt={() => markAttempted(taskKey(current.id))}
+                      revealWithheld={!stepPolicy.allowSkip && !attempted[taskKey(current.id)]}
                       onComplete={() =>
                         setTaskOutcomes((outcomes) => ({ ...outcomes, [current.id]: 'completed' }))
                       }
@@ -1277,10 +1373,14 @@ function LessonSession({
                     <p>Ready. Select “Continue with this image”.</p>
                   ) : (
                     <>
-                      <p data-acquisition-waiting>
-                        Work through the steps below. You can also continue without an image; the
-                        next check then has nothing to interpret.
-                      </p>
+                      {stepPolicy.allowSkip ? (
+                        <p data-acquisition-waiting>
+                          Work through the steps below. You can also continue without an image; the
+                          next check then has nothing to interpret.
+                        </p>
+                      ) : (
+                        <p data-acquisition-waiting>Work through the steps below.</p>
+                      )}
                       {labOutstanding.length > 0 && (
                         <>
                           <p>Still to do:</p>
@@ -1351,7 +1451,7 @@ function LessonSession({
             >
               Back
             </button>
-            {acquireStep && !holdRequested && !finished && (
+            {acquireStep && !holdRequested && !finished && stepPolicy.allowSkip && (
               <button
                 type="button"
                 className={styles.skipLink + ' ' + styles.skip}
@@ -1397,7 +1497,10 @@ function LessonSession({
                * repeating the first of them here said the same thing twice (flow review of
                * 2026-11-10). The note still explains a button that is waiting on something else.
                */}
-              {primaryDisabled && !(consoleStage && labOutstanding.length) ? disabledReason : ''}
+              {primaryDisabled && !policyHold && !(consoleStage && labOutstanding.length)
+                ? disabledReason
+                : ''}
+              {policyNotice && <span data-step-policy-notice> {policyNotice}</span>}
             </p>
           </footer>
         </section>
@@ -1445,7 +1548,11 @@ function LessonSession({
                 <strong>
                   Lesson {lessonIndex + 1} of {LESSONS.length}
                 </strong>
-                <small>Jump ahead or revisit any lesson or task</small>
+                <small>
+                  {stepPolicy.allowSkip
+                    ? 'Jump ahead or revisit any lesson or task'
+                    : 'Jump ahead or revisit any lesson'}
+                </small>
               </p>
               {CHAPTERS.map((entry, chapterIndex) => (
                 <section key={entry.id} aria-labelledby={`ebus-outline-chapter-${entry.id}`}>
@@ -1482,33 +1589,46 @@ function LessonSession({
                           </Link>
                           {current && (
                             <ol aria-label="Tasks in this lesson" className={styles.outlineTasks}>
-                              {activities.map((activity, ordinal) => (
-                                <li key={activity.id}>
-                                  <button
-                                    aria-current={
-                                      !finished && ordinal === position && !reviewId
-                                        ? 'step'
-                                        : undefined
-                                    }
-                                    onClick={() => {
-                                      if (finished || ordinal < position) setReviewId(activity.id)
-                                      else if (ordinal > position) goTo(activity.id)
-                                      else setReviewId(null)
-                                      setDialog(null)
-                                    }}
-                                  >
-                                    <span aria-hidden="true">Task {ordinal + 1}</span>
-                                    <span>
-                                      {activity.title} · {activityStatus(activity, ordinal)}
-                                      {!finished && ordinal < position
-                                        ? ' · Review'
-                                        : !finished && ordinal > position
-                                          ? ' · Jump ahead'
-                                          : ''}
-                                    </span>
-                                  </button>
-                                </li>
-                              ))}
+                              {activities.map((activity, ordinal) => {
+                                /*
+                                 * A program that asks for every step: the outline goes back to
+                                 * any task, and ahead only as far as the first one not yet done.
+                                 */
+                                const beyondUndone =
+                                  !stepPolicy.allowSkip &&
+                                  !finished &&
+                                  ordinal > position &&
+                                  firstUndone >= 0 &&
+                                  ordinal > firstUndone
+                                return (
+                                  <li key={activity.id}>
+                                    <button
+                                      aria-current={
+                                        !finished && ordinal === position && !reviewId
+                                          ? 'step'
+                                          : undefined
+                                      }
+                                      disabled={beyondUndone || undefined}
+                                      onClick={() => {
+                                        if (finished || ordinal < position) setReviewId(activity.id)
+                                        else if (ordinal > position) goTo(activity.id)
+                                        else setReviewId(null)
+                                        setDialog(null)
+                                      }}
+                                    >
+                                      <span aria-hidden="true">Task {ordinal + 1}</span>
+                                      <span>
+                                        {activity.title} · {activityStatus(activity, ordinal)}
+                                        {!finished && ordinal < position
+                                          ? ' · Review'
+                                          : !finished && ordinal > position && !beyondUndone
+                                            ? ' · Jump ahead'
+                                            : ''}
+                                      </span>
+                                    </button>
+                                  </li>
+                                )
+                              })}
                             </ol>
                           )}
                         </li>
@@ -1521,16 +1641,34 @@ function LessonSession({
           ) : (
             <>
               <p>{instruction}</p>
-              <p>
-                Use the controls beside the image. Tab moves between controls and out of the
-                workbench; Back reviews an earlier task without repeating its actions; the course
-                outline jumps to any task or lesson.
-              </p>
-              <p>
-                Every check is optional: open the hint or the explanation first, check a response,
-                try again, or continue without answering. Restart begins a new acquisition. Exit
-                keeps your place; the unfinished lesson starts over when reopened.
-              </p>
+              {stepPolicy.allowSkip ? (
+                <>
+                  <p>
+                    Use the controls beside the image. Tab moves between controls and out of the
+                    workbench; Back reviews an earlier task without repeating its actions; the
+                    course outline jumps to any task or lesson.
+                  </p>
+                  <p>
+                    Every check is optional: open the hint or the explanation first, check a
+                    response, try again, or continue without answering. Restart begins a new
+                    acquisition. Exit keeps your place; the unfinished lesson starts over when
+                    reopened.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p>
+                    Use the controls beside the image. Tab moves between controls and out of the
+                    workbench; Back reviews an earlier task without repeating its actions; the
+                    course outline jumps to any lesson.
+                  </p>
+                  <p>
+                    Open the hint or the explanation first, check a response, or try again. Restart
+                    begins a new acquisition. Exit keeps your place; the unfinished lesson starts
+                    over when reopened.
+                  </p>
+                </>
+              )}
               {content.boundary && <p>{content.boundary}</p>}
               <GlossaryTerms
                 entries={GLOSSARY}

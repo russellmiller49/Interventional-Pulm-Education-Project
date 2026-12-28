@@ -28,6 +28,7 @@ import { StageSourcesScope } from '@/features/learning-module/stage/StageSources
 import { StageTeachingScope } from '@/features/learning-module/stage/StageTeachingScope'
 import shellStyles from '@/features/learning-module/stage/lesson-shell.module.css'
 import stageStyles from '@/features/learning-module/stage/lesson-stage.module.css'
+import { recordUnitFinished, useStepPolicy } from '@/features/lms/step-policy'
 import { Link, useRouter } from '@/i18n/navigation'
 
 import {
@@ -45,6 +46,7 @@ import { routeStop, routeStopNumber, type RouteStopId } from '../../content/rout
 import { hemodynamicsSecondCase } from '../../content/sectionSpecs'
 import { hemodynamicsStageLesson, type HemodynamicsStageStep } from '../../content/stageLessons'
 import { hemodynamicsStageSources } from '../../content/stageSources'
+import { hemodynamicsStoryProblemsFor } from '../../content/storyProblems'
 import {
   updateSelfPacedRecord,
   withSectionReviewed,
@@ -60,6 +62,7 @@ import {
 import { catheterFlushBlocked } from '../../engine/pressureObservation'
 import {
   DYNAMIC_RESPONSE_CLASSIFIED_CHECK,
+  goalsMet,
   LEVEL_TOLERANCE_CM,
   PA_RETURN_CHECK,
   stageGoalLabel,
@@ -93,7 +96,7 @@ import {
 } from '../../content/derivedFigure'
 import { HemodynamicsSimulatorPane, simulatorPaneShows } from './HemodynamicsSimulatorPane'
 import { HemodynamicsSourceList } from './HemodynamicsSourceList'
-import { HemodynamicsStoryProblems } from './HemodynamicsStoryProblems'
+import { HemodynamicsStoryProblems, storyPart } from './HemodynamicsStoryProblems'
 import { HemodynamicsTeachingColumn } from './HemodynamicsTeachingColumn'
 import { QuestionSortControl } from './QuestionSortControl'
 import { quickControlId } from './StageDocks'
@@ -122,6 +125,7 @@ import {
   flowTrailingParts,
 } from './FlowPrerequisite'
 import { hemodynamicsTaskPresentation } from '../../content/taskPresentation'
+import { OPEN_STEP_WORK, PRACTICE_PART, StepWorkContext, useStepWork } from './stepWork'
 
 /**
  * One section of the hemodynamics pathway on the lesson stage.
@@ -225,6 +229,11 @@ function verdictFrames(item: ClinicalLearningItem) {
     : undefined
 }
 
+/** The part the Fick provenance question notes when its answer is checked. */
+const PROVENANCE_PART = 'provenance'
+/** The one element this host prints the step policy's sentence in; at most one is on screen. */
+const STEP_POLICY_NOTICE_ID = 'hemodynamics-step-policy-notice'
+
 const POSITION_WORDS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth'] as const
 const COUNT_WORDS = ['one', 'two', 'three', 'four', 'five', 'six'] as const
 
@@ -301,6 +310,23 @@ function HemodynamicsStageSession({
   const [openCaseId, setOpenCaseId] = useState<string | null>(null)
   const [casesOpened, setCasesOpened] = useState<readonly string[]>([])
   const [completionFocusRequest, setCompletionFocusRequest] = useState(0)
+  /*
+   * Whether a program asks for every step of this module (owner decision 2026-11-29). The default
+   * is open and everything below behaves as HD-01 left it. While it is required the ways past a
+   * step are not offered, the reveal that stands in for an answer follows the learner's own, and
+   * Continue waits for the step to be attempted: never for a keyed answer. The balloon hold, the
+   * flush and wedge rules and every control on the simulator are untouched by it.
+   */
+  const stepPolicy = useStepPolicy('icu-hemodynamics')
+  const everyStepRequired = !stepPolicy.allowSkip
+  // What the section can say about its steps when it is finished. None of it is an answer.
+  const [enteredIds, setEnteredIds] = useState<readonly string[]>(() =>
+    lesson.steps[0] ? [lesson.steps[0].id] : [],
+  )
+  const [answeredParts, setAnsweredParts] = useState<readonly string[]>([])
+  const [goalsMetIds, setGoalsMetIds] = useState<readonly string[]>([])
+  const [casesFinished, setCasesFinished] = useState<readonly string[]>([])
+  const finishRecorded = useRef<string | null>(null)
   const helpButtonRef = useRef<HTMLButtonElement>(null)
   const nowFocusRef = useRef<HTMLDivElement>(null)
   const workspace = useWorkspaceLayout()
@@ -368,6 +394,126 @@ function HemodynamicsStageSession({
     taskBaselines[activeStep.id],
   )
   const reviewed = record.reviewedSectionIds.includes(lesson.sectionId)
+
+  /* ---------------------------------------------------------------- *
+   * Step work: what has been attempted, for the step policy and the outcome
+   * ---------------------------------------------------------------- */
+  const liveStep = lesson.steps[liveIndex]
+  const partAnswered = (stepId: string, part: string) => answeredParts.includes(`${stepId}:${part}`)
+  /** A task's pages: its leading pages passed and, where it has trailing pages, the last reached. */
+  const pagesRead = (step: HemodynamicsStageStep) =>
+    (readingPositions[step.id] ?? 0) >=
+    flowReadingParts(sectionId, step.interaction.kind, step.ordinal).length +
+      flowTrailingParts(sectionId, step.interaction.kind, step.phase).length
+  /** The story problems of a section's first Explain task, each checked once. */
+  const storiesAnswered = (step: HemodynamicsStageStep) =>
+    step.interaction.kind !== 'explain' ||
+    step.interaction.round !== 0 ||
+    hemodynamicsStoryProblemsFor(lesson.sectionId).every((story) =>
+      partAnswered(step.id, storyPart(story.id)),
+    )
+  /**
+   * Whether a step's own work has been done in this visit. Done means attempted, never correct: an
+   * answer or a sort checked, the walk finished, the step's goals met on the simulator, something
+   * checked in a practice, the case run to its end, a reading shown and its pages read. Which
+   * answer was checked is not consulted anywhere here.
+   */
+  function stepWorkDone(step: HemodynamicsStageStep): boolean {
+    const shown = enteredIds.includes(step.id) && pagesRead(step)
+    const goalsDone = (goals: Parameters<typeof goalsMet>[0]) =>
+      goals.length === 0 ||
+      performedIds.has(step.id) ||
+      goalsMetIds.includes(step.id) ||
+      (step.id === liveStep.id && goalsMet(goals, state))
+    const work = step.interaction
+    switch (work.kind) {
+      case 'walk':
+        return commitments.walkDone
+      case 'prediction':
+        return commitments.choices[step.id] !== undefined
+      case 'sort':
+        return commitments.sort !== null
+      case 'simulator-task':
+        return shown && goalsDone(work.goals)
+      case 'observe':
+        return (
+          shown &&
+          goalsDone(work.goals) &&
+          work.commitments.every(
+            (kind) =>
+              commitments.choices[
+                `${step.id}:${kind === 'plausibility' ? WEDGE_PLAUSIBILITY_KEY : WEDGE_RETURN_KEY}`
+              ] !== undefined,
+          ) &&
+          (!work.provenance || partAnswered(step.id, PROVENANCE_PART))
+        )
+      case 'explain':
+        return shown && storiesAnswered(step)
+      case 'recognition-practice':
+      case 'component-identification':
+      case 'provenance-drill':
+      case 'derived-workbench':
+      case 'derived-transfer':
+      case 'disagreement':
+        return partAnswered(step.id, PRACTICE_PART)
+      case 'case':
+        return casesFinished.includes(work.caseId)
+      default:
+        return shown
+    }
+  }
+  const undoneSteps = lesson.steps.filter((step) => !stepWorkDone(step)).length
+  const firstUndone = lesson.steps.findIndex((step) => !stepWorkDone(step))
+  const firstUndoneIndex = firstUndone === -1 ? lesson.steps.length : firstUndone
+  /** Required only: a task ahead of the live one opens once every task before it is done. */
+  const forwardBlocked = (index: number) =>
+    everyStepRequired && index > liveIndex && index > firstUndoneIndex
+  /** Required only: the way on from the current task waits for its work. */
+  const heldForWork = everyStepRequired && !lookingBack && !stepWorkDone(activeStep)
+
+  /** Goals met on the live task stay met for the outcome when the learner leaves it. */
+  function noteLiveGoals() {
+    const work = liveStep.interaction
+    if (
+      (work.kind === 'simulator-task' || work.kind === 'observe') &&
+      work.goals.length > 0 &&
+      goalsMet(work.goals, state)
+    ) {
+      setGoalsMetIds((current) =>
+        current.includes(liveStep.id) ? current : [...current, liveStep.id],
+      )
+    }
+  }
+
+  const stepWork = useMemo(
+    () => ({
+      answerFirst: everyStepRequired,
+      attempted: answeredParts.some((part) => part.startsWith(`${activeStep.id}:`)),
+      noteAnswered: (part: string) =>
+        setAnsweredParts((current) =>
+          current.includes(`${activeStep.id}:${part}`)
+            ? current
+            : [...current, `${activeStep.id}:${part}`],
+        ),
+    }),
+    [activeStep.id, answeredParts, everyStepRequired],
+  )
+
+  /*
+   * Reaching the end of the section, under either policy: its id and how many of its steps were
+   * left undone in this visit. Nothing about answers. Recorded again if the learner goes back and
+   * does a step they had left, so the count is the one on screen.
+   */
+  useEffect(() => {
+    if (!finished) {
+      finishRecorded.current = null
+      return
+    }
+    const key = String(undoneSteps)
+    if (finishRecorded.current === key) return
+    finishRecorded.current = key
+    recordUnitFinished('icu-hemodynamics', lesson.sectionId, { undoneSteps })
+  }, [finished, lesson.sectionId, undoneSteps])
 
   // Lifecycle analytics keep their automatic open/visible/phase events. HD-01 removed every call that
   // reported an answer, a hint, a completion or a mastery; nothing here sends a learner's responses.
@@ -482,6 +628,7 @@ function HemodynamicsStageSession({
     (index: number, entry: HemodynamicSimulationState | null, mode: 'forward' | 'reenter') => {
       const step = lesson.steps[index]
       if (!step) return
+      setEnteredIds((current) => (current.includes(step.id) ? current : [...current, step.id]))
       if (entry) load(entry)
       const opened = entry ?? state
       setTaskBaselines((current) =>
@@ -539,6 +686,8 @@ function HemodynamicsStageSession({
     if (held || runningCaseId) return
     const index = Math.max(0, Math.min(target, lesson.steps.length - 1))
     if (index === liveIndex && viewIndex === null) return
+    if (forwardBlocked(index)) return
+    noteLiveGoals()
     const entry = entryStateFor(lesson, index, liveIndex)
     setCommitments((current) => ({ ...current, confirmed: index - 1 }))
     setViewIndex(null)
@@ -599,6 +748,7 @@ function HemodynamicsStageSession({
    * ---------------------------------------------------------------- */
   function openCase(caseId: string) {
     if (held) return
+    if (liveIndex !== lesson.caseStepIndex && forwardBlocked(lesson.caseStepIndex)) return
     // The second case opens from the completion card, which can be read from any task.
     if (liveIndex === lesson.caseStepIndex) setViewIndex(null)
     else moveTo(lesson.caseStepIndex)
@@ -611,6 +761,21 @@ function HemodynamicsStageSession({
     setOpenCaseId(null)
     if (!finished) finish()
     setCompletionFocusRequest((count) => count + 1)
+  }
+
+  /** The case run to its own end. Which choices were made in it is not kept. */
+  function caseRunToEnd() {
+    if (runningCaseId)
+      setCasesFinished((current) =>
+        current.includes(runningCaseId) ? current : [...current, runningCaseId],
+      )
+    closeCase()
+  }
+
+  /** Required only: leaving a case before its end leaves the task still to do. */
+  function leaveCaseUnfinished() {
+    nowFocusRef.current?.focus({ preventScroll: true })
+    setOpenCaseId(null)
   }
 
   useEffect(() => {
@@ -880,18 +1045,24 @@ function HemodynamicsStageSession({
           icon: <LocateFixed aria-hidden="true" />,
         }
       : undefined
-  const moveOn = (label: string): NowCardAction =>
-    isLastStep
-      ? {
-          label: interaction.kind === 'explain' ? activeStep.actionLabel : 'Finish the section',
-          onActivate: finish,
-          icon: <ArrowRight aria-hidden="true" />,
-        }
-      : {
-          label,
-          onActivate: () => continuePast(activeIndex),
-          icon: <ArrowRight aria-hidden="true" />,
-        }
+  const moveForward = () => {
+    // Guard the handler as well as its button.
+    if (heldForWork) return
+    noteLiveGoals()
+    if (isLastStep) finish()
+    else continuePast(activeIndex)
+  }
+  const moveOn = (label: string): NowCardAction => ({
+    label: isLastStep
+      ? interaction.kind === 'explain'
+        ? activeStep.actionLabel
+        : 'Finish the section'
+      : label,
+    onActivate: moveForward,
+    icon: <ArrowRight aria-hidden="true" />,
+    // Required only: the policy's own sentence is the reason the way on is waiting.
+    ...(heldForWork ? { disabled: true, disabledReason: stepPolicy.notice ?? undefined } : {}),
+  })
   const optionalTaskStatus =
     'These actions are optional. Continuing without them records nothing about them.'
 
@@ -1006,7 +1177,10 @@ function HemodynamicsStageSession({
         ...base,
         kicker,
         primary: start,
-        secondary: { label: 'Skip the case · finish the section', onActivate: closeCase },
+        // Required only: no skip, and the policy's sentence stands where it was offered.
+        ...(everyStepRequired
+          ? { status: stepPolicy.notice ?? undefined }
+          : { secondary: { label: 'Skip the case · finish the section', onActivate: closeCase } }),
       }
     }
     if (finished && isLastStep) {
@@ -1053,6 +1227,14 @@ function HemodynamicsStageSession({
         if (commitments.choices[activeStep.id] !== undefined) {
           return { ...base, primary: moveOn('Continue') }
         }
+        if (everyStepRequired)
+          return {
+            ...base,
+            status: activeStep.questionTraceId
+              ? 'The question is the tracing and vignette on this card. Its labels appear when you check an answer.'
+              : undefined,
+            primary: moveOn('Continue'),
+          }
         return {
           ...base,
           status: activeStep.questionTraceId
@@ -1062,7 +1244,7 @@ function HemodynamicsStageSession({
         }
       }
       case 'sort':
-        return commitments.sort || commitments.sortShown
+        return commitments.sort || commitments.sortShown || everyStepRequired
           ? { ...base, primary: moveOn('Continue') }
           : {
               ...base,
@@ -1077,28 +1259,34 @@ function HemodynamicsStageSession({
               status: 'Done. The actions on this step are recorded for this visit.',
               primary: moveOn('Continue'),
             }
-          : {
-              ...base,
-              status: optionalTaskStatus,
-              primary: moveOn('Continue without these actions'),
-              secondary: showWhereAction,
-            }
+          : everyStepRequired
+            ? { ...base, primary: moveOn('Continue'), secondary: showWhereAction }
+            : {
+                ...base,
+                status: optionalTaskStatus,
+                primary: moveOn('Continue without these actions'),
+                secondary: showWhereAction,
+              }
       case 'observe':
         if (goals.length === 0) {
           return {
             ...base,
-            status: 'Read the observation below. Any question on it is optional.',
+            status: everyStepRequired
+              ? 'Read the observation below.'
+              : 'Read the observation below. Any question on it is optional.',
             primary: moveOn(activeStep.actionLabel),
           }
         }
         return performedNow
           ? { ...base, status: 'Done.', primary: moveOn(activeStep.actionLabel) }
-          : {
-              ...base,
-              status: `${optionalTaskStatus} The questions below are optional too.`,
-              primary: moveOn('Continue without these actions'),
-              secondary: showWhereAction,
-            }
+          : everyStepRequired
+            ? { ...base, primary: moveOn(activeStep.actionLabel), secondary: showWhereAction }
+            : {
+                ...base,
+                status: `${optionalTaskStatus} The questions below are optional too.`,
+                primary: moveOn('Continue without these actions'),
+                secondary: showWhereAction,
+              }
       case 'explain':
         // Pages follow this card: the way on reads them, and the task can still be left from here.
         if (trailingParts.length > 0)
@@ -1112,22 +1300,35 @@ function HemodynamicsStageSession({
                   [activeStep.id]: readingParts.length + 1,
                 })),
               icon: <ArrowRight aria-hidden="true" />,
+              // Required only: the story problems on this card come before its pages.
+              ...(everyStepRequired && !storiesAnswered(activeStep)
+                ? { disabled: true, disabledReason: stepPolicy.notice ?? undefined }
+                : {}),
             },
-            secondary: { ...moveOn(activeStep.actionLabel), label: 'Continue without these pages' },
+            ...(everyStepRequired
+              ? {}
+              : {
+                  secondary: {
+                    ...moveOn(activeStep.actionLabel),
+                    label: 'Continue without these pages',
+                  },
+                }),
           }
         return { ...base, primary: moveOn(activeStep.actionLabel) }
       case 'recognition-practice':
         return {
           ...base,
-          status:
-            'Optional practice. Try, show or compare tracings for as long as it is useful, then continue.',
+          status: everyStepRequired
+            ? undefined
+            : 'Optional practice. Try, show or compare tracings for as long as it is useful, then continue.',
           primary: moveOn('Continue'),
         }
       case 'component-identification':
         return {
           ...base,
-          status:
-            'Optional practice. Check a component, show it, switch numbering, or move on at any point.',
+          status: everyStepRequired
+            ? undefined
+            : 'Optional practice. Check a component, show it, switch numbering, or move on at any point.',
           primary: moveOn('Continue'),
         }
       case 'provenance-drill':
@@ -1136,8 +1337,9 @@ function HemodynamicsStageSession({
       case 'disagreement':
         return {
           ...base,
-          status:
-            'Optional practice. Check your reasoning or open it directly, then continue when ready.',
+          status: everyStepRequired
+            ? undefined
+            : 'Optional practice. Check your reasoning or open it directly, then continue when ready.',
           primary: moveOn('Continue'),
         }
       default:
@@ -1173,7 +1375,7 @@ function HemodynamicsStageSession({
       figureDescription={
         traceRevealed
           ? undefined
-          : `${unidentifiedTraceDescription(traceEntry)} Axis 0–${traceEntry.scaleMaxMmHg} mmHg. Mechanism labels appear when you check an answer or open the explanation.`
+          : `${unidentifiedTraceDescription(traceEntry)} Axis 0–${traceEntry.scaleMaxMmHg} mmHg. Mechanism labels appear when you check an answer${everyStepRequired ? '' : ' or open the explanation'}.`
       }
     />
   ) : null
@@ -1256,15 +1458,21 @@ function HemodynamicsStageSession({
                 <li key={line}>{line}</li>
               ))}
             </ul>
-            <button
-              type="button"
-              className={shellStyles.nowSecondary}
-              data-skip-task
-              disabled={held}
-              onClick={() => continuePast(activeIndex)}
-            >
-              Continue without finishing the walk
-            </button>
+            {everyStepRequired ? (
+              <p id={STEP_POLICY_NOTICE_ID} className={styles.dockNote} data-step-policy-notice>
+                {stepPolicy.notice}
+              </p>
+            ) : (
+              <button
+                type="button"
+                className={shellStyles.nowSecondary}
+                data-skip-task
+                disabled={held}
+                onClick={() => continuePast(activeIndex)}
+              >
+                Continue without finishing the walk
+              </button>
+            )}
           </section>
         )
       }
@@ -1297,7 +1505,7 @@ function HemodynamicsStageSession({
               sort={interaction.sort}
               draft={sortDraft}
               committed={commitments.sort}
-              shown={commitments.sortShown && !checked}
+              shown={commitments.sortShown && !checked && !everyStepRequired}
               onChange={(rowId, originId) =>
                 setSortDraft((current) => ({ ...current, [rowId]: originId }))
               }
@@ -1323,17 +1531,23 @@ function HemodynamicsStageSession({
                   >
                     Check placements
                   </button>
-                  <button
-                    type="button"
-                    className={shellStyles.nowSecondary}
-                    data-question-explanation-toggle
-                    aria-expanded={commitments.sortShown}
-                    onClick={() =>
-                      setCommitments((current) => ({ ...current, sortShown: !current.sortShown }))
-                    }
-                  >
-                    {commitments.sortShown ? 'Hide the worked sort' : 'Show the worked sort'}
-                  </button>
+                  {/* Required only: the worked sort follows the learner's own placements. */}
+                  {everyStepRequired ? null : (
+                    <button
+                      type="button"
+                      className={shellStyles.nowSecondary}
+                      data-question-explanation-toggle
+                      aria-expanded={commitments.sortShown}
+                      onClick={() =>
+                        setCommitments((current) => ({
+                          ...current,
+                          sortShown: !current.sortShown,
+                        }))
+                      }
+                    >
+                      {commitments.sortShown ? 'Hide the worked sort' : 'Show the worked sort'}
+                    </button>
+                  )}
                 </>
               )}
             </div>
@@ -1741,6 +1955,31 @@ function HemodynamicsStageSession({
    * workspace, where the page does not scroll — the sources, one line that opens in place. Always
    * ahead of the visual: on its left, or above it. Below the workspace the sources end the page.
    */
+  /*
+   * Required only: the policy's sentence is on screen once. On the task card it is the reason the
+   * way on is waiting, or it stands where the walk's or the case's skip was. When the card has no
+   * need of it and tasks ahead are held, it is printed under the task list instead.
+   */
+  const walkNoticeShown =
+    everyStepRequired &&
+    !lookingBack &&
+    !readingPart &&
+    interaction.kind === 'walk' &&
+    !commitments.walkDone &&
+    walkStop !== null
+  const noticeOnCard =
+    everyStepRequired &&
+    (walkNoticeShown ||
+      nowModel.status === stepPolicy.notice ||
+      (!hold &&
+        nowModel.primary?.disabled === true &&
+        nowModel.primary.disabledReason === stepPolicy.notice))
+  const listNoticeShown =
+    everyStepRequired &&
+    !noticeOnCard &&
+    lesson.steps.some((_, index) => index !== activeIndex && forwardBlocked(index))
+  const policyNoticeElementShown = walkNoticeShown || listNoticeShown
+
   const textColumn = (
     <>
       <div ref={nowFocusRef} tabIndex={-1} data-now-focus>
@@ -1761,23 +2000,27 @@ function HemodynamicsStageSession({
           <div className={flowStyles.taskContent} data-flow-reading={readingPart}>
             {onCaseStep ? (
               runningCaseId ? (
-                <HemodynamicCaseActivity
-                  key={runningCaseId}
-                  caseId={runningCaseId}
-                  mode="practice"
-                  locale={locale}
-                  embedded={{
-                    sectionId: lesson.sectionId,
-                    sectionTitle: lesson.title,
-                    sectionNumber: lesson.index + 1,
-                    relation:
-                      interaction.kind === 'case' && runningCaseId !== interaction.caseId
-                        ? 'second-case'
-                        : 'last-task',
-                    onReturnToSection: closeCase,
-                    onCaseFinished: closeCase,
-                  }}
-                />
+                // The case keeps its own pacing inside: what the policy asks of it is its end.
+                <StepWorkContext.Provider value={OPEN_STEP_WORK}>
+                  <HemodynamicCaseActivity
+                    key={runningCaseId}
+                    caseId={runningCaseId}
+                    mode="practice"
+                    locale={locale}
+                    embedded={{
+                      sectionId: lesson.sectionId,
+                      sectionTitle: lesson.title,
+                      sectionNumber: lesson.index + 1,
+                      relation:
+                        interaction.kind === 'case' && runningCaseId !== interaction.caseId
+                          ? 'second-case'
+                          : 'last-task',
+                      onReturnToSection:
+                        everyStepRequired && !finished ? leaveCaseUnfinished : closeCase,
+                      onCaseFinished: caseRunToEnd,
+                    }}
+                  />
+                </StepWorkContext.Provider>
               ) : null
             ) : readingPart ? (
               <FlowPrerequisite
@@ -1826,7 +2069,9 @@ function HemodynamicsStageSession({
         </details>
       ) : null}
       <details className={flowStyles.taskMap}>
-        <summary>Tasks in this section · open any task</summary>
+        <summary>
+          {everyStepRequired ? 'Tasks in this section' : 'Tasks in this section · open any task'}
+        </summary>
         <ol data-step-list>
           {lesson.steps.map((step, index) => {
             const rowState =
@@ -1852,7 +2097,14 @@ function HemodynamicsStageSession({
                 <button
                   type="button"
                   aria-current={index === activeIndex ? 'step' : undefined}
-                  disabled={held || runningCaseId !== null || index === activeIndex}
+                  disabled={
+                    held || runningCaseId !== null || index === activeIndex || forwardBlocked(index)
+                  }
+                  aria-describedby={
+                    forwardBlocked(index) && policyNoticeElementShown
+                      ? STEP_POLICY_NOTICE_ID
+                      : undefined
+                  }
                   onClick={() => {
                     if (index < liveIndex) setViewIndex(index)
                     else if (index === liveIndex) returnToLive()
@@ -1866,6 +2118,11 @@ function HemodynamicsStageSession({
             )
           })}
         </ol>
+        {listNoticeShown ? (
+          <p id={STEP_POLICY_NOTICE_ID} className={styles.dockNote} data-step-policy-notice>
+            {stepPolicy.notice}
+          </p>
+        ) : null}
       </details>
       {finished && !runningCaseId ? (
         <section
@@ -1948,8 +2205,11 @@ function HemodynamicsStageSession({
     </>
   )
 
+  // The questions and practices of this section read the step policy from here (`stepWork`).
   const task = (
-    <FlowContent kind={presentation.kind} teaching={textColumn} visual={visual ?? undefined} />
+    <StepWorkContext.Provider value={stepWork}>
+      <FlowContent kind={presentation.kind} teaching={textColumn} visual={visual ?? undefined} />
+    </StepWorkContext.Provider>
   )
 
   const header = (
@@ -1984,10 +2244,14 @@ function HemodynamicsStageSession({
       </p>
       <p>{activeStep.instruction}</p>
       {activeStep.rationale ? <p>{activeStep.rationale}</p> : null}
-      <p>
-        Every task in this section is optional: open any of them from Tasks in this section, and
-        continue without answering or acting whenever you like.
-      </p>
+      {everyStepRequired ? (
+        <p>{stepPolicy.notice}</p>
+      ) : (
+        <p>
+          Every task in this section is optional: open any of them from Tasks in this section, and
+          continue without answering or acting whenever you like.
+        </p>
+      )}
       {showWhereAction ? (
         <button
           type="button"
@@ -2225,6 +2489,8 @@ function ProvenanceQuestion({ onResolved }: { readonly onResolved: () => void })
   const [selected, setSelected] = useState<string | null>(null)
   const [checked, setChecked] = useState<string | null>(null)
   const [shown, setShown] = useState(false)
+  // While a program asks for every step, the reasoning follows the learner's own reading.
+  const { answerFirst, noteAnswered } = useStepWork()
   const choice = CARDIAC_OUTPUT_PROVENANCE_CHOICES.find((candidate) => candidate.id === checked)
   const best = CARDIAC_OUTPUT_PROVENANCE_CHOICES.find((candidate) => candidate.isDefensible)!
   return (
@@ -2270,7 +2536,7 @@ function ProvenanceQuestion({ onResolved }: { readonly onResolved: () => void })
           <strong>{choice.isDefensible ? 'Correct.' : 'Not correct.'}</strong> {choice.why}
           {choice.isDefensible ? '' : ` ${best.why}`}
         </p>
-      ) : shown ? (
+      ) : shown && !answerFirst ? (
         <p className={stageStyles.taskInstruction} data-provenance-outcome="shown" role="status">
           <strong>Shown without an answer.</strong> {best.label} {best.why}
         </p>
@@ -2298,23 +2564,26 @@ function ProvenanceQuestion({ onResolved }: { readonly onResolved: () => void })
               onClick={() => {
                 if (!selected) return
                 setChecked(selected)
+                noteAnswered(PROVENANCE_PART)
                 onResolved()
               }}
             >
               Check this reading
             </button>
-            <button
-              type="button"
-              className={shellStyles.nowSecondary}
-              data-question-explanation-toggle
-              aria-expanded={shown}
-              onClick={() => {
-                setShown((current) => !current)
-                onResolved()
-              }}
-            >
-              {shown ? 'Hide the reasoning' : 'Show the reasoning'}
-            </button>
+            {answerFirst ? null : (
+              <button
+                type="button"
+                className={shellStyles.nowSecondary}
+                data-question-explanation-toggle
+                aria-expanded={shown}
+                onClick={() => {
+                  setShown((current) => !current)
+                  onResolved()
+                }}
+              >
+                {shown ? 'Hide the reasoning' : 'Show the reasoning'}
+              </button>
+            )}
           </>
         )}
       </div>

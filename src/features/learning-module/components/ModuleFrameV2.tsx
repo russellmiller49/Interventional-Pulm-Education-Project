@@ -74,7 +74,13 @@ export function ModuleFrameV2({
           {subtitle ? <p className={styles.moduleSubtitle}>{subtitle}</p> : null}
         </div>
         {headerExtra ??
-          (releaseLabel ? <span className={styles.releaseBadge}>{releaseLabel}</span> : null)}
+          (releaseLabel ? (
+            // `data-release-badge`: hidden where the module is listed as available
+            // (the rebuilt interface; see `globals.css`).
+            <span className={styles.releaseBadge} data-release-badge>
+              {releaseLabel}
+            </span>
+          ) : null)}
       </header>
       <ModuleNavV2 items={navItems} activeHref={activeHref} ariaLabel={navAriaLabel} />
       <section className={styles.safetyNotice} role="note" aria-label="Educational safety notice">

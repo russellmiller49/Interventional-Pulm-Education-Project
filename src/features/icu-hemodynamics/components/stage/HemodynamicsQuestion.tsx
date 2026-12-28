@@ -8,6 +8,8 @@ import { orderChoices } from '@/features/learning-module/stage/choiceOrder'
 import shellStyles from '@/features/learning-module/stage/lesson-shell.module.css'
 import stageStyles from '@/features/learning-module/stage/lesson-stage.module.css'
 
+import { useStepWork } from './stepWork'
+
 type VerdictFrames = Parameters<typeof AnswerVerdict>[0]['frames']
 
 /**
@@ -120,6 +122,8 @@ export function HemodynamicsQuestionBlock({
   readonly legend?: string
   readonly checkLabel?: string
 }) {
+  // While a program asks for every step, the explanation follows the learner's own answer.
+  const { answerFirst } = useStepWork()
   if (checkedId) {
     return (
       <div data-question={item.id} data-question-state="checked">
@@ -197,17 +201,19 @@ export function HemodynamicsQuestionBlock({
         >
           {hintOpen ? 'Hide hint' : 'Hint'}
         </button>
-        <button
-          type="button"
-          className={shellStyles.nowSecondary}
-          data-question-explanation-toggle
-          aria-expanded={explanationOpen}
-          onClick={onToggleExplanation}
-        >
-          {explanationOpen ? 'Hide explanation' : 'Show explanation'}
-        </button>
+        {answerFirst ? null : (
+          <button
+            type="button"
+            className={shellStyles.nowSecondary}
+            data-question-explanation-toggle
+            aria-expanded={explanationOpen}
+            onClick={onToggleExplanation}
+          >
+            {explanationOpen ? 'Hide explanation' : 'Show explanation'}
+          </button>
+        )}
       </div>
-      {!selectedId ? (
+      {!selectedId && !answerFirst ? (
         <p className={stageStyles.taskInstruction} data-question-optional>
           This question is optional. Choose an answer to check it, or open the explanation first.
         </p>
@@ -217,7 +223,7 @@ export function HemodynamicsQuestionBlock({
           <strong>Hint.</strong> {hint}
         </p>
       ) : null}
-      {explanationOpen ? <HemodynamicsExplanation item={item} /> : null}
+      {explanationOpen && !answerFirst ? <HemodynamicsExplanation item={item} /> : null}
     </div>
   )
 }

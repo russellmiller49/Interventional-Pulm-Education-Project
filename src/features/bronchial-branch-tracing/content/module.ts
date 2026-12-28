@@ -1,5 +1,10 @@
 /** Where the module lives and the texts it is built on. */
 export const BASE_PATH = '/learn/anatomy/branch-tracing'
+/**
+ * The module's id in the site catalog (`src/features/lms/catalog/modules.ts`): what its step
+ * policy and its finished lessons are kept under (`@/features/lms/step-policy`).
+ */
+export const CATALOG_MODULE_ID = 'branch-tracing'
 /** The scope's roll at each fork, the airway names and the subsegment letters. */
 export const SOURCE = {
   title: 'Kurimoto & Morita. Bronchial Branch Tracing (2020)',
