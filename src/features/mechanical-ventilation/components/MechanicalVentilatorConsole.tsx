@@ -1128,7 +1128,9 @@ export function MechanicalVentilatorConsole({
                         {state.ventilator.holdType === 'inspiratory'
                           ? `${pressureNames.plateau}, the elastic load alone`
                           : 'the total PEEP the lung equilibrates to'}
-                        {state.ventilator.holdType === 'inspiratory' && plateauUnreliable
+                        {/* A hold in progress is not yet a reading, which says nothing about effort. */}
+                        {state.ventilator.holdType === 'inspiratory' &&
+                        !plateauValidity.interpretable
                           ? ' — but only in a relaxed patient. This one is still pulling, so what the trace settles on is the alveolar pressure minus their effort, and it will move as that effort does.'
                           : ''}
                       </span>

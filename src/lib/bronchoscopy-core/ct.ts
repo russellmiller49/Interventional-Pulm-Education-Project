@@ -34,18 +34,28 @@ export function voxelToPatient(g: CtGeometry, ijk: Point3): Point3 {
     d[6] * p[0] + d[7] * p[1] + d[8] * p[2],
   ])
 }
-export function patientToVoxel(g: CtGeometry, point: Point3): Point3 {
-  const d = g.directionLps,
-    a: Point3 = [d[0], d[3], d[6]],
+type VoxelRows = { readonly det: number; readonly rows: readonly [Point3, Point3, Point3] }
+/** The inverse direction matrix, worked out once per geometry: a picture reads it for every pixel. */
+const voxelRows = new WeakMap<readonly number[], VoxelRows>()
+function rowsFor(d: readonly number[]): VoxelRows {
+  const known = voxelRows.get(d)
+  if (known) return known
+  const a: Point3 = [d[0], d[3], d[6]],
     b: Point3 = [d[1], d[4], d[7]],
     c: Point3 = [d[2], d[5], d[8]]
   const det = scalar(a, vector(b, c))
   if (Math.abs(det) < 1e-9) throw new Error('Singular CT direction matrix')
+  const made: VoxelRows = { det, rows: [vector(b, c), vector(c, a), vector(a, b)] }
+  voxelRows.set(d, made)
+  return made
+}
+export function patientToVoxel(g: CtGeometry, point: Point3): Point3 {
+  const { det, rows } = rowsFor(g.directionLps)
   const p = minus(point, g.originLps)
   return [
-    scalar(p, vector(b, c)) / det / g.spacingXyzMm[0],
-    scalar(p, vector(c, a)) / det / g.spacingXyzMm[1],
-    scalar(p, vector(a, b)) / det / g.spacingXyzMm[2],
+    scalar(p, rows[0]) / det / g.spacingXyzMm[0],
+    scalar(p, rows[1]) / det / g.spacingXyzMm[1],
+    scalar(p, rows[2]) / det / g.spacingXyzMm[2],
   ]
 }
 export function trilinear(
@@ -53,22 +63,25 @@ export function trilinear(
   ijk: Point3,
   read: (i: number, j: number, k: number) => number,
 ): number {
-  if (ijk.some((v, i) => v < 0 || v > g.sizeXyz[i] - 1)) return -1024
-  const a = ijk.map(Math.floor),
-    f = ijk.map((v, i) => v - a[i])
+  // Written out by axis, with no arrays: this runs for every pixel of every picture.
+  const [u, v, w] = ijk
+  const [nx, ny, nz] = g.sizeXyz
+  if (u < 0 || v < 0 || w < 0 || u > nx - 1 || v > ny - 1 || w > nz - 1) return -1024
+  const i = Math.floor(u),
+    j = Math.floor(v),
+    k = Math.floor(w)
+  const fx = u - i,
+    fy = v - j,
+    fz = w - k
   let result = 0
   for (let z = 0; z < 2; z++)
     for (let y = 0; y < 2; y++)
       for (let x = 0; x < 2; x++) {
         result +=
-          read(
-            Math.min(a[0] + x, g.sizeXyz[0] - 1),
-            Math.min(a[1] + y, g.sizeXyz[1] - 1),
-            Math.min(a[2] + z, g.sizeXyz[2] - 1),
-          ) *
-          (x ? f[0] : 1 - f[0]) *
-          (y ? f[1] : 1 - f[1]) *
-          (z ? f[2] : 1 - f[2])
+          read(Math.min(i + x, nx - 1), Math.min(j + y, ny - 1), Math.min(k + z, nz - 1)) *
+          (x ? fx : 1 - fx) *
+          (y ? fy : 1 - fy) *
+          (z ? fz : 1 - fz)
       }
   return result
 }

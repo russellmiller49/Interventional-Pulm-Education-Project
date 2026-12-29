@@ -1,0 +1,238 @@
+/* The planning board: the course's station map beside the plan. Colours come from `sim.dark`. */
+.board {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.layout {
+  display: grid;
+  gap: 0.75rem;
+  align-items: start;
+  min-width: 0;
+}
+
+/* Side by side once there is room for the drawing and a readable plan column. */
+@container (min-width: 46rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1.25fr) minmax(17rem, 1fr);
+  }
+}
+
+.map {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.map svg {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  margin-inline: auto;
+  border-radius: 0.9rem;
+  touch-action: manipulation;
+}
+
+.caption {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.node {
+  cursor: pointer;
+}
+
+.node ellipse {
+  transition:
+    fill 160ms ease,
+    stroke 160ms ease;
+}
+
+.node:focus-visible {
+  outline: none;
+}
+
+.node:focus-visible .shape {
+  stroke: #ffff93;
+  stroke-width: 3.5;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.swatch {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 1px solid #c7e4e5;
+  border-radius: 50%;
+}
+
+.ring {
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 2px solid var(--amber);
+  border-radius: 50%;
+}
+
+.panel {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.stationList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.stationList button {
+  min-width: 3rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: var(--panel-2);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.stationList button[aria-pressed='true'] {
+  border-color: var(--cyan-bright);
+  background: #1f6f78;
+}
+
+.stationList button:focus-visible,
+.choice:focus-visible {
+  outline: 2px solid var(--cyan-bright);
+  outline-offset: 2px;
+}
+
+.sequence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sequence li {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-weight: 650;
+}
+
+.routeRow {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.routeRow > span {
+  font-weight: 700;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.choice {
+  min-height: 2.75rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: var(--panel-2);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.choice[aria-pressed='true'] {
+  border-color: var(--cyan-bright);
+  background: #1f5560;
+}
+
+.log {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log li {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: 0.55rem;
+  background: rgba(16, 46, 52, 0.45);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.log li[data-result='malignant'] {
+  border-left-color: #d24d5a;
+}
+
+.log li[data-result='lymphocytes'] {
+  border-left-color: #4b9fd0;
+}
+
+.log li[data-result='nondiagnostic'] {
+  border-left-color: #c9a13b;
+}
+
+.log strong {
+  margin-right: 0.35rem;
+}
+
+.record {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.record th,
+.record td {
+  padding: 0.35rem 0.4rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  /* The page breaks long words anywhere; in a table that squeezes the short columns to a letter. */
+  overflow-wrap: normal;
+}
+
+.record thead th {
+  white-space: nowrap;
+}
+
+.record thead th {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}

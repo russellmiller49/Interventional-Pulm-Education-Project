@@ -542,6 +542,9 @@
 
 /* Captured teaching traces: real engine samples, independent of transport and live console. */
 .capturedBreath {
+  /* Its own dark ground, so its own light ink: inside the console shell the inherited ink is dark,
+     which left the frozen breath's buttons unreadable. */
+  --ink: #eaf4f4;
   margin: 0.65rem 0;
   padding: 0.65rem;
   border: 1px solid #3b5066;

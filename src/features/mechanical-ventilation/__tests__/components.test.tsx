@@ -407,6 +407,32 @@ describe('multi-device mechanical ventilation learner interface', () => {
     expect(screen.queryByText(/not interpretable/)).not.toBeInTheDocument()
   })
 
+  it('says a patient is still pulling during a hold only when that patient is', () => {
+    const state = createInitialSimulationState('MV-01', 'learn')
+    const held = (effort: number) => ({
+      ...state,
+      ventilator: {
+        ...state.ventilator,
+        screen: 'tools' as const,
+        holdType: 'inspiratory' as const,
+        holdUntil: state.simulationTime + 4,
+      },
+      waveforms: state.waveforms.map((sample) => ({ ...sample, pmusCmH2O: -effort })),
+      measurements: {
+        ...state.measurements,
+        plateauIsInterpretable: effort === 0,
+        endInspiratoryEffortCmH2O: effort,
+      },
+    })
+    const { rerender } = render(
+      <MechanicalVentilatorConsole state={held(0)} dispatch={jest.fn()} controlsEnabled />,
+    )
+    expect(screen.getByText('Occluding at end-inspiration')).toBeInTheDocument()
+    expect(screen.queryByText(/still pulling/)).not.toBeInTheDocument()
+    rerender(<MechanicalVentilatorConsole state={held(8)} dispatch={jest.fn()} controlsEnabled />)
+    expect(screen.getByText(/still pulling/)).toBeInTheDocument()
+  })
+
   /**
    * The defect this replaced: the trace annotation called the plateau "elastic load only" and the
    * readout beside it, in the same render, said the plateau was not interpretable. Every case that
