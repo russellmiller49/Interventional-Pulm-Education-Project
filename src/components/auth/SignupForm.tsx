@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { isActiveLocale } from '@/i18n/locale'
 import { localizePath } from '@/i18n/path'
+import { carriedReturnPath } from '@/lib/site-auth/return-path'
 import { normalizePostAuthNextPath } from '@/lib/site-auth/auth-next-path'
 import { supabaseCookieBrowser } from '@/lib/supabase/browser'
 import { buildSignInRedirectUrl } from '@/lib/supabase/auth-redirect'
@@ -71,7 +72,9 @@ export function SignupForm() {
     () => normalizePostAuthNextPath(searchParams.get('next'), activeLocale),
     [activeLocale, searchParams],
   )
-  const loginHref = localizePath('/login', activeLocale) as Route
+  const returnPath = carriedReturnPath(nextPath)
+  const loginHref = (localizePath('/login', activeLocale) +
+    (returnPath ? '?next=' + encodeURIComponent(returnPath) : '')) as Route
   const verifyEmailPath = localizePath('/verify-email', activeLocale)
 
   const [email, setEmail] = useState('')
@@ -336,7 +339,9 @@ export function SignupForm() {
 
       setStatus('sent')
       setMessage(t('messages.checkEmail'))
-      router.replace(`${verifyEmailPath}?email=${encodeURIComponent(normalizedEmail)}` as Route)
+      router.replace(
+        `${verifyEmailPath}?email=${encodeURIComponent(normalizedEmail)}${returnPath ? '&next=' + encodeURIComponent(returnPath) : ''}` as Route,
+      )
     } catch (error) {
       setStatus('error')
       setMessage(error instanceof Error ? error.message : t('messages.signupUnavailable'))

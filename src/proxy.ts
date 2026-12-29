@@ -1,3 +1,5 @@
+import { SITE_INTERFACE_STAGE } from '@/features/site-interface/stage'
+import { carriedReturnPath } from '@/lib/site-auth/return-path'
 import { hasCompletedSiteRegistration } from '@/lib/site-auth/user-agreement'
 import courseAvailability from '../config/course-availability.json'
 import type { NextRequest } from 'next/server'
@@ -11,6 +13,8 @@ import {
   isAuthPath,
   isPausedCoursePath,
   isCtAlignmentSandboxPath,
+  isIndexableInterfacePath,
+  isInterfacePath,
   isPublicEmbedDocumentPath,
   isPublicListedPath,
   isPublicPath,
@@ -94,7 +98,11 @@ export async function proxy(req: NextRequest) {
 
   // A visitor without a session reads a listed page as it is. Someone with one still goes through
   // the checks below, so their session is refreshed and an unfinished registration is completed.
-  const guestReadable = isPublicListedPath(pathname)
+  const interfacePath = isInterfacePath(pathname)
+  if (interfacePath && !(SITE_INTERFACE_STAGE === 'live' && isIndexableInterfacePath(pathname))) {
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  }
+  const guestReadable = isPublicListedPath(pathname) || interfacePath
   const hasSession =
     guestReadable && hasSessionCookie(req.cookies.getAll().map((cookie) => cookie.name))
 
@@ -166,6 +174,8 @@ export async function proxy(req: NextRequest) {
   const requiredEntitlement = getRequiredEntitlement(pathname, req.nextUrl.searchParams)
   if (!user.email_confirmed_at) {
     const redirectUrl = new URL(localizePath('/verify-email', locale ?? defaultLocale), req.url)
+    const next = carriedReturnPath(localizedPathname)
+    if (next) redirectUrl.searchParams.set('next', next)
     return redirectWithCookies(redirectUrl)
   }
 

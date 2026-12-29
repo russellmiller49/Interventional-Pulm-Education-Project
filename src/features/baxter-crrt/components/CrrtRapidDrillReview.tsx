@@ -2,6 +2,8 @@
 
 import { useReducer, useState } from 'react'
 
+import { useStepPolicy } from '@/features/lms/step-policy'
+
 import {
   baxterCrrtReviewerRapidDrills,
   CRRT_CAUSE_FIRST_STEPS,
@@ -40,6 +42,11 @@ const dispositionWords = {
  * Nothing is hidden behind an answer: the worked example is one click away at any time. Options
  * keep their authored order and wording; no option is rewritten to look safer or more tempting,
  * and nothing is scored, counted or saved.
+ *
+ * Where the learner's program asks for every step (owner decision of 2026-11-29), the worked
+ * example opens when a response is checked, whichever response it is: opening it first would
+ * stand in for the learner's own try, so that control is not offered and the program's sentence
+ * stands in its place.
  */
 export function CrrtRapidDrillReview() {
   const [state, dispatch] = useReducer(
@@ -48,6 +55,7 @@ export function CrrtRapidDrillReview() {
     createCrrtRapidDrillReviewState,
   )
   const [draftPredictionOptionId, setDraftPredictionOptionId] = useState('')
+  const stepPolicy = useStepPolicy('baxter-crrt')
   const drill = getCrrtReviewerRapidDrill(state.drillId)
   const selectedPrediction = drill.predictionOptions.find(
     (option) => option.id === state.predictionOptionId,
@@ -90,18 +98,30 @@ export function CrrtRapidDrillReview() {
     >
       <header className={styles.header}>
         <div>
-          <span>Worked safety examples · optional try first</span>
+          <span>
+            {stepPolicy.allowSkip
+              ? 'Worked safety examples · optional try first'
+              : 'Worked safety examples · try first'}
+          </span>
           <h2 id={REVIEW_HEADING_ID}>Rapid drills</h2>
         </div>
         <strong>5 drills</strong>
       </header>
 
       <div className={styles.boundary} role="note" aria-labelledby={REVIEW_BOUNDARY_ID}>
-        <p>
-          <strong id={REVIEW_BOUNDARY_ID}>Five alarms, one habit.</strong> Patient first, then what
-          the machine did, then the part of the circuit the alarm points at. Choose a first response
-          and check it, or open the worked example straight away.
-        </p>
+        {stepPolicy.allowSkip ? (
+          <p>
+            <strong id={REVIEW_BOUNDARY_ID}>Five alarms, one habit.</strong> Patient first, then
+            what the machine did, then the part of the circuit the alarm points at. Choose a first
+            response and check it, or open the worked example straight away.
+          </p>
+        ) : (
+          <p>
+            <strong id={REVIEW_BOUNDARY_ID}>Five alarms, one habit.</strong> Patient first, then
+            what the machine did, then the part of the circuit the alarm points at. Choose a first
+            response and check it.
+          </p>
+        )}
       </div>
 
       <div className={styles.selector}>
@@ -120,7 +140,11 @@ export function CrrtRapidDrillReview() {
       </div>
 
       <fieldset className={styles.prediction} disabled={state.faultRevealed}>
-        <legend>Optional try: choose a first response before the worked example</legend>
+        <legend>
+          {stepPolicy.allowSkip
+            ? 'Optional try: choose a first response before the worked example'
+            : 'Choose a first response before the worked example'}
+        </legend>
         <p>{drill.predictionPrompt}</p>
         <div className={styles.options}>
           {drill.predictionOptions.map((option) => (
@@ -151,15 +175,21 @@ export function CrrtRapidDrillReview() {
         </button>
       </fieldset>
 
-      {!state.faultRevealed ? (
+      {!state.faultRevealed && stepPolicy.allowSkip ? (
         <button type="button" onClick={() => dispatch({ type: 'REVEAL_EXAMPLE' })}>
           Show worked safety example
         </button>
       ) : null}
       {!state.faultRevealed ? (
-        <p className={styles.hiddenState} role="status">
-          Optional try: choose a response and check it, or open the worked safety example first.
-        </p>
+        stepPolicy.allowSkip ? (
+          <p className={styles.hiddenState} role="status">
+            Optional try: choose a response and check it, or open the worked safety example first.
+          </p>
+        ) : (
+          <p className={styles.hiddenState} role="status" data-step-policy-notice>
+            {stepPolicy.notice}
+          </p>
+        )
       ) : (
         <>
           <section className={styles.signal} aria-labelledby="baxter-crrt-case-signal-heading">

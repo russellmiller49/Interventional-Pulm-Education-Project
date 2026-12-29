@@ -1,3 +1,4 @@
+import { challengeForPath } from './challenges/catalog'
 import { unlocalizedPathname } from '@/i18n/path'
 
 export const betaModules = [
@@ -126,6 +127,8 @@ export function betaModuleReviewPath(entry: BetaModule): string {
 
 export function betaModuleForPath(path: string) {
   const pathname = unlocalizedPathname(path)
+  const challenge = challengeForPath(pathname, true)
+  if (challenge) return betaModuleById(challenge.moduleId)
   const match = betaModules.find((entry) =>
     [entry.path, betaModuleReviewPath(entry)].some(
       (modulePath) => pathname === modulePath || pathname.startsWith(`${modulePath}/`),

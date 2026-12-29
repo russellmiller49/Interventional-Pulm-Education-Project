@@ -1,0 +1,92 @@
+/*
+ * The two pictures side by side with the controls under them, sized so all three fit a
+ * 1280 by 800 window. The panes, the CT and the map keep the module's own styling.
+ */
+.bench {
+  min-height: 0;
+  display: grid;
+  gap: 0.6rem;
+  background: transparent;
+}
+.panes {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 0.6rem;
+  height: clamp(26rem, calc(100dvh - 18.5rem), 40rem);
+}
+/* The CT's own toolbar, on one line in a pane narrower than the module gives it. */
+.panes [data-ct-viewer] > :first-child {
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+}
+.panes [data-ct-viewer] > :first-child button {
+  min-height: 28px;
+  padding: 1px 7px;
+  font-size: 0.76rem;
+}
+.panes [data-ct-viewer] > :first-child label > span {
+  display: none;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.6rem 1.2rem;
+  min-height: 7.4rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.controls p {
+  margin: 0;
+}
+.lead {
+  flex: 1 1 16rem;
+  min-width: 0;
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+}
+.lead span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.sides {
+  flex: 0 0 17rem;
+}
+.sides > div {
+  margin: 0;
+}
+.drawn {
+  flex: 1 1 15rem;
+  min-width: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.bench .buttons button {
+  min-height: 42px;
+  padding: 0.35rem 0.9rem;
+  font-weight: 650;
+}
+.bench .buttons button[data-main] {
+  border-color: var(--cyan-bright);
+  background: #12414d;
+}
+
+/* The module's squares are sized by width alone in a short or narrow window. */
+@media (max-width: 1023px), (max-height: 699px) {
+  .panes {
+    height: auto;
+  }
+}
+@media (max-width: 639px) {
+  .panes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

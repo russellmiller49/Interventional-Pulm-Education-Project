@@ -75,3 +75,39 @@ describe('robots.txt', () => {
     }
   })
 })
+
+describe('the rebuilt interface in the sitemap', () => {
+  const load = (stage: string, released: string[]) => {
+    jest.resetModules()
+    jest.doMock('../../config/site-interface.json', () => ({
+      stage,
+      locales: ['en'],
+      programTools: 'coming-soon',
+    }))
+    jest.doMock('../../config/public-challenges.json', () => ({ released }))
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const listed = (require('./sitemap') as typeof import('./sitemap')).default()
+    return listed.map((entry) => new URL(entry.url).pathname)
+  }
+
+  it('stays out while it is in preview', () => {
+    expect(load('preview', ['peak-pressure-alarm']).join()).not.toMatch(/catalog|challenges/)
+  })
+
+  it('joins at launch, in English, with the released challenges and no personal page', () => {
+    const live = load('live', ['peak-pressure-alarm'])
+    expect(live).toEqual(
+      expect.arrayContaining([
+        '/en/catalog',
+        '/en/catalog/fluoroview',
+        '/en/paths/central-airway',
+        '/en/challenges/peak-pressure-alarm',
+      ]),
+    )
+    expect(live.filter((path) => path.startsWith('/en/challenges/'))).toHaveLength(1)
+    expect(
+      live.filter((path) => /^\/(en\/(plan|progress|account)|es\/catalog)/.test(path)),
+    ).toEqual([])
+    expect(load('live', [])).not.toContain('/en/challenges')
+  })
+})

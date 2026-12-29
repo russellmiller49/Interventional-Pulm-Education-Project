@@ -33,24 +33,35 @@ function samplePreview(point: Point3) {
     (i, j, k) => volume[(k * geometry.sizeXyz[1] + j) * geometry.sizeXyz[0] + i] ?? -1024,
   )
 }
+// The brick the last lookup fell in. Neighboring samples nearly always share it, so its text key is
+// built once per brick and not once per corner. Cleared for each picture, as bricks come and go.
+let near: Int16Array | undefined,
+  nearX = -1,
+  nearY = -1,
+  nearZ = -1
 function sample(point: Point3) {
   if (!native) return samplePreview(point)
   const g = nativeGeometry!,
     ijk = patientToVoxel(g, point)
   let missing = false
+  const size = native.brickSize
   const value = trilinear(g, ijk, (i, j, k) => {
-    const s = native!.brickSize,
-      key = keyAt([i, j, k]),
-      brick = cache.get(key)
-    if (!brick) {
+    const x = Math.floor(i / size) * size,
+      y = Math.floor(j / size) * size,
+      z = Math.floor(k / size) * size
+    if (x !== nearX || y !== nearY || z !== nearZ) {
+      nearX = x
+      nearY = y
+      nearZ = z
+      near = cache.get(keyAt([i, j, k]))
+    }
+    if (!near) {
       missing = true
       return 0
     }
-    const x = Math.floor(i / s) * s,
-      y = Math.floor(j / s) * s
-    const sx = Math.min(s, g.sizeXyz[0] - x),
-      sy = Math.min(s, g.sizeXyz[1] - y)
-    return brick[((k % s) * sy + (j % s)) * sx + (i % s)] ?? -1024
+    const sx = Math.min(size, g.sizeXyz[0] - x),
+      sy = Math.min(size, g.sizeXyz[1] - y)
+    return near[((k - z) * sy + (j - y)) * sx + (i - x)] ?? -1024
   })
   return missing ? samplePreview(point) : value
 }
@@ -94,6 +105,8 @@ function send(
   overlayOrigin?: Point3,
 ) {
   if (id !== latest) return
+  near = undefined
+  nearX = nearY = nearZ = -1
   const images = planes.map((plane) => ({
     plane,
     rgba: reslice(

@@ -16,6 +16,7 @@ import {
 } from '../content/recognitionPractice'
 import { WaveformAtlasFigure, type WaveformFigureFault } from './WaveformAtlasFigure'
 import styles from './icu-hemodynamics.module.css'
+import { PRACTICE_PART, useStepWork } from './stage/stepWork'
 
 /**
  * Where the learner is in the recognition practice: which tracing is open, and what they have done
@@ -81,6 +82,8 @@ export function WaveformRecognitionDrill({
   const [localRecord, setLocalRecord] = useState<RecognitionRecord>(() => emptyRecognitionRecord())
   const current = record ?? localRecord
   const update = onRecord ?? setLocalRecord
+  // While a program asks for every step, the labels follow the learner's own answer.
+  const { answerFirst, noteAnswered } = useStepWork()
 
   const example =
     recognitionPracticeExampleById.get(current.exampleId) ?? recognitionPracticeExamples[0]
@@ -237,7 +240,10 @@ export function WaveformRecognitionDrill({
             <button
               type="button"
               disabled={!enabled || current.selected === null}
-              onClick={() => patch({ checked: true })}
+              onClick={() => {
+                if (enabled) noteAnswered(PRACTICE_PART)
+                patch({ checked: true })
+              }}
             >
               Check answer
             </button>
@@ -249,13 +255,15 @@ export function WaveformRecognitionDrill({
             >
               {current.hintShown ? 'Hide the hint' : 'Hint'}
             </button>
-            <button
-              type="button"
-              disabled={!enabled}
-              onClick={() => patch({ labelsShown: true, selected: null })}
-            >
-              Show the labels and explanation
-            </button>
+            {answerFirst ? null : (
+              <button
+                type="button"
+                disabled={!enabled}
+                onClick={() => patch({ labelsShown: true, selected: null })}
+              >
+                Show the labels and explanation
+              </button>
+            )}
           </>
         )}
         <button

@@ -258,6 +258,13 @@
   opacity: 0.55;
 }
 
+/* The debrief's own button, while a program that asks for every step is waiting for a run. */
+.debriefSection .commitButton:disabled {
+  cursor: not-allowed;
+  filter: saturate(0.35);
+  opacity: 0.55;
+}
+
 .caseHeader {
   display: flex;
   gap: 0.7rem;

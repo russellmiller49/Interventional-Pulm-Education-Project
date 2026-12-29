@@ -24,7 +24,7 @@ import {
 /*
  * A one-screen picture of how beta feedback works: open a module, report problems where they
  * happen, show where, and finish with an overall review. It opens by itself the first time a
- * reviewer reaches the hub on a browser, and from "How to give feedback" on the hub and in every
+ * reviewer opens a course on a browser, and from "How to give feedback" on the hub and in every
  * module's top bar after that. Server mode only: owner-local review has no overall review and
  * no reviewers to introduce.
  */
@@ -205,13 +205,20 @@ const steps = [
   },
 ]
 
-export function FeedbackGuide({ placement }: { placement: 'hub' | 'toolbar' }) {
+export function FeedbackGuide({
+  placement,
+  autoOpen = false,
+  focusCourse,
+}: {
+  placement: 'hub' | 'toolbar'
+  autoOpen?: boolean
+  focusCourse?: () => void
+}) {
   // Read after hydration; the server renders the guide closed.
   const seen = useSyncExternalStore(noSubscription, hasSeenGuide, () => true)
   const [chosen, setChosen] = useState(false)
   const [dismissed, setDismissed] = useState(false)
-  // The first visit to the hub on this browser opens the guide; the module bar never does.
-  const open = chosen || (placement === 'hub' && !seen && !dismissed)
+  const open = chosen || (autoOpen && !seen && !dismissed)
   function onOpenChange(value: boolean) {
     setChosen(value)
     if (!value) {
@@ -241,6 +248,12 @@ export function FeedbackGuide({ placement }: { placement: 'hub' | 'toolbar' }) {
         <DialogContent
           className="max-h-[90dvh] max-w-5xl overflow-y-auto p-5 sm:p-6"
           data-feedback-guide
+          onCloseAutoFocus={(event) => {
+            if (autoOpen && focusCourse) {
+              event.preventDefault()
+              focusCourse()
+            }
+          }}
         >
           <DialogHeader>
             <DialogTitle>How to give feedback</DialogTitle>

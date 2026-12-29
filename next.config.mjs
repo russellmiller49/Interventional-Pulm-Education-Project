@@ -83,6 +83,7 @@ const embeddedAppSecurityHeaders = securityHeaders.map((header) => {
 // Only the modules offered by the development-beta hub may be framed by this site.
 // Keep the default DENY policy on unrelated pages and all feedback/admin endpoints.
 const betaFramePaths = [
+  '/development-beta/challenges/:slug/panel',
   '/ebus-guided/:path*',
   '/eus-b-guided/:path*',
   '/eus-b-simulator/:path*',

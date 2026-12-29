@@ -28,6 +28,7 @@ import shellStyles from '@/features/learning-module/stage/lesson-shell.module.cs
 import stageStyles from '@/features/learning-module/stage/lesson-stage.module.css'
 import { mechanicalVentilationNavBase } from '@/features/learning-module/moduleRoutes'
 import { criticalCareLearningPathway } from '@/features/critical-care/content/learningPathways'
+import { recordUnitFinished, useStepPolicy } from '@/features/lms/step-policy'
 import { Link, useRouter } from '@/i18n/navigation'
 
 import type { BreathStopId } from '../../content/breathSpine'
@@ -82,6 +83,11 @@ import {
   requestTaskHeadingReveal,
   revealTaskHeading,
 } from './revealTaskHeading'
+import {
+  VentilationStepWorkContext,
+  ventilationCaseQuestionId,
+  ventilationObservationQuestionId,
+} from './stepWork'
 import { VentilationConsoleSurface } from './VentilationConsoleSurface'
 import { VentilationPeepComparison } from './VentilationPeepComparison'
 import { VentilationSourceList } from './VentilationSourceList'
@@ -118,6 +124,9 @@ export const VENTILATION_LOCATION_HINT =
   'Take the four stops on the breath map in turn. At each one, compare the airway pressure trace with the patient’s effort, and ask whether they still match.'
 
 const ventilationPathway = criticalCareLearningPathway('mechanical-ventilation')
+
+/** The one element the section prints the step policy's sentence in; at most one is on screen. */
+const STEP_POLICY_NOTICE_ID = 'mv-step-policy-notice'
 
 /*
  * The fixed desktop workspace: the same viewport the shared activity frame and the site's scroll
@@ -193,13 +202,21 @@ export function VentilationStageHost({
   readonly locale?: string
 }) {
   const progress = useVentilationSelfPacedProgress()
+  /*
+   * While a program asks for every step, a section opens at its first task. A reload starts a fresh
+   * patient with no answers or captures, so a saved place further on would be a place whose earlier
+   * tasks have not been done in this run. Under the default policy the saved place is kept.
+   */
+  const { allowSkip } = useStepPolicy('mechanical-ventilation')
   if (!progress.ready) return <p role="status">Opening the section…</p>
   return (
     <VentilationStageSession
       key={unitId}
       unitId={unitId}
       locale={locale}
-      initialStep={progress.progress.location?.id === unitId ? progress.progress.location.step : 0}
+      initialStep={
+        allowSkip && progress.progress.location?.id === unitId ? progress.progress.location.step : 0
+      }
       visit={progress.visit}
       storageAvailable={progress.storageAvailable}
     />
@@ -285,6 +302,31 @@ function VentilationStageSession({
   const taskCount = presented.length + (sectionCase ? 1 : 0)
   const caseAhead = sectionCase !== null && caseOutcome === null
   /*
+   * Whether a program asks for every step of this module (owner decision 2026-11-29). The default
+   * is open and everything below behaves as before. While it is required there is no Skip the
+   * case, no explanation shown in place of the learner's own choice, no task opened ahead of an
+   * undone one, and Continue waits for the task to be attempted: never for the keyed choice. The
+   * capture rule, the clock and every console control are untouched by it.
+   */
+  const stepPolicy = useStepPolicy('mechanical-ventilation')
+  const everyStepRequired = !stepPolicy.allowSkip
+  // What the section can say about its tasks when it is finished. None of it is an answer.
+  const [workedIds, setWorkedIds] = useState<readonly string[]>([])
+  const [answeredIds, setAnsweredIds] = useState<readonly string[]>([])
+  const [observationOffered, setObservationOffered] = useState<readonly string[]>([])
+  const [caseFinished, setCaseFinished] = useState(false)
+  const finishRecorded = useRef<string | null>(null)
+  const stepWork = useMemo(
+    () => ({
+      answerFirst: everyStepRequired,
+      noteAnswered: (questionId: string) =>
+        setAnsweredIds((current) =>
+          current.includes(questionId) ? current : [...current, questionId],
+        ),
+    }),
+    [everyStepRequired],
+  )
+  /*
    * Set only by the explicit navigation handlers below — Continue, Back, the task list and
    * Restart — and consumed by the next committed step. A tick, Run/Pause, a capture, a control
    * change or a disclosure never sets it, so none of them moves focus or the page (N4). "Show me
@@ -351,6 +393,7 @@ function VentilationStageSession({
   }, [sectionPending])
 
   function goToStep(next: number) {
+    noteCurrentStep()
     const target = Math.max(0, Math.min(next, lesson.steps.length - 1))
     const targetStep = lesson.steps[target]
     const targetRound = stepRound(targetStep)
@@ -375,6 +418,9 @@ function VentilationStageSession({
   function navigateToStep(next: number) {
     const target = Math.max(0, Math.min(next, lesson.steps.length - 1))
     if (target === index) return
+    // Required only: back is always open; forward stops at the first task whose work is not done.
+    const order = presented.indexOf(target)
+    if (everyStepRequired && order > position && order > firstUndonePosition) return
     revealRequested.current = true
     goToStep(target)
   }
@@ -386,6 +432,9 @@ function VentilationStageSession({
   }
   function openCase() {
     if (!sectionCase || caseOpen) return
+    // Required only: the case is the last task, and opens once the tasks before it are done.
+    if (everyStepRequired && firstUndonePosition < presented.length) return
+    noteCurrentStep()
     engine({ type: 'SET_PAUSED', paused: true })
     setHelp(null)
     setCaseOpen(true)
@@ -398,7 +447,27 @@ function VentilationStageSession({
     setCaseOutcome('run')
     if (index !== last) goToStep(last)
   }
+  /** "Finish the case": the case run to its end. */
+  function finishCase() {
+    setCaseFinished(true)
+    leaveCase()
+  }
+  /** Required only: leaving the case before its end leaves it still to do. */
+  function leaveCaseEarly() {
+    const last = presented[presented.length - 1]
+    caseReturn.current = true
+    setCaseOpen(false)
+    if (index !== last) goToStep(last)
+  }
+  /** A fresh run: what was done on the patient that has just been replaced no longer counts. */
+  function clearStepWork() {
+    setWorkedIds([])
+    setAnsweredIds([])
+    setObservationOffered([])
+    setCaseFinished(false)
+  }
   function restart() {
+    clearStepWork()
     setCaseOpen(false)
     setCaseOutcome(null)
     revealRequested.current = true
@@ -575,7 +644,72 @@ function VentilationStageSession({
         : round.introduction
       : step.instruction
 
-  const continueToNext: NowCardAction | undefined =
+  /* --------------------------------------------------------------------------------------------
+   * Step work: what has been attempted in this run, for the step policy and the outcome
+   * ------------------------------------------------------------------------------------------ */
+
+  /** An Explain task of a foundation section asks one question about the captured response. */
+  const observationShown =
+    (interaction.kind === 'explain' || interaction.kind === 'interpret') &&
+    Boolean(evidence.baseline && evidence.response && observation) &&
+    isFoundationUnit(unitId)
+  /** Kept when the learner leaves a task, so a later part's fresh patient does not undo it. */
+  function noteCurrentStep() {
+    if (performed)
+      setWorkedIds((current) => (current.includes(step.id) ? current : [...current, step.id]))
+    if (observationShown)
+      setObservationOffered((current) =>
+        current.includes(step.id) ? current : [...current, step.id],
+      )
+  }
+  /**
+   * Whether a task's own work has been done in this run, by the module's own rule
+   * (`ventilationStepPerformed`): a reading opened, a choice compared, a breath watched, a result
+   * captured. An Explain task that asks about the captured response also wants that choice
+   * compared. Attempted, never correct: which choice is not consulted.
+   */
+  const stepWorkDone = (row: VentilationStageStep) => {
+    const current = row.id === step.id
+    const worked = workedIds.includes(row.id) || (current && performed)
+    const asked = observationOffered.includes(row.id) || (current && observationShown)
+    return worked && (!asked || answeredIds.includes(ventilationObservationQuestionId(row.id)))
+  }
+  const firstUndone = presented.findIndex((stepIndex) => !stepWorkDone(lesson.steps[stepIndex]))
+  const firstUndonePosition = firstUndone === -1 ? presented.length : firstUndone
+  /** The case, run to its end with its one question compared. */
+  const caseDone =
+    sectionCase !== null &&
+    caseFinished &&
+    answeredIds.includes(ventilationCaseQuestionId(sectionCase.caseId))
+  const undoneSteps =
+    presented.filter((stepIndex) => !stepWorkDone(lesson.steps[stepIndex])).length +
+    (sectionCase !== null && !caseDone ? 1 : 0)
+  /** Required only: the way on waits while this task, or one before it, is still to do. */
+  const heldForWork = everyStepRequired && firstUndonePosition <= position
+  /** Required only: the policy's sentence stands where Skip the case was offered. */
+  const skipNotice =
+    everyStepRequired && lastStep && caseAhead && !heldForWork && !simulatorTask
+      ? stepPolicy.notice
+      : null
+  /** The section's end: its last task reached, and its case run or passed over. */
+  const sectionFinished = lastStep && !caseAhead && !heldForWork
+  /*
+   * Reaching the end of the section, under either policy: its id and how many of its tasks were
+   * left undone in this run. Nothing about answers. Recorded again if the learner goes back and
+   * does a task they had left, so the count is the one on screen.
+   */
+  useEffect(() => {
+    if (!sectionFinished) {
+      finishRecorded.current = null
+      return
+    }
+    const key = String(undoneSteps)
+    if (finishRecorded.current === key) return
+    finishRecorded.current = key
+    recordUnitFinished('mechanical-ventilation', unitId, { undoneSteps })
+  }, [sectionFinished, undoneSteps, unitId])
+
+  const continueAhead: NowCardAction | undefined =
     nextIndex !== null
       ? { label: 'Continue', onActivate: () => navigateToStep(nextIndex) }
       : caseAhead
@@ -591,6 +725,16 @@ function VentilationStageSession({
               icon: <ArrowRight aria-hidden="true" />,
               onActivate: () => router.push('/mechanical-ventilation/assess'),
             }
+  // Required only: the policy's own sentence is the reason the way on is waiting.
+  const continueToNext: NowCardAction | undefined =
+    heldForWork && continueAhead
+      ? {
+          ...continueAhead,
+          onActivate: undefined,
+          disabled: true,
+          disabledReason: stepPolicy.notice ?? undefined,
+        }
+      : continueAhead
   const showMeWhere: NowCardAction | undefined = whereControlId
     ? {
         label: 'Show me where',
@@ -633,7 +777,7 @@ function VentilationStageSession({
         ? { label: 'Back', onActivate: () => navigateToStep(previousIndex) }
         : undefined,
     why: step.rationale,
-    status: statusLine,
+    status: skipNotice ?? statusLine,
     ...(simulatorTask
       ? captured
         ? { primary: continueToNext }
@@ -648,7 +792,7 @@ function VentilationStageSession({
             primary: continueToNext,
             // Nothing gates: the case can be passed over, and stays in the task list and Practice.
             secondary:
-              lastStep && caseAhead
+              lastStep && caseAhead && !everyStepRequired
                 ? { label: 'Skip the case', onActivate: () => setCaseOutcome('skipped') }
                 : undefined,
           }),
@@ -719,7 +863,7 @@ function VentilationStageSession({
   const pairing = lesson.spec.practicePairing
   const pairedHomeUnitId = pairing ? ventilationCaseHomeUnitId(pairing.caseId) : null
   const completion =
-    lastStep && !caseAhead ? (
+    lastStep && !caseAhead && !heldForWork ? (
       <section
         className={stageStyles.completion}
         role="status"
@@ -922,6 +1066,7 @@ function VentilationStageSession({
             : null
       }
       onSelectDevice={(selected) => {
+        clearStepWork()
         saveDevicePreference(selected)
         lab({ type: 'DEVICE', device: selected })
         engine({ type: 'SET_PAUSED', paused: true })
@@ -977,11 +1122,21 @@ function VentilationStageSession({
       <p>
         <strong>{VENTILATION_SECTION_CASE_TASK_TITLE}</strong>
       </p>
-      <p>
-        This is the section’s last task: a patient case on its own patient and clock. Inspect, act
-        and reassess, and open Show explanation whenever you like. Leave the case returns you to the
-        section, finished.
-      </p>
+      {everyStepRequired ? (
+        <>
+          <p>
+            This is the section’s last task: a patient case on its own patient and clock. Inspect,
+            act and reassess.
+          </p>
+          <p>{stepPolicy.notice}</p>
+        </>
+      ) : (
+        <p>
+          This is the section’s last task: a patient case on its own patient and clock. Inspect, act
+          and reassess, and open Show explanation whenever you like. Leave the case returns you to
+          the section, finished.
+        </p>
+      )}
     </HelpDialog>
   ) : (
     <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} returnFocusTo={helpButtonRef}>
@@ -997,10 +1152,14 @@ function VentilationStageSession({
         Look at: {step.lookIn.landmark}
         {step.lookIn.alsoLandmark ? `, and ${step.lookIn.alsoLandmark}` : ''}.
       </p>
-      <p>
-        Every task in this section is open: choose any of them from Tasks in this section, and move
-        on without answering whenever you like.
-      </p>
+      {everyStepRequired ? (
+        <p>{stepPolicy.notice}</p>
+      ) : (
+        <p>
+          Every task in this section is open: choose any of them from Tasks in this section, and
+          move on without answering whenever you like.
+        </p>
+      )}
       {whereControlId ? (
         <button
           type="button"
@@ -1035,6 +1194,24 @@ function VentilationStageSession({
    * below the workspace — the sources come after the console: the open list runs 1,600–3,400 px,
    * and the learner would otherwise scroll through all of it before reaching the work.
    */
+  /*
+   * Required only: tasks ahead of the first undone one are held, and so is the case until the
+   * tasks before it are done. The policy's sentence is on screen once: on the task card while it is
+   * the reason the way on is waiting or stands where Skip the case was, otherwise under this list.
+   */
+  const taskHeld = (order: number) =>
+    everyStepRequired && order > position && order > firstUndonePosition
+  const caseHeld = everyStepRequired && firstUndonePosition < presented.length
+  const noticeOnCard =
+    everyStepRequired &&
+    (nowModel.status === stepPolicy.notice ||
+      (nowModel.primary?.disabled === true &&
+        nowModel.primary.disabledReason === stepPolicy.notice))
+  const listNoticeShown =
+    everyStepRequired &&
+    !noticeOnCard &&
+    (caseHeld || presented.some((_, order) => taskHeld(order)))
+
   const textColumn = (
     <>
       <div
@@ -1072,12 +1249,14 @@ function VentilationStageSession({
                     order < position
                   ? 'done'
                   : 'open'
+            const held = taskHeld(order)
             return (
               <li key={row.id} data-step-state={rowState} data-step-id={row.id}>
                 <button
                   type="button"
                   aria-current={stepIndex === index ? 'step' : undefined}
-                  disabled={stepIndex === index}
+                  disabled={stepIndex === index || held}
+                  aria-describedby={held && listNoticeShown ? STEP_POLICY_NOTICE_ID : undefined}
                   onClick={() => navigateToStep(stepIndex)}
                 >
                   {order + 1}. {row.title}
@@ -1091,13 +1270,23 @@ function VentilationStageSession({
               data-step-state={caseOutcome === 'run' ? 'done' : 'open'}
               data-case-row={sectionCase.caseId}
             >
-              <button type="button" onClick={openCase}>
+              <button
+                type="button"
+                disabled={caseHeld || undefined}
+                aria-describedby={caseHeld && listNoticeShown ? STEP_POLICY_NOTICE_ID : undefined}
+                onClick={openCase}
+              >
                 {taskCount}. {VENTILATION_SECTION_CASE_TASK_TITLE}
                 {caseOutcome === 'run' ? ' · done' : ''}
               </button>
             </li>
           ) : null}
         </ol>
+        {listNoticeShown ? (
+          <p id={STEP_POLICY_NOTICE_ID} className={styles.note} data-step-policy-notice>
+            {stepPolicy.notice}
+          </p>
+        ) : null}
       </details>
       {workspace && sideBySide ? sourcesBlock : null}
     </>
@@ -1116,46 +1305,51 @@ function VentilationStageSession({
         data-layout={caseOpen ? 'case' : presentation.layout}
         data-workspace={workspace || undefined}
       >
-        <LessonShell
-          section="learn"
-          stage={step.id}
-          module="mechanical-ventilation"
-          label="Self-paced mechanical ventilation section"
-          header={header}
-          footer={workspace ? undefined : sourcesBlock}
-        >
-          <div ref={contentRef} className={styles.content}>
-            {caseOpen && sectionCase ? (
-              <div
-                ref={caseRef}
-                tabIndex={-1}
-                className={styles.sectionCase}
-                data-flow-content
-                data-single-column="case"
-                data-task-kicker={`Task ${taskCount} of ${taskCount}`}
-              >
-                <p className={shellStyles.kicker} data-case-kicker>
-                  Task {taskCount} of {taskCount} · {VENTILATION_SECTION_CASE_TASK_TITLE}
-                </p>
-                <VentilationCaseWorkspace
-                  caseId={sectionCase.caseId}
-                  deviceId={session.device}
-                  section="practice"
-                  embedded={{
-                    sectionLabel: ventilationSectionLabel(unitId),
-                    sectionNumber: sectionCase.sectionNumber,
-                    returnLocation: { section: 'learn', id: unitId, step: index },
-                    onLeave: leaveCase,
-                  }}
-                />
-              </div>
-            ) : (
-              <FlowContent kind={presentation.layout} teaching={textColumn} visual={visual}>
-                {workspace && !sideBySide ? sourcesBlock : null}
-              </FlowContent>
-            )}
-          </div>
-        </LessonShell>
+        <VentilationStepWorkContext.Provider value={stepWork}>
+          <LessonShell
+            section="learn"
+            stage={step.id}
+            module="mechanical-ventilation"
+            label="Self-paced mechanical ventilation section"
+            header={header}
+            footer={workspace ? undefined : sourcesBlock}
+          >
+            <div ref={contentRef} className={styles.content}>
+              {caseOpen && sectionCase ? (
+                <div
+                  ref={caseRef}
+                  tabIndex={-1}
+                  className={styles.sectionCase}
+                  data-flow-content
+                  data-single-column="case"
+                  data-task-kicker={`Task ${taskCount} of ${taskCount}`}
+                >
+                  <p className={shellStyles.kicker} data-case-kicker>
+                    Task {taskCount} of {taskCount} · {VENTILATION_SECTION_CASE_TASK_TITLE}
+                  </p>
+                  <VentilationCaseWorkspace
+                    caseId={sectionCase.caseId}
+                    deviceId={session.device}
+                    section="practice"
+                    embedded={{
+                      sectionLabel: ventilationSectionLabel(unitId),
+                      sectionNumber: sectionCase.sectionNumber,
+                      returnLocation: { section: 'learn', id: unitId, step: index },
+                      onLeave:
+                        everyStepRequired && caseOutcome === null ? leaveCaseEarly : leaveCase,
+                      onFinish: finishCase,
+                      finishHeldReason: everyStepRequired ? stepPolicy.notice : null,
+                    }}
+                  />
+                </div>
+              ) : (
+                <FlowContent kind={presentation.layout} teaching={textColumn} visual={visual}>
+                  {workspace && !sideBySide ? sourcesBlock : null}
+                </FlowContent>
+              )}
+            </div>
+          </LessonShell>
+        </VentilationStepWorkContext.Provider>
         {helpDialog}
       </div>
     </MechanicalVentilationModuleFrame>

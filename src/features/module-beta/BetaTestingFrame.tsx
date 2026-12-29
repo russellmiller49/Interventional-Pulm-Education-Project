@@ -53,6 +53,7 @@ import {
   type ReviewModuleNote,
   type SavedReview,
 } from './OverallReviewDialog'
+import { type Challenge, challengePath, challengeForPath, libraryPath } from './challenges/catalog'
 import { FeedbackGuide } from './FeedbackGuide'
 
 const message = (error: unknown, fallback: string) =>
@@ -97,18 +98,52 @@ type SaveSnapshot = DraftContent & { png: Blob | null }
 // Leaving by All modules offers the overall review only after real use of the module.
 const reviewOfferAfterMs = 10 * 60 * 1000
 
+// Full courses have a Learn pathway. Standalone tools keep the manual guide.
+const guidedCourses = new Set<BetaModule['id']>([
+  'ebus-guided',
+  'eus-b-guided',
+  'peripheral-imaging',
+  'bronchoscopy-foundations',
+  'dolphin-bronchoscopy',
+  'baxter-crrt',
+  'cardiohelp-ecmo',
+  'icu-hemodynamics',
+  'mechanical-ventilation',
+  'mechanical-circulatory-support',
+])
+
 export function BetaTestingFrame({
   moduleEntry,
   locale,
+  challenge,
   reviewNote = null,
 }: {
   moduleEntry: BetaModule
+  challenge?: Challenge
   locale: string
   /** From the module's hub card; the overall review asks the module's own questions from it. */
   reviewNote?: ReviewModuleNote | null
 }) {
   const local = feedbackMode() === 'owner-local'
-  const hubHref = `/${locale}/development-beta`
+  const initialPath =
+    '/' +
+    locale +
+    (challenge ? challengePath(challenge) + '/panel' : betaModuleReviewPath(moduleEntry))
+  const [courseLoaded, setCourseLoaded] = useState(false)
+  const inChallenge = Boolean(challenge) && !courseLoaded
+  const hubHref = '/' + locale + (inChallenge ? libraryPath : '/development-beta')
+  const onFrameLoad = useCallback(() => {
+    try {
+      const path = frame.current?.contentWindow?.location.pathname
+      setCourseLoaded(
+        Boolean(
+          path && !challengeForPath(path, true) && betaModuleForPath(path)?.id === moduleEntry.id,
+        ),
+      )
+    } catch {
+      setCourseLoaded(false)
+    }
+  }, [moduleEntry.id])
   // Server mode only: the overall review needs the reviewer's account and site profile.
   const [reviewOpen, setReviewOpen] = useState(false)
   const [reviewContext, setReviewContext] = useState<ReviewContext | null>(null)
@@ -119,12 +154,16 @@ export function BetaTestingFrame({
   const offeredReview = useRef(false)
   const shell = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
+  // A cached document can finish before the wrapper hydrates and attaches its load handler.
+  useEffect(() => {
+    if (frame.current?.contentDocument?.readyState === 'complete') onFrameLoad()
+  }, [onFrameLoad])
   const screenshotDraft = useRef<ScreenshotDraft>(createScreenshotDraft())
   const editor = useRef<ScreenshotEditorHandle>(null)
   const [open, setOpen] = useState(false)
   const [comment, setComment] = useState('')
   const [selectedText, setSelectedText] = useState('')
-  const [pagePath, setPagePath] = useState(`/${locale}${betaModuleReviewPath(moduleEntry)}`)
+  const [pagePath, setPagePath] = useState(initialPath)
   const [reportModule, setReportModule] = useState<BetaModule>(moduleEntry)
   const [reportId, setReportId] = useState('')
   const [hasImage, setHasImage] = useState(false)
@@ -168,9 +207,11 @@ export function BetaTestingFrame({
 
   useEffect(() => {
     visitStart.current = Date.now()
-    if (local) return
+    reportsSent.current = 0
+    if (local || inChallenge) return
     // The hub's "Edit" link asks for the overall review to open with the module.
-    if (new URLSearchParams(window.location.search).get('review') === '1') setReviewOpen(true)
+    if (!challenge && new URLSearchParams(window.location.search).get('review') === '1')
+      setReviewOpen(true)
     let cancelled = false
     fetch('/api/module-review/mine')
       .then(async (response) => (response.ok ? response.json() : null))
@@ -201,7 +242,7 @@ export function BetaTestingFrame({
     return () => {
       cancelled = true
     }
-  }, [local, moduleEntry.id])
+  }, [local, moduleEntry.id, inChallenge, challenge])
 
   const onReviewSaved = useCallback((review: SavedReview) => {
     setReviewContext((current) => (current ? { ...current, review, reviewsOpen: true } : current))
@@ -771,7 +812,13 @@ export function BetaTestingFrame({
   }
   // Leaving after real use, with no overall review yet, offers one once per visit.
   function shouldOfferReview() {
-    if (local || offeredReview.current || !reviewContext?.reviewsOpen || reviewContext.review)
+    if (
+      inChallenge ||
+      local ||
+      offeredReview.current ||
+      !reviewContext?.reviewsOpen ||
+      reviewContext.review
+    )
       return false
     return Date.now() - visitStart.current >= reviewOfferAfterMs || reportsSent.current > 0
   }
@@ -803,13 +850,15 @@ export function BetaTestingFrame({
     <div ref={shell} className="fixed inset-0 z-40 flex flex-col bg-background">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-1.5 sm:px-4">
         <Link
-          aria-label="All beta modules"
+          aria-label={inChallenge ? 'All challenges' : 'All beta modules'}
           href={hubHref as Route}
           onClick={confirmLeave}
           className="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center gap-1 text-sm underline underline-offset-4 sm:justify-start"
         >
           <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
-          <span className="hidden whitespace-nowrap sm:inline">All modules</span>
+          <span className="hidden whitespace-nowrap sm:inline">
+            {inChallenge ? 'All challenges' : 'All modules'}
+          </span>
         </Link>
         <div className="min-w-0 flex-1 basis-48">
           {/* The guide link rides on the label line, so it costs the bar no width or height. */}
@@ -817,10 +866,23 @@ export function BetaTestingFrame({
             <p className="font-semibold text-primary">
               {local ? 'Owner review · saved locally on this browser' : 'Beta testing'}
             </p>
-            {!local && <FeedbackGuide placement="toolbar" />}
+            {!local && (
+              <FeedbackGuide
+                placement="toolbar"
+                autoOpen={
+                  guidedCourses.has(moduleEntry.id) &&
+                  courseLoaded &&
+                  !guardDraft &&
+                  !reviewOpen &&
+                  !leaveOffer &&
+                  !open
+                }
+                focusCourse={() => frame.current?.focus()}
+              />
+            )}
           </div>
           <h1 className="line-clamp-2 text-sm font-semibold [overflow-wrap:anywhere] md:text-base">
-            {moduleEntry.title}
+            {inChallenge ? challenge?.title : moduleEntry.title}
           </h1>
         </div>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
@@ -829,7 +891,7 @@ export function BetaTestingFrame({
               Review feedback
             </Link>
           )}
-          {!local && (
+          {!local && !inChallenge && (
             <Button
               size="sm"
               variant="outline"
@@ -878,7 +940,8 @@ export function BetaTestingFrame({
       <iframe
         ref={frame}
         title={moduleEntry.title}
-        src={`/${locale}${betaModuleReviewPath(moduleEntry)}`}
+        src={initialPath}
+        onLoad={onFrameLoad}
         className="min-h-0 w-full flex-1 border-0"
         allow="fullscreen; clipboard-write"
       />
@@ -995,7 +1058,7 @@ export function BetaTestingFrame({
           </form>
         </DialogContent>
       </Dialog>
-      {!local && (
+      {!local && !inChallenge && (
         <OverallReviewDialog
           moduleEntry={moduleEntry}
           note={reviewNote}

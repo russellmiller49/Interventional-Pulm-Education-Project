@@ -29,6 +29,7 @@ import { StageSourcesScope } from '@/features/learning-module/stage/StageSources
 import { StageTeachingScope } from '@/features/learning-module/stage/StageTeachingScope'
 import shellStyles from '@/features/learning-module/stage/lesson-shell.module.css'
 import stageStyles from '@/features/learning-module/stage/lesson-stage.module.css'
+import { recordUnitFinished, useStepPolicy } from '@/features/lms/step-policy'
 import { Link, useRouter } from '@/i18n/navigation'
 
 import { mcsClaimChecksForSection } from '../../content/claimSourceMap'
@@ -113,6 +114,9 @@ import type { McsPointedPlace } from '../../content/readingPlaces'
  */
 
 const LOOKING_BACK = 'An earlier task, as you left it. Return to the current task to go on.'
+
+/** The one element this host prints the step policy's sentence in; at most one is on screen. */
+const STEP_POLICY_NOTICE_ID = 'mcs-step-policy-notice'
 
 /*
  * The sentence after the outcome, in this module's own words.
@@ -210,11 +214,18 @@ export function McsStageHost({
   readonly locale?: string
 }) {
   const [restartCount, setRestartCount] = useState(0)
+  /*
+   * While a program asks for every step, a section opens at its first task. A saved place further
+   * on is a place whose earlier tasks have not been done in this visit, since no answer or action
+   * is replayed. Under the default policy the saved place is kept.
+   */
+  const { allowSkip } = useStepPolicy('mechanical-circulatory-support')
+  const openingPhase = allowSkip ? initialPhase : 'recognize'
   return (
     <McsStageSession
-      key={`${sectionId}:${initialPhase}:${restartCount}`}
+      key={`${sectionId}:${openingPhase}:${restartCount}`}
       sectionId={sectionId}
-      requestedPhase={initialPhase}
+      requestedPhase={openingPhase}
       locale={locale}
       onRestart={() => setRestartCount((count) => count + 1)}
     />
@@ -290,6 +301,19 @@ function McsStageSession({
   const [casesOpened, setCasesOpened] = useState<readonly string[]>([])
   const [caseFinished, setCaseFinished] = useState(false)
   const [completionFocusRequest, setCompletionFocusRequest] = useState(0)
+  /*
+   * Whether a program asks for every step of this module (owner decision 2026-11-29). The default
+   * is open and everything below behaves as before. While it is required there is no Skip the
+   * case, no answer shown in place of the learner's own, no task opened ahead of an undone one,
+   * and the pinned Continue waits for the task to be attempted: never for the keyed answer. Which
+   * actions the model permits, and every control and alarm on the device, are untouched by it.
+   */
+  const stepPolicy = useStepPolicy('mechanical-circulatory-support')
+  const everyStepRequired = !stepPolicy.allowSkip
+  // What the section can say about its tasks when it is finished. None of it is an answer.
+  const [actedStepIds, setActedStepIds] = useState<readonly string[]>([])
+  const [caseRunToEnd, setCaseRunToEnd] = useState(false)
+  const finishRecorded = useRef<string | null>(null)
   const completionRef = useRef<HTMLElement>(null)
   const previousCaseId = useRef<string | null>(null)
   const helpButtonRef = useRef<HTMLButtonElement>(null)
@@ -344,6 +368,11 @@ function McsStageSession({
 
   function dispatch(action: McsAction) {
     if (!isMcsLearningActionPermitted(liveState, action, allowedActionIds, lookingBack)) return
+    // An action taken on a task that asks for one. Which action, and what it did, is not kept.
+    if (activeStep.interaction.kind === 'action' || activeStep.interaction.kind === 'transfer') {
+      const stepId = activeStep.id
+      setActedStepIds((current) => (current.includes(stepId) ? current : [...current, stepId]))
+    }
     if (
       lesson.introductory &&
       activeStep.interaction.kind === 'action' &&
@@ -506,6 +535,8 @@ function McsStageSession({
       }))
       return
     }
+    // Required only: guard the handler as well as its button.
+    if (heldForWork) return
     const performedNow = progression.performedIds
     const next = activeIndex + 1
     if (next >= lesson.steps.length) {
@@ -554,6 +585,7 @@ function McsStageSession({
   function goToStep(index: number) {
     const target = lesson.steps[index]
     if (!target || index === progression.index || runningCaseId) return
+    if (taskHeld(index)) return
     setReferenceViewed(true)
     if (index === progression.review) {
       setProgression((current) => ({ ...current, index, review: null }))
@@ -639,6 +671,18 @@ function McsStageSession({
     setCompletionFocusRequest((count) => count + 1)
   }
 
+  /** The case run to its own end. Which choices were made in it is not kept. */
+  function caseEnded() {
+    setCaseRunToEnd(true)
+    closeCase()
+  }
+
+  /** Required only: leaving a case before its end leaves the task still to do. */
+  function leaveCaseUnfinished() {
+    nowFocusRef.current?.focus({ preventScroll: true })
+    setOpenCaseId(null)
+  }
+
   useEffect(() => {
     const previous = previousCaseId.current
     previousCaseId.current = runningCaseId
@@ -711,6 +755,91 @@ function McsStageSession({
       walkStopIndex: Math.min(current.walkStopIndex + 1, MCS_SUPPORT_SPINE.stops.length - 1),
     }))
   }
+
+  /* ---------------------------------------------------------------- *
+   * Step work: what has been attempted, for the step policy and the outcome
+   * ---------------------------------------------------------------- */
+
+  /** The task the learner is on; while they look back, the one they will return to. */
+  const liveIndex = Math.min(progression.review ?? progression.index, lesson.steps.length - 1)
+  const answerCommitted = (id: string) => progression.committedByStepId[id] !== undefined
+  const captureAvailable =
+    Boolean(progression.capturedAfter) || Object.keys(progression.comparisons).length > 0
+  /** The transfer patient's own observation question, on screen once its work is in place. */
+  const transferObservationShown =
+    Boolean(lesson.transfer.observation) &&
+    transferActionsDone &&
+    Boolean(progression.capturedAfter)
+  /**
+   * Whether a task's own work has been done in this visit. Done means attempted, never correct: an
+   * answer or the sort checked, the walk taken to its last stop, an action run on a task that asks
+   * for one, the case run to its end, a reading shown. Which answer or which action is not
+   * consulted, and neither is whether the action was the one the task had in mind.
+   */
+  function stepWorkDone(step: (typeof lesson.steps)[number]): boolean {
+    const live = step.id === lesson.steps[liveIndex].id
+    const shown = progression.visitedStepIds.includes(step.id)
+    const work = step.interaction
+    switch (work.kind) {
+      case 'walk':
+        return shown && walkIsLast
+      case 'identify':
+      case 'prediction':
+        return answerCommitted(step.id)
+      case 'action':
+        if (work.allowedActions.length === 0) return shown
+        // On the task itself an action counts while its result is still there to be compared.
+        return actedStepIds.includes(step.id) && (!live || captureAvailable)
+      case 'observe':
+        // The introductory sections ask how a reading changed; with nothing captured there is
+        // nothing to ask, and the other sections read the authored account.
+        if (!lesson.introductory) return shown
+        return answerCommitted(step.id) || (live && shown && !captureAvailable)
+      case 'explain':
+        return work.sort ? progression.sortCommittedStepIds.includes(step.id) : shown
+      case 'transfer':
+        return (
+          answerCommitted(step.id) &&
+          (lesson.transfer.requiredActionIds.length === 0 || actedStepIds.includes(step.id)) &&
+          (!live || !transferObservationShown || answerCommitted(transferObservationId))
+        )
+      case 'case':
+        return caseRunToEnd
+      default:
+        return shown
+    }
+  }
+  const undoneSteps = lesson.steps.filter((step) => !stepWorkDone(step)).length
+  const firstUndone = lesson.steps.findIndex((step) => !stepWorkDone(step))
+  const firstUndoneIndex = firstUndone === -1 ? lesson.steps.length : firstUndone
+  /** Required only: a task ahead of the current one opens once every task before it is done. */
+  const taskHeld = (index: number) =>
+    everyStepRequired && index > liveIndex && index > firstUndoneIndex
+  /** Required only: the way on from the current task waits for its work. */
+  const heldForWork = everyStepRequired && !lookingBack && !stepWorkDone(activeStep)
+  /** The walk's Next stop is the walk's own work, so it is never held. */
+  const continueHeld = heldForWork && !(walking && !walkIsLast)
+
+  /*
+   * Reaching the end of the section, under either policy: its id and how many of its tasks were
+   * left undone in this visit. Nothing about answers. A section with a case ends when the case is
+   * closed or passed over; one without ends on its closing answer, or when the learner leaves its
+   * last task for the next section. Recorded again if the learner goes back and does a task they
+   * had left, so the count is the one on screen.
+   */
+  const sectionEnded = lesson.steps.some((step) => step.interaction.kind === 'case')
+    ? caseFinished
+    : transferCommitted
+  useEffect(() => {
+    if (!sectionEnded) {
+      finishRecorded.current = null
+      return
+    }
+    const key = String(undoneSteps)
+    if (finishRecorded.current === key) return
+    finishRecorded.current = key
+    recordUnitFinished('mechanical-circulatory-support', sectionId, { undoneSteps })
+  }, [sectionEnded, sectionId, undoneSteps])
 
   /* ---------------------------------------------------------------- *
    * The map: what is lit, and whether it is the answer surface
@@ -789,7 +918,14 @@ function McsStageSession({
         ?.focus({ preventScroll: true })
       return
     }
+    if (continueHeld) return
     if (!lookingBack && isLastStep) {
+      // Leaving the last task is an end of the section too, with whatever was left undone.
+      const key = String(undoneSteps)
+      if (finishRecorded.current !== key) {
+        finishRecorded.current = key
+        recordUnitFinished('mechanical-circulatory-support', sectionId, { undoneSteps })
+      }
       if (nextSection) goToSection(nextSection.id)
       else router.push(`${mechanicalCirculatorySupportNavBase}/learn`)
     } else advance()
@@ -815,6 +951,8 @@ function McsStageSession({
             : 'Continue',
     onActivate: lookingBack || !walking || walkIsLast ? handleContinue : nextWalkStop,
     icon: <ArrowRight aria-hidden="true" />,
+    // Required only: the policy's own sentence is the reason the way on is waiting.
+    ...(continueHeld ? { disabled: true, disabledReason: stepPolicy.notice ?? undefined } : {}),
   }
 
   function doTaskAgain() {
@@ -878,7 +1016,10 @@ function McsStageSession({
       pinActions: true,
       ...back,
       primary: start,
-      secondary: { label: 'Skip the case · finish the section', onActivate: closeCase },
+      // Required only: no skip, and the policy's sentence stands where it was offered.
+      ...(everyStepRequired
+        ? { status: stepPolicy.notice ?? undefined }
+        : { secondary: { label: 'Skip the case · finish the section', onActivate: closeCase } }),
     }
   }
 
@@ -1828,7 +1969,9 @@ function McsStageSession({
   const sortCommitted = progression.sortCommittedStepIds.includes(activeStep.id)
   const answered = committedChoiceId !== null || sortCommitted
   const hint = hintKind && !answered ? mcsStepHint(sectionId, hintKind) : undefined
-  const explanationOffered = canAnswer && question.kind !== 'observe' && !committedChoiceId
+  // Required only: the answer is not shown in place of the learner's own.
+  const explanationOffered =
+    canAnswer && question.kind !== 'observe' && !committedChoiceId && !everyStepRequired
   const somethingToRetry =
     (question.kind === 'explain' && Boolean(question.sort) && showExplanation) ||
     committedChoiceId !== null ||
@@ -1859,13 +2002,15 @@ function McsStageSession({
               Check the sort
             </button>
           ) : null}
-          <button
-            type="button"
-            className={shellStyles.nowSecondary}
-            onClick={() => setRevealedStepIds((ids) => [...new Set([...ids, activeStep.id])])}
-          >
-            Show the sort
-          </button>
+          {everyStepRequired ? null : (
+            <button
+              type="button"
+              className={shellStyles.nowSecondary}
+              onClick={() => setRevealedStepIds((ids) => [...new Set([...ids, activeStep.id])])}
+            >
+              Show the sort
+            </button>
+          )}
         </>
       ) : null}
       {hint ? (
@@ -1928,6 +2073,21 @@ function McsStageSession({
     </footer>
   )
 
+  /*
+   * Required only: the policy's sentence is on screen once. On the task card it is the reason the
+   * pinned Continue is waiting, or it stands where Skip the case was; when the card has no need of
+   * it and tasks ahead are held, it is printed under the task list instead.
+   */
+  const noticeOnCard =
+    everyStepRequired &&
+    (nowModel.status === stepPolicy.notice ||
+      (nowModel.primary?.disabled === true &&
+        nowModel.primary.disabledReason === stepPolicy.notice))
+  const listNoticeShown =
+    everyStepRequired &&
+    !noticeOnCard &&
+    lesson.steps.some((_, index) => index !== activeIndex && taskHeld(index))
+
   const textColumn = (
     <>
       <div ref={nowFocusRef} tabIndex={-1} data-now-focus>
@@ -1942,8 +2102,9 @@ function McsStageSession({
                   sectionTitle: lesson.title,
                   sectionNumber: lesson.index + 1,
                   applies: activeStep.interaction.sectionCase.applies,
-                  onReturnToSection: closeCase,
-                  onCaseFinished: closeCase,
+                  onReturnToSection:
+                    everyStepRequired && !caseFinished ? leaveCaseUnfinished : closeCase,
+                  onCaseFinished: caseEnded,
                 }}
               />
             ) : null
@@ -2004,7 +2165,7 @@ function McsStageSession({
       {!lesson.introductory &&
       (activeStep.phase === 'observe' || activeStep.phase === 'explain') &&
       stories.length > 0 ? (
-        <McsStoryProblems stories={stories} />
+        <McsStoryProblems stories={stories} answerFirst={everyStepRequired} />
       ) : null}
       {activeIndex === 0 ? (
         <details className={stageStyles.objectives} data-stage-objectives>
@@ -2032,7 +2193,10 @@ function McsStageSession({
               <button
                 type="button"
                 aria-current={index === activeIndex ? 'step' : undefined}
-                disabled={index === activeIndex || runningCaseId !== null}
+                disabled={index === activeIndex || runningCaseId !== null || taskHeld(index)}
+                aria-describedby={
+                  taskHeld(index) && listNoticeShown ? STEP_POLICY_NOTICE_ID : undefined
+                }
                 onClick={() => goToStep(index)}
               >
                 {step.ordinal}. {step.title}
@@ -2043,6 +2207,11 @@ function McsStageSession({
             </li>
           ))}
         </ol>
+        {listNoticeShown ? (
+          <p id={STEP_POLICY_NOTICE_ID} className={styles.reasoning} data-step-policy-notice>
+            {stepPolicy.notice}
+          </p>
+        ) : null}
       </details>
       {/*
        * The recap closes the section, so it sits on the last task: the case where the section has
@@ -2125,6 +2294,8 @@ function McsStageSession({
             The case runs inside this task. Exit case, or the end of the case, brings you back here,
             and the other tasks open again from Tasks in this section.
           </p>
+        ) : everyStepRequired ? (
+          <p>{stepPolicy.notice}</p>
         ) : (
           <p>
             Every task in this section is optional: open any of them from Tasks in this section, and

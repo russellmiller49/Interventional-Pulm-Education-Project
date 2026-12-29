@@ -14,6 +14,7 @@ import {
 import { waveformAtlasById } from '../../content/waveformAtlas'
 import { WaveformAtlasFigure } from '../WaveformAtlasFigure'
 import styles from './hemodynamics-stage.module.css'
+import { PRACTICE_PART, useStepWork } from './stepWork'
 
 export function AtrialComponentDemonstration() {
   const [active, setActive] = useState(0)
@@ -82,6 +83,8 @@ export function AtrialComponentActivity({
   const [index, setIndex] = useState(0)
   const [pending, setPending] = useState<number | null>(null)
   const [revealed, setRevealed] = useState<'checked' | 'shown' | null>(null)
+  // While a program asks for every step, the component is shown after the learner's own check.
+  const { answerFirst, noteAnswered } = useStepWork()
   const component = componentOrder[index]
   const regions = componentRegions(mode)
   const expected = regions.find((region) => region.component === component)!
@@ -103,6 +106,7 @@ export function AtrialComponentActivity({
 
   function check() {
     if (!enabled || pending === null) return
+    noteAnswered(PRACTICE_PART)
     onChange(mode, [
       ...modeSelections.filter((selection) => selection.component !== component),
       { component, selectedRegion: pending },
@@ -187,14 +191,16 @@ export function AtrialComponentActivity({
           >
             Check component
           </button>
-          <button
-            type="button"
-            className={styles.dockButton}
-            disabled={!enabled}
-            onClick={() => setRevealed('shown')}
-          >
-            Show this component
-          </button>
+          {answerFirst ? null : (
+            <button
+              type="button"
+              className={styles.dockButton}
+              disabled={!enabled}
+              onClick={() => setRevealed('shown')}
+            >
+              Show this component
+            </button>
+          )}
         </div>
       ) : null}
       {revealed ? (

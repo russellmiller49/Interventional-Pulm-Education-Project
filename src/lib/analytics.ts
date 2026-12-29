@@ -1,4 +1,5 @@
 import { resolveSiteModuleId } from './site-auth/access'
+import { browserHasSession } from './site-auth/session-cookie'
 
 export type SiteAnalyticsEventType =
   | 'module_completed'
@@ -24,7 +25,9 @@ export interface SiteAnalyticsPayload {
 export { resolveSiteModuleId }
 
 export function postSiteAnalytics(payload: SiteAnalyticsPayload, options?: { beacon?: boolean }) {
-  if (typeof window === 'undefined') {
+  // The account report needs an account. Without one the server answers 401, and a guest's page
+  // address would have been sent for nothing. Guests are counted by `GuestVisitTracker`.
+  if (!browserHasSession()) {
     return
   }
 

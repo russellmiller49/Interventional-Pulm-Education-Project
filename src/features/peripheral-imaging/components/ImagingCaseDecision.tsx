@@ -8,9 +8,14 @@ import { AnswerVerdict } from '@/features/learning-module/components/AnswerVerdi
 import { orderChoices } from '@/features/learning-module/stage/choiceOrder'
 import stageStyles from '@/features/learning-module/stage/lesson-stage.module.css'
 import shellStyles from '@/features/learning-module/stage/lesson-shell.module.css'
+import { useStepPolicy } from '@/features/lms/step-policy'
 import { Link } from '@/i18n/navigation'
 
-import { imagingLesson, type ImagingSectionId } from '../content/pathway'
+import {
+  PERIPHERAL_IMAGING_MODULE_ID,
+  imagingLesson,
+  type ImagingSectionId,
+} from '../content/pathway'
 import { imagingSectionLinkTarget } from '../content/pathwayResolver'
 import { ImagingExplanation } from './ImagingExplanation'
 
@@ -27,6 +32,10 @@ import { ImagingExplanation } from './ImagingExplanation'
  * `renderEvidence`. The figure is told only whether the case is revealed — the explanation open or
  * an answer checked — so that readouts stating the answer wait for that moment; it is never handed
  * the selection, and trying again hides those readouts again.
+ *
+ * Where a program requires each step (`@/features/lms/step-policy`) the explanation, which names
+ * the best-supported option, is not offered ahead of the learner's own answer; the feedback after
+ * an answer, right or not, carries it. The cases stay open in any order.
  */
 export function ImagingCaseDecision({
   item,
@@ -41,7 +50,9 @@ export function ImagingCaseDecision({
 }) {
   const [selected, setSelected] = useState<string | null>(null)
   const [checked, setChecked] = useState<string | null>(null)
-  const [explanationOpen, setExplanationOpen] = useState(false)
+  const [explanationShown, setExplanationOpen] = useState(false)
+  const stepPolicy = useStepPolicy(PERIPHERAL_IMAGING_MODULE_ID)
+  const explanationOpen = explanationShown && stepPolicy.allowSkip
   const explanationId = useId()
   const lesson = imagingLesson(conceptSectionId)
   const revealed = checked !== null || explanationOpen
@@ -117,16 +128,18 @@ export function ImagingCaseDecision({
             >
               Check my answer <ArrowRight aria-hidden="true" />
             </button>
-            <button
-              type="button"
-              className={shellStyles.nowSecondary}
-              data-show-explanation
-              aria-expanded={explanationOpen}
-              aria-controls={explanationOpen ? explanationId : undefined}
-              onClick={() => setExplanationOpen((open) => !open)}
-            >
-              {explanationOpen ? 'Hide the explanation' : 'Show the explanation'}
-            </button>
+            {stepPolicy.allowSkip ? (
+              <button
+                type="button"
+                className={shellStyles.nowSecondary}
+                data-show-explanation
+                aria-expanded={explanationOpen}
+                aria-controls={explanationOpen ? explanationId : undefined}
+                onClick={() => setExplanationOpen((open) => !open)}
+              >
+                {explanationOpen ? 'Hide the explanation' : 'Show the explanation'}
+              </button>
+            ) : null}
           </div>
           {explanationOpen ? (
             <ImagingExplanation

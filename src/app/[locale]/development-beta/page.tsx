@@ -1,3 +1,4 @@
+import { FeaturedChallenge } from '@/features/module-beta/challenges/Discovery'
 import Link from 'next/link'
 import type { Route } from 'next'
 import { setRequestLocale } from 'next-intl/server'
@@ -23,6 +24,7 @@ export default async function BetaHub({ params }: { params: Promise<{ locale: st
         <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
           Help shape the next modules
         </h1>
+        <FeaturedChallenge locale={locale} />
         <p className="text-lg leading-8 text-muted-foreground">
           Explore a module and share what worked, what was confusing, or what needs fixing.{' '}
           {local

@@ -81,6 +81,8 @@ export interface CrrtPressureLocalizationLabProps {
   readonly onCompletionEvidence?: (prediction: PressureLocalizationPrediction) => void
   readonly initialSite?: PressureLocalizationSite
   readonly lockedPlacement?: boolean
+  /** The learner's program asks for every step: the prediction is not labelled optional. */
+  readonly predictionAsked?: boolean
 }
 
 export function CrrtPressureLocalizationLab({
@@ -91,6 +93,7 @@ export function CrrtPressureLocalizationLab({
   onCompletionEvidence,
   initialSite = 'access-catheter',
   lockedPlacement = false,
+  predictionAsked = false,
 }: CrrtPressureLocalizationLabProps = {}) {
   const idPrefix = `crrt-pressure-lab-${useId().replaceAll(':', '')}`
   const [completionReported, setCompletionReported] = useState(false)
@@ -309,7 +312,7 @@ export function CrrtPressureLocalizationLab({
       />
 
       <fieldset className={styles.predictionFieldset} disabled={committedPrediction !== null}>
-        <legend>3. Optional prediction</legend>
+        <legend>{predictionAsked ? '3. Prediction' : '3. Optional prediction'}</legend>
         <p>
           Choose a direction relative to the starting values. “Higher” and “lower” refer only to
           numeric direction, including for negative values.

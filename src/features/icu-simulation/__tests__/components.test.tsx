@@ -57,6 +57,8 @@ describe('ICU Simulator learner interface', () => {
   beforeEach(() => {
     mockRouterPush.mockReset()
     window.localStorage.clear()
+    // Module activity is reported for signed-in learners only.
+    document.cookie = 'sb-test-auth-token=x'
     Object.defineProperty(globalThis, 'Worker', {
       configurable: true,
       writable: true,

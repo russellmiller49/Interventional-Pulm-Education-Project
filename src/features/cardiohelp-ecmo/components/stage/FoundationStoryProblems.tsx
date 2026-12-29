@@ -50,12 +50,18 @@ export function FoundationStoryProblems({
   state,
   ranActionIds,
   onRun,
+  answerFirst = false,
 }: {
   readonly stories: readonly EcmoStoryProblem[]
   readonly state: EcmoSimulationState
   /** Guided actions run since the last restore, so "run it" can show the reading it produced. */
   readonly ranActionIds: readonly string[]
   readonly onRun: (guidedActionId: string) => void
+  /**
+   * Set while a program asks for every step (`useStepPolicy`): the answer and the run that shows
+   * it are offered after the learner's own prediction, not in place of it. Off by default.
+   */
+  readonly answerFirst?: boolean
 }) {
   const [selected, setSelected] = useState<Record<string, string>>({})
   const [committed, setCommitted] = useState<Record<string, string>>({})
@@ -161,9 +167,9 @@ export function FoundationStoryProblems({
                 setSelected((current) => ({ ...current, [story.id]: '' }))
               }}
             >
-              <p>{story.item.explanation}</p>
+              {answerFirst && !committedChoice ? null : <p>{story.item.explanation}</p>}
             </EcmoOptionalExplanation>
-            {!committedChoice ? (
+            {!committedChoice && !answerFirst ? (
               <button type="button" onClick={() => onRun(story.runGuidedActionId)}>
                 Run comparison without answering
               </button>

@@ -11,6 +11,8 @@ import MechanicalVentilationLab from '../components/MechanicalVentilationLab'
 describe('multi-device mechanical ventilation learner interface', () => {
   beforeEach(() => {
     window.localStorage.clear()
+    // Module activity is reported for signed-in learners only.
+    document.cookie = 'sb-test-auth-token=x'
     Object.defineProperty(global, 'fetch', {
       configurable: true,
       writable: true,
@@ -405,6 +407,32 @@ describe('multi-device mechanical ventilation learner interface', () => {
     }
     render(<MechanicalVentilatorConsole state={passive} dispatch={jest.fn()} controlsEnabled />)
     expect(screen.queryByText(/not interpretable/)).not.toBeInTheDocument()
+  })
+
+  it('says a patient is still pulling during a hold only when that patient is', () => {
+    const state = createInitialSimulationState('MV-01', 'learn')
+    const held = (effort: number) => ({
+      ...state,
+      ventilator: {
+        ...state.ventilator,
+        screen: 'tools' as const,
+        holdType: 'inspiratory' as const,
+        holdUntil: state.simulationTime + 4,
+      },
+      waveforms: state.waveforms.map((sample) => ({ ...sample, pmusCmH2O: -effort })),
+      measurements: {
+        ...state.measurements,
+        plateauIsInterpretable: effort === 0,
+        endInspiratoryEffortCmH2O: effort,
+      },
+    })
+    const { rerender } = render(
+      <MechanicalVentilatorConsole state={held(0)} dispatch={jest.fn()} controlsEnabled />,
+    )
+    expect(screen.getByText('Occluding at end-inspiration')).toBeInTheDocument()
+    expect(screen.queryByText(/still pulling/)).not.toBeInTheDocument()
+    rerender(<MechanicalVentilatorConsole state={held(8)} dispatch={jest.fn()} controlsEnabled />)
+    expect(screen.getByText(/still pulling/)).toBeInTheDocument()
   })
 
   /**

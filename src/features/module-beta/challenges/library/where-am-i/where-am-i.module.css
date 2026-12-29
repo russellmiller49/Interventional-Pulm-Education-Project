@@ -1,0 +1,119 @@
+.workspace {
+  display: grid;
+  gap: 0.75rem;
+  align-items: start;
+}
+@media (min-width: 1000px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1.25fr) minmax(15rem, 1fr);
+  }
+}
+.workspace:focus-visible {
+  outline: 2px solid var(--cyan-bright);
+  outline-offset: 4px;
+}
+.column {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  min-width: 0;
+}
+.foot {
+  grid-column: 1 / -1;
+}
+.wayOut {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+}
+.wayOut li {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.wayOut li + li::before {
+  content: 'then ';
+  color: var(--muted);
+}
+.landmarks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+.landmarks button {
+  min-height: 2.4rem;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.82rem;
+  line-height: 1.25;
+  text-align: left;
+}
+.views {
+  display: flex;
+  gap: 0.35rem;
+}
+.views button {
+  flex: 1;
+  min-height: 2.4rem;
+  padding: 0.25rem 0.4rem;
+}
+.views button[aria-pressed='true'] {
+  border-color: var(--cyan-bright);
+  color: var(--cyan-bright);
+}
+.tree {
+  position: relative;
+  border-radius: 0.6rem;
+  background: #07151a;
+}
+.tree:focus-within {
+  outline: 2px solid var(--cyan-bright);
+  outline-offset: 2px;
+}
+.tree svg {
+  display: block;
+  width: 100%;
+  height: clamp(12rem, 30vh, 18rem);
+}
+.branch {
+  fill: none;
+  stroke: #7f9aa3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.branch[data-on='way'] {
+  stroke: var(--green);
+}
+.branch[data-on='chosen'] {
+  stroke: var(--cyan-bright);
+}
+.hit {
+  fill: none;
+  stroke: transparent;
+  stroke-linecap: round;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+.mark {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1.6;
+}
+.tip {
+  fill: #ffe066;
+  stroke: #07151a;
+  stroke-width: 0.6;
+}
+.name {
+  fill: var(--ink);
+  stroke: #07151a;
+  stroke-width: 1.6;
+  paint-order: stroke;
+  font-size: 7px;
+  font-weight: 700;
+}

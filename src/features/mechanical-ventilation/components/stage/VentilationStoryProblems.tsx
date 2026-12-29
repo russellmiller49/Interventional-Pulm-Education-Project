@@ -12,19 +12,24 @@ import {
   ventilationStoryProblemsFor,
   type VentilationStoryProblem,
 } from '../../content/storyProblems'
+import { useVentilationStepWork } from './stepWork'
 import styles from './ventilation-stage.module.css'
 
 /** Optional stories and explicitly separate worked runs; revealing does not act on the live patient. */
 export function VentilationStoryProblems({ unitId }: { readonly unitId: string }) {
   const stories = ventilationStoryProblemsFor(unitId)
+  const { answerFirst } = useVentilationStepWork()
   if (stories.length === 0) return null
   return (
     <section className={styles.block} data-story-problems aria-label="Two story problems">
       <p className={styles.kicker}>Two story problems</p>
       <h3>Which control is this a job for?</h3>
       <p>
-        Each scenario contrasts a tempting control with the problem it can actually address.
-        Predict, reveal, or compare the separate worked run.
+        {`Each scenario contrasts a tempting control with the problem it can actually address. ${
+          answerFirst
+            ? 'Predict, then compare the separate worked run.'
+            : 'Predict, reveal, or compare the separate worked run.'
+        }`}
       </p>
       {stories.map((story) => (
         <StoryProblem key={story.id} story={story} />
@@ -35,6 +40,9 @@ export function VentilationStoryProblems({ unitId }: { readonly unitId: string }
 
 function StoryProblem({ story }: { readonly story: VentilationStoryProblem }) {
   const [revealed, setRevealed] = useState(false)
+  // While a program asks for every step, the worked run follows the learner's own compared choice.
+  const { answerFirst } = useVentilationStepWork()
+  const [compared, setCompared] = useState(false)
   const run = useMemo(() => (revealed ? runVentilationStory(story) : null), [revealed, story])
 
   return (
@@ -48,10 +56,17 @@ function StoryProblem({ story }: { readonly story: VentilationStoryProblem }) {
         choices={story.item.choices}
         explanation={story.item.explanation}
         hint={story.scenario}
+        onChoose={() => setCompared(true)}
       />
-      <button type="button" className={shellStyles.nowSecondary} onClick={() => setRevealed(true)}>
-        Compare a worked run
-      </button>
+      {answerFirst && !compared ? null : (
+        <button
+          type="button"
+          className={shellStyles.nowSecondary}
+          onClick={() => setRevealed(true)}
+        >
+          Compare a worked run
+        </button>
+      )}
       {revealed ? (
         <>
           {run ? (

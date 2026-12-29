@@ -2,6 +2,9 @@ import type { MetadataRoute } from 'next'
 
 import { boardReviewChapters } from '@/data/board-review'
 import { publicEbusTrainingModules } from '@/data/ebus-training'
+import { catalogEntries } from '@/features/lms/catalog/modules'
+import { learningPaths } from '@/features/lms/catalog/paths'
+import { listedChallenges, publicChallengePath } from '@/features/module-beta/challenges/release'
 import { course as ablationCourse } from '@/features/peripheral-ablation/content/course'
 import { lessonHref as courseLessonHref } from '@/features/procedure-course/course'
 import { rigidCourse } from '@/features/rigid-bronchoscopy/course/course'
@@ -12,11 +15,12 @@ import {
   lessons as thoracoscopyLessons,
 } from '@/features/thoracoscopy/content/lessons'
 import { lessonHref, lessons as tracheostomyLessons } from '@/features/tracheostomy/content/lessons'
+import { SITE_INTERFACE_STAGE, interfaceServesLocale } from '@/features/site-interface/stage'
 import { activeLocales, defaultLocale } from '@/i18n/locale'
 import { localizePath } from '@/i18n/path'
 import { listCreativeCommonsCategories } from '@/lib/creative-commons'
 import { env } from '@/lib/env'
-import { isPublicListedPath } from '@/lib/site-auth/access'
+import { isIndexableInterfacePath, isPublicListedPath } from '@/lib/site-auth/access'
 
 const candidatePaths = [
   '/',
@@ -72,6 +76,19 @@ const candidatePaths = [
   '/resources/vibe-coding-for-clinicians',
 ]
 
+/** The rebuilt interface's own pages, once everyone gets it, in the languages it is written in. */
+const interfacePaths =
+  SITE_INTERFACE_STAGE === 'live'
+    ? [
+        '/catalog',
+        ...catalogEntries.map(({ id }) => `/catalog/${id}`),
+        '/paths',
+        ...learningPaths.map(({ id }) => `/paths/${id}`),
+        ...(listedChallenges.length > 0 ? ['/challenges'] : []),
+        ...listedChallenges.map(publicChallengePath),
+      ]
+    : []
+
 /**
  * The pages a signed-out visitor can really open, at the localized address they are served from,
  * with each one's other languages. The access rules have the last word: a path they do not list
@@ -81,12 +98,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const url = (path: string, locale: (typeof activeLocales)[number]) =>
     `${env.NEXT_PUBLIC_SITE_URL}${localizePath(path, locale)}`
 
-  return candidatePaths.filter(isPublicListedPath).flatMap((path) => {
+  const entries = (path: string, locales: readonly (typeof activeLocales)[number][]) => {
     const languages = {
-      ...Object.fromEntries(activeLocales.map((locale) => [locale, url(path, locale)])),
+      ...Object.fromEntries(locales.map((locale) => [locale, url(path, locale)])),
       'x-default': url(path, defaultLocale),
     }
 
-    return activeLocales.map((locale) => ({ url: url(path, locale), alternates: { languages } }))
-  })
+    return locales.map((locale) => ({ url: url(path, locale), alternates: { languages } }))
+  }
+
+  return [
+    ...candidatePaths.filter(isPublicListedPath).flatMap((path) => entries(path, activeLocales)),
+    ...interfacePaths
+      .filter(isIndexableInterfacePath)
+      .flatMap((path) => entries(path, activeLocales.filter(interfaceServesLocale))),
+  ]
 }

@@ -2,10 +2,11 @@
 
 import { ArrowRight, Check } from 'lucide-react'
 
+import { useStepPolicy } from '@/features/lms/step-policy'
 import { Link } from '@/i18n/navigation'
 
 import { imagingCases } from '../content/cases'
-import { imagingLesson } from '../content/pathway'
+import { PERIPHERAL_IMAGING_MODULE_ID, imagingLesson } from '../content/pathway'
 import { integratedCaseLinkTarget, PERIPHERAL_IMAGING_PRACTICE_HREF } from '../content/routes'
 import { useImagingProgress } from './useImagingProgress'
 
@@ -23,6 +24,12 @@ export function PeripheralImagingIntegratedCasesLanding({
   readonly unknownCase?: string
 }) {
   const { progress, hydrated } = useImagingProgress()
+  // Where a program requires each step (`@/features/lms/step-policy`) a case's explanation follows
+  // the learner's own answer, so this page does not offer it first.
+  const stepPolicy = useStepPolicy(PERIPHERAL_IMAGING_MODULE_ID)
+  const eachCase = stepPolicy.allowSkip
+    ? 'Each case can show its explanation before you answer, lets you check an answer as often as you like, and links to the section that teaches its mechanism.'
+    : 'Each case lets you check an answer as often as you like, and links to the section that teaches its mechanism.'
   const opened = new Set(progress.openedIntegratedCaseIds)
   const openedCount = imagingCases.filter((imagingCase) => opened.has(imagingCase.id)).length
   const next = imagingCases.find((imagingCase) => !opened.has(imagingCase.id)) ?? null
@@ -42,10 +49,8 @@ export function PeripheralImagingIntegratedCasesLanding({
         Integrated peripheral bronchoscopy cases
       </h1>
       <p className="max-w-2xl text-base leading-7 text-muted-foreground">
-        {imagingCases.length} situations in the bronchoscopy suite that bring several sections
-        together. Open them in any order, before or after the sections they draw on. Each case can
-        show its explanation before you answer, lets you check an answer as often as you like, and
-        links to the section that teaches its mechanism. Answers are not saved.
+        {imagingCases.length}
+        {` situations in the bronchoscopy suite that bring several sections together. Open them in any order, before or after the sections they draw on. ${eachCase} Answers are not saved.`}
       </p>
       {/* Report IC4: the tag is a teaching emphasis, and says so. */}
       <p className="max-w-2xl text-sm leading-6 text-muted-foreground" data-safety-tag-note>

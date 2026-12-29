@@ -27,6 +27,15 @@ import { Input } from '@/components/ui/input'
 import { betaModuleForPath } from '@/features/module-beta/catalog'
 import { professionalRoleOptions } from '@/lib/site-auth/profile-options'
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import {
+  ParticipationReport,
+  type ChallengeReport,
+} from '@/features/module-beta/challenges/ParticipationReport'
+import { pilotStart, dayMs } from '@/features/module-beta/challenges/pilot'
+import {
+  participation,
+  type Activity as ChallengeActivity,
+} from '@/features/module-beta/challenges/report'
 import { BoardReviewAudioUsage } from '@/components/admin/BoardReviewAudioUsage'
 import { GuestVisits } from '@/components/admin/GuestVisits'
 import { supabaseServer } from '@/lib/supabase/server'
@@ -961,6 +970,36 @@ async function readModuleUsagePages<Row>(
   }
 }
 
+async function challengeReport(
+  sessions: SiteModuleSessionRow[],
+  users: AdminUserRow[],
+  incomplete: boolean,
+): Promise<ChallengeReport | null> {
+  const start = pilotStart()
+  const admin = supabaseAdmin
+  if (start === null || start > Date.now() || !admin) return null
+  const complete = Date.now() >= start + 28 * dayMs
+  const missing = { start, complete, counts: null }
+  if (incomplete) return missing
+  const rows = await readModuleUsagePages<ChallengeActivity>((from, to) =>
+    admin
+      .from('site_challenge_activity')
+      .select('user_id,activity_date,challenge,action')
+      .gte('activity_date', new Date(start).toISOString().slice(0, 10))
+      .lt('activity_date', new Date(start + 28 * dayMs).toISOString().slice(0, 10))
+      .order('activity_date')
+      .order('user_id')
+      .order('challenge')
+      .order('action')
+      .range(from, to),
+  )
+  if (rows.error) return missing
+  const excluded = new Set(users.filter(shouldExcludeUserFromUsageAnalytics).map((user) => user.id))
+  for (const id of (process.env.QUICK_CHALLENGES_EXCLUDED_IDS ?? '').split(','))
+    excluded.add(id.trim())
+  return { start, complete, counts: participation(start, sessions, rows.data, excluded) }
+}
+
 async function loadAdminDashboardData(filters: AdminDashboardFilters) {
   const admin = supabaseAdmin
   if (!admin) {
@@ -979,6 +1018,7 @@ async function loadAdminDashboardData(filters: AdminDashboardFilters) {
         totalHours: 0,
         totalUsers: 0,
       },
+      challenge: null,
       usageAnalytics: {
         moduleUsage: [] as ModuleUsageSummary[],
         podcastUsage: [] as PodcastUsageSummary[],
@@ -1055,6 +1095,7 @@ async function loadAdminDashboardData(filters: AdminDashboardFilters) {
         totalHours: 0,
         totalUsers: 0,
       },
+      challenge: null,
       usageAnalytics: {
         moduleUsage: [] as ModuleUsageSummary[],
         podcastUsage: [] as PodcastUsageSummary[],
@@ -1469,6 +1510,16 @@ async function loadAdminDashboardData(filters: AdminDashboardFilters) {
   }
 
   return {
+    challenge: await challengeReport(
+      sessionRows,
+      allUsers,
+      Boolean(
+        sessionsResult.error ||
+        profilesResult.error ||
+        entitlementsResult.error ||
+        entitlements.length >= 1000,
+      ),
+    ),
     error: [
       profilesResult.error,
       legacyEbusProfilesResult.error,
@@ -1596,7 +1647,7 @@ export default async function AdminDashboardPage({ searchParams }: AdminDashboar
   const params = await searchParams
   const filters = getAdminFilters(params)
   const status = params?.status
-  const { error, filterOptions, summary, usageAnalytics, users } =
+  const { error, filterOptions, summary, usageAnalytics, users, challenge } =
     await loadAdminDashboardData(filters)
   const filtersAreActive = hasActiveFilters(filters)
 
@@ -1775,6 +1826,7 @@ export default async function AdminDashboardPage({ searchParams }: AdminDashboar
               </div>
             </div>
 
+            <ParticipationReport report={challenge} />
             <GuestVisits />
             <BoardReviewAudioUsage />
 

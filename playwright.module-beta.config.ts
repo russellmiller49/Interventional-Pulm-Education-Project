@@ -6,7 +6,7 @@ const token = process.env.MODULE_BETA_TEST_TOKEN || randomUUID()
 process.env.MODULE_BETA_TEST_TOKEN = token
 export default defineConfig({
   testDir: './e2e',
-  testMatch: 'module-beta.spec.ts',
+  testMatch: ['module-beta.spec.ts', 'quick-challenges.spec.ts'],
   workers: 1,
   retries: 0,
   use: {
@@ -24,6 +24,7 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       NEXT_PUBLIC_MODULE_FEEDBACK_MODE: 'server',
+      QUICK_CHALLENGES_START: new Date().toISOString().slice(0, 10),
       SUPABASE_SERVICE_ROLE_KEY: '',
       LOCAL_DEV_AUTH_ENABLED: '1',
       LOCAL_DEV_AUTH_TOKEN: token,

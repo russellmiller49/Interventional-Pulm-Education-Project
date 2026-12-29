@@ -80,7 +80,8 @@ export function CardiohelpModuleFrame({
           headerExtra={
             headerExtra ? (
               <div className={styles.frameIdentity}>
-                <span className={styles.frameBadge}>
+                {/* `data-release-badge`: hidden where the module is listed as available. */}
+                <span className={styles.frameBadge} data-release-badge>
                   <EyeOff aria-hidden="true" /> {releaseLabel}
                 </span>
                 {headerExtra}

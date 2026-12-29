@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from '@/i18n/navigation'
 import { NowCard } from '@/features/learning-module/stage/NowCard'
+import { useStepPolicy } from '@/features/lms/step-policy'
 import type { ClinicalLearningItem } from '@/features/learning-module/activity'
 import type { EbusCase, Question } from '../content/types'
 import { lessonById, lessonHref } from '../content/curriculum'
@@ -39,6 +40,9 @@ function learningItem(question: Question): ClinicalLearningItem {
  * An authored clinical case, self-paced (EBUS-01). Each check can be answered, explained first,
  * retried or passed over; the debrief lists what was chosen in this session and every explanation.
  * Nothing is stored except that the case was opened.
+ *
+ * Where the learner's program asks for every step (owner decision of 2026-11-29), the way on from a
+ * check waits until a response to it has been checked in this session, whichever response it was.
  */
 export function CasePlayer({
   item,
@@ -53,6 +57,9 @@ export function CasePlayer({
   const [selected, setSelected] = useState<Record<string, string>>({})
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [debrief, setDebrief] = useState(false)
+  const stepPolicy = useStepPolicy('ebus-guided')
+  /** The checks a response was checked for in this session: that it happened, never which. */
+  const [attempted, setAttempted] = useState<Record<string, true>>({})
   useEffect(() => {
     recordLocation({ kind: kind === 'practice' ? 'practice-case' : 'integrated-case', id: item.id })
   }, [item.id, kind])
@@ -123,28 +130,45 @@ export function CasePlayer({
                 )}
               </div>
             )}
-            <p className={styles.muted}>
-              Feedback appears when you check a response. You can open the hint or the explanation
-              first, try again after any response, or continue without answering. An unsafe choice
-              is explained immediately. Nothing you choose here is stored.
-            </p>
+            {stepPolicy.allowSkip ? (
+              <p className={styles.muted}>
+                Feedback appears when you check a response. You can open the hint or the explanation
+                first, try again after any response, or continue without answering. An unsafe choice
+                is explained immediately. Nothing you choose here is stored.
+              </p>
+            ) : (
+              <p className={styles.muted}>
+                Feedback appears when you check a response. You can open the hint or the explanation
+                first, or try again after any response. An unsafe choice is explained immediately.
+                Nothing you choose here is stored.
+              </p>
+            )}
           </section>
           <NowCard
             model={{
               kicker: 'Check ' + (index + 1) + ' of ' + item.questions.length,
               heading: 'Your decision',
-              body: 'Select a response and check it, open the explanation first, or continue.',
+              body: stepPolicy.allowSkip
+                ? 'Select a response and check it, open the explanation first, or continue.'
+                : 'Select a response and check it, or open the explanation first.',
               tone: unsafe ? 'safety' : 'neutral',
-              primary: {
-                label: committed
-                  ? last
-                    ? 'Open debrief'
-                    : 'Next check'
-                  : last
-                    ? 'Open debrief without answering'
-                    : 'Continue without answering',
-                onActivate: advance,
-              },
+              primary: stepPolicy.allowSkip
+                ? {
+                    label: committed
+                      ? last
+                        ? 'Open debrief'
+                        : 'Next check'
+                      : last
+                        ? 'Open debrief without answering'
+                        : 'Continue without answering',
+                    onActivate: advance,
+                  }
+                : {
+                    label: last ? 'Open debrief' : 'Next check',
+                    onActivate: advance,
+                    disabled: !attempted[q.id],
+                    disabledReason: stepPolicy.notice ?? undefined,
+                  },
             }}
           >
             <QuestionBody
@@ -156,8 +180,9 @@ export function CasePlayer({
               onSelect={(id) => setSelected((value) => ({ ...value, [q.id]: id }))}
               onCheck={() => {
                 const id = selected[q.id]
-                if (q.choices.some((c) => c.id === id))
-                  setAnswers((value) => ({ ...value, [q.id]: id }))
+                if (!q.choices.some((c) => c.id === id)) return
+                setAnswers((value) => ({ ...value, [q.id]: id }))
+                setAttempted((value) => ({ ...value, [q.id]: true }))
               }}
               onRetry={() => {
                 setAnswers((value) => {

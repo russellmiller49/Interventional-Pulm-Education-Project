@@ -13,6 +13,11 @@ import {
   pccmInstitutions,
   type PccmInstitution,
 } from '@/features/pccm-intro-course/types'
+import { learningPaths } from '@/features/lms/catalog'
+import { getCatalogModules } from '@/features/lms/catalog/resolve'
+import { HomeView } from '@/features/lms/components/HomeView'
+import { getPublicChallenges } from '@/features/module-beta/challenges/public.server'
+import { resolveInterfaceViewer } from '@/features/site-interface/server'
 import { supabaseServer } from '@/lib/supabase/server'
 import { HandoffContent } from '@/i18n/handoff'
 
@@ -44,6 +49,23 @@ export default async function DashboardPage({ params, searchParams }: DashboardP
   const requiredAccess = query?.required
     ? t(`requiredAccess.${requiredAccessLabelKeys[query.required] ?? 'fallback'}`)
     : null
+
+  // In the rebuilt interface the learner home is the dashboard; the redirect notices come along.
+  if ((await resolveInterfaceViewer({ locale })).active) {
+    const notice = requiredAccess
+      ? t('permissionRequired', { access: requiredAccess })
+      : query?.courses === 'closed'
+        ? 'The Southern California EBUS and PCCM Intro courses are currently closed. Your account can still use the rest of the site, and course materials and progress are kept for future courses.'
+        : null
+    return (
+      <HomeView
+        modules={getCatalogModules()}
+        paths={learningPaths}
+        challenges={getPublicChallenges()}
+        notice={notice}
+      />
+    )
+  }
   const supabase = await supabaseServer()
   const {
     data: { user },
