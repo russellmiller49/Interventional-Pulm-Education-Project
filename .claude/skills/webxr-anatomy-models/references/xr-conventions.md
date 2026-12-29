@@ -99,7 +99,7 @@ Put handlers on the wrapping `<group>` so events bubble from child meshes/text.
 
 - **DOM/HTML UI does not render inside an immersive session.** Every control the user touches in the
   headset is an in-scene mesh: `XRControlPanel`, `XRControlButton`, `XRTextPlane`, `XRSlider`.
-- The scene uses **ACES tone mapping** (R3F default) + exposure 1.2, which desaturates/darkens pure
+- The scene uses **ACES tone mapping** (R3F default), which desaturates/darkens pure
   white. UI text/colors looked grey until we set **`toneMapped={false}`** on the UI materials. Any
   new in-scene UI material should set it too.
 - `XRTextPlane` renders text to a `CanvasTexture` (white fill + dark stroke) on an unlit

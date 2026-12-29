@@ -99,7 +99,7 @@ const fluidStep = intervention({
 
 const norepinephrine = intervention({
   id: 'norepinephrine-up',
-  label: `Start or raise norepinephrine (usual range ${HEMODYNAMICS_NUMBERS.value('norepinephrine-dose')})`,
+  label: `Start or raise norepinephrine (reference range ${HEMODYNAMICS_NUMBERS.value('norepinephrine-dose')})`,
   shortLabel: 'Norepinephrine ↑',
   category: 'vascular-tone',
   description: 'Raises systemic vascular tone, with a little inotropy.',
@@ -111,7 +111,7 @@ const norepinephrine = intervention({
 
 const vasopressin = intervention({
   id: 'vasopressin-add',
-  label: `Add vasopressin (usual range ${HEMODYNAMICS_NUMBERS.value('vasopressin-dose')})`,
+  label: `Add vasopressin (reference range ${HEMODYNAMICS_NUMBERS.value('vasopressin-dose')})`,
   shortLabel: 'Vasopressin +',
   category: 'vascular-tone',
   description: 'Adds a non-catecholamine vasopressor.',
@@ -122,7 +122,7 @@ const vasopressin = intervention({
 
 const dobutamine = intervention({
   id: 'dobutamine-up',
-  label: `Start or raise dobutamine (usual range ${HEMODYNAMICS_NUMBERS.value('dobutamine-dose')})`,
+  label: `Start or raise dobutamine (reference range ${HEMODYNAMICS_NUMBERS.value('dobutamine-dose')})`,
   shortLabel: 'Dobutamine ↑',
   category: 'inotropy',
   description: 'Adds inotropy and a little vasodilation.',
@@ -140,7 +140,7 @@ const dobutamine = intervention({
 
 const milrinone = intervention({
   id: 'milrinone-up',
-  label: `Start or raise milrinone (usual range ${HEMODYNAMICS_NUMBERS.value('milrinone-dose')})`,
+  label: `Start or raise milrinone (reference range ${HEMODYNAMICS_NUMBERS.value('milrinone-dose')})`,
   shortLabel: 'Milrinone ↑',
   category: 'inotropy',
   description: 'Adds inotropy with pulmonary and systemic vasodilation.',
@@ -417,7 +417,7 @@ export const hemodynamicCases: readonly HemodynamicCaseDefinition[] = [
     successCriteria: [mapRecoveryCriterion],
     guidedPrompt: `Start with a MAP target of about ${mapLowThresholdMmHg} mmHg, then individualize from serial perfusion review.`,
     debrief: [
-      `Norepinephrine is the first vasopressor (${HEMODYNAMICS_NUMBERS.value('norepinephrine-dose')}); vasopressin (${HEMODYNAMICS_NUMBERS.value('vasopressin-dose')}) is the usual second.`,
+      `Norepinephrine is the first vasopressor and vasopressin the usual second. The ranges listed with the drugs come from cardiogenic shock; in septic shock titrate to MAP and perfusion by your unit’s protocol, and the norepinephrine need can go higher.`,
       'Fluid is conditional on dynamic responsiveness and repeated evaluation.',
     ],
     sourceIds: [...sharedSources, 'ssc-sepsis-2026'],
@@ -467,7 +467,7 @@ export const hemodynamicCases: readonly HemodynamicCaseDefinition[] = [
       },
       { metric: 'pawpMmHg', operator: 'at-most', value: 18, label: 'PAWP ≤ 18 mmHg' },
     ],
-    guidedPrompt: `High filling pressure does not prove adequate forward flow. Cardiogenic shock: cardiac index ${HEMODYNAMICS_NUMBERS.value('cardiogenic-shock-ci')}.`,
+    guidedPrompt: `High filling pressure does not prove adequate forward flow. A common criterion for cardiogenic shock is a cardiac index ${HEMODYNAMICS_NUMBERS.value('cardiogenic-shock-ci')}. The numbers alone neither make nor exclude it: look for hypoperfusion.`,
     debrief: [
       `Inotrope first (dobutamine ${HEMODYNAMICS_NUMBERS.value('dobutamine-dose')}), a vasopressor to hold pressure, then decongest.`,
       'Echo is first-line imaging for the mechanism; the catheter follows flow and filling pressure as you treat.',

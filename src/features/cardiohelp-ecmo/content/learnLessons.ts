@@ -1217,7 +1217,7 @@ const baseCardiohelpLearnLessons: readonly GuidedLessonDefinition[] = [
         expectedResponse: [
           'Sweep remains unchanged',
           'The compensated state is acknowledged',
-          `Hypercapnia is corrected over ${ECMO_NUMBERS.value('paco2-correction-time')}, not at once`,
+          `Hypercapnia is corrected gradually, over hours (Taha 2024 suggests ${ECMO_NUMBERS.value('paco2-correction-time')}), not at once`,
         ],
       },
     ],
@@ -1597,14 +1597,14 @@ const baseCardiohelpLearnLessons: readonly GuidedLessonDefinition[] = [
         id: 'recheck-right-arm',
         target: 'patient-monitor',
         title: 'Recheck at the same arm',
-        instruction: `Repeat the right radial gas. Read the SaO₂ against two published lines: Taha 2024 gives a minimum on ECMO of ${ECMO_NUMBERS.value('ecmo-minimum-oxygenation')}, and ELSO 2021 targets ${ECMO_NUMBERS.value('ecpr-saturation-target')} after ECPR.`,
+        instruction: `Repeat the right radial gas. Published guidance gives no agreed right-arm target for differential hypoxemia. Two figures frame it, and neither is that target: Taha 2024 gives a floor for ECMO patients in general (${ECMO_NUMBERS.value('ecmo-minimum-oxygenation')}; its SpO₂ goal is above 88%), and ELSO’s 2021 ECPR guidance targets ${ECMO_NUMBERS.value('ecpr-saturation-target')} after cardiac arrest, to avoid hyperoxia. The acceptable right-arm value is set by the team from evidence of oxygen delivery to the brain and heart.`,
         rationale:
           'Titrate the ventilator on the right-arm gas and the membrane on the post-oxygenator gas. The femoral saturation cannot show what the ventilator did, because that blood came through the membrane.',
         actionLabel: 'Repeat the right radial gas',
         actions: [{ type: 'DRAW_RIGHT_RADIAL_GAS' }],
         expectedResponse: [
           `Right radial gas reads SaO₂ ${ECMO_NUMBERS.value('differential-ventilator-right-arm')}, matching the oximeter`,
-          'That sits between the two published lines: better, and still low',
+          'Better, and still low. No published figure says whether it is enough for this patient',
         ],
       },
       {
@@ -1653,7 +1653,7 @@ const baseCardiohelpLearnLessons: readonly GuidedLessonDefinition[] = [
         id: 'lower-flow',
         target: 'console',
         title: 'Turn circuit flow down',
-        instruction: `Confirm on echo that the ventricle is not ejecting, then bring the pump down to ${LV_UNLOADING_SPEED_RPM} rpm. Flow falls to ${ECMO_NUMBERS.value('lv-unloading-flow')} in this simulated patient; that figure is not a goal. How far flow can come down is set by systemic perfusion: keep MAP ${ECMO_NUMBERS.value('va-map-goal')} and watch that the patient is still perfused.`,
+        instruction: `Confirm on echo that the ventricle is not ejecting, then bring the pump down to ${LV_UNLOADING_SPEED_RPM} rpm. Flow falls to ${ECMO_NUMBERS.value('lv-unloading-flow')} in this simulated patient; that figure is not a goal. How far flow can come down is set by systemic perfusion: keep MAP at the team’s goal, usually ${ECMO_NUMBERS.value('va-map-goal')}, and watch that the patient is still perfused.`,
         rationale:
           'More VA flow is more afterload for a ventricle that is not ejecting. Flow comes down to the lowest that still perfuses, so the pressure the valve has to open against falls.',
         actionLabel: `Lower pump speed to ${LV_UNLOADING_SPEED_RPM} rpm`,
@@ -1701,7 +1701,7 @@ const baseCardiohelpLearnLessons: readonly GuidedLessonDefinition[] = [
         title: 'Plan volume removal and the vent',
         instruction: `The valve is opening and the chest has not changed. Commit to the next two moves: ${ECMO_LV_DISTENSION_MOVES.moves.slice(2).join(' ')} Neither is carried out in this lesson, so this step records the plan and changes no reading.`,
         rationale:
-          'Ejection does not clear the lungs by itself, so volume comes off next. The vent is named now so that a ventricle that loses its pulse is vented before it distends, the lungs flood and thrombus forms.',
+          'Ejection does not clear the lungs by itself, so volume comes off next. The vent is named now so that, if the ventricle loses its pulse, the team can decide on venting before it distends, the lungs flood and thrombus forms.',
         actionLabel: 'Record the plan for volume removal and the vent',
         actions: [{ type: 'CORRECT_FAULT', fault: 'lv-loading' }],
         expectedResponse: [
@@ -1712,7 +1712,7 @@ const baseCardiohelpLearnLessons: readonly GuidedLessonDefinition[] = [
     ],
     reassessment: {
       target: 'patient-monitor',
-      instruction: `Recheck on echo that the aortic valve opens, that the ventricle is not distended and that blood is not stagnating in the heart; recheck pulse pressure, pulmonary congestion, perfusion, and circuit flow. The size and speed of this response belong to this simulation. Here the valve reads as opening once the pulse pressure passes 10 mmHg; that is a simplification, and a pulse pressure above the line does not prove that the valve opens or that the ventricle is unloaded. A ventricle that stays ${ECMO_NUMBERS.value('lv-vent-pulsatility')} is vented; do not wait for it to answer.`,
+      instruction: `Recheck on echo that the aortic valve opens, that the ventricle is not distended and that blood is not stagnating in the heart; recheck pulse pressure, pulmonary congestion, perfusion, and circuit flow. The size and speed of this response belong to this simulation. Here the valve reads as opening once the pulse pressure passes 10 mmHg; that is a simplification, and a pulse pressure above the line does not prove that the valve opens or that the ventricle is unloaded. If the pulse pressure stays ${ECMO_NUMBERS.value('lv-vent-pulsatility')} despite these moves, or echo shows a closed valve, distension or stasis, venting is considered promptly; do not wait for the ventricle to answer.`,
       expectedResponse: [
         `Pulse pressure stays ${ECMO_NUMBERS.value('lv-ejection-pulsatility')}`,
         'The aortic valve is observed to open',

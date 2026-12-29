@@ -30,7 +30,7 @@ const sections = [
   },
   {
     title: 'Browsing without an account',
-    body: 'You can read public pages, including the Literature Atlas, without an account. We do not record usage analytics for visitors who are not signed in. Our hosting provider may keep standard server logs, such as IP address and request details, for security and operations. Literature Atlas downloads are counted by connection address, in memory only, to limit bulk copying.',
+    body: 'You can read public pages, including the Literature Atlas, without an account. When you do, we count the visit: which module or page you opened, how long it was on screen, whether you used it, your language, and the website or campaign link that brought you here. The count uses a random number that your browser discards when you close the tab. We do not store your IP address with it, and we do not link it to an account, including one you create later. We do not count browsers that send a Do Not Track or Global Privacy Control signal, and we delete these counts after 13 months. Our hosting provider may keep standard server logs, such as IP address and request details, for security and operations. Literature Atlas downloads are counted by connection address, in memory only, to limit bulk copying.',
   },
   {
     title: 'Account information',
@@ -46,7 +46,7 @@ const sections = [
   },
   {
     title: 'Cookies and browser storage',
-    body: 'We use cookies for sign-in sessions, preview access and your language preference, and no advertising cookies. Your browser’s local storage keeps settings such as your theme and some module progress on your own device.',
+    body: 'We use cookies for sign-in sessions, preview access and your language preference, and no advertising cookies. Your browser’s local storage keeps settings such as your theme and some module progress on your own device. Session storage, which is cleared when you close the tab, holds the random visit number described above.',
   },
   {
     title: 'Service providers',
@@ -85,7 +85,7 @@ export default function PrivacyPage() {
         <div className="space-y-10 py-16">
           <section className="container space-y-4">
             <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Privacy Policy</h1>
-            <p className="text-sm text-muted-foreground">Last updated November 2, 2026.</p>
+            <p className="text-sm text-muted-foreground">Last updated December 22, 2026.</p>
           </section>
           <section className="container grid gap-6">
             {sections.map((section) => (

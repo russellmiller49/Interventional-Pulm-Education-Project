@@ -47,11 +47,14 @@ export function AnatomySpatialRouteViewer({ model }: { model: AnatomyModel }) {
   const [ctPlaneSlices, setCtPlaneSlices] =
     useState<Record<AnatomyAxis, number>>(defaultCtPlaneSlices)
   const [ctPlaneOpacity, setCtPlaneOpacity] = useState(0.3)
+  const [lungSolidity, setLungSolidity] = useState(0)
   const [ctClipMode, setCtClipMode] = useState<OrthogonalClipMode>('none')
   const [ctClipAxis, setCtClipAxis] = useState<AnatomyAxis>(model.volume?.axis ?? 'z')
   const [showAnnotations, setShowAnnotations] = useState(true)
   const [resetSignal, setResetSignal] = useState(0)
   const [rotation, setRotation] = useState({ x: 0, y: 0, z: 0 })
+
+  const hasLungs = model.segments.some((segment) => segment.id.endsWith('-lobe'))
 
   const viewerModel = useMemo<AnatomyModel>(
     () => ({
@@ -77,6 +80,7 @@ export function AnatomySpatialRouteViewer({ model }: { model: AnatomyModel }) {
     setCtPlaneVisibility(defaultCtPlaneVisibility)
     setCtPlaneSlices(defaultCtPlaneSlices)
     setCtPlaneOpacity(0.3)
+    setLungSolidity(0)
     setCtClipMode('none')
     setCtClipAxis(model.volume?.axis ?? 'z')
     setShowAnnotations(true)
@@ -132,6 +136,26 @@ export function AnatomySpatialRouteViewer({ model }: { model: AnatomyModel }) {
           Reset workspace
         </button>
       </section>
+
+      {hasLungs ? (
+        <section className={controlCardClassName}>
+          <label className="grid gap-2">
+            <span className="flex items-center justify-between text-xs text-slate-400">
+              <span className={controlLabelClassName}>Lung opacity</span>
+              <span className="text-white">{Math.round(lungSolidity * 100)}%</span>
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={lungSolidity}
+              onChange={(event) => setLungSolidity(Number(event.target.value))}
+              className="w-full accent-cyan-300"
+            />
+          </label>
+        </section>
+      ) : null}
 
       <section className={controlCardClassName}>
         <div>
@@ -244,6 +268,7 @@ export function AnatomySpatialRouteViewer({ model }: { model: AnatomyModel }) {
         ctPlaneVisibility={ctPlaneVisibility}
         ctPlaneSlices={ctPlaneSlices}
         ctPlaneOpacity={ctPlaneOpacity}
+        lungSolidity={lungSolidity}
         ctClipMode={ctClipMode}
         ctClipAxis={ctClipAxis}
         showAnnotations={showAnnotations}

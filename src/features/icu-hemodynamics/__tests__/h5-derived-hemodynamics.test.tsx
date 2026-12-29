@@ -1292,7 +1292,7 @@ describe('H5 threshold provenance', () => {
     expect(screen.queryByText(/1,970/)).not.toBeInTheDocument()
     expect(screen.queryByText(/2,390/)).not.toBeInTheDocument()
     expect(document.body.textContent).toContain(
-      `Normal SVRI is ${HEMODYNAMICS_NUMBERS.value('svri-range')}`,
+      `Reference range for SVRI: ${HEMODYNAMICS_NUMBERS.value('svri-range')}`,
     )
   })
 

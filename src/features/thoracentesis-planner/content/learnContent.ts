@@ -12,10 +12,11 @@ import type { LearnBlock } from '@/features/learning-module/types'
 export const thoracentesisBoardSlug = 'pleural-effusions'
 
 export const thoracentesisBoardSectionIds = [
-  'thoracentesis-real-time-ultrasound-guided',
-  'table-2-thoracentesis-safety-technique-checklist',
-  'pre-procedure-evaluation',
-  'complications-prevention-recognition-management',
+  'thoracic-ultrasound-before-the-needle',
+  'thoracentesis-technique',
+  'bleeding-risk-and-anticoagulants',
+  'how-much-fluid-to-remove',
+  'complications-of-thoracentesis',
   'special-populations',
 ] as const
 

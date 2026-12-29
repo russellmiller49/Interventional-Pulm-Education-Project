@@ -10,7 +10,8 @@ import type { Lesson, Question } from '../content/types'
 /*
  * The owner's rulings of 2026-11-14 on the scope lesson, the capstone, four chapter-review stems
  * and the needle lab (`ebus-scope-lesson-points`, `ebus-capstone-scenario`, `ebus-review-stems`,
- * `ebus-needle-lab-model`). Each test holds one thing he asked for. None of these is signed.
+ * `ebus-needle-lab-model`). Each test holds one thing he asked for.
+ * Three number rows were signed on 2026-12-23.
  */
 const everything = (lesson: Lesson) =>
   [

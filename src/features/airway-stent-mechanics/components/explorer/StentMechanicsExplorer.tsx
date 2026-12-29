@@ -25,7 +25,7 @@ import { useLocale } from 'next-intl'
 import { usePathname, useRouter } from 'next/navigation'
 import { useReducedMotion } from 'framer-motion'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
 import { HandoffContent } from '@/i18n/handoff'
 import { cn } from '@/lib/cn'
@@ -56,9 +56,11 @@ import { StentPredictionPanel } from './StentPredictionPanel'
 import { StentStationControls } from './StentStationControls'
 import { StentStationNavigator } from './StentStationNavigator'
 
+const subscribeToHydration = () => () => {}
 const MODULE_ID = 'airway-stent-mechanics'
 const ANIMATION_DURATION_MS = 6200
-const ANIMATION_FRAME_INTERVAL_MS = 1000 / 30
+// Allow for sub-millisecond variation in animation frame timestamps.
+const ANIMATION_FRAME_INTERVAL_MS = 1000 / 60 - 1
 
 const viewModes: readonly {
   id: StentExplorerViewMode
@@ -125,7 +127,14 @@ export function StentMechanicsExplorer({ initialStationId }: StentMechanicsExplo
   const locale = useLocale()
   const pathname = usePathname()
   const router = useRouter()
-  const systemReducedMotion = Boolean(useReducedMotion())
+  // Match the server on first paint even when the device requests reduced motion.
+  const motionPreference = useReducedMotion()
+  const mounted = useSyncExternalStore(
+    subscribeToHydration,
+    () => true,
+    () => false,
+  )
+  const systemReducedMotion = mounted && Boolean(motionPreference)
   const firstStationId = initialStationId ?? stentExplorerStations[0].id
   const initialStation = getStentExplorerStation(firstStationId)
   const [activeStationId, setActiveStationId] = useState<StentExplorerStationId>(firstStationId)
@@ -606,7 +615,7 @@ export function StentMechanicsExplorer({ initialStationId }: StentMechanicsExplo
                 <header
                   className={cn(
                     'border-b bg-gradient-to-r from-cyan-500/10 via-background to-indigo-500/10 p-4 sm:p-5',
-                    focusWorkspace && 'shrink-0 rounded-2xl border',
+                    focusWorkspace && 'shrink-0 rounded-2xl border py-2 sm:py-2',
                   )}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -619,13 +628,18 @@ export function StentMechanicsExplorer({ initialStationId }: StentMechanicsExplo
                           Qualitative educational model
                         </span>
                       </div>
-                      <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+                      <h2
+                        className={cn(
+                          'mt-2 text-2xl font-bold tracking-tight sm:text-3xl',
+                          focusWorkspace && 'mt-1 sm:text-xl',
+                        )}
+                      >
                         {station.title}
                       </h2>
                       <p
                         className={cn(
                           'mt-1.5 max-w-6xl text-sm leading-6 text-muted-foreground',
-                          focusWorkspace && 'max-h-12 overflow-hidden',
+                          focusWorkspace && 'hidden',
                         )}
                       >
                         {station.clinicalHook}
@@ -655,16 +669,58 @@ export function StentMechanicsExplorer({ initialStationId }: StentMechanicsExplo
                   className={cn(
                     'grid gap-4 p-4 sm:p-5 xl:grid-cols-[minmax(0,1fr)_minmax(21rem,23rem)]',
                     focusWorkspace &&
-                      'min-h-0 flex-1 overflow-hidden p-0 pt-3 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,24rem)]',
+                      'min-h-0 flex-1 grid-rows-[minmax(0,1fr)] overflow-hidden p-0 pt-3 sm:p-0 sm:pt-3 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,24rem)]',
                   )}
                 >
                   <div
                     className={cn(
                       'min-w-0 space-y-3 xl:sticky xl:top-20 xl:self-start',
                       focusWorkspace &&
-                        'grid h-full min-h-0 !self-stretch grid-rows-[auto_minmax(0,1fr)_auto] gap-3 space-y-0 overflow-hidden xl:static',
+                        'grid h-full min-h-0 !self-stretch grid-rows-[auto_auto_minmax(0,1fr)_auto] gap-3 space-y-0 overflow-hidden xl:static',
                     )}
                   >
+                    <div className="grid min-w-0 gap-x-3 gap-y-1.5 sm:grid-cols-2">
+                      <label className="block min-w-0 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                        Choose clinical question
+                        <select
+                          aria-label="Choose clinical question"
+                          value={activeStationId}
+                          onChange={(event) =>
+                            activateStation(event.currentTarget.value as StentExplorerStationId)
+                          }
+                          className="mt-1 block min-h-10 w-full truncate rounded-xl border bg-background px-3 text-sm font-semibold normal-case tracking-normal text-foreground outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/30"
+                        >
+                          {stentExplorerStations.map((candidate) => (
+                            <option key={candidate.id} value={candidate.id}>
+                              {candidate.number}. {candidate.shortLabel}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="block min-w-0 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                        Choose stent architecture
+                        <select
+                          aria-label="Choose stent architecture"
+                          value={architectureId}
+                          onChange={(event) =>
+                            selectArchitecture(
+                              event.currentTarget.value as StentExplorerArchitectureId,
+                            )
+                          }
+                          className="mt-1 block min-h-10 w-full truncate rounded-xl border bg-background px-3 text-sm font-semibold normal-case tracking-normal text-foreground outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/30"
+                        >
+                          {station.architectureOptions.map((option) => (
+                            <option key={option.id} value={option.id}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <p className="text-[11px] leading-4 text-muted-foreground sm:col-span-2">
+                        Changing either choice resets the prediction and animation.
+                      </p>
+                    </div>
+
                     <div
                       className="flex flex-wrap gap-2"
                       role="group"
@@ -708,54 +764,13 @@ export function StentMechanicsExplorer({ initialStationId }: StentMechanicsExplo
                     </div>
 
                     <div className="relative min-h-0">
-                      <div className="relative z-20 mb-3 grid gap-2 rounded-2xl border border-cyan-300/25 bg-slate-950/95 p-3 text-white shadow-xl backdrop-blur lg:absolute lg:right-4 lg:top-4 lg:mb-0 lg:w-[20rem]">
-                        <label className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-300">
-                          Choose clinical question
-                          <select
-                            aria-label="Choose clinical question"
-                            value={activeStationId}
-                            onChange={(event) =>
-                              activateStation(event.currentTarget.value as StentExplorerStationId)
-                            }
-                            className="mt-1.5 block min-h-11 w-full rounded-xl border border-white/15 bg-slate-900 px-3 text-sm font-semibold normal-case tracking-normal text-white outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/30"
-                          >
-                            {stentExplorerStations.map((candidate) => (
-                              <option key={candidate.id} value={candidate.id}>
-                                {candidate.number}. {candidate.shortLabel}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <label className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-300">
-                          Choose stent architecture
-                          <select
-                            aria-label="Choose stent architecture"
-                            value={architectureId}
-                            onChange={(event) =>
-                              selectArchitecture(
-                                event.currentTarget.value as StentExplorerArchitectureId,
-                              )
-                            }
-                            className="mt-1.5 block min-h-11 w-full rounded-xl border border-white/15 bg-slate-900 px-3 text-sm font-semibold normal-case tracking-normal text-white outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/30"
-                          >
-                            {station.architectureOptions.map((option) => (
-                              <option key={option.id} value={option.id}>
-                                {option.label}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <p className="text-[10px] leading-4 text-slate-400">
-                          Changing either choice resets the prediction and animation.
-                        </p>
-                      </div>
-
                       <StentExplorerViewportDynamic
                         architectureId={architectureId}
-                        className={cn(
-                          'h-[clamp(20rem,42dvh,28rem)] !min-h-[20rem] xl:h-[clamp(28rem,58dvh,43rem)]',
-                          focusWorkspace && 'h-full !min-h-0 rounded-2xl',
-                        )}
+                        className={
+                          focusWorkspace
+                            ? 'h-full !min-h-0'
+                            : 'h-[clamp(24rem,53dvh,34rem)] !min-h-[24rem] xl:h-[clamp(28rem,58dvh,43rem)]'
+                        }
                         modifiers={mechanicsModifiers}
                         playing={playing}
                         progress={progress}
@@ -770,7 +785,7 @@ export function StentMechanicsExplorer({ initialStationId }: StentMechanicsExplo
                     <div
                       className={cn(
                         'rounded-2xl border bg-muted/20 p-4',
-                        focusWorkspace && 'max-h-[13rem] overflow-y-auto p-3',
+                        focusWorkspace && 'max-h-[min(10rem,21dvh)] overflow-y-auto p-3',
                       )}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">

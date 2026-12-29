@@ -57,6 +57,8 @@ export function DetectorImage({
   return (
     <mesh geometry={geometry}>
       <meshBasicMaterial
+        // Whether a surface has an image is compiled into its material.
+        key={ready ? 'image' : 'idle'}
         map={ready && source ? source.texture : null}
         color={ready ? '#ffffff' : idle}
         side={doubleSided ? DoubleSide : FrontSide}

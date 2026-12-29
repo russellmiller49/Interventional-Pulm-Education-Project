@@ -53,5 +53,7 @@ export function HeartGreatVesselsModel() {
 }
 
 export function IabpAortaModel() {
-  return <StaticCardiacAsset url={IABP_AORTA_MODEL_URL} />
+  const { scene } = useGLTF(IABP_AORTA_MODEL_URL)
+  const root = useMemo(() => scene.clone(), [scene])
+  return <primitive object={root} dispose={null} />
 }

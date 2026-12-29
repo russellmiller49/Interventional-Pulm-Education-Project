@@ -6,8 +6,8 @@ import {
 } from './non-public-modules'
 import { isPublicPath, isPublicUnlistedPath, getRequiredEntitlement } from './site-auth/access'
 import { isDraftModulePath } from './draft-modules'
-import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
 
 describe('non-public module index', () => {
   it('never lists a module as non-public that is publicly indexable', () => {
@@ -81,6 +81,34 @@ describe('beta direct-link access', () => {
         }
       }
     }
+  })
+
+  it('opens the ultrasound simulator and nothing else under pleural procedures', () => {
+    const app = join(process.cwd(), 'src', 'app', '[locale]')
+    const guarded = (folder: string) => {
+      const parts = relative(app, folder).split('/')
+      return parts.some((_, depth) => {
+        const layout = join(app, ...parts.slice(0, depth + 1), 'layout.tsx')
+        return (
+          existsSync(layout) && readFileSync(layout, 'utf8').includes('assertDraftModulesEnabled')
+        )
+      })
+    }
+    const pages = (folder: string): string[] =>
+      readdirSync(folder, { recursive: true, encoding: 'utf8' })
+        .filter((file) => file.endsWith('page.tsx'))
+        .map((file) => join(folder, file, '..'))
+
+    // Next.js serves both folders at `/pleural-procedures/…`; only the second skips the guard.
+    const inside = pages(join(app, 'pleural-procedures'))
+    const open = pages(join(app, '(direct-link)'))
+    expect(inside.length).toBeGreaterThan(20)
+    expect(inside.filter((page) => !guarded(page))).toEqual([])
+    expect(open.filter(guarded)).toEqual([])
+    expect(open.map((page) => relative(app, page))).toEqual([
+      '(direct-link)/pleural-procedures/pleural-ultrasound-simulator',
+    ])
+    expect(moduleAccessMode('/pleural-procedures/pleural-ultrasound-simulator')).toBe('direct-link')
   })
 
   it('extends the preference-card bypass to its subroutes', () => {

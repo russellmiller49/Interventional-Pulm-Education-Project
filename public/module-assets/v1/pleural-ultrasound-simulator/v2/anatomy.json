@@ -1,0 +1,64 @@
+{
+  "version": 2,
+  "size": [256, 212, 223],
+  "spacingMm": [1.476562, 1.476562, 1.497747],
+  "originLpsMm": [-173.2619, -337.0588, -508.9],
+  "fieldSize": [128, 106, 111],
+  "cases": {
+    "normal": {
+      "right": {},
+      "left": {}
+    },
+    "free-flowing": {
+      "right": {
+        "fluid_ml": 927.4
+      },
+      "left": {}
+    },
+    "small": {
+      "right": {},
+      "left": {
+        "fluid_ml": 52.6
+      }
+    },
+    "septated": {
+      "right": {
+        "fluid_ml": 1017.7
+      },
+      "left": {}
+    },
+    "malignant": {
+      "right": {},
+      "left": {
+        "fluid_ml": 1662.3,
+        "nodules": 13.0
+      }
+    },
+    "hemothorax": {
+      "right": {},
+      "left": {
+        "fluid_ml": 916.9
+      }
+    },
+    "pneumothorax": {
+      "right": {
+        "air_ml": 486.0
+      },
+      "left": {}
+    },
+    "edema": {
+      "right": {
+        "fluid_ml": 204.9
+      },
+      "left": {
+        "fluid_ml": 115.1
+      }
+    },
+    "ascites": {
+      "right": {
+        "ascites_ml": 715.4
+      },
+      "left": {}
+    }
+  }
+}

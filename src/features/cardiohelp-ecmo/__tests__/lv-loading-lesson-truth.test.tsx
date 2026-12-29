@@ -303,7 +303,7 @@ describe('the copy and the register agree with the model', () => {
       const row = ECMO_NUMBERS.get(id)
       expect(row.class).toBe('teaching-convention')
       expect(row.note).toBeTruthy()
-      expect(row.signedBy).toBeNull()
+      expect(row.signedOn).toBe('2026-12-23')
     }
   })
 

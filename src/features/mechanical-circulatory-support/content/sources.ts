@@ -324,7 +324,7 @@ export const mcsSources: readonly McsSource[] = [
     title: 'HeartMate 3 Left Ventricular Assist System Instructions for Use',
     citation: 'FDA PMA P160054/S008 labeling, document 100168999.A (October 2018).',
     sourceType: 'fda-labeling',
-    year: 2026,
+    year: 2018,
     url: 'https://www.accessdata.fda.gov/cdrh_docs/pdf16/P160054S008D.pdf',
     intendedUse:
       'Apical inflow/ascending-aortic outflow anatomy plus controller parameters, authorized settings, alarms, power, and safety framing.',

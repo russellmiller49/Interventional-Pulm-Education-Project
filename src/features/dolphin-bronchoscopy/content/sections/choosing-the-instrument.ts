@@ -56,8 +56,13 @@ export const choosingTheInstrument: DolphinSectionDefinition = {
       kind: 'after-commitment',
       role: 'mechanism',
       heading: 'Reach decides first',
-      body: 'Tsang judged the standard 55 cm bronchoscope too short for the subsegmental level of most dolphin airways. When the question names a site deep along a main bronchus, plan the longer gastrointestinal scope.\n\nIn the nasal passage, width rarely decides. The bony nasal passage is 2–3 cm across. Harper’s group used an Olympus GIF-100 gastroscope in the harbor porpoise: 104 cm working length, 9.5 mm across, with a 2.8 mm channel.',
-      numberIds: ['scope-reach-tsang', 'bony-nasal-passage', 'scope-harper'],
+      body: 'Tsang judged the standard 55 cm bronchoscope too short for the subsegmental level of most dolphin airways. When the question names a site deep along a main bronchus, plan the longer gastrointestinal scope.\n\nIn the bottlenose dolphin’s nasal passage, width rarely decides: the bony passage is 2–3 cm across. In a smaller species it can. Harper’s group found an Olympus GIF-100 gastroscope (104 cm working length, 9.5 mm across, 2.8 mm channel) too wide for the harbor porpoise’s nares, 8.1–8.2 mm across. They used it through the larynx of carcass lungs instead.',
+      numberIds: [
+        'scope-reach-tsang',
+        'bony-nasal-passage',
+        'scope-harper',
+        'porpoise-naris-limit',
+      ],
       sourceIds: ['tsang-2002', 'harper-2001'],
     },
     {
@@ -147,7 +152,8 @@ export const choosingTheInstrument: DolphinSectionDefinition = {
         },
         {
           id: 'gif-100',
-          statement: 'The Olympus GIF-100 used in the harbor porpoise.',
+          statement:
+            'The Olympus GIF-100 that Harper used through the larynx of harbor porpoise lungs.',
           origin: 'gi',
           rationale: 'A gastroscope: 104 cm working length, 9.5 mm across, with a 2.8 mm channel.',
         },

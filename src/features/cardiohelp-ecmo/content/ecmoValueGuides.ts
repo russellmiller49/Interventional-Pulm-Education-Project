@@ -58,7 +58,7 @@ const circuitBloodFlow: CriticalCareDerivedValueGuide = {
     },
     referenceValues(
       'Flow',
-      `Full support in an adult is about ${ECMO_NUMBERS.value('full-support-flow')} (Hei 2023). The console’s factory upper flow limit is ${ECMO_NUMBERS.value('flow-factory-limit')}, and the pump’s factory upper speed limit is ${ECMO_NUMBERS.value('speed-factory-limit')}.`,
+      `Full support in an adult is about ${ECMO_NUMBERS.value('full-support-flow')} (Hei 2023). The console’s factory upper flow limit is ${ECMO_NUMBERS.value('flow-factory-limit')}. The pump runs from 0 to 5,000 rpm; the factory upper speed alarm limit is ${ECMO_NUMBERS.value('speed-factory-limit')}, monitored only in LPM mode.`,
     ),
   ],
   caveats:
@@ -80,7 +80,7 @@ const drainagePressure: CriticalCareDerivedValueGuide = {
     cardiohelpLabelBoundary('pVen', 'the pressure on the drainage limb, upstream of the pump'),
     referenceValues(
       'pVen',
-      `Factory limits: ${ECMO_NUMBERS.value('pven-factory-limits')}. The manual advises avoiding negative pressures ${ECMO_NUMBERS.value('negative-pressure-caution')} where possible, to prevent cavitation and hemolysis. Schmidt 2022 gives ${ECMO_NUMBERS.value('pump-inlet-pressure-typical')} as the usual range before the pump; the two sources differ, and the console limits are the ones the machine acts on.`,
+      `Factory limits: ${ECMO_NUMBERS.value('pven-factory-limits')}. The manual advises avoiding negative pressures ${ECMO_NUMBERS.value('negative-pressure-caution')} where possible, to prevent cavitation and hemolysis. One table in Schmidt 2022 lists ${ECMO_NUMBERS.value('pump-inlet-pressure-typical')} before the pump; values toward the deep end are not a target, and the same book places hemolysis risk beyond about −100 mmHg. As shipped, the console only alarms at these limits. With the pressure intervention switched on, as it is in this simulator, the console also slows the pump at the alarm limit and stops it beyond.`,
     ),
   ],
   caveats:
@@ -214,7 +214,7 @@ const venousLineSaturation: CriticalCareDerivedValueGuide = {
     {
       id: 'ecmo.svo2.factory-limits',
       kind: 'device-specification',
-      statement: `Factory lower alarm limit for SvO₂: ${ECMO_NUMBERS.value('svo2-factory-limit')}. The same cell reports hemoglobin, with factory limits of ${ECMO_NUMBERS.value('hb-factory-limits')}.`,
+      statement: `Factory lower warning limit for SvO₂: ${ECMO_NUMBERS.value('svo2-factory-limit')}. The same cell reports hemoglobin, with factory limits of ${ECMO_NUMBERS.value('hb-factory-limits')}.`,
       appliesWhen: IFU_APPLIES,
       evidenceIds: ['ifu-us-2025-scope', 'ifu-console-workflow'],
     },

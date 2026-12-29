@@ -13,20 +13,20 @@ export function Hero() {
 
   const highlights = [
     {
-      href: '/ebus-training/simulator',
-      label: t('heroHighlights.ebusSimulator'),
+      href: '/board-prep',
+      label: t('heroHighlights.chapters'),
     },
     {
-      href: '/therapeutic-bronchoscopy',
-      label: t('heroHighlights.therapeuticBronchoscopy'),
+      href: '/board-prep/lung-cancer-staging',
+      label: t('heroHighlights.staging'),
     },
     {
-      href: '/tracheostomy',
-      label: t('heroHighlights.tracheostomy'),
+      href: '/board-prep/lung-cancer-screening',
+      label: t('heroHighlights.screening'),
     },
     {
-      href: '/journal-club-podcasts',
-      label: t('heroHighlights.podcastLibrary'),
+      href: '/board-prep/pleural-effusions',
+      label: t('heroHighlights.pleural'),
     },
   ] as const
 
@@ -58,9 +58,7 @@ export function Hero() {
                   size="lg"
                   className="h-11 rounded-full bg-white text-sky-900 hover:bg-sky-100"
                 >
-                  <Link href={'/therapeutic-bronchoscopy' as Route}>
-                    {t('exploreTherapeuticBronchoscopy')}
-                  </Link>
+                  <Link href={'/board-prep' as Route}>{t('openBoardReview')}</Link>
                 </Button>
                 <Button
                   asChild
@@ -68,7 +66,9 @@ export function Hero() {
                   variant="outline"
                   className="h-11 rounded-full border-white/60 bg-transparent text-white hover:border-white hover:bg-white/10"
                 >
-                  <Link href={'/ebus-training/simulator' as Route}>{t('openUpdatedEbus')}</Link>
+                  <Link href={'/board-prep/rigid-bronchoscopy' as Route}>
+                    {t('startFirstBoardChapter')}
+                  </Link>
                 </Button>
               </div>
             </div>

@@ -79,7 +79,7 @@ export const hemodynamicDerivedValueGuides = {
     id: 'cardiacIndexLMinM2',
     label: 'CI',
     formula: 'CO / BSA',
-    normalRange: `Normal resting adult: ${HEMODYNAMICS_NUMBERS.value('cardiac-index-range')}. Cardiogenic shock: ${HEMODYNAMICS_NUMBERS.value('cardiogenic-shock-ci')}.`,
+    normalRange: `Reference range, resting adult: ${HEMODYNAMICS_NUMBERS.value('cardiac-index-range')}. A common hemodynamic criterion for cardiogenic shock is ${HEMODYNAMICS_NUMBERS.value('cardiogenic-shock-ci')}, read with clinical hypoperfusion.`,
     caveats:
       'Indexing reduces body-size effects but does not establish whether organ perfusion is adequate. Interpret the trend with the method used to obtain CO and the whole-patient picture.',
     evidenceIds: ['pac-derived-part-2-2021'],
@@ -109,7 +109,7 @@ export const hemodynamicDerivedValueGuides = {
     id: 'systemicVascularResistance',
     label: 'SVR',
     formula: '80 × (MAP − RAP) / CO',
-    normalRange: `Normal adult: ${HEMODYNAMICS_NUMBERS.value('svr-range')}.`,
+    normalRange: `Reference range, adult: ${HEMODYNAMICS_NUMBERS.value('svr-range')}.`,
     caveats:
       'An artifactually low CO inflates SVR. Temperature, vasoactive support, pressure validity, and the pressure-flow pattern determine what the result means.',
     evidenceIds: ['pac-derived-part-2-2021'],
@@ -119,7 +119,7 @@ export const hemodynamicDerivedValueGuides = {
     id: 'systemicVascularResistanceIndex',
     label: 'SVRI',
     formula: 'SVR × BSA',
-    normalRange: `Normal adult: ${HEMODYNAMICS_NUMBERS.value('svri-range')}.`,
+    normalRange: `Reference range, adult: ${HEMODYNAMICS_NUMBERS.value('svri-range')}.`,
     caveats:
       'SVRI inherits every limitation of MAP, RAP, CO, and BSA. Use the same validated inputs when following a trend.',
     evidenceIds: ['pac-derived-part-2-2021'],
@@ -140,7 +140,7 @@ export const hemodynamicDerivedValueGuides = {
     id: 'pulmonaryVascularResistanceIndex',
     label: 'PVRI',
     formula: 'PVR × BSA',
-    normalRange: `Normal adult: ${HEMODYNAMICS_NUMBERS.value('pvri-range')}.`,
+    normalRange: `Reference range, adult: ${HEMODYNAMICS_NUMBERS.value('pvri-range')}.`,
     caveats:
       'Indexing does not repair an invalid PAWP, mPAP, or CO and should not be substituted for the guideline PVR definition.',
     evidenceIds: ['esc-ers-ph-2022', 'pac-derived-part-2-2021'],

@@ -448,7 +448,7 @@ export const LESSONS: Lesson[] = [
         // Expert-session round, part 2 (2026-10-20): the educators' slides list these three benefits
         // of rotating the C-arm, with safety following from the second and third.
         title: 'Three reasons to angle the C-arm',
-        body: `Every change of C-arm angle should earn its exposure by doing at least one of three things. Seeing the nodule comes first: without it there is nothing to align the tool to. In one series of percutaneous CBCT-guided biopsies of nodules 1 cm or smaller, diagnostic accuracy was ${n('fluoro-visibility-accuracy')} (Hwang, Br J Radiol 2018). Seeing the pleura and the tool clearly is what makes sampling safe.`,
+        body: `Every change of C-arm angle should earn its exposure by doing at least one of three things. Seeing the nodule comes first: without it there is nothing to align the tool to. In one series of percutaneous CBCT-guided biopsies of nodules 1 cm or smaller, diagnostic accuracy was ${n('fluoro-visibility-accuracy')} (Hwang, Br J Radiol 2018). Those needles went through the chest wall: take the direction of the effect from this, not a bronchoscopic yield. Seeing the pleura and the tool clearly is what makes sampling safe.`,
         points: [
           'Contrast: change what lies behind the nodule so that it stands out.',
           'The pleural boundary: show the pleura beside a peripheral nodule edge-on.',
@@ -1193,7 +1193,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: 'Treat atelectasis as anatomy, not an image-quality problem',
-        body: `Ventilation research supports preventing atelectasis in studied settings, including VESPA, a multicenter randomized trial of bronchoscopy under general anesthesia in which a bundle — an endotracheal tube, a recruitment maneuver after intubation, PEEP of 8 to 10 cm H₂O and an inspired oxygen fraction below 1.0 — reduced atelectasis on chest CT compared with conventional settings. On CT 20 to 30 minutes after airway placement, any atelectasis was present in ${n('vespa-atelectasis')} (Salahuddin, Chest 2022). The bundle was tested whole, so the trial does not say which part did the work. It does not justify one pressure, PEEP, oxygen concentration or apnea duration for all patients. Position changes may help selected dependent lesions but also change access, clearance and registration.`,
+        body: `Ventilation research supports preventing atelectasis in studied settings, including VESPA, a multicenter randomized trial of bronchoscopy under general anesthesia in which a bundle — an endotracheal tube, a recruitment maneuver after intubation, PEEP of ${n('vespa-peep')} and an inspired oxygen fraction below 1.0 — reduced atelectasis on chest CT compared with conventional settings. On the second CT, about 40 to 45 minutes after induction, any atelectasis was present in ${n('vespa-atelectasis')} (Salahuddin, Chest 2022). The bundle was tested whole, so the effect cannot be credited to PEEP or to any one part. It does not justify one pressure, PEEP, oxygen concentration or apnea duration for all patients. Position changes may help selected dependent lesions but also change access, clearance and registration.`,
         sources: ['vespa', 'ilocate', 'setser'],
         detail: {
           title: 'Reconfirm an augmented-fluoroscopy overlay',
@@ -1261,7 +1261,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: 'Occupational dose limits',
-        body: `Your dosimeter readings are held against occupational limits. The ICRP limit for effective dose is ${n('icrp-effective-limit')}. The limit for the lens of the eye is the same figure, and the limit for the skin, hands and feet is ${n('icrp-skin-extremity-limit')} (ICRP Publications 103 and 118). National regulators set the enforceable limits, which can differ; your radiation safety officer holds the local values. These limits apply to staff. No dose limit applies to the patient, whose exposure is justified and optimized case by case.`,
+        body: `Your dosimeter readings are held against occupational limits, and you will meet two sets. The ICRP is an international body and its limits are recommendations: for effective dose, ${n('icrp-effective-limit')}. The limit for the lens of the eye is the same figure, and the limit for the skin, hands and feet is ${n('icrp-skin-extremity-limit')} (ICRP Publications 103 and 118). The U.S. federal limits are ${n('us-effective-limit')} for whole-body effective dose, ${n('us-lens-limit')} for the lens and ${n('us-skin-extremity-limit')} for the skin or any extremity (10 CFR 20.1201). The widest gap is at the lens. States regulate X-ray equipment and can set their own figures, so your radiation safety officer holds the limits that bind your program. These limits apply to staff. No dose limit applies to the patient, whose exposure is justified and optimized case by case.`,
         sources: ['icrp'],
       },
     ],
@@ -1322,12 +1322,12 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: 'Respond to notifications through the dose-management program',
-        body: `AAPM Medical Physics Practice Guideline 12.a (2022) gives two kinds of level, both in cumulative reference air kerma or skin dose. Notifications during the procedure come ${n('aapm-first-notification')}. Each one asks you to weigh what remains to be done against the dose already given; it is not a stop. The substantial radiation dose level is ${n('aapm-substantial-dose')}. Above it the dose is documented, medical physics reviews it, and the patient is followed for skin injury through the dose-management program. The guideline gives no kerma–area-product level. Your institution may set its own levels. Reference air kerma is not a diagnosis of skin injury.`,
+        body: `AAPM Medical Physics Practice Guideline 12.a (2022) gives two kinds of level, both in cumulative reference air kerma or skin dose. Notifications during the procedure come ${n('aapm-first-notification')}. Each one asks you to weigh what remains to be done against the dose already given; it is not a stop. The substantial radiation dose level is ${n('aapm-substantial-dose')}. Above it the dose is documented, medical physics reviews it, and the patient is followed for skin injury through the dose-management program. Neither level is a dose limit: they decide what is reviewed and who is followed. The guideline gives no kerma–area-product level. Your institution may set its own levels. Reference air kerma is not a diagnosis of skin injury.`,
         sources: ['aapm12', 'skin'],
       },
       {
         title: 'What published procedures have delivered',
-        body: `One mobile CBCT series reported a total dose–area product of ${n('mobile-cbct-total-dap')}, range 9.10 to 113.08, of which the spins gave ${n('mobile-cbct-spin-dap')}: fluoroscopy, not the spins, gave most of the dose. The CONFIRM study of robotic bronchoscopy with mobile CBCT reported ${n('confirm-dap')}, with a median of two spins. In one fixed-system learning curve, fluoroscopy dose–area product fell ${n('verhoeven-fluoroscopy-dap')} and the procedural total ${n('verhoeven-total-dap')} as low-dose protocols and experience were added. These are single-study figures, not targets. Compare your own record with your unit’s history.`,
+        body: `One mobile CBCT series reported a total dose–area product of ${n('mobile-cbct-total-dap')}, range 9.10 to 113.08, of which the spins gave ${n('mobile-cbct-spin-dap')}: fluoroscopy, not the spins, gave most of the dose. The CONFIRM study of robotic bronchoscopy with mobile CBCT reported ${n('confirm-dap')}, with a median of two spins. In one single-centre learning curve on fixed systems, average fluoroscopy dose–area product fell ${n('verhoeven-fluoroscopy-dap')} and the average procedural total ${n('verhoeven-total-dap')} as low-dose protocols came in, the C-arm was replaced and the team gained experience. The study cannot separate the three. These are single-study figures, not targets. Compare your own record with your unit’s history.`,
         sources: ['mobile', 'confirm', 'verhoeven'],
       },
     ],

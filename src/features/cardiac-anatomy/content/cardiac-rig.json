@@ -2,22 +2,22 @@
   "version": 2,
   "assetBaseUrl": "/models/cardiac-devices",
   "assets": {
-    "heart": "/models/cardiac/heart-ct-animated-v1.glb",
+    "heart": "/anatomy-models/heart-v1/heart-tissue.glb",
     "heartGreatVessels": "/models/cardiac-devices/heart-great-vessels.glb",
-    "iabpAorta": "/models/cardiac-devices/iabp-aorta-cutaway.glb",
-    "iabpBalloon": "/models/cardiac-devices/iabp-balloon.glb",
-    "impellaCp": "/models/cardiac-devices/impella-cp-v1.glb",
-    "impella55": "/models/cardiac-devices/impella-55-v1.glb",
-    "impellaRp": "/models/cardiac-devices/impella-rp-v1.glb",
+    "iabpAorta": "/anatomy-models/heart-v1/iabp-aorta.glb",
+    "iabpBalloon": "/anatomy-models/heart-v1/iabp-balloon.glb",
+    "impellaCp": "/anatomy-models/heart-v1/impella-cp.glb",
+    "impella55": "/anatomy-models/heart-v1/impella-55.glb",
+    "impellaRp": "/anatomy-models/heart-v1/impella-rp.glb",
     "lvad": "/models/cardiac-devices/lvad-v2.glb"
   },
   "cameras": {
     "heart": {
-      "position": [3.6, 1.1, 7.4],
-      "target": [0, 0.25, 0.12],
+      "position": [4.2, 0.92, 8.64],
+      "target": [0, -0.08, 0.12],
       "fov": 31,
       "minDistance": 5,
-      "maxDistance": 12
+      "maxDistance": 13
     },
     "iabp": {
       "position": [0, 0.48, 12],

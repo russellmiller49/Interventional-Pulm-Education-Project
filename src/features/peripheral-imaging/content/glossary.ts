@@ -414,7 +414,7 @@ export const GLOSSARY_TERMS: readonly GlossaryTerm[] = Object.freeze([
     id: 'vespa',
     term: 'VESPA trial',
     pattern: /\bVESPA\b/,
-    definition: `The Ventilatory Strategy to Prevent Atelectasis trial: a multicenter randomized trial of bronchoscopy under general anesthesia. An endotracheal tube followed by a recruitment maneuver, an inspired oxygen fraction titrated below 1.0 and PEEP of ${PI_NUMBERS.value('vespa-peep')} was compared with a laryngeal mask, full oxygen and no PEEP. The bundle reduced atelectasis on chest CT 20 to 30 minutes after airway placement, with no difference in complications; it does not say which part of the bundle did the work. Any atelectasis was present in ${PI_NUMBERS.value('vespa-atelectasis')}.`,
+    definition: `The Ventilatory Strategy to Prevent Atelectasis trial: a multicenter randomized trial of bronchoscopy under general anesthesia. An endotracheal tube followed by a recruitment maneuver, an inspired oxygen fraction titrated below 1.0 and PEEP of ${PI_NUMBERS.value('vespa-peep')} was compared with a laryngeal mask, full oxygen and no PEEP. The bundle reduced atelectasis on a second CT about 40 to 45 minutes after induction, with no difference in complications; it does not say which part of the bundle did the work. Any atelectasis was present in ${PI_NUMBERS.value('vespa-atelectasis')}.`,
     provenance: { kind: 'registered-source', sourceId: 'vespa' },
     taughtIn: 'changing-anatomy',
     status: 'existing',

@@ -13,7 +13,7 @@ import {
   techniqueLessons,
 } from '@/features/rigid-bronchoscopy-techniques/content/techniqueLessons'
 import { getTechniqueClipsForLesson } from '@/features/rigid-bronchoscopy-techniques/content/techniqueVideos'
-import { RigidBronchoscopyNav } from '@/features/rigid-bronchoscopy/components/RigidBronchoscopyNav'
+import { TechniqueNav } from '@/features/rigid-bronchoscopy-techniques/components/TechniqueNav'
 
 interface PageProps {
   params: Promise<{ locale: string; lessonId: string }>
@@ -55,7 +55,7 @@ export default async function RigidBronchoscopyTechniqueLessonPage({ params }: P
         description={lesson.objective}
         disclaimer={techniqueCopy.standingDisclaimer}
       />
-      <RigidBronchoscopyNav activeHref={rigidBronchoscopyNavBase} />
+      <TechniqueNav />
 
       <section className="container max-w-5xl space-y-6">
         <Link

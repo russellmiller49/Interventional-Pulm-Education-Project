@@ -87,21 +87,29 @@ const localizedSearchOverrides: Partial<
     '/therapeutic-bronchoscopy': {
       title: 'Broncoscopia terapéutica',
       description:
-        'Centro de aprendizaje con broncoscopia rígida, ablación térmica, ablación periférica y stents de vía aérea.',
+        'Abrir una vía aérea central obstruida: resección mecánica, calor, frío, balones, stents, fuego en la vía aérea, sangrado, ocho casos y un simulador.',
       section: 'Broncoscopia',
-      keywords: ['broncoscopia terapéutica', 'broncoscopia rígida', 'ablación', 'stents'],
+      keywords: [
+        'broncoscopia terapéutica',
+        'obstrucción de la vía aérea central',
+        'electrocauterio',
+        'crioterapia',
+        'dilatación con balón',
+        'stents',
+        'hemoptisis',
+      ],
     },
     '/thermal-ablation': {
-      title: 'Módulos interactivos de ablación térmica',
+      title: 'Ablación térmica de la vía aérea',
       description:
-        'Física del láser, densidad de potencia, formas de onda de electrocauterio en una consola ERBE VIO 3 simulada, APC y seguridad contra incendios de la vía aérea.',
+        'Láser, electrocirugía y plasma de argón en 3D: qué hace el calor al tejido, laboratorio de láser, laboratorio de electrocirugía con las formas de onda de una consola VIO 3, seguridad contra incendios y para los ojos, marcapasos y desfibriladores, embolia gaseosa y ocho casos.',
       section: 'Simulación',
       keywords: ['ablación térmica', 'láser', 'electrocauterio', 'apc', 'vio 3', 'incendio'],
     },
     '/peripheral-ablation': {
       title: 'Ablación de tumores pulmonares periféricos',
       description:
-        'Física energía–tejido de RFA, microondas, crioablación y campo eléctrico pulsado (PEF, no térmico); simulador de zona de ablación con efecto sumidero de calor y el margen de 5 mm; confirmación de instrumento en la lesión; selección de modalidad y vía.',
+        'Ablación broncoscópica en 3D: selección del paciente, cómo actúan la radiofrecuencia, las microondas, el frío y el campo eléctrico pulsado (PEF), laboratorio de la zona con efecto sumidero de calor, margen de 5 mm en la TC de haz cónico, complicaciones, seguimiento y ocho casos.',
       section: 'Simulación',
       keywords: [
         'ablación periférica',
@@ -124,12 +132,26 @@ const localizedSearchOverrides: Partial<
       section: 'Procedimientos pleurales',
       keywords: ['pleura', 'pleural', 'derrame', 'toracocentesis', 'ecografía', 'neumotórax'],
     },
-    '/tracheostomy': {
-      title: 'Laboratorio de Traqueostomía',
+    '/medical-thoracoscopy': {
+      title: 'Toracoscopia médica',
       description:
-        'Anatomía 3D, mecánica del manguito, selección de tubos, cuidados, rescate de emergencias y preparación para la decanulación.',
+        'Conduce un toracoscopio por un espacio pleural en 3D: puerto guiado por ecografía, exploración completa, biopsia pleural, talco, drenaje y complicaciones.',
+      section: 'Procedimientos pleurales',
+      keywords: ['toracoscopia', 'pleuroscopia', 'biopsia pleural', 'talco', 'pleurodesis'],
+    },
+    '/tracheostomy': {
+      title: 'Traqueostomía',
+      description:
+        'Anatomía 3D del cuello, traqueostomía percutánea paso a paso, ecografía, cuidados del tubo, emergencias y decanulación.',
       section: 'Vía aérea',
-      keywords: ['traqueostomía', 'manguito', 'válvula fonatoria', 'decanulación', 'succión'],
+      keywords: [
+        'traqueostomía',
+        'manguito',
+        'válvula fonatoria',
+        'decanulación',
+        'succión',
+        'percutánea',
+      ],
     },
     '/airway-stent-mechanics': {
       title: 'Explorador de mecánica y fallos de stents de la vía aérea',
@@ -202,21 +224,22 @@ const localizedSearchOverrides: Partial<
     },
     '/therapeutic-bronchoscopy': {
       title: '治疗性支气管镜',
-      description: '整合硬质支气管镜、热消融、外周消融和气道支架的学习中心。',
+      description:
+        '开通阻塞的中央气道：机械清除、热疗、冷冻、球囊与支架，预防气道着火，处理出血，含八个病例和模拟器。',
       section: '支气管镜',
-      keywords: ['治疗性支气管镜', '硬质支气管镜', '消融', '气道支架'],
+      keywords: ['治疗性支气管镜', '中央气道阻塞', '电凝', '冷冻', '球囊扩张', '气道支架', '咯血'],
     },
     '/thermal-ablation': {
-      title: '热消融交互模块',
+      title: '气道热消融',
       description:
-        '激光物理、功率密度、模拟 ERBE VIO 3 主机上的电灼波形、APC 以及气道防火安全，含病例自测。',
+        '三维激光、电外科与氩等离子体课程：热对组织的作用；激光实验室；含 VIO 3 主机波形的电外科实验室；防火与护眼；起搏器与除颤器；气体栓塞；八个病例。',
       section: '模拟',
       keywords: ['热消融', '激光', '电灼', 'apc', 'vio 3', '气道火灾'],
     },
     '/peripheral-ablation': {
       title: '外周肺肿瘤消融',
       description:
-        '射频、微波、冷冻与非热的脉冲电场(PEF)消融的能量-组织物理；消融区模拟器，演示热沉效应与 5 毫米安全边缘；器械到位确认；模式与路径选择；免疫效应；并发症与自测。',
+        '三维经支气管镜消融课程：患者选择；射频、微波、冷冻与脉冲电场(PEF)如何杀伤肿瘤；含热沉效应的消融区实验；在锥形束 CT 上证实 5 毫米边缘；并发症、随访影像与八个病例。',
       section: '模拟',
       keywords: [
         '外周消融',
@@ -239,11 +262,18 @@ const localizedSearchOverrides: Partial<
       section: '胸膜操作',
       keywords: ['胸膜', '胸水', '胸腔穿刺', '超声', '气胸', '引流'],
     },
+    '/medical-thoracoscopy': {
+      title: '内科胸腔镜',
+      description:
+        '在三维胸膜腔中操作胸腔镜：超声引导入路、完整探查、胸膜活检、滑石粉、引流管与并发症。',
+      section: '胸膜操作',
+      keywords: ['内科胸腔镜', '胸膜腔镜', '胸膜活检', '滑石粉', '胸膜固定术'],
+    },
     '/tracheostomy': {
-      title: '气管切开知识实验室',
-      description: '三维解剖、套囊气流、套管选择、日常护理、急救演练与拔管准备度。',
+      title: '气管切开',
+      description: '颈部三维解剖、经皮气管切开步骤、超声、套管护理、急救与拔管。',
       section: '气道',
-      keywords: ['气管切开', '套囊', '发声阀', '拔管', '吸痰'],
+      keywords: ['气管切开', '经皮气管切开', '套囊', '发声阀', '拔管', '吸痰'],
     },
     '/airway-stent-mechanics': {
       title: '气道支架力学与失效探索器',
@@ -446,24 +476,34 @@ const allStaticResults: SiteSearchResult[] = [
   {
     title: 'Therapeutic Bronchoscopy',
     description:
-      'A single learning hub for rigid bronchoscopy, thermal ablation, peripheral lung tumor ablation, and airway stent mechanics.',
+      'Open a blocked central airway in 3D: read the obstruction, core, freeze, coagulate, dilate and stent, prevent an airway fire, control bleeding, eight patients, an assessment and a debulking simulator.',
     href: '/therapeutic-bronchoscopy',
     section: 'Bronchoscopy',
     type: 'page',
     keywords: [
       'therapeutic bronchoscopy',
-      'rigid bronchoscopy',
-      'thermal ablation',
-      'peripheral ablation',
+      'central airway obstruction',
+      'debulking',
+      'argon plasma coagulation',
+      'electrocautery',
+      'laser',
+      'cryotherapy',
+      'balloon dilation',
+      'tracheal stenosis',
       'airway stents',
+      'brachytherapy',
+      'photodynamic therapy',
+      'hemoptysis',
+      'airway fire',
+      'fistula',
     ],
   },
   {
-    title: 'Thermal Ablation Interactive Modules',
+    title: 'Thermal Ablation in the Airway',
     description:
-      'Laser physics, power density, electrocautery waveforms on a simulated ERBE VIO 3 console, APC, and airway-fire safety with case-based self-assessment.',
+      'Laser, electrosurgery and argon plasma in 3D: what heat does to tissue, a laser lab, an electrosurgery lab with VIO 3 modes and waveforms, fire and eye safety, pacemakers and defibrillators, gas embolism, eight cases and an assessment.',
     href: '/thermal-ablation',
-    section: 'Simulation',
+    section: 'Therapeutic Bronchoscopy',
     type: 'page',
     keywords: [
       'thermal ablation',
@@ -475,12 +515,16 @@ const allStaticResults: SiteSearchResult[] = [
       'apc',
       'argon plasma',
       'airway fire',
+      'snare',
+      'gas embolism',
+      'pacemaker',
+      'defibrillator',
     ],
   },
   {
     title: 'Rigid Bronchoscopy',
     description:
-      'Simulation-only rigid bronchoscopy training: equipment, indications, shared-airway ventilation, tumor coring, dilation, stents, foreign-body retrieval, endobronchial hemostasis, and operating-room airway-fire safety.',
+      'Drive a rigid bronchoscope through a 3D airway: patient selection, intubation, ventilation through the barrel, main bronchi, tumor coring, dilation, foreign bodies, bleeding, airway fire and waking the patient, with ten patients and an assessment.',
     href: '/rigid-bronchoscopy',
     section: 'Bronchoscopy',
     type: 'page',
@@ -489,12 +533,14 @@ const allStaticResults: SiteSearchResult[] = [
       'central airway obstruction',
       'tumor coring',
       'debulking',
-      'airway stent',
+      'dilation',
       'foreign body',
       'hemoptysis',
-      'endobronchial hemostasis',
+      'tamponade',
       'airway fire',
       'jet ventilation',
+      'laryngospasm',
+      'shared airway',
     ],
   },
   {
@@ -522,14 +568,18 @@ const allStaticResults: SiteSearchResult[] = [
     ],
   },
   {
-    title: 'Tracheostomy Knowledge Lab',
+    title: 'Tracheostomy',
     description:
-      'Interactive adult tracheostomy education with a 3D tube model, cuff and airflow animation, tube selection, care sequencing, emergency rescue, and decannulation readiness.',
+      '3D neck anatomy, animated percutaneous tracheostomy with the bronchoscope view, neck ultrasound, needle practice, tube airflow and cuff, emergencies, and decannulation.',
     href: '/tracheostomy',
     section: 'Airway',
     type: 'page',
     keywords: [
       'tracheostomy',
+      'percutaneous tracheostomy',
+      'percutaneous dilatational tracheostomy',
+      'neck anatomy',
+      'neck ultrasound',
       'trach tube',
       'cuff pressure',
       'speaking valve',
@@ -540,10 +590,10 @@ const allStaticResults: SiteSearchResult[] = [
     ],
   },
   {
-    title: 'Pleuroscopy (Medical Thoracoscopy)',
+    title: 'Medical Thoracoscopy (Pleuroscopy)',
     description:
-      'Simulation-only medical thoracoscopy training: indications and contraindications, rigid vs semi-rigid scopes, ultrasound-guided access, parietal biopsy, talc poudrage pleurodesis, and complication management.',
-    href: '/pleural-procedures/pleuroscopy',
+      'Drive a thoracoscope through a 3D pleural space: ultrasound-guided port, rigid and semi-rigid scopes, complete survey, pleural biopsy, talc, chest tube and complications, with seven patients to take from port to chest tube.',
+    href: '/medical-thoracoscopy',
     section: 'Pleural Procedures',
     type: 'page',
     keywords: [
@@ -558,11 +608,11 @@ const allStaticResults: SiteSearchResult[] = [
     ],
   },
   {
-    title: 'Peripheral Lung Tumor Ablation',
+    title: 'Peripheral Ablation of Lung Tumors',
     description:
-      'Energy–tissue physics of RFA, microwave, cryo, and non-thermal PEF (pulsed electric field); an ablation-zone simulator with heat-sink and the 5 mm margin; tool-in-lesion confirmation; modality/route selection; immune effects; complications and self-assessment.',
+      'Bronchoscopic ablation in 3D: who to treat, how radiofrequency, microwave, cryoablation and pulsed electric field kill, a zone lab with blood flow, the 5 mm margin on cone-beam CT, complications, follow-up scans, eight cases and an assessment.',
     href: '/peripheral-ablation',
-    section: 'Simulation',
+    section: 'Therapeutic Bronchoscopy',
     type: 'page',
     keywords: [
       'peripheral ablation',

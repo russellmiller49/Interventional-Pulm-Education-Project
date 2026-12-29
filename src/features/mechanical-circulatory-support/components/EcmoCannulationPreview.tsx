@@ -4,10 +4,13 @@ import { Suspense, useEffect, useState } from 'react'
 import { OrbitControls } from '@react-three/drei'
 import { Canvas, type RootState } from '@react-three/fiber'
 import { RotateCcw } from 'lucide-react'
-import * as THREE from 'three'
 
 import { CanvasErrorBoundary } from '@/components/airway-anatomy-lesson/CanvasErrorBoundary'
 import { CardiacHeartModel } from '@/features/cardiac-anatomy/components/CardiacHeartModel'
+import {
+  applyCardiacStudio,
+  CardiacLights,
+} from '@/features/cardiac-anatomy/components/CardiacStudio'
 import {
   ProgressiveSplineTube,
   SplineFollower,
@@ -48,13 +51,13 @@ const MODE_COPY = {
 >
 
 const ROUTE_STYLE = {
-  drainage: { color: '#6f9cff', radius: 0.092 },
-  vvReturn: { color: '#6ee7e0', radius: 0.076 },
+  drainage: { color: '#9db9ff', radius: 0.092 },
+  vvReturn: { color: '#8ff5ec', radius: 0.076 },
   vaReturn: { color: '#ff806f', radius: 0.045 },
 } as const
 
 function setupRenderer({ gl, scene }: RootState, onContextLost: () => void) {
-  scene.background = new THREE.Color('#07171e')
+  applyCardiacStudio({ gl, scene }, '#07171e')
   gl.domElement.addEventListener(
     'webglcontextlost',
     (event) => {
@@ -163,7 +166,7 @@ function CannulationScene({
 
   return (
     <>
-      <CardiacHeartModel heartRateBpm={72} reducedMotion={reducedMotion} />
+      <CardiacHeartModel heartRateBpm={72} deviceEmphasis reducedMotion={reducedMotion} />
       <ProgressiveSplineTube
         points={drainageRoute}
         progress={drainageProgress}
@@ -171,6 +174,7 @@ function CannulationScene({
         color={ROUTE_STYLE.drainage.color}
         emissiveIntensity={0.12}
         radialSegments={12}
+        renderOrder={10}
       />
       <SplineFollower
         points={drainageRoute}
@@ -187,6 +191,7 @@ function CannulationScene({
         emissiveIntensity={0.14}
         opacity={mode === 'va' ? 0.72 : 1}
         radialSegments={12}
+        renderOrder={10}
       />
       <SplineFollower points={returnRoute} progress={returnProgress} reducedMotion={reducedMotion}>
         {mode === 'vv' ? (
@@ -353,15 +358,11 @@ export function EcmoCannulationPreview() {
                 key={viewEpoch}
                 aria-hidden="true"
                 dpr={[1, 1.5]}
-                shadows
                 camera={{ position: camera.position, fov: camera.fov, near: 0.1, far: 50 }}
                 gl={{ antialias: true, powerPreference: 'high-performance' }}
                 onCreated={(root) => setupRenderer(root, () => setContextLost(true))}
               >
-                <ambientLight intensity={1.3} />
-                <directionalLight position={[4, 6, 6]} intensity={2.4} castShadow />
-                <directionalLight position={[-4, 1, 3]} intensity={0.8} color="#8ddbd5" />
-                <pointLight position={[0, -1, 4]} intensity={0.75} color="#ffd8cf" />
+                <CardiacLights />
                 <Suspense fallback={null}>
                   <CannulationScene
                     mode={mode}

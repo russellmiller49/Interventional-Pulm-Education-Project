@@ -1,5 +1,3 @@
-import Link from 'next/link'
-
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import { formatDuration } from '@/lib/format-duration'
@@ -67,12 +65,7 @@ export function ModuleCard({ module }: ModuleCardProps) {
         <span className="text-xs text-muted-foreground">
           Prereqs: {module.prerequisites.length}
         </span>
-        <Link
-          href="/coming-soon"
-          className="text-sm font-semibold text-primary transition hover:text-primary/80"
-        >
-          Coming soon →
-        </Link>
+        <span className="text-sm font-semibold text-muted-foreground">Coming soon</span>
       </CardFooter>
     </Card>
   )

@@ -212,7 +212,7 @@ describe('crrt-conflict-prescribed-dose: both views', () => {
 })
 
 describe('crrt-conflict-liberation-urine: both thresholds', () => {
-  it('carries both in the one row, each with its source, and stays unsigned', () => {
+  it('carries both in the one row, each with its source, signed on 2026-12-23', () => {
     const entry = row('liberation-urine-output')
     expect(entry.value).toMatch(
       /400–450 mL\/day without diuretics or 2,300 mL\/day with them \(BEST Kidney cohort\)/,
@@ -222,7 +222,7 @@ describe('crrt-conflict-liberation-urine: both thresholds', () => {
       'TEXT-ACUTE-NEPHROLOGY-2015',
       'REVIEW-CKRT-CORE-2025',
     ])
-    expect(entry.signedBy).toBeNull()
+    expect(entry.signedOn).toBe('2026-12-23')
   })
 
   it('teaches neither as sufficient alone', () => {

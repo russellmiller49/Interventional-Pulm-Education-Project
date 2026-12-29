@@ -6,7 +6,6 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { SkeletonUtils } from 'three-stdlib'
 
-import { CARDIAC_DRACO_PATH } from '@/features/cardiac-anatomy/components/CardiacVesselModels'
 import { CardiacPath } from '@/features/cardiac-anatomy/components/CardiacPath'
 import { CARDIAC_RIG, IABP_BALLOON_MODEL_URL } from '@/features/cardiac-anatomy/content/paths'
 
@@ -26,26 +25,14 @@ export default function IabpModel({
   state: McsSimulationState
   reducedMotion: boolean
 }) {
-  const source = useGLTF(IABP_BALLOON_MODEL_URL, CARDIAC_DRACO_PATH)
+  const source = useGLTF(IABP_BALLOON_MODEL_URL)
   const balloonRef = useRef<MorphMesh | null>(null)
   const { root, morphMesh } = useMemo(() => {
     const clone = SkeletonUtils.clone(source.scene) as THREE.Group
     let balloonMesh: MorphMesh | null = null
     clone.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return
-      object.castShadow = true
       object.frustumCulled = false
-      const cloneMaterial = (material: THREE.Material) => {
-        const next = material.clone()
-        if (next instanceof THREE.MeshStandardMaterial) {
-          next.emissiveIntensity = 0
-          next.roughness = object.name === 'IABP_Balloon' ? 0.2 : 0.34
-        }
-        return next
-      }
-      object.material = Array.isArray(object.material)
-        ? object.material.map(cloneMaterial)
-        : cloneMaterial(object.material)
       if (object.name === 'IABP_Balloon' && object.morphTargetInfluences) {
         balloonMesh = object as MorphMesh
       }
@@ -58,13 +45,8 @@ export default function IabpModel({
     balloonRef.current = morphMesh
     return () => {
       balloonRef.current = null
-      root.traverse((object) => {
-        if (!(object instanceof THREE.Mesh)) return
-        const materials = Array.isArray(object.material) ? object.material : [object.material]
-        materials.forEach((material) => material.dispose())
-      })
     }
-  }, [morphMesh, root])
+  }, [morphMesh])
 
   useFrame(() => {
     const balloon = balloonRef.current

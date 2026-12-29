@@ -12,12 +12,12 @@ import type { LearnBlock } from '@/features/learning-module/types'
 export const mpeBoardSlug = 'indwelling-pleural-catheters'
 
 export const mpeBoardSectionIds = [
-  'algorithm-a-recurrent-effusion-suspected-mpe',
-  'table-1-choosing-ipc-vs-pleurodesis-in-mpe',
-  'table-3-talc-pleurodesis-technique-tips',
-  'algorithm-b-suspected-ipc-infection-management',
-  'table-2-ipc-infection-at-a-glance-management',
-  'evidence-outcomes-select-trials-and-themes',
+  'who-needs-a-definitive-procedure',
+  'choosing-between-catheter-and-pleurodesis',
+  'talc-slurry-through-a-chest-drain',
+  'thoracoscopic-talc-poudrage',
+  'catheter-complications',
+  'diagnostic-therapeutic-algorithms',
 ] as const
 
 export const mpeObjectives = [

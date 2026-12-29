@@ -4,6 +4,11 @@ import { DETECTOR_DISTANCE, DETECTOR_FIELD, SOURCE_DISTANCE, type Point3 } from 
 
 export const ANATOMY = metadata
 export const ANATOMY_MODEL = '/peripheral-imaging/anatomy/thorax.glb'
+/** What the 3D suite draws (`scripts/peripheral-imaging/build-suite-*.py`). A changed model needs a new folder. */
+const SUITE_MODELS = '/peripheral-imaging/anatomy/suite-v1'
+export const CHEST_MODEL = `${SUITE_MODELS}/chest.glb`
+export const PATIENT_MODEL = `${SUITE_MODELS}/patient.glb`
+export const STAFF_MODEL = `${SUITE_MODELS}/staff.glb`
 export const CT_ATLAS = '/peripheral-imaging/anatomy/ct-atlas.png'
 export const IMAGING_CONFIG: FluoroConfig = {
   units: 'mm',

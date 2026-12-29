@@ -165,7 +165,7 @@ const authored: Readonly<Record<string, EcmoLearnPrediction>> = {
         },
       ],
       correctChoiceIds: ['unload-then-find-cause'],
-      explanation: `The pump is asking for more blood than the vein can give. Suction climbs, flow stops following speed, and the line judders as the vein draws shut around the cannula. Turn the speed down first to stop the suction, then fix the cause: reposition the patient or cannula, relieve a kink, settle the coughing, or give volume if the patient is dry. The manual advises avoiding negative pressures ${ECMO_NUMBERS.value('negative-pressure-caution')}. Factory pVen limits: ${ECMO_NUMBERS.value('pven-factory-limits')}.`,
+      explanation: `The pump is asking for more blood than the vein can give. Suction climbs, flow stops following speed, and the line judders as the vein draws shut around the cannula. Turn the speed down first to stop the suction, then fix the cause: reposition the patient or cannula, relieve a kink, settle the coughing, or give volume if the patient is dry. The manual advises avoiding negative pressures ${ECMO_NUMBERS.value('negative-pressure-caution')} where possible. Factory pVen limits: ${ECMO_NUMBERS.value('pven-factory-limits')}.`,
       evidenceIds: [
         'ecmo-book-ch9',
         'ecmo-book-ch16',
@@ -521,7 +521,7 @@ const authored: Readonly<Record<string, EcmoLearnPrediction>> = {
         },
       ],
       correctChoiceIds: ['act-on-membrane-co2-clearance'],
-      explanation: `Read the bicarbonate with the pH. At 25 mmol/L the kidneys have not compensated, so a pH of 7.18 is acute. Sweep gas flow is the control for carbon dioxide; you set it on the blender, not the console. Step it up and recheck the gas after each change, bringing the carbon dioxide down over ${ECMO_NUMBERS.value('paco2-correction-time')} because a rapid fall changes cerebral blood flow.`,
+      explanation: `Read the bicarbonate with the pH. At 25 mmol/L the kidneys have not compensated, so a pH of 7.18 is acute. Sweep gas flow is the control for carbon dioxide; you set it on the blender, not the console. Step it up and recheck the gas after each change, bringing the carbon dioxide down gradually, over hours (Taha 2024 suggests ${ECMO_NUMBERS.value('paco2-correction-time')}), because a rapid fall changes cerebral blood flow.`,
       evidenceIds: [
         'ecmo-book-ch16',
         'ecmo-book-ch18',
@@ -1038,7 +1038,7 @@ const authored: Readonly<Record<string, EcmoLearnPrediction>> = {
         },
       ],
       correctChoiceIds: ['ease-pump-demand-then-examine'],
-      explanation: `Swinging flow, a drainage pressure that keeps falling and a chattering line are one problem: the pump is asking the vein for more than it can give. Falling post-pump pressures and a narrowed gradient confirm the limit is upstream of the pump. Turn the speed down to stop the suction, then work through cannula position, a kink, volume, straining, tamponade and tension pneumothorax, and fix what you find. The manual advises avoiding negative pressures ${ECMO_NUMBERS.value('negative-pressure-caution')}. Factory pVen limits: ${ECMO_NUMBERS.value('pven-factory-limits')}.`,
+      explanation: `Swinging flow, a drainage pressure that keeps falling and a chattering line are one problem: the pump is asking the vein for more than it can give. Falling post-pump pressures and a narrowed gradient confirm the limit is upstream of the pump. Turn the speed down to stop the suction, then work through cannula position, a kink, volume, straining, tamponade and tension pneumothorax, and fix what you find. The manual advises avoiding negative pressures ${ECMO_NUMBERS.value('negative-pressure-caution')} where possible. Factory pVen limits: ${ECMO_NUMBERS.value('pven-factory-limits')}.`,
       evidenceIds: [
         'ecmo-book-ch9',
         'ecmo-book-ch17',
@@ -1358,7 +1358,7 @@ const authored: Readonly<Record<string, EcmoLearnPrediction>> = {
           label:
             'Confirm on echo that the left ventricle is not ejecting, then turn circuit flow down to the lowest that perfuses and add an inotrope.',
           plausibility: 'best',
-          rationale: `Good flow and a mean of 70 mmHg say nothing about the ventricle. A pulse pressure of 5 mmHg, a valve that barely opens and pulmonary edema mean it cannot eject against the circuit. Lower the afterload, help it eject, take volume off, and vent it if pulsatility stays ${ECMO_NUMBERS.value('lv-vent-pulsatility')}.`,
+          rationale: `Good flow and a mean of 70 mmHg say nothing about the ventricle. A pulse pressure of 5 mmHg, a valve that barely opens and pulmonary edema mean it cannot eject against the circuit. Lower the afterload, help it eject, take volume off, and consider venting promptly if pulsatility stays ${ECMO_NUMBERS.value('lv-vent-pulsatility')} or echo shows distension or stasis.`,
         },
         {
           id: 'raise-pump-speed',
@@ -1394,7 +1394,7 @@ const authored: Readonly<Record<string, EcmoLearnPrediction>> = {
         },
       ],
       correctChoiceIds: ['characterize-lv-loading-and-escalate'],
-      explanation: `Retrograde flow raises the pressure the left ventricle ejects against. A ventricle that cannot open the aortic valve fills, distends and backs up into the lungs while circuit flow and mean pressure look fine. Echo shows whether the aortic valve opens and how distended the ventricle is. The options, chosen for this patient: titrate circuit flow down to the lowest that still perfuses, add or raise an inotrope to help the ventricle eject (it also raises myocardial oxygen demand), take volume off with diuretics or renal replacement, and vent the ventricle (IABP, Impella, septostomy or surgical vent) if pulsatility stays ${ECMO_NUMBERS.value('lv-vent-pulsatility')}. A patient may respond to one, several or none of these.`,
+      explanation: `Retrograde flow raises the pressure the left ventricle ejects against. A ventricle that cannot open the aortic valve fills, distends and backs up into the lungs while circuit flow and mean pressure look fine. Echo shows whether the aortic valve opens and how distended the ventricle is. The options, chosen for this patient: titrate circuit flow down to the lowest that still perfuses, add or raise an inotrope to help the ventricle eject (it also raises myocardial oxygen demand), take volume off with diuretics or renal replacement, and consider venting the ventricle promptly (IABP, Impella, septostomy or surgical vent) if pulsatility stays ${ECMO_NUMBERS.value('lv-vent-pulsatility')} or echo shows distension or stasis. A patient may respond to one, several or none of these.`,
       evidenceIds: [
         'elso-adult-va-2021',
         'ecmo-book-ch9',
@@ -1482,7 +1482,7 @@ const authored: Readonly<Record<string, EcmoLearnPrediction>> = {
         },
       ],
       correctChoiceIds: ['increase-sweep-gas-flow'],
-      explanation: `A PaCO2 of 68 with a bicarbonate of 25 puts the whole pH change on carbon dioxide: this is acute respiratory acidemia. Sweep gas flow controls carbon dioxide removal. Increase the sweep on the blender and recheck the gas, bringing the PaCO2 down over ${ECMO_NUMBERS.value('paco2-correction-time')} because a rapid fall changes cerebral blood flow. Draw the gas from the right radial.`,
+      explanation: `A PaCO2 of 68 with a bicarbonate of 25 puts the whole pH change on carbon dioxide: this is acute respiratory acidemia. Sweep gas flow controls carbon dioxide removal. Increase the sweep on the blender and recheck the gas, bringing the PaCO2 down gradually, over hours (Taha 2024 suggests ${ECMO_NUMBERS.value('paco2-correction-time')}), because a rapid fall changes cerebral blood flow. Draw the gas from the right radial.`,
       evidenceIds: [
         'ecmo-book-ch16',
         'ecmo-book-ch18',

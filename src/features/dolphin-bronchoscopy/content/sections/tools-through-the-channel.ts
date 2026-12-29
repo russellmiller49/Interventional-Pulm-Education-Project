@@ -39,7 +39,7 @@ export const toolsThroughTheChannel: DolphinSectionDefinition = {
       kind: 'question',
       role: 'framing',
       heading: 'Two tools, one channel',
-      body: 'Both NMMP scopes have a working channel 2.8 mm across. The forceps and the brush go down it, and the assistant works their handles on your word. The forceps open and close at a spool; their cups come smooth, with a central prong, or serrated. The brush on the NMMP tray is a sterile, single-use sheathed cytology brush. Its bristles open to 3.0 mm out of a 1.7 mm sheath, on a shaft 115 cm long. Its plunger puts the brush out of the sheath and draws it back in.',
+      body: 'Both NMMP scopes have a working channel 2.8 mm across. The forceps and the brush go down it, and the assistant works their handles on your word. The forceps open and close at a spool; their cups come smooth, with a central prong, or serrated. The brush on the NMMP tray is a sterile, single-use sheathed cytology brush made for a bronchoscope. Its bristles open to 3.0 mm out of a 1.7 mm sheath, on a shaft 115 cm long. That is barely longer than the 110 cm gastrointestinal endoscope, so check that a tool outreaches the scope before you start. The brush’s plunger puts it out of the sheath and draws it back in.',
       numberIds: ['scope-sizes-annual', 'brush-nmmp'],
       sourceIds: ['nmmp-annual-training', 'judge-2014', 'owner-bench-clips'],
     },

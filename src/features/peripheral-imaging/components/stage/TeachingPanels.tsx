@@ -107,7 +107,7 @@ export function DoseReferenceValues() {
         ids={['aapm-first-notification', 'aapm-substantial-dose']}
       />
       <ImagingReferenceValues
-        title="Dose–area product in published navigation bronchoscopy"
+        title="Dose–area product in published guided bronchoscopy, study by study"
         ids={[
           'mobile-cbct-total-dap',
           'mobile-cbct-spin-dap',

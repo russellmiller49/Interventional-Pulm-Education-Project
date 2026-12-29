@@ -7,7 +7,7 @@ import { RigidTechniqueLibrary } from '@/features/rigid-bronchoscopy-techniques/
 import { techniqueCopy } from '@/features/rigid-bronchoscopy-techniques/components/techniqueCopy'
 import { getOrderedTechniqueLessons } from '@/features/rigid-bronchoscopy-techniques/content/techniqueLessons'
 import { techniqueClips } from '@/features/rigid-bronchoscopy-techniques/content/techniqueVideos'
-import { RigidBronchoscopyNav } from '@/features/rigid-bronchoscopy/components/RigidBronchoscopyNav'
+import { TechniqueNav } from '@/features/rigid-bronchoscopy-techniques/components/TechniqueNav'
 
 export const metadata: Metadata = {
   title: 'Rigid Bronchoscopy — Technique Videos',
@@ -35,7 +35,7 @@ export default async function RigidBronchoscopyTechniquesPage({ params }: PagePr
         description={techniqueCopy.moduleDescription}
         disclaimer={techniqueCopy.standingDisclaimer}
       />
-      <RigidBronchoscopyNav activeHref={rigidBronchoscopyNavBase} />
+      <TechniqueNav />
 
       <section className="container max-w-5xl space-y-6">
         <RigidTechniqueLibrary

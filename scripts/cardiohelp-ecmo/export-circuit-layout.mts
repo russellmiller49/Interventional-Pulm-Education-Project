@@ -31,6 +31,7 @@ import {
   PALETTE,
   PATIENT_POSITION,
   PATIENT_SCALE,
+  ROOM_FLOOR_Y,
   TUBE_RADII,
 } from '../../src/features/cardiohelp-ecmo/components/ecmo-circuit/constants.ts'
 
@@ -53,6 +54,7 @@ function exportLayout(layout: CircuitLayout) {
   return {
     supportMode: layout.supportMode,
     floorY: FLOOR_Y,
+    roomFloorY: ROOM_FLOOR_Y,
     camera: { position: CAMERA_POSITION, target: CAMERA_TARGET, fov: CAMERA_FOV },
     palette: PALETTE,
     bloodTints: {
@@ -75,11 +77,7 @@ function exportLayout(layout: CircuitLayout) {
       rotation: BLENDER_PLACEMENT.rotation,
       scale: BLENDER_PLACEMENT.scale,
     },
-    hlsModule: [
-      layout.hlsModulePosition.x,
-      layout.hlsModulePosition.y,
-      layout.hlsModulePosition.z,
-    ],
+    hlsModule: [layout.hlsModulePosition.x, layout.hlsModulePosition.y, layout.hlsModulePosition.z],
     oxygenatorRotation: OXYGENATOR_ROTATION,
     sensor: {
       position: [layout.sensorPosition.x, layout.sensorPosition.y, layout.sensorPosition.z],

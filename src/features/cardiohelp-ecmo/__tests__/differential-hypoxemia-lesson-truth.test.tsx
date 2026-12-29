@@ -392,7 +392,7 @@ describe('the copy and the register agree with the model', () => {
     const row = ECMO_NUMBERS.get('differential-ventilator-right-arm')
     expect(row.class).toBe('teaching-convention')
     expect(row.note).toBeTruthy()
-    expect(row.signedBy).toBeNull()
+    expect(row.signedOn).toBe('2026-12-23')
   })
 
   it('gives every published line its class, source and locator', () => {
@@ -407,7 +407,7 @@ describe('the copy and the register agree with the model', () => {
       'va-peep-pulmonary-edema',
     ] as const) {
       const row = ECMO_NUMBERS.get(id)
-      expect(row.signedBy).toBeNull()
+      expect(row.signedOn).toBe('2026-12-23')
       expect(row.sources[0]?.locator.trim().length).toBeGreaterThan(0)
     }
     expect(ECMO_NUMBER_ONLY_SOURCES.map((source) => source.id)).toContain('elso-ecpr-2021')
@@ -442,10 +442,10 @@ describe('the copy and the register agree with the model', () => {
   it('names which source gives which line', () => {
     const { instruction } = lessonStep('recheck-right-arm')
     expect(instruction).toContain(
-      `Taha 2024 gives a minimum on ECMO of ${ECMO_NUMBERS.value('ecmo-minimum-oxygenation')}`,
+      `Taha 2024 gives a floor for ECMO patients in general (${ECMO_NUMBERS.value('ecmo-minimum-oxygenation')}`,
     )
     expect(instruction).toContain(
-      `ELSO 2021 targets ${ECMO_NUMBERS.value('ecpr-saturation-target')} after ECPR`,
+      `ELSO’s 2021 ECPR guidance targets ${ECMO_NUMBERS.value('ecpr-saturation-target')} after cardiac arrest`,
     )
     expect(lessonStep('raise-ventilator').instruction).toContain(
       ECMO_NUMBERS.value('va-peep-pulmonary-edema'),

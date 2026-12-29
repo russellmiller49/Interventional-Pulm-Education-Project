@@ -8,13 +8,29 @@ originals; only the sensor connector still derives from a supplied file.
 | Runtime file                 | Provenance                                     | Runtime triangles | Size    | Purpose                                                                                  |
 | ---------------------------- | ---------------------------------------------- | ----------------: | ------- | ---------------------------------------------------------------------------------------- |
 | `cardiohelp-console.glb`     | Procedural (build_fidelity_assets.py)          |            12,164 | ~310 KB | CARDIOHELP console: cage, screen, keypad, rotary knob, connector panel, HLS holder plate |
-| `patient-femoral-access.glb` | Procedural (build_fidelity_assets.py)          |            21,860 | ~388 KB | Neutral supine mannequin, fitted drape, 2 groin access windows                           |
+| `patient-femoral-access.glb` | Procedural (build_fidelity_assets.py)          |            21,860 | ~388 KB | No longer loaded; replaced by `bedside-v1/patient.glb`                                   |
 | `circuit-clamp.glb`          | Procedural (build_fidelity_assets.py)          |             3,744 | ~93 KB  | Interactive tubing clamp, jaws sized to the 0.08 m tube OD                               |
 | `oxygenator.glb`             | Procedural (build_fidelity_assets.py)          |             1,660 | ~62 KB  | HLS Module Advanced: clear diamond housing, fiber bundle, red frame + volute, stopcocks  |
 | `sweep-gas-blender.glb`      | Procedural (build_fidelity_assets.py)          |             4,200 | ~123 KB | Pole-mounted air/O2 mixer + flowmeters; the sweep line starts at its outlet              |
 | `hls-sensor-connector.glb`   | Supplied `HLS internal sensor connection..glb` |             1,091 | ~20 KB  | Return-line sensor, tangent-aligned axis                                                 |
 
 Total payload ≈ 1.0 MB (budget 6 MB) — no textures in any runtime asset.
+
+## Patient, bed and cart (`bedside-v1/`, 2026-12-23)
+
+`patient.glb` (intubated patient, pillow, blanket, fenestrated groin drape) and `furniture.glb` (bed
+and equipment cart) replace `patient-femoral-access.glb` and the two boxes that stood for the bed.
+The old file is no longer loaded and is left in place. Rebuild with `npm run ecmo:bedside-models`,
+which needs no source files. Browsers cache these files for good, so a visibly changed model needs a
+new folder (`bedside-v2`) and new paths in `constants.ts`.
+
+- Drawn figures, not scans. The builder shares its shapes with the imaging suite's patient
+  (`scripts/peripheral-imaging/build-suite-figures.py`).
+- The builder prints the skin height at each access site; `layout.ts` uses those numbers and
+  `b7-asset-contracts.test.ts` measures them on the finished model.
+- `furniture.glb` is in world coordinates. Its cart follows `CONSOLE_PLACEMENT`, and its deck is
+  `FLOOR_Y`; the room's floor is `ROOM_FLOOR_Y`. Move the console and the cart has to be rebuilt.
+- Both files are Draco-compressed and read with the site's own decoder.
 
 ## 2026-08-11 B7 fidelity rebuild notes
 

@@ -93,8 +93,8 @@ describe('the vignettes with numbers', () => {
       expect(JSON.stringify(item)).not.toMatch(/\{\{num:/)
     }
     expect(used.size).toBeGreaterThanOrEqual(25)
-    // No rescue dose that the sections withhold: lipid emulsion and methylene blue stay names.
-    for (const id of used) expect(id).not.toMatch(/^last-|^methylene-blue-/)
+    // No rescue dose that the sections withhold: methylene blue stays a name.
+    for (const id of used) expect(id).not.toMatch(/^methylene-blue-/)
   })
 
   it('adds to the questions counted, without adding an image', () => {

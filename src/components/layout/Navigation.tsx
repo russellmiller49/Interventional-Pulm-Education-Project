@@ -145,6 +145,12 @@ export function Navigation() {
         description: nav('items.tracheostomy.description'),
       },
       {
+        title: nav('items.medicalThoracoscopy.title'),
+        shortTitle: nav('items.medicalThoracoscopy.shortTitle'),
+        href: '/medical-thoracoscopy' as Route,
+        description: nav('items.medicalThoracoscopy.description'),
+      },
+      {
         title: nav('items.pleuralProcedures.title'),
         shortTitle: nav('items.pleuralProcedures.shortTitle'),
         href: '/pleural-procedures' as Route,
@@ -179,12 +185,6 @@ export function Navigation() {
         shortTitle: nav('items.ipRegistry.shortTitle'),
         href: '/ip-registry' as Route,
         description: nav('items.ipRegistry.description'),
-      },
-      {
-        title: nav('items.comingSoon.title'),
-        shortTitle: nav('items.comingSoon.shortTitle'),
-        href: '/coming-soon' as Route,
-        description: nav('items.comingSoon.description'),
       },
     ],
     [nav],
@@ -431,7 +431,7 @@ export function Navigation() {
                 </Button>
               </div>
             ) : authStatus === 'checking' ? null : (
-              <Button asChild variant="outline" size="sm" className="hidden xl:inline-flex">
+              <Button asChild variant="outline" size="sm">
                 <Link href={'/login' as Route}>{common('signIn')}</Link>
               </Button>
             )}

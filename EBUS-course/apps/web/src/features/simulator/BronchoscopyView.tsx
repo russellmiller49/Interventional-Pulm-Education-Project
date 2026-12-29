@@ -15,6 +15,7 @@ import {
   EDGE_BLUR_MAX_OFFSET_UV,
   EDGE_BLUR_START_RADIUS,
   WALL_SEE_THROUGH_ALPHA,
+  WALL_SEE_THROUGH_EDGE_ALPHA,
   approachInflation,
   distalTipScreenDirection,
   insideChannelEyeDistanceMm,
@@ -27,9 +28,10 @@ import {
   cleanModelColor,
   cleanModelLayer,
   cleanModelStructureId,
-  loadGlbModel,
+  loadAnatomyModel,
   primaryCleanModel,
-} from './AnatomyScene';
+} from './anatomyModel';
+import { createSeeThroughMaterial, type SeeThroughMaterial } from './tissueModel';
 import {
   resolveCalibratedOpticalAxis,
   resolveEndoscopeCameraCalibration,
@@ -41,7 +43,6 @@ import {
 import type {
   SimulatorCaseManifest,
   SimulatorEndoscopeCamera,
-  SimulatorLayerState,
   SimulatorLoadedAssets,
   Vec3,
 } from './types';
@@ -74,6 +75,36 @@ function glslFloat(value: number): string {
  * the lit spot follows the forward-oblique view direction. `uHeadlightFalloff` stays 0 otherwise
  * and the output is bit-identical to the flagless shader.
  */
+const LUMEN_DARK = new THREE.Color('#070303');
+/** Already in the lens image's display values, like the output of the shaders around it. */
+const MEDIASTINAL_FAT = new THREE.Color(0.36, 0.255, 0.165);
+
+const WALL_ALPHA_OUTPUT = 'gl_FragColor=vec4(color,uWallAlpha);';
+
+/**
+ * The shared mucosa shader with a glassy see-through state. Where the wall faces the lens it
+ * clears; where it turns edge-on, down the airway and at a branch rim, it stays, and so do its
+ * cartilage rings, so the lumen still reads while the anatomy behind it shows. At full opacity
+ * the output is the shared shader's own.
+ */
+export function seeThroughMucosaFragmentShader(source: string): string {
+  if (!source.includes(WALL_ALPHA_OUTPUT)) {
+    throw new Error('The mucosa shader no longer ends in the wall opacity output.');
+  }
+  return source.replace(
+    WALL_ALPHA_OUTPUT,
+    `float wallAlpha=uWallAlpha;
+  if(uWallAlpha<1.0){
+    float facingWall=abs(dot(normalize(vNormalWorld),towardLens));
+    wallAlpha=mix(${glslFloat(WALL_SEE_THROUGH_EDGE_ALPHA)},uWallAlpha,smoothstep(0.05,0.62,facingWall));
+#ifdef MUCOSA_ANATOMY
+    wallAlpha=min(1.0,wallAlpha+0.16*wall.x+0.14*wall.w);
+#endif
+  }
+  gl_FragColor=vec4(color,wallAlpha);`,
+  );
+}
+
 function createBronchoscopyMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     side: THREE.BackSide,
@@ -87,7 +118,7 @@ function createBronchoscopyMaterial(): THREE.ShaderMaterial {
     },
     toneMapped:false,
     vertexShader:mucosaVertexShader,
-    fragmentShader:mucosaFragmentShader,
+    fragmentShader:seeThroughMucosaFragmentShader(mucosaFragmentShader),
   });
 }
 
@@ -100,19 +131,9 @@ const OVERLAY_POINT_SIZE_FOCUS = 1.9;
 const OVERLAY_POINT_OPACITY = 0.5;
 const OVERLAY_POINT_OPACITY_FOCUS = 0.85;
 
-// See-through structure meshes (preferred): the same structure-mesh model the external anatomy
-// view renders, so flow channels read as coherent tubes rather than dot clouds.
-const OVERLAY_MESH_OPACITY_BY_LAYER: Partial<Record<keyof SimulatorLayerState, number>> = {
-  vessels: 0.5,
-  heart: 0.3,
-  stations: 0.35,
-};
-const OVERLAY_MESH_OPACITY_FOCUS = 0.85;
-
 interface SeeThroughMeshEntry {
   structureId: string;
-  layer: keyof SimulatorLayerState;
-  material: THREE.MeshBasicMaterial;
+  material: SeeThroughMaterial;
 }
 
 /** Soft round sprite for the see-through structure points, so near points read as glowing dots
@@ -200,11 +221,8 @@ function createSeeThroughStructures(scene: THREE.Scene, structures: SimulatorBro
           : OVERLAY_POINT_SIZE_VESSEL;
       material.opacity = focused ? OVERLAY_POINT_OPACITY_FOCUS : OVERLAY_POINT_OPACITY;
     }
-    for (const { structureId, layer, material } of meshEntries) {
-      const focused = structureId === focusStationKey;
-      material.opacity = focused
-        ? OVERLAY_MESH_OPACITY_FOCUS
-        : (OVERLAY_MESH_OPACITY_BY_LAYER[layer] ?? 0.35);
+    for (const { structureId, material } of meshEntries) {
+      material.uniforms.uFocused.value = structureId === focusStationKey ? 1 : 0;
     }
   };
 
@@ -244,8 +262,8 @@ function createSeeThroughStructures(scene: THREE.Scene, structures: SimulatorBro
 }
 
 /**
- * Load the case's structure-mesh model (the one the external anatomy view renders) and hand its
- * target-region, flow-channel, and heart meshes to the see-through overlay. The channel wall and
+ * Load the anatomy model the external view renders and hand its target-region, flow-channel, and
+ * heart meshes to the see-through overlay, as solid surfaces lit from the scope. The channel wall and
  * context structures stay hidden — the optical pane draws its own lumen. Resolves quietly to the
  * point-cloud fallback on load failure.
  */
@@ -260,13 +278,13 @@ function upgradeSeeThroughToCleanModel(
     return;
   }
 
-  loadGlbModel(cleanModel)
-    .then((template) => {
-      if (isCancelled()) {
+  loadAnatomyModel(caseData)
+    .then((loaded) => {
+      if (isCancelled() || !loaded) {
         return;
       }
 
-      const model = template.clone(true);
+      const model = loaded.template.clone(true);
       model.name = `bronch-see-through:${cleanModel.key}`;
       model.applyMatrix4(GLB_SCENE_TO_WEB_MM_MATRIX);
       const entries: SeeThroughMeshEntry[] = [];
@@ -285,17 +303,13 @@ function upgradeSeeThroughToCleanModel(
           return;
         }
 
-        const material = new THREE.MeshBasicMaterial({
-          color: cleanModelColor(structureId, caseData.color_map),
-          depthWrite: false,
-          opacity: OVERLAY_MESH_OPACITY_BY_LAYER[layer] ?? 0.35,
-          side: THREE.DoubleSide,
-          transparent: true,
-        });
+        const material = createSeeThroughMaterial(
+          loaded.tissue ? null : cleanModelColor(structureId, caseData.color_map),
+        );
         mesh.userData.sharedAssetGeometry = true;
         mesh.material = material;
         mesh.renderOrder = 1;
-        entries.push({ structureId, layer, material });
+        entries.push({ structureId, material });
       });
       overlay.adoptCleanModel(model, entries);
     })
@@ -690,7 +704,7 @@ export function BronchoscopyView({
     const quality=new AdaptiveQuality();
     renderer.setPixelRatio(opticalPixelRatio(container.clientWidth,window.devicePixelRatio));
     renderer.setSize(width, height);
-    renderer.setClearColor('#070303', 1);
+    renderer.setClearColor(LUMEN_DARK, 1);
     container.replaceChildren(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -712,6 +726,18 @@ export function BronchoscopyView({
     // Above the see-through structure points (renderOrder 1) so the faded wall tints them.
     mesh.renderOrder = 2;
     scene.add(mesh);
+    // See-through mode draws the wall over the finished anatomy: this pass forgets the anatomy's
+    // depth (a node that bulges into the lumen still lies behind mucosa) and lays down the nearest
+    // wall, so the walls of farther airways never stack up into a haze.
+    // The wall's own shader, so both passes place every pixel at exactly the same depth.
+    const wallDepthMaterial = createBronchoscopyMaterial();
+    wallDepthMaterial.colorWrite = false;
+    wallDepthMaterial.transparent = true;
+    const wallDepth = new THREE.Mesh(geometry, wallDepthMaterial);
+    wallDepth.renderOrder = 1.5;
+    wallDepth.visible = false;
+    wallDepth.onBeforeRender = () => renderer.clearDepth();
+    scene.add(wallDepth);
 
     const seeThroughStructures =
       structures?.length || (caseData && primaryCleanModel(caseData))
@@ -882,6 +908,9 @@ export function BronchoscopyView({
         material.transparent = seeThrough;
         material.depthWrite = !seeThrough;
         material.uniforms.uWallAlpha.value = seeThrough ? WALL_SEE_THROUGH_ALPHA : 1;
+        wallDepth.visible = seeThrough;
+        // Mediastinal fat, not a void, where no named structure lies behind the wall.
+        renderer.setClearColor(seeThrough ? MEDIASTINAL_FAT : LUMEN_DARK, 1);
         seeThroughStructures?.setVisible(seeThrough);
       }
       if (focusStationRef.current !== appliedFocusStation) {
@@ -940,6 +969,7 @@ export function BronchoscopyView({
       seeThroughStructures?.dispose();
       geometry.dispose();
       material.dispose();
+      wallDepthMaterial.dispose();
       renderer.dispose();
       // Release the GPU context now; a browser keeps only a limited number alive per page.
       renderer.forceContextLoss();

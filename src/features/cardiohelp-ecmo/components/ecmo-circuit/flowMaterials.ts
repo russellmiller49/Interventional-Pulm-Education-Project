@@ -70,7 +70,9 @@ const FRAGMENT_DASH = `
   float rise = smoothstep(0.18, 0.35, dashCoord);
   float fall = 1.0 - smoothstep(uDashRatio + 0.17, uDashRatio + 0.35, dashCoord);
   float dash = rise * fall;
-  totalEmissiveRadiance += uTint * (0.10 + dash * 0.8 * uFlowStrength);
+  // The blood keeps the colour of its saturation; the moving beads are only a little brighter.
+  diffuseColor.rgb *= 1.0 - 0.3 * uFlowStrength * (1.0 - dash);
+  totalEmissiveRadiance += uTint * (0.05 + dash * 0.34 * uFlowStrength);
 }
 `
 
@@ -135,7 +137,7 @@ export function createTubeWallMaterial(
   const material = new THREE.MeshPhysicalMaterial({
     color,
     transparent: true,
-    opacity: 0.32,
+    opacity: 0.14,
     roughness: 0.15,
     metalness: 0,
     clearcoat: 0.6,

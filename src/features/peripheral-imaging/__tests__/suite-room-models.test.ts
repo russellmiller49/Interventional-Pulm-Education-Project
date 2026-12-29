@@ -4,9 +4,9 @@ import { PerspectiveCamera, Vector3, type BufferGeometry } from 'three'
 import { ANATOMY } from '../lib/anatomy'
 import { DEFAULT_GEOMETRY, type Point3 } from '../lib/physics'
 import { cameraPose, upFor } from '../components/suite/cameraPose'
-import { limbGeometry, loftGeometry, resampleRows, sectionRing } from '../components/suite/loft'
+import { loftGeometry, sectionRing } from '../components/suite/loft'
 import { carmDimensions, holderAngle, holderPoint } from '../components/suite/ParametricCarm'
-import { PATIENT_BACK_Y, PATIENT_TRUNK } from '../components/suite/PatientBody'
+import { PATIENT_BACK_Y, PATIENT_TRUNK, PATIENT_VERTEX_Z } from '../components/suite/PatientBody'
 import { TABLE, roomBounds } from '../components/suite/Room'
 import { suiteFrame, toScene } from '../components/suite/suiteModel'
 
@@ -117,7 +117,7 @@ function signedVolume(geometry: BufferGeometry) {
   return volume
 }
 
-describe('lofted figures', () => {
+describe('lofted housings', () => {
   it('closes a skin whose faces point outward', () => {
     // A cylinder of radius 10 and height 20, as a loft of three rings.
     const ring = (z: number) =>
@@ -125,16 +125,6 @@ describe('lofted figures', () => {
     const volume = signedVolume(loftGeometry([ring(0), ring(10), ring(20)]))
     expect(volume).toBeGreaterThan(0)
     expect(volume).toBeCloseTo(Math.PI * 100 * 20, -2)
-  })
-
-  it('closes a limb whose faces point outward', () => {
-    const volume = signedVolume(
-      limbGeometry([
-        { at: [0, 0, 0], radius: 10 },
-        { at: [0, 0, 100], radius: 10 },
-      ]),
-    )
-    expect(volume).toBeGreaterThan(Math.PI * 100 * 100 * 0.95)
   })
 
   it('refuses rings of different sizes', () => {
@@ -152,32 +142,17 @@ describe('lofted figures', () => {
       ]),
     ).toThrow()
   })
-
-  it('resamples through its keys', () => {
-    const rows = resampleRows(
-      [
-        [0, 1],
-        [10, 3],
-        [20, 2],
-      ],
-      4,
-    )
-    expect(rows[0]).toEqual([0, 1])
-    expect(rows[4][0]).toBeCloseTo(10)
-    expect(rows[4][1]).toBeCloseTo(3)
-    expect(rows.at(-1)).toEqual([20, 2])
-  })
 })
 
 describe('the patient figure is drawn round the CT', () => {
   const layer = (name: string) => ANATOMY.layers.find((item) => item.name === name)!
   const [ctLow, ctHigh] = [ANATOMY.originMm[2], ANATOMY.originMm[2] + 191 * ANATOMY.spacingMm[2]]
-  const chest = resampleRows(PATIENT_TRUNK, 5).filter(([z]) => z >= ctLow && z <= ctHigh)
+  const chest = PATIENT_TRUNK.filter(([z]) => z >= ctLow && z <= ctHigh)
 
   it('holds the ribs and the lungs inside the skin', () => {
     const ribs = layer('Ribs and spine').boundsMm
     const lungs = layer('Lungs').boundsMm
-    expect(chest.length).toBeGreaterThan(10)
+    expect(chest.length).toBeGreaterThan(2)
     for (const [, halfWidth, back, front] of chest) {
       expect(halfWidth).toBeGreaterThan(Math.max(-ribs[0][0], ribs[1][0]))
       expect(front).toBeGreaterThan(lungs[1][1])
@@ -186,7 +161,7 @@ describe('the patient figure is drawn round the CT', () => {
   })
 
   it('lies on the table, head toward the bronchoscopist', () => {
-    const vertex = Math.max(...PATIENT_TRUNK.map(([z]) => z))
+    const vertex = PATIENT_VERTEX_Z
     expect(vertex).toBeGreaterThan(ctHigh + 250)
     expect(TABLE.headZ).toBeGreaterThan(vertex)
     expect(TABLE.halfWidth).toBeGreaterThan(Math.max(...PATIENT_TRUNK.map(([, w]) => w)))

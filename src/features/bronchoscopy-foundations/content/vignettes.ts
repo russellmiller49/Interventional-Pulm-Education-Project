@@ -170,7 +170,7 @@ const ANTITHROMBOTICS = build('antithrombotics-and-platelets', [
         'Stopping both leaves a new stent with no cover at all.',
       ],
     ],
-    explanation: `The usual hold before a biopsy is ${num('p2y12-hold')}, and it is never automatic. Three weeks after a stent, interrupting clopidogrel risks stent thrombosis, so the elective biopsy moves and cardiology advises on timing. Aspirin alone would not have delayed it.`,
+    explanation: `The usual clopidogrel hold before a biopsy is ${num('p2y12-hold')}, and it is never automatic. Three weeks after a stent, interrupting clopidogrel risks stent thrombosis, so the elective biopsy moves and cardiology advises on timing. Aspirin alone would not have delayed it.`,
   },
   {
     id: 'warfarin-two-days',
@@ -222,7 +222,7 @@ const ANTITHROMBOTICS = build('antithrombotics-and-platelets', [
         'The number of bites does not change what a low count does to the first one.',
       ],
     ],
-    explanation: `A biopsy needs platelets of ${num('platelets-biopsy')} and an INR ${num('inr-before-biopsy')}. Check both, and treat whichever falls short.`,
+    explanation: `The usual thresholds for a biopsy are platelets of ${num('platelets-biopsy')} and an INR ${num('inr-before-biopsy')}. Check both, and treat whichever falls short.`,
   },
 ])
 
@@ -233,18 +233,18 @@ const LIDOCAINE = build('lidocaine-dose', [
     title: 'How much is left',
     sums: true,
     situation:
-      'A woman weighs 52 kg. So far she has had 100 mg of lidocaine as nasal gel, 30 mg as throat spray and 8 mL of 1% solution through the scope. She is coughing at the carina.',
+      'Your unit uses the 2019 guideline’s lidocaine limit. A woman weighs 52 kg. So far she has had 100 mg of lidocaine as nasal gel, 30 mg as throat spray and 8 mL of 1% solution through the scope. She is coughing at the carina.',
     stem: 'How much more 1% solution can she have?',
     key: [
       'About 20 mL',
-      'She has had 210 mg. Her limit is 416 mg, which leaves about 206 mg, or 20 mL of 1%.',
+      'She has had 210 mg. Her limit by the guideline is 416 mg, which leaves about 206 mg, or 20 mL of 1%.',
     ],
     others: [
       ['About 40 mL', 'That is her whole limit, with nothing taken off for what she has had.'],
       ['About 10 mL', 'That counts the 1% solution as 20 mg in each mL. It holds 10 mg.'],
       ['None', 'She has had 210 mg, about half of her limit.'],
     ],
-    explanation: `The suggested upper limit is ${num('lidocaine-ceiling')}. Add every route, in milligrams, then take the total from the limit for her weight.`,
+    explanation: `The guideline’s upper limit is ${num('lidocaine-ceiling')}; the U.S. label is lower, so know which your unit uses. Add every route, in milligrams, then take the total from the limit for her weight.`,
   },
   {
     id: 'one-more-syringe',
@@ -252,7 +252,7 @@ const LIDOCAINE = build('lidocaine-dose', [
     title: 'One more syringe',
     sums: true,
     situation:
-      'A man weighs 80 kg. He has had 120 mg of lidocaine as gel, 50 mg as spray, 20 mL of 1% and 10 mL of 2% through the scope. He coughs in the left lower lobe, and the operator asks for another 10 mL of 2%.',
+      'Your unit uses the 2019 guideline’s lidocaine limit. A man weighs 80 kg. He has had 120 mg of lidocaine as gel, 50 mg as spray, 20 mL of 1% and 10 mL of 2% through the scope. He coughs in the left lower lobe, and the operator asks for another 10 mL of 2%.',
     stem: 'What do you say?',
     key: [
       'No: 7 mL of 1% is all that is left',
@@ -286,10 +286,10 @@ const LIDOCAINE = build('lidocaine-dose', [
       ],
       [
         'Give no more lidocaine for the rest of the procedure',
-        'That is safe but more than is needed. He is well under his limit on what is charted.',
+        'That is safe but more than is needed. On what is charted he is still under his limit.',
       ],
     ],
-    explanation: `Every route counts toward ${num('lidocaine-ceiling')}: gel, spray and solution. One person keeps the total, and nothing is given that is not counted.`,
+    explanation: `Every route counts toward the limit: gel, spray and solution. One person keeps the total, and nothing is given that is not counted.`,
   },
   {
     id: 'nebulizer-first',
@@ -315,7 +315,7 @@ const LIDOCAINE = build('lidocaine-dose', [
         'Sedation does not stop the cough. She would need more of it, at an age when less is safer.',
       ],
     ],
-    explanation: `Nebulized lidocaine is ${num('nebulized-lidocaine')}. Use ${num('lidocaine-spray-concentration')} solution through the scope and stay under ${num('lidocaine-ceiling')}.`,
+    explanation: `Nebulized lidocaine is ${num('nebulized-lidocaine')}. Use ${num('lidocaine-spray-concentration')} solution through the scope and stay under your unit’s limit.`,
   },
   {
     id: 'which-strength',
@@ -323,11 +323,11 @@ const LIDOCAINE = build('lidocaine-dose', [
     title: 'Two bottles on the trolley',
     sums: true,
     situation:
-      'A 70 kg man is having a long inspection with lavage. He has had 100 mg of lidocaine as gel. You expect to use about 25 mL of solution through the scope. Bottles of 1% and 2% are on the trolley.',
+      'Your unit uses the 2019 guideline’s lidocaine limit. A 70 kg man is having a long inspection with lavage. He has had 100 mg of lidocaine as gel. You expect to use about 25 mL of solution through the scope. Bottles of 1% and 2% are on the trolley.',
     stem: 'Which do you draw up?',
     key: [
       'The 1% solution',
-      'At 1% the solution adds 250 mg, for 350 mg in all. That is 5 mg/kg, with room to spare.',
+      'At 1% the solution adds 250 mg, for 350 mg in all. That is 5 mg/kg, under the limit your unit uses.',
     ],
     others: [
       [
@@ -343,7 +343,7 @@ const LIDOCAINE = build('lidocaine-dose', [
         'The limit is in milligrams for his weight. The strength decides how fast you reach it.',
       ],
     ],
-    explanation: `Use ${num('lidocaine-spray-concentration')} for spray-as-you-go. It covers the airway at half the dose of the stronger solution, and keeps a long procedure under ${num('lidocaine-ceiling')}.`,
+    explanation: `Use ${num('lidocaine-spray-concentration')} for spray-as-you-go. It covers the airway at half the dose of the stronger solution, and keeps a long procedure under the guideline’s ${num('lidocaine-ceiling')}.`,
   },
 ])
 
@@ -582,7 +582,7 @@ const METHEMOGLOBIN = build('methemoglobinemia', [
         'More oxygen at the nose does little when almost no air is moving.',
       ],
     ],
-    explanation: `A saturation near ${num('methb-oximeter-plateau')} after benzocaine is methemoglobin only when the patient is breathing well. Slow breaths and a small trace mean sedation.`,
+    explanation: `A saturation of ${num('methb-oximeter-plateau')} after benzocaine is methemoglobin only when the patient is breathing well. Slow breaths and a small trace mean sedation.`,
   },
   {
     id: 'it-happened-before',
@@ -752,7 +752,7 @@ const TUBE_AND_SCOPE = build('tube-and-scope', [
     sectionId: 'ventilated-patient',
     title: 'Two scopes and a small tube',
     situation:
-      'A 48-year-old woman is ventilated through a 6.5 mm tube and has a plugged left lower lobe. The cart holds the therapeutic scope (5.8 mm) and the diagnostic scope (4.9 mm). The thin scope (4.2 mm) is in the next unit.',
+      'A 48-year-old woman is ventilated through a 6.5 mm tube and has a plugged left lower lobe. The cart holds the therapeutic scope (6.2 mm) and the diagnostic scope (4.8 mm). The thin scope (4.2 mm) is in the next unit.',
     key: [
       'Send for the thin scope',
       'Only the thin scope leaves the margin in this tube. Its channel is still wide enough to suction through.',
@@ -771,7 +771,7 @@ const TUBE_AND_SCOPE = build('tube-and-scope', [
         'A tube change in a ventilated patient is a risk in itself, and a scope that fits is nearby.',
       ],
     ],
-    explanation: `The tube should be ${num('tube-scope-margin')} wider than the scope, and the working channel ${num('working-channel-minimum')} to suction.`,
+    explanation: `The tube should be ${num('tube-scope-margin')} wider than the scope. A working channel of ${num('working-channel-minimum')} is preferable.`,
   },
   {
     id: 'oxygen-before-the-scope',
@@ -830,7 +830,7 @@ const TUBE_AND_SCOPE = build('tube-and-scope', [
     sectionId: 'ventilated-patient',
     title: 'A plug that will not move',
     situation:
-      'A 73-year-old woman has a thick mucus plug in the right lower lobe. She is ventilated through an 8.0 mm tube. You are using a slim scope with a 1.2 mm channel, and nothing comes up it.',
+      'A 73-year-old woman has a thick mucus plug in the right lower lobe. She is ventilated through an 8.0 mm tube. You are using an ultrathin scope with a 1.2 mm channel, and nothing comes up it.',
     key: [
       'Change to a scope with a wider channel',
       'A channel this narrow cannot draw thick mucus. Her tube takes a larger scope with room to spare.',
@@ -849,7 +849,7 @@ const TUBE_AND_SCOPE = build('tube-and-scope', [
         'Pressure does not move a plug. The lobe stays collapsed behind it.',
       ],
     ],
-    explanation: `To suction in a ventilated patient the working channel should be ${num('working-channel-minimum')}. Choose the largest scope that still leaves ${num('tube-scope-margin')} in the tube.`,
+    explanation: `In a ventilated patient a working channel of ${num('working-channel-minimum')} is preferable. Choose the largest scope that still leaves ${num('tube-scope-margin')} in the tube.`,
   },
   {
     id: 'no-reserve',
@@ -930,7 +930,7 @@ const HEMOPTYSIS = build('massive-hemoptysis', [
         'Embolization treats the vessel. She will not survive the journey with this airway.',
       ],
     ],
-    explanation: `Airway first, then the side, then the source. Here that is a large tube, or rigid bronchoscopy where the team has it. The tube must be ${num('tube-scope-margin')} wider than a scope that can suction.`,
+    explanation: `Airway first, then the side, then the source. Here that is a large tube, or rigid bronchoscopy where the team has it. The tube should be ${num('tube-scope-margin')} wider than a scope that can suction.`,
   },
   {
     id: 'a-nebulizer-instead',

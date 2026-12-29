@@ -37,8 +37,8 @@ const SIGNED = [
   'lvad-cpr-deferral-limit',
 ] as const
 
-/** Corrected on his ruling and returned for his review: not signed. */
-const CORRECTED_UNSIGNED = [
+/** Corrected on his ruling, returned for his review, and signed on 2026-12-23. */
+const CORRECTED = [
   'lvad-map-goal',
   'lvad-map-ceiling',
   'lvad-power-elevation',
@@ -48,9 +48,11 @@ const CORRECTED_UNSIGNED = [
 
 describe('the 14 rows signed under the ruling of 2026-11-12', () => {
   it('are exactly the rows he named, and no other', () => {
-    const signed = MCS_NUMBERS.rows.filter(({ signedBy }) => signedBy !== null).map(({ id }) => id)
+    const signed = MCS_NUMBERS.rows
+      .filter(({ signedOn }) => signedOn === '2026-11-12')
+      .map(({ id }) => id)
     expect([...signed].sort()).toEqual([...SIGNED].sort())
-    expect(MCS_NUMBERS.rows).toHaveLength(SIGNED.length + CORRECTED_UNSIGNED.length)
+    expect(MCS_NUMBERS.rows).toHaveLength(SIGNED.length + CORRECTED.length)
   })
 
   it('say who signed, how and when, and that each was re-read on 2026-11-18', () => {
@@ -101,15 +103,15 @@ describe('the 14 rows signed under the ruling of 2026-11-12', () => {
   })
 })
 
-describe('the five rows corrected and returned unsigned', () => {
-  it('are not signed', () => {
-    for (const id of CORRECTED_UNSIGNED) {
+describe('the five rows corrected and returned for his review', () => {
+  it('are signed under his worksheet of 2026-12-23, not the earlier ruling', () => {
+    for (const id of CORRECTED) {
       expect({ id, signedBy: row(id).signedBy, signedOn: row(id).signedOn }).toEqual({
         id,
-        signedBy: null,
-        signedOn: null,
+        signedBy: 'Russell Miller, written decision of 2026-12-23 (sources checked by Claude)',
+        signedOn: '2026-12-23',
       })
-      expect(row(id).note).toMatch(/Returned unsigned for his review/)
+      expect(row(id).note).toMatch(/Returned for his review; signed 2026-12-23/)
     }
   })
 
@@ -201,8 +203,10 @@ describe('source attribution on screen', () => {
     expect(row('lvad-map-goal').sources.map(({ sourceId }) => sourceId)).toEqual([
       'ishlt-durable-mcs-2023',
     ])
+    // The instructions for use print the same definition and range (pp. 1-21 and 1-22), read 2026-12-23.
     expect(row('lvad-pulsatility-index').sources.map(({ sourceId }) => sourceId)).toEqual([
       'abbott-heartmate3-pump-parameters-card',
+      'fda-heartmate3-ifu',
     ])
     // ISHLT gives no power threshold.
     expect(row('lvad-power-elevation').sources.map(({ sourceId }) => sourceId)).not.toContain(

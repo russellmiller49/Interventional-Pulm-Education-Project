@@ -12,6 +12,23 @@ import type { CircuitLayout } from './layout'
 // head sits directly beneath the membrane oxygenator on a console holder arm —
 // not two separate devices. The oxygenator GLB rides on a procedural pump head.
 
+/** The pump housing in section, from the drive collar up: a rounded cone. */
+const HOUSING_PROFILE = [
+  [0, -0.1],
+  [0.158, -0.1],
+  [0.166, -0.092],
+  [0.166, -0.06],
+  [0.178, -0.058],
+  [0.184, -0.05],
+  [0.184, -0.036],
+  [0.176, -0.004],
+  [0.158, 0.03],
+  [0.128, 0.058],
+  [0.09, 0.076],
+  [0.05, 0.084],
+  [0, 0.085],
+].map(([radius, height]) => new THREE.Vector2(radius, height))
+
 function PumpHead({ running, rpm, animate }: { running: boolean; rpm: number; animate: boolean }) {
   const rotor = useRef<THREE.Group>(null)
   useFrame((_, delta) => {
@@ -22,7 +39,7 @@ function PumpHead({ running, rpm, animate }: { running: boolean; rpm: number; an
   return (
     <group>
       <mesh castShadow receiveShadow>
-        <cylinderGeometry args={[0.17, 0.19, 0.16, 40]} />
+        <latheGeometry args={[HOUSING_PROFILE, 56]} />
         <meshPhysicalMaterial
           color={PALETTE.pumpHousing}
           roughness={0.22}

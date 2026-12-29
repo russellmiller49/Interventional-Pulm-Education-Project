@@ -6,7 +6,6 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { SkeletonUtils } from 'three-stdlib'
 
-import { CARDIAC_DRACO_PATH } from '@/features/cardiac-anatomy/components/CardiacVesselModels'
 import {
   ProgressiveSplineTube,
   SplineFollower,
@@ -38,8 +37,12 @@ import type {
   McsSimulationState,
 } from '../../engine'
 import { ImpellaBloodFlow } from './ImpellaBloodFlow'
-import { createCannulaHelixPoints, smoothImpellaCannulaRoute } from './impellaFlowGeometry'
+import { smoothImpellaCannulaRoute } from './impellaFlowGeometry'
 import { impellaRpEndpointProgress } from './impellaPlacement'
+
+/** Clear, faintly blue polyurethane, and the wire wound through it. */
+const CANNULA_POLYMER = '#a8c6ea'
+const CANNULA_COIL_TURNS = 34
 
 interface ImpellaVisualConfig {
   modelUrl: string
@@ -58,7 +61,6 @@ interface ImpellaVisualConfig {
   cannulaColor: string
   cannulaRadius: number
   shaftRadius: number
-  reinforcementRings: number
   smoothCannula?: boolean
   cannulaStartProgress?: number
   deploysPigtail?: boolean
@@ -92,10 +94,9 @@ function visualConfig(
         IMPELLA_RP_ADVANCEMENT_PROGRESS.correct - IMPELLA_RP_ADVANCEMENT_PROGRESS.ivcInlet,
       flowRoute: impellaRpFlowRouteForProgress(endpointProgress.head, endpointProgress.inlet),
       flowLMin: device.right.running ? state.metrics.rightDeviceFlowLMin : 0,
-      cannulaColor: '#385a91',
+      cannulaColor: CANNULA_POLYMER,
       cannulaRadius: 0.088,
       shaftRadius: 0.044,
-      reinforcementRings: 0,
       smoothCannula: true,
       cannulaStartProgress: endpointProgress.inlet,
       deploysPigtail: true,
@@ -120,10 +121,9 @@ function visualConfig(
         Math.max(0, targetProgress - physicalSpanProgress),
       ),
       flowLMin: device.left.running ? state.metrics.leftDeviceFlowLMin : 0,
-      cannulaColor: '#86a8ff',
+      cannulaColor: CANNULA_POLYMER,
       cannulaRadius: 0.084,
       shaftRadius: 0.036,
-      reinforcementRings: 10,
       annulusOffsetProgress:
         IMPELLA_55_ADVANCEMENT_PROGRESS.correct - IMPELLA_55_ADVANCEMENT_PROGRESS.aorticValve,
       accessConduitEndProgress: IMPELLA_55_ADVANCEMENT_PROGRESS.surgicalAccessEnd,
@@ -145,10 +145,9 @@ function visualConfig(
       Math.max(0, targetProgress - physicalSpanProgress),
     ),
     flowLMin: device.left.running ? state.metrics.leftDeviceFlowLMin : 0,
-    cannulaColor: '#82aaff',
+    cannulaColor: CANNULA_POLYMER,
     cannulaRadius: 0.056,
     shaftRadius: 0.036,
-    reinforcementRings: 8,
     deploysPigtail: true,
     deployedTipScale:
       device.left.position === 'too-deep' ? 0.8 : device.left.position === 'correct' ? 0.95 : 1,
@@ -162,6 +161,7 @@ type ImpellaFragment = 'left-distal' | 'left-proximal' | 'right-distal' | 'right
 interface DeployableMesh {
   mesh: THREE.Mesh
   baseScale: THREE.Vector3
+  basePosition: THREE.Vector3
 }
 
 interface FragmentClone {
@@ -205,8 +205,6 @@ function cloneFragment(source: THREE.Group, fragment: ImpellaFragment): Fragment
       return
     }
     const isDeployablePigtail = object.name.includes('DistalPigtail')
-    object.castShadow = true
-    object.receiveShadow = false
     object.frustumCulled = false
     object.renderOrder = 8
     const cloneMaterial = (material: THREE.Material) => {
@@ -214,15 +212,6 @@ function cloneFragment(source: THREE.Group, fragment: ImpellaFragment): Fragment
       next.depthTest = true
       next.depthWrite = !isDeployablePigtail
       next.transparent = isDeployablePigtail
-      if (next instanceof THREE.MeshStandardMaterial) {
-        if (object.name.includes('Cage')) next.color.set('#ff6569')
-        else if (object.name.includes('Distal')) next.color.set('#77adff')
-        else if (object.name.includes('Motor')) next.color.set('#d6dfdc')
-        next.emissive.copy(next.color)
-        next.emissiveIntensity = 0.11
-        next.metalness = Math.min(0.5, Math.max(0.14, next.metalness))
-        next.roughness = Math.max(0.28, next.roughness)
-      }
       return next
     }
     object.material = Array.isArray(object.material)
@@ -230,7 +219,11 @@ function cloneFragment(source: THREE.Group, fragment: ImpellaFragment): Fragment
       : cloneMaterial(object.material)
     if (isDeployablePigtail) {
       object.visible = false
-      deployableMeshes.push({ mesh: object, baseScale: object.scale.clone() })
+      deployableMeshes.push({
+        mesh: object,
+        baseScale: object.scale.clone(),
+        basePosition: object.position.clone(),
+      })
     }
   })
   excludedMeshes.forEach((mesh) => mesh.removeFromParent())
@@ -263,7 +256,7 @@ export default function ImpellaModel({
 }) {
   const device = state.device as ImpellaDeviceState
   const config = visualConfig(side, device, state)
-  const source = useGLTF(config.modelUrl, CARDIAC_DRACO_PATH)
+  const source = useGLTF(config.modelUrl)
   const fragments = useMemo(
     () => ({
       distal: cloneFragment(source.scene, side === 'right' ? 'right-distal' : 'left-distal'),
@@ -275,13 +268,6 @@ export default function ImpellaModel({
   const smoothCannulaRoute = useMemo(
     () => (config.smoothCannula ? smoothImpellaCannulaRoute(config.flowRoute) : null),
     [config.flowRoute, config.smoothCannula],
-  )
-  const reinforcementHelixRoute = useMemo(
-    () =>
-      smoothCannulaRoute
-        ? createCannulaHelixPoints(smoothCannulaRoute, config.cannulaRadius * 1.018, 22)
-        : null,
-    [config.cannulaRadius, smoothCannulaRoute],
   )
   const placementProgress = useTrajectoryPlayback({
     targetProgress: config.targetProgress,
@@ -297,11 +283,6 @@ export default function ImpellaModel({
   const guidewireEndProgress = useRef(0)
   const tipDeployment = useRef(reducedMotion ? 1 : 0)
   const previousReplayKey = useRef(replayKey)
-  const reinforcementProgress = useMemo(
-    () => Array.from({ length: config.reinforcementRings }, () => ({ current: 0 })),
-    [config.reinforcementRings],
-  )
-  const reinforcementGroups = useRef<Array<THREE.Group | null>>([])
   const accessConduitProgress = useRef(config.accessConduitEndProgress ?? 0)
   const originalCannulaEndProgress = useRef(0)
   const smoothCannulaStartProgress = useRef(0)
@@ -314,12 +295,6 @@ export default function ImpellaModel({
       placementProgress.current,
     )
 
-    const visibleSpan = placementProgress.current - trailingProgress.current
-    const visibleFraction = THREE.MathUtils.clamp(
-      visibleSpan / Math.max(0.001, config.physicalSpanProgress),
-      0,
-      1,
-    )
     if (smoothCannulaRoute && config.cannulaStartProgress !== undefined) {
       const smoothSpan = Math.max(0.0001, config.targetProgress - config.cannulaStartProgress)
       originalCannulaEndProgress.current = Math.min(
@@ -341,14 +316,6 @@ export default function ImpellaModel({
       smoothCannulaStartProgress.current = 0
       smoothCannulaEndProgress.current = 0
     }
-    const visibleRingCount = Math.floor(config.reinforcementRings * visibleFraction)
-    reinforcementProgress.forEach((progress, index) => {
-      const group = reinforcementGroups.current[index]
-      if (group) group.visible = index < visibleRingCount
-      progress.current =
-        trailingProgress.current + visibleSpan * ((index + 1) / Math.max(1, visibleRingCount + 1))
-    })
-
     if (config.annulusOffsetProgress !== undefined) {
       const offset = config.annulusOffsetProgress
       annulusProgress.current = Math.max(0, placementProgress.current - offset)
@@ -375,9 +342,11 @@ export default function ImpellaModel({
     }
     const deployment = smootherStep(tipDeployment.current)
     const deployedTipScale = config.deployedTipScale ?? 1
-    for (const { mesh, baseScale } of mutableFragments.distal.deployableMeshes) {
+    for (const { mesh, baseScale, basePosition } of mutableFragments.distal.deployableMeshes) {
       mesh.visible = deployment > 0.01
-      mesh.scale.copy(baseScale).multiplyScalar((0.24 + deployment * 0.76) * deployedTipScale)
+      const size = (0.24 + deployment * 0.76) * deployedTipScale
+      mesh.scale.copy(baseScale).multiplyScalar(size)
+      mesh.position.copy(basePosition).multiplyScalar(size)
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
       materials.forEach((material) => {
         material.opacity = deployment
@@ -421,7 +390,7 @@ export default function ImpellaModel({
         points={config.route}
         progress={trailingProgress}
         radius={config.shaftRadius}
-        color="#24364a"
+        color="#1d242c"
         depthTest
         emissiveIntensity={0.035}
         radialSegments={10}
@@ -449,9 +418,8 @@ export default function ImpellaModel({
             progress={originalCannulaEndProgress}
             radius={config.cannulaRadius}
             color={config.cannulaColor}
-            depthTest
-            emissiveIntensity={0.08}
-            radialSegments={18}
+            coilTurnsPerUnit={CANNULA_COIL_TURNS}
+            radialSegments={24}
             renderOrder={8}
           />
           <ProgressiveSplineTube
@@ -460,24 +428,10 @@ export default function ImpellaModel({
             progress={smoothCannulaEndProgress}
             radius={config.cannulaRadius}
             color={config.cannulaColor}
-            depthTest
-            emissiveIntensity={0.08}
-            radialSegments={20}
+            coilTurnsPerUnit={CANNULA_COIL_TURNS}
+            radialSegments={24}
             renderOrder={8}
           />
-          {reinforcementHelixRoute ? (
-            <ProgressiveSplineTube
-              points={reinforcementHelixRoute}
-              startProgress={smoothCannulaStartProgress}
-              progress={smoothCannulaEndProgress}
-              radius={0.0048}
-              color="#93a8b7"
-              depthTest
-              emissiveIntensity={0.04}
-              radialSegments={5}
-              renderOrder={9}
-            />
-          ) : null}
         </>
       ) : (
         <ProgressiveSplineTube
@@ -486,9 +440,8 @@ export default function ImpellaModel({
           progress={placementProgress}
           radius={config.cannulaRadius}
           color={config.cannulaColor}
-          depthTest
-          emissiveIntensity={0.12}
-          radialSegments={14}
+          coilTurnsPerUnit={CANNULA_COIL_TURNS}
+          radialSegments={24}
           renderOrder={8}
         />
       )}
@@ -506,29 +459,6 @@ export default function ImpellaModel({
           renderOrder={12}
         />
       ) : null}
-
-      {reinforcementProgress.map((progress, index) => (
-        <group
-          key={index}
-          visible={false}
-          ref={(node) => {
-            reinforcementGroups.current[index] = node
-          }}
-        >
-          <SplineFollower points={config.route} progress={progress} reducedMotion renderOrder={9}>
-            <mesh rotation={[Math.PI / 2, 0, 0]} castShadow renderOrder={9}>
-              <torusGeometry args={[config.cannulaRadius * 1.025, 0.007, 7, 16]} />
-              <meshStandardMaterial
-                color="#d7ddd9"
-                emissive="#5f6a68"
-                emissiveIntensity={0.08}
-                metalness={0.58}
-                roughness={0.28}
-              />
-            </mesh>
-          </SplineFollower>
-        </group>
-      ))}
 
       <group ref={annulusMarker} visible={false}>
         <SplineFollower

@@ -3,7 +3,6 @@ import * as THREE from 'three'
 import { IMPELLA_RP_FLOW_ROUTE, type CardiacPoint3 } from '@/features/cardiac-anatomy/content/paths'
 
 import {
-  createCannulaHelixPoints,
   createImpellaBloodFlowPaths,
   smoothImpellaCannulaRoute,
 } from '../components/three/impellaFlowGeometry'
@@ -70,20 +69,5 @@ describe('Impella 3D flow geometry', () => {
     expect(smoothed.at(-1)).toEqual(IMPELLA_RP_FLOW_ROUTE.at(-1))
     expect(maximumTurn(smoothed)).toBeLessThan(maximumTurn(IMPELLA_RP_FLOW_ROUTE) * 0.5)
     expect(routeLength(smoothed)).toBeCloseTo(routeLength(IMPELLA_RP_FLOW_ROUTE), 5)
-  })
-
-  it('builds a finite continuous reinforcement helix around the smoothed cannula', () => {
-    const bodyRadius = 0.088
-    const helix = createCannulaHelixPoints(route, bodyRadius, 12)
-
-    expect(helix.length).toBeGreaterThan(100)
-    helix.flat().forEach((coordinate) => expect(Number.isFinite(coordinate)).toBe(true))
-    expect(new THREE.Vector3(...helix[0]).distanceTo(new THREE.Vector3(...route[0]))).toBeCloseTo(
-      bodyRadius,
-      4,
-    )
-    expect(
-      new THREE.Vector3(...helix.at(-1)!).distanceTo(new THREE.Vector3(...route.at(-1)!)),
-    ).toBeCloseTo(bodyRadius, 4)
   })
 })

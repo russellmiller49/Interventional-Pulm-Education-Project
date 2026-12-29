@@ -330,7 +330,7 @@ export const ventilationLearningUnits: readonly VentilationLearningUnit[] = [
     checklist: [
       'Calculate PBW from height and sex.',
       'Express the delivered tidal volume in mL/kg PBW.',
-      `Read a plateau on a relaxed patient with a ${N('pplat-pause')} pause.`,
+      `Read a plateau on a relaxed patient with an inspiratory pause of ${N('pplat-pause')}.`,
       'Read total PEEP with an end-expiratory hold on the same relaxed patient.',
       'Subtract total PEEP, not set PEEP, from the plateau for the driving pressure.',
     ],

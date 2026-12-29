@@ -119,10 +119,10 @@ export const nonPublicModules: NonPublicModule[] = [
   },
   {
     path: '/pleural-procedures/pleural-ultrasound-simulator',
-    title: 'Pleural Ultrasound Simulator',
+    title: 'Thoracic Ultrasound Simulator',
     group: 'Pleural',
     summary:
-      'Interactive thoracic ultrasound simulator with scan-plane rendering and structure identification.',
+      'Six scanning lessons, eight cases and free scanning on nine patients with a live ultrasound image.',
   },
   {
     path: '/pleural-procedures/pleuroscopy',

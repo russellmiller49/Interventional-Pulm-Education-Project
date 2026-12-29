@@ -1,154 +1,92 @@
-import courseAvailability from '../../config/course-availability.json'
 import type { MetadataRoute } from 'next'
 
+import { boardReviewChapters } from '@/data/board-review'
 import { publicEbusTrainingModules } from '@/data/ebus-training'
-import { therapeuticBronchoscopyModules } from '@/data/therapeutic-bronchoscopy'
-import { baxterCrrtIsPublic, baxterCrrtReleaseStage } from '@/features/baxter-crrt/content'
-import { areDraftModulesEnabled } from '@/lib/draft-modules'
+import { course as ablationCourse } from '@/features/peripheral-ablation/content/course'
+import { lessonHref as courseLessonHref } from '@/features/procedure-course/course'
+import { rigidCourse } from '@/features/rigid-bronchoscopy/course/course'
+import { course as therapeuticCourse } from '@/features/therapeutic-bronchoscopy/course'
+import { course as thermalCourse } from '@/features/thermal-ablation/content/course'
+import {
+  lessonHref as thoracoscopyLessonHref,
+  lessons as thoracoscopyLessons,
+} from '@/features/thoracoscopy/content/lessons'
+import { lessonHref, lessons as tracheostomyLessons } from '@/features/tracheostomy/content/lessons'
+import { activeLocales, defaultLocale } from '@/i18n/locale'
+import { localizePath } from '@/i18n/path'
+import { listCreativeCommonsCategories } from '@/lib/creative-commons'
 import { env } from '@/lib/env'
+import { isPublicListedPath } from '@/lib/site-auth/access'
 
+const candidatePaths = [
+  '/',
+  '/board-prep',
+  ...boardReviewChapters.map((chapter) => `/board-prep/${chapter.slug}`),
+  '/ebus-training',
+  ...publicEbusTrainingModules.map((module) => module.href),
+  '/tnm-9-staging',
+  '/learn/anatomy',
+  '/bronch-navigation-trainer',
+  '/fluoroview',
+  '/therapeutic-bronchoscopy',
+  ...therapeuticCourse.lessons.map(({ id }) => courseLessonHref(therapeuticCourse, id)),
+  '/therapeutic-bronchoscopy/simulator',
+  '/therapeutic-bronchoscopy/practice',
+  '/therapeutic-bronchoscopy/assessment',
+  '/therapeutic-bronchoscopy/references',
+  '/airway-stent-mechanics',
+  '/rigid-bronchoscopy',
+  ...rigidCourse.lessons.map(({ id }) => courseLessonHref(rigidCourse, id)),
+  '/rigid-bronchoscopy/practice',
+  '/rigid-bronchoscopy/assessment',
+  '/rigid-bronchoscopy/references',
+  '/thermal-ablation',
+  ...thermalCourse.lessons.map(({ id }) => courseLessonHref(thermalCourse, id)),
+  '/thermal-ablation/laser-lab',
+  '/thermal-ablation/electrosurgery-lab',
+  '/thermal-ablation/practice',
+  '/thermal-ablation/assessment',
+  '/thermal-ablation/references',
+  '/peripheral-ablation',
+  ...ablationCourse.lessons.map(({ id }) => courseLessonHref(ablationCourse, id)),
+  '/peripheral-ablation/compare',
+  '/peripheral-ablation/practice',
+  '/peripheral-ablation/assessment',
+  '/peripheral-ablation/references',
+  '/tracheostomy',
+  ...tracheostomyLessons.map(({ id }) => lessonHref(id)),
+  '/tracheostomy/practice',
+  '/tracheostomy/assessment',
+  '/tracheostomy/references',
+  '/medical-thoracoscopy',
+  ...thoracoscopyLessons.map(({ id }) => thoracoscopyLessonHref(id)),
+  '/medical-thoracoscopy/simulator',
+  '/medical-thoracoscopy/practice',
+  '/medical-thoracoscopy/assessment',
+  '/medical-thoracoscopy/references',
+  '/journal-club-podcasts',
+  '/resources/creative-commons',
+  ...listCreativeCommonsCategories().map(
+    (category) => `/resources/creative-commons/${category.slug}`,
+  ),
+  '/resources/vibe-coding-for-clinicians',
+]
+
+/**
+ * The pages a signed-out visitor can really open, at the localized address they are served from,
+ * with each one's other languages. The access rules have the last word: a path they do not list
+ * never appears here.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = env.NEXT_PUBLIC_SITE_URL
+  const url = (path: string, locale: (typeof activeLocales)[number]) =>
+    `${env.NEXT_PUBLIC_SITE_URL}${localizePath(path, locale)}`
 
-  const publicRoutes: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/ebus-training`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    ...(courseAvailability.socalEbusCourseOpen
-      ? [{ url: `${baseUrl}/socal-ebus-course`, changeFrequency: 'weekly' as const, priority: 0.5 }]
-      : []),
-    ...publicEbusTrainingModules.map((module) => ({
-      url: `${baseUrl}${module.href}`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.8,
-    })),
-    {
-      url: `${baseUrl}/tnm-9-staging`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/bronch-navigation-trainer`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/therapeutic-bronchoscopy`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    ...therapeuticBronchoscopyModules.map((module) => ({
-      url: `${baseUrl}${module.href}`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.8,
-    })),
-    {
-      url: `${baseUrl}/tracheostomy`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/learn/anatomy`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/board-prep`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/journal-club-podcasts`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/fluoroview`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/resources`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    },
-  ]
+  return candidatePaths.filter(isPublicListedPath).flatMap((path) => {
+    const languages = {
+      ...Object.fromEntries(activeLocales.map((locale) => [locale, url(path, locale)])),
+      'x-default': url(path, defaultLocale),
+    }
 
-  if (baxterCrrtIsPublic(baxterCrrtReleaseStage)) {
-    publicRoutes.push({
-      url: `${baseUrl}/baxter-crrt`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    })
-  }
-
-  const draftRoutes: MetadataRoute.Sitemap = areDraftModulesEnabled
-    ? [
-        {
-          url: `${baseUrl}/rapid-onsite-cytology`,
-          lastModified: new Date(),
-          changeFrequency: 'weekly',
-          priority: 0.8,
-        },
-        {
-          url: `${baseUrl}/pleural-procedures`,
-          lastModified: new Date(),
-          changeFrequency: 'weekly',
-          priority: 0.8,
-        },
-        {
-          url: `${baseUrl}/pleural-procedures/intro-course`,
-          lastModified: new Date(),
-          changeFrequency: 'weekly',
-          priority: 0.75,
-        },
-        {
-          url: `${baseUrl}/pleural-procedures/pleural-ultrasound`,
-          lastModified: new Date(),
-          changeFrequency: 'weekly',
-          priority: 0.75,
-        },
-        {
-          url: `${baseUrl}/pleural-procedures/chest-drainage`,
-          lastModified: new Date(),
-          changeFrequency: 'weekly',
-          priority: 0.75,
-        },
-        {
-          url: `${baseUrl}/pleural-procedures/pleural-fluid-analysis`,
-          lastModified: new Date(),
-          changeFrequency: 'weekly',
-          priority: 0.75,
-        },
-        {
-          url: `${baseUrl}/pleural-procedures/pneumothorax-pathway`,
-          lastModified: new Date(),
-          changeFrequency: 'weekly',
-          priority: 0.75,
-        },
-      ]
-    : []
-
-  return [...publicRoutes, ...draftRoutes]
+    return activeLocales.map((locale) => ({ url: url(path, locale), alternates: { languages } }))
+  })
 }

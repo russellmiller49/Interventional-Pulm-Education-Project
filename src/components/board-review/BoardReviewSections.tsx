@@ -13,7 +13,8 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/cn'
 import type { BoardReviewSection } from '@/lib/board-review-loader'
-import { Quiz, type QuizQuestion } from '@/components/training/Quiz'
+import { Quiz } from '@/components/training/Quiz'
+import { parseQuestionBank } from '@/lib/board-question-bank'
 
 import { MarkdownContent } from './MarkdownContent'
 import { HandoffContent } from '@/i18n/handoff'
@@ -21,11 +22,6 @@ import { useHandoffTranslator } from '@/i18n/handoff-client'
 
 interface BoardReviewSectionsProps {
   sections: BoardReviewSection[]
-}
-
-interface ParsedQuestionBank {
-  intro?: string
-  questions: QuizQuestion[]
 }
 
 export function BoardReviewSections({ sections }: BoardReviewSectionsProps) {
@@ -137,128 +133,4 @@ export function BoardReviewSections({ sections }: BoardReviewSectionsProps) {
       }
     </HandoffContent>
   )
-}
-
-function parseQuestionBank(content: string): ParsedQuestionBank {
-  if (!/Answer:/i.test(content)) {
-    return { questions: [] }
-  }
-
-  const lines = content.split('\n')
-  const questions: QuizQuestion[] = []
-  const introLines: string[] = []
-
-  let questionLines: string[] = []
-  let options: string[] = []
-  let explanationLines: string[] = []
-  let answerLetter: string | null = null
-  let collectingExplanation = false
-  let hasStarted = false
-
-  const flush = () => {
-    if (!questionLines.length || !options.length || answerLetter === null) {
-      questionLines = []
-      options = []
-      explanationLines = []
-      answerLetter = null
-      collectingExplanation = false
-      return
-    }
-
-    const prompt = questionLines
-      .join(' ')
-      .replace(/\s+/g, ' ')
-      .replace(/^\d+\.\s*/, '')
-      .trim()
-
-    const answerIndex = letterToIndex(answerLetter)
-
-    if (answerIndex === -1 || answerIndex >= options.length) {
-      questionLines = []
-      options = []
-      explanationLines = []
-      answerLetter = null
-      collectingExplanation = false
-      return
-    }
-
-    const explanation = explanationLines.join(' ').replace(/\s+/g, ' ').trim()
-
-    questions.push({
-      prompt,
-      options: options.map((option) => option.trim()),
-      answerIndex,
-      explanation,
-    })
-
-    questionLines = []
-    options = []
-    explanationLines = []
-    answerLetter = null
-    collectingExplanation = false
-  }
-
-  const optionRegex = /^[A-E]\.\s*(.*)$/
-  const answerRegex = /^Answer:\s*([A-E])\.?\s*(.*)$/i
-
-  for (let i = 0; i <= lines.length; i++) {
-    const line = i === lines.length ? '' : lines[i]
-    const trimmed = line.trim()
-
-    if (!trimmed) {
-      if (collectingExplanation || questionLines.length || options.length) {
-        flush()
-        hasStarted = true
-      } else if (!hasStarted && line) {
-        introLines.push(line)
-      }
-      continue
-    }
-
-    const answerMatch = trimmed.match(answerRegex)
-    if (answerMatch) {
-      answerLetter = answerMatch[1].toUpperCase()
-      const rest = answerMatch[2]?.trim() ?? ''
-      const cleaned = rest.replace(/^Explanation:\s*/i, '')
-      if (cleaned) {
-        explanationLines.push(cleaned)
-      }
-      collectingExplanation = true
-      hasStarted = true
-      continue
-    }
-
-    if (collectingExplanation) {
-      explanationLines.push(trimmed)
-      continue
-    }
-
-    const optionMatch = trimmed.match(optionRegex)
-    if (optionMatch) {
-      options.push(optionMatch[1])
-      hasStarted = true
-      continue
-    }
-
-    if (!hasStarted && !options.length && !answerLetter) {
-      introLines.push(line)
-    } else {
-      questionLines.push(trimmed)
-      hasStarted = true
-    }
-  }
-
-  return {
-    intro: introLines.join('\n').trim() || undefined,
-    questions,
-  }
-}
-
-function letterToIndex(letter: string | null): number {
-  if (!letter) {
-    return -1
-  }
-
-  const index = letter.toUpperCase().charCodeAt(0) - 'A'.charCodeAt(0)
-  return index >= 0 ? index : -1
 }

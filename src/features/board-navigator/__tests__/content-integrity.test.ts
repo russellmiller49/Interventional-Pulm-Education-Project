@@ -221,8 +221,10 @@ describe('the objective catalogue', () => {
           expect(ebusSlugs.has(second)).toBe(true)
           continue
         }
-        const page = join(appDir, ...resource.href.split('/').filter(Boolean), 'page.tsx')
-        expect(existsSync(page)).toBe(true)
+        // `(direct-link)` is a route group: its pages keep the same address.
+        const page = join(...resource.href.split('/').filter(Boolean), 'page.tsx')
+        const found = ['', '(direct-link)'].some((group) => existsSync(join(appDir, group, page)))
+        expect(found).toBe(true)
       }
     }
   })

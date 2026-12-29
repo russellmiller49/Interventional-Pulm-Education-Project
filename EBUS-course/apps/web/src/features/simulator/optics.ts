@@ -25,9 +25,11 @@ export const EDGE_BLUR_MAX_OFFSET_UV = 0.006;
 export const HEADLIGHT_INNER_CONE_DEG = 16;
 export const HEADLIGHT_OUTER_CONE_DEG = 50;
 export const HEADLIGHT_FLOOR = 0.22;
-/** Channel-wall opacity in see-through mode: low enough to read structures behind the wall,
- * high enough that the mucosa still shapes the image. */
-export const WALL_SEE_THROUGH_ALPHA = 0.5;
+/** Channel-wall opacity in see-through mode where the wall faces the lens: low enough to read the
+ * structures behind it. */
+export const WALL_SEE_THROUGH_ALPHA = 0.24;
+/** ...and where it is seen edge-on, so the lumen and the branch rims keep their shape. */
+export const WALL_SEE_THROUGH_EDGE_ALPHA = 0.8;
 /** Time constant of the distal contact cap's inflate/deflate ease. */
 export const CAP_INFLATION_TAU_MS = 220;
 

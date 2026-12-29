@@ -34,7 +34,9 @@ they exist (each maps to a real bug we hit and fixed).
 | The viewer (desktop + XR)                     | `src/components/3d/AnatomyViewer.tsx`                                       |
 | XR store config                               | `src/components/3d/xr/xrStore.ts`                                           |
 | /xr route wrapper (owns viewer state)         | `src/components/3d/AnatomySpatialRouteViewer.tsx`                           |
-| GLB / NRRD assets                             | `public/models/` (+ Draco decoder in `public/draco/`)                       |
+| GLB assets                                    | `public/anatomy-models/v2/` (+ Draco decoder in `public/draco/`)            |
+| How the current GLBs are built                | `scripts/anatomy-models/README.md`                                          |
+| Tissue materials, lighting                    | `src/lib/anatomy-materials.ts`, `src/components/3d/AnatomyLighting.tsx`     |
 | CSP / headers (controller assets!)            | `next.config.mjs`                                                           |
 
 Routes: `/xr/[slug]` → `AnatomySpatialRouteViewer` → `AnatomyViewerDynamic` → `AnatomyViewer`.
@@ -45,8 +47,10 @@ Routes: `/xr/[slug]` → `AnatomySpatialRouteViewer` → `AnatomyViewerDynamic` 
 ### 1. Prepare the GLB
 
 - Export a **glTF-binary (.glb)**, **Draco-compressed** (the loader expects the decoder at `/draco/`).
-- Keep it lean — these load over the network into a standalone Quest GPU. The current
-  `lymph-node-education.glb` is ~13 MB; that's about the ceiling. Decimate if larger.
+- Keep it lean — these load over the network into a standalone Quest GPU. The largest current model
+  is `thoracic-anatomy-2.glb` (6 MB, 0.9M triangles). Simplify with `scripts/anatomy-models/compress.mjs`.
+- A node with `extras.swatch` keeps its authored material (vertex colors, normal maps, translucency
+  from `extras.rimOpacity`). Without a swatch the viewer applies the flat segment color.
 - **Name your meshes/nodes to match segment ids.** Meshes bind to segments in
   `applySegmentColors` ([3d-utils.ts](src/lib/3d-utils.ts)) by, in order: `userData.segmentId`,
   `userData.segmentLabel`, the mesh name, then ancestor node names — normalized and matched against
@@ -56,9 +60,10 @@ Routes: `/xr/[slug]` → `AnatomySpatialRouteViewer` → `AnatomyViewerDynamic` 
 
 ### 2. Place assets
 
-Put the `.glb` (and any CT volume `.nrrd` + segmentation `.nrrd`) under `public/models/`. Reference
-them with `resolveModuleAssetPath('/models/your-file.glb')` (see existing entries) so the module
-asset origin / caching headers apply.
+Put the `.glb` under `public/anatomy-models/<version>/` and reference it by plain path; it ships with
+the build. Files under `public/models/` are left out of the build and served from Storage, so a new
+file there 404s in production until it is uploaded; reference those with `resolveModuleAssetPath`.
+Both are cached as immutable: give a changed file a new name or version folder.
 
 ### 3. Register the model in `src/data/printable-models.ts`
 

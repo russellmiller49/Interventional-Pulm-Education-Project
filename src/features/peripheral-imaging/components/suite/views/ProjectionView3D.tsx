@@ -1,6 +1,7 @@
 'use client'
 import { Line } from '../SceneLine'
 import { useMemo } from 'react'
+import { Quaternion, Vector3 } from 'three'
 import { LESION_RADIUS, SHAFT_RADIUS, type Point3 } from '../../../lib/physics'
 import { add, detectorPoint, projectionMarkers, scale, type SuiteFrame } from '../suiteModel'
 import type { SceneLabel } from '../SceneLabels'
@@ -51,6 +52,37 @@ export function projectionObjectLabels(
   ]
 }
 
+/** The straight tool: a steel shaft with a rounded working end. */
+function ToolShaft({ start, tip }: { start: Point3; tip: Point3 }) {
+  const { middle, length, turn } = useMemo(() => {
+    const a = new Vector3(...start),
+      b = new Vector3(...tip)
+    const along = b.clone().sub(a)
+    return {
+      middle: a.clone().add(b).multiplyScalar(0.5),
+      length: along.length(),
+      turn: new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), along.normalize()),
+    }
+  }, [start, tip])
+  return (
+    <>
+      <mesh position={middle} quaternion={turn}>
+        <cylinderGeometry args={[SHAFT_RADIUS * 1.6, SHAFT_RADIUS * 1.6, length, 20]} />
+        <meshStandardMaterial color="#dfe7ea" metalness={0.75} roughness={0.28} />
+      </mesh>
+      <mesh position={tip}>
+        <sphereGeometry args={[SHAFT_RADIUS * 2.6, 24, 16]} />
+        <meshStandardMaterial
+          color="#ffffff"
+          emissive="#ffffff"
+          emissiveIntensity={0.35}
+          roughness={0.3}
+        />
+      </mesh>
+    </>
+  )
+}
+
 export function ProjectionView3D({
   frame,
   inputs,
@@ -86,16 +118,14 @@ export function ProjectionView3D({
       {inputs.showCurrent && (
         <mesh position={markers.target}>
           <sphereGeometry args={[LESION_RADIUS, 32, 20]} />
-          <meshStandardMaterial color="#e2b46f" transparent opacity={0.9} />
+          <meshStandardMaterial color="#e0a24c" roughness={0.45} />
         </mesh>
       )}
       {inputs.showTool && (
         <>
-          <Line points={[markers.start, markers.tip]} color="#e6eff3" lineWidth={3} />
-          <mesh position={markers.tip}>
-            <sphereGeometry args={[SHAFT_RADIUS * 3, 12, 8]} />
-            <meshBasicMaterial color="#ffffff" />
-          </mesh>
+          {/* The line keeps the tool in sight across the room; close up, the shaft itself is seen. */}
+          <Line points={[markers.start, markers.tip]} color="#e6eff3" lineWidth={2} />
+          <ToolShaft start={markers.start} tip={markers.tip} />
         </>
       )}
       {ray && (

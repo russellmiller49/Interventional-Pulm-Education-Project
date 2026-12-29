@@ -12,10 +12,12 @@ import type { LearnBlock } from '@/features/learning-module/types'
 export const fluidBoardSlug = 'pleural-effusions'
 
 export const fluidBoardSectionIds = [
-  'algorithm-1-new-pleural-effusion-diagnostic-initial-therapeutic-pathway',
-  'table-1-pleural-fluid-classification-frequent-etiologies-high-yield',
-  'pre-procedure-evaluation',
-  'pathophysiology-epidemiology',
+  'first-decisions-for-a-new-effusion',
+  'light-s-criteria-and-the-false-exudate',
+  'reading-the-rest-of-the-fluid',
+  'effusions-with-a-signature-test',
+  'pleural-space-anatomy-and-fluid-physiology',
+  'diagnostic-therapeutic-algorithms',
 ] as const
 
 export const fluidObjectives = [

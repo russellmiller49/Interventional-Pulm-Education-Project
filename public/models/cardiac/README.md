@@ -1,31 +1,28 @@
 # Cardiac teaching assets
 
-## CT-derived runtime heart (`heart-ct-animated-v1.glb`)
+## CT-derived runtime heart (`/anatomy-models/heart-v1/heart-tissue.glb`)
 
-The mechanical-circulatory-support and ICU-hemodynamics modules use this shared anatomical
-surface. It is rebuilt from the project-supplied Slicer export
-`3D assets/Slicer Cardiac_model/Heart_final.gltf`:
+The mechanical-circulatory-support and ICU-hemodynamics modules share this surface. Rebuild it with
+`npm run cardiac:ct-heart`, which reads the 0.47 mm Slicer segmentation
+`3D assets/Slicer Cardiac_model/extraction/Heart_final.seg.nrrd` from Local-Data and uses the tissue
+pipeline in `scripts/anatomy-models`. The file is cached for good by the browser, so a visibly
+changed model needs a new version folder (`heart-v2`), manifest URL and shared-rig URL together.
+Counts and limits are in `ct-asset-manifest.json`. `heart-ct-animated*.glb` are the previous heart
+and are no longer loaded.
 
-The application loads the versioned `-v1` URL so a previously cached model cannot replace this CT
-revision. `heart-ct-animated.glb` is retained as a byte-identical compatibility alias only. Bump
-the filename version, manifest URL, and shared rig together when shipping a visibly changed model.
-
-- **117,802 triangles**, 1.56 MB, Draco-compressed GLB.
-- Separate CT-derived chamber, myocardial, aortic, caval, pulmonary-artery, pulmonary-vein,
-  LVOT, and aortic-valve meshes with stable `CT_*` node names.
-- Separate right-coronary, non-coronary, and left-coronary cusp surfaces are extracted from
-  `extraction/Heart_final.seg.nrrd`; each has a coordinated, attachment-weighted `ValveOpen` morph
-  target. The static cusp morphology is segmented; the opening deformation is illustrative rather
-  than measured 4D valve motion.
-- One looping **`CardiacCycle`** clip (2 s at 24 fps) coordinates structure-specific ventricular,
-  atrial, and great-vessel morph targets. This is an educational motion field applied to static
-  anatomy, not a patient-specific 4D CT reconstruction.
+- One mesh per structure, with stable `CT_*` node names. Structures that open into each other (right
+  ventricle and pulmonary artery, cavae and right atrium, pulmonary veins and left atrium, arch
+  branches and aorta) have no wall drawn across the opening.
+- From the CT: the shape and position of every chamber and vessel.
+- Illustrative: color, surface grain, groove fat, the aortic leaflets and the arch branches above
+  their origins. The CT's cusp labels are the sinus walls, so three semilunar leaflets are fitted to
+  the root at the valve level the pump routes use. The scan ends just above the arch.
+- One looping **`CardiacCycle`** clip (2 s) drives the `Systole`, `AtrialKick`, `ArterialPulse` and
+  `ValveOpen` morph targets. It is an educational motion, not a 4D CT reconstruction.
 - LPS millimetres are baked into the web frame as `[L, S, -P]`, using the same transform as the
   generated device trajectories in `cardiac-ct-rig.json`.
-- The irrelevant 95k-triangle tracheobronchial segmentation and unusable tiny left
-  brachiocephalic-vein artifact are excluded from the teaching surface.
 
-Only the aortic valve has complete segmented morphology. The supplied mitral, tricuspid, and
+The supplied mitral, tricuspid, and
 pulmonic segments mark general locations rather than true leaflet morphology, so those three
 surfaces are excluded. Reviewed tricuspid and pulmonic interface/orifice gates are retained as
 named spline-validation anchors; no mitral morphology or anchor is shipped. Mitral leaflet or
@@ -38,6 +35,7 @@ stitches separate structures through segmentation-interface gates, resamples by 
 writes `src/features/cardiac-anatomy/content/cardiac-ct-rig.json`.
 
 - PAC: SVC → RA → tricuspid-location gate → RV → RVOT/pulmonic-location gate → main/right PA,
+  with the corners between separately traced centerlines rounded to a curve a catheter can take, and
   with a separate transient balloon-occlusion state at the final PA location.
 - Impella CP: the learner-visible femoral/retrograde course enters at the distal-aortic CT boundary,
   then follows the CT-derived aorta → arch → aortic root → fully segmented aortic valve → LVOT →
@@ -97,7 +95,7 @@ Clean, web-optimized beating heart built for procedural teaching modules
 
 ```js
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-const gltf = await new GLTFLoader().loadAsync('/models/cardiac/heart-ct-animated-v1.glb')
+const gltf = await new GLTFLoader().loadAsync('/anatomy-models/heart-v1/heart-tissue.glb')
 scene.add(gltf.scene)
 const mixer = new THREE.AnimationMixer(gltf.scene)
 const clip = THREE.AnimationClip.findByName(gltf.animations, 'CardiacCycle')

@@ -45,7 +45,7 @@ export const sedationAndNumbing: DolphinSectionDefinition = {
       kind: 'signals',
       role: 'normal-reference',
       heading: 'Sedation doses, side by side',
-      body: 'Midazolam is the sedative in both bronchoscopy accounts. The NMMP workshop gives a first dose of 0.06–0.08 mg/kg IM, then top-ups of 0.01 mg/kg IV or IM during the procedure. Tsang gave 0.04–0.06 mg/kg IM, or diazepam 0.16–0.17 mg/kg PO instead. Ivančić’s 0.02–0.09 mg/kg IM was sedation for transport to CT, not for bronchoscopy.\n\nOral diazepam or tramadol an hour before is optional in the NMMP protocol. Its drug sheet lists diazepam at 0.1 mg/kg PO or IM. Haulena and Heath list 0.2 mg/kg PO an hour before bronchoscopy, from one dolphin. Tramadol is given per the NMMP protocol.',
+      body: 'Midazolam is the sedative in both bronchoscopy accounts. Use it with caution in Pacific bottlenose dolphins and their hybrids: Haulena and Schmitt report profound respiratory and cardiac depression in some. The NMMP workshop gives a first dose of 0.06–0.08 mg/kg IM, then top-ups of 0.01 mg/kg IV or IM during the procedure. Tsang gave 0.04–0.06 mg/kg IM, or diazepam 0.16–0.17 mg/kg PO instead. Ivančić’s 0.02–0.09 mg/kg IM was light sedation for CT, not bronchoscopy.\n\nOral diazepam or tramadol an hour before is optional in the NMMP protocol. Its drug sheet lists diazepam at 0.1 mg/kg PO or IM. Haulena and Heath list 0.2 mg/kg PO an hour before bronchoscopy, from one dolphin. Tramadol is given per the NMMP protocol.',
       numberIds: [
         'midazolam-im-first',
         'midazolam-topup',
@@ -61,6 +61,7 @@ export const sedationAndNumbing: DolphinSectionDefinition = {
         'tsang-2002',
         'ivancic-2014',
         'haulena-heath-2001',
+        'haulena-2018',
       ],
     },
     {
@@ -68,7 +69,7 @@ export const sedationAndNumbing: DolphinSectionDefinition = {
       kind: 'signals',
       role: 'normal-reference',
       heading: 'Lidocaine at each place',
-      body: 'The NMMP workshop numbs the upper airway with a laryngotracheal atomizer and sterile lidocaine jelly, and the lower airway with syringes through the scope. Its worked example counts 10 mL of 1% by atomizer and 5 mL of 1% injected for catheter placement. The jelly and the bronchial syringes are added as given.\n\nTsang gave lignocaine (lidocaine): 5 mL of 4% into the blowhole, then 2 mL of 4% sprayed twice on the glottis. Below it, 2 mL of 2% went into the upper trachea, the tracheal bronchus and each main bronchus, one dose at each.',
+      body: 'The NMMP workshop numbs the upper airway with a laryngotracheal atomizer and sterile lidocaine jelly, and the lower airway with syringes through the scope. Its worked example counts 10 mL of 1% by atomizer and 5 mL of 1% injected for catheter placement. The jelly and the bronchial syringes are added as given.\n\nTsang gave lignocaine (lidocaine): 5 mL of 4% into the blowhole, then 2 mL of 4% sprayed twice on the glottis. Below it, 2 mL of 2% went into the upper trachea, 2 mL into the tracheal bronchus and 2 mL into the main bronchi. Tsang does not say whether that last dose was for each side.',
       numberIds: ['lidocaine-split', 'lignocaine-tsang'],
       sourceIds: ['nmmp-workshop-2024', 'tsang-2002'],
     },
@@ -108,7 +109,7 @@ export const sedationAndNumbing: DolphinSectionDefinition = {
         'Topping up midazolam for a cough that lidocaine on the spout should stop.',
         'Counting the bronchial syringes apart from the upper-airway doses.',
         'Leaving the jelly or the catheter injection out of the running total.',
-        'Reading Ivančić’s CT transport doses as bronchoscopy doses.',
+        'Reading Ivančić’s CT sedation doses as bronchoscopy doses.',
         'Converting milligrams to milliliters at 1% when the bottle is 2%.',
       ],
       numberIds: ['lidocaine-max'],
@@ -418,16 +419,16 @@ export const sedationAndNumbing: DolphinSectionDefinition = {
           {
             id: 'a',
             label:
-              'As CT transport sedation; the NMMP bronchoscopy first dose is 0.06–0.08 mg/kg IM.',
+              'As sedation for a CT scan; the NMMP bronchoscopy first dose is 0.06–0.08 mg/kg IM.',
             rationale:
-              'Ivančić’s 0.02–0.09 mg/kg IM moved dolphins to CT. The dose in the plan sits above both bronchoscopy accounts.',
+              'Ivančić’s 0.02–0.09 mg/kg IM was light sedation for a CT scan. The dose in the plan sits above both bronchoscopy accounts.',
             plausibility: 'best',
           },
           {
             id: 'b',
             label: 'As a bronchoscopy dose; the CT study imaged the same airway.',
             rationale:
-              'Ivančić’s 0.02–0.09 mg/kg IM was for transport to CT, a different task with a different end.',
+              'Ivančić’s 0.02–0.09 mg/kg IM was for a CT scan, a different task with a different end.',
             plausibility: 'incorrect-mechanism',
           },
           {
@@ -445,7 +446,7 @@ export const sedationAndNumbing: DolphinSectionDefinition = {
           },
         ],
         explanation:
-          'Read every dose with its purpose. Ivančić’s range was for CT transport. For bronchoscopy the NMMP gives 0.06–0.08 mg/kg IM and Tsang 0.04–0.06 mg/kg IM, with NMMP top-ups of 0.01 mg/kg.',
+          'Read every dose with its purpose. Ivančić’s range was for a CT scan. For bronchoscopy the NMMP gives 0.06–0.08 mg/kg IM and Tsang 0.04–0.06 mg/kg IM, with NMMP top-ups of 0.01 mg/kg.',
         objectiveIds: ['O2'],
         sourceIds: ['ivancic-2014', 'nmmp-workshop-2024', 'tsang-2002'],
         numberIds: [

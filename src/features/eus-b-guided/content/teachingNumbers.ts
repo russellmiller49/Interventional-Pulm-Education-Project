@@ -3,9 +3,10 @@ import { defineTeachingNumbers } from '../../learning-module/numbers/teachingNum
 /**
  * Every clinical number the EUS-B guided course teaches, with its source.
  *
- * Each value was read from the article's PubMed abstract on 2026-11-12 and read again on
- * 2026-11-18; no full text was read. The owner approved all five in the physician review packet
+ * The first five values were read from the article's PubMed abstract on 2026-11-12 and read again
+ * on 2026-11-18; no full text was read. The owner approved all five in the physician review packet
  * of 2026-11-19, the first as percentage points, and they are signed with that decision.
+ * `adrenal-negative-malignant` was read from its abstract on 2026-11-28 and signed on 2026-12-23.
  */
 const ABSTRACT = {
   checkedOn: '2026-11-18',
@@ -15,6 +16,16 @@ const ABSTRACT = {
 const SIGNED_BY_OWNER_DECISION_2026_11_19 = {
   signedBy: 'Russell Miller, review-packet decision of 2026-11-19 (sources checked by Claude)',
   signedOn: '2026-11-19',
+} as const
+
+/**
+ * The owner's signature, from his worksheet of 2026-12-23. He pressed Sign on each row that spreads
+ * this, one row at a time; `checkedBy` still says who read the source. Never spread it into a
+ * shared check object.
+ */
+const SIGNED_BY_OWNER_DECISION_2026_12_23 = {
+  signedBy: 'Russell Miller, written decision of 2026-12-23 (sources checked by Claude)',
+  signedOn: '2026-12-23',
 } as const
 
 export const EUSB_NUMBERS = defineTeachingNumbers('eus-b-guided', {
@@ -95,6 +106,28 @@ export const EUSB_NUMBERS = defineTeachingNumbers('eus-b-guided', {
     ...ABSTRACT,
     ...SIGNED_BY_OWNER_DECISION_2026_11_19,
     checkedBy: 'PubMed abstract (PMID 37827042); full text not read',
+  },
+  'adrenal-negative-malignant': {
+    label:
+      'Share of patients with a negative EUS or EUS-B sample of the left adrenal gland in whom malignancy was still found',
+    value: '7%',
+    appliesTo:
+      'Patients with known or suspected lung cancer who had a reference standard after the negative sample; pooled across 8 studies of EUS and EUS-B',
+    class: 'expert-reference',
+    sources: [
+      {
+        sourceId: 'moretti2023',
+        year: 2023,
+        grade: 'systematic review and meta-analysis',
+        locator:
+          'Abstract, Results: remaining risk of malignancy 0.07 (95% CI 0.04 to 0.12; n = 8)',
+      },
+    ],
+    checkedOn: '2026-12-23',
+    checkedBy:
+      'Claude, second source check: Moretti 2023, PubMed abstract (PMID 37827042, https://doi.org/10.1016/j.lungcan.2023.107391); full text not read',
+    note: 'Pooled across EUS and EUS-B; the abstract does not give it for EUS-B alone.',
+    ...SIGNED_BY_OWNER_DECISION_2026_12_23,
   },
 })
 

@@ -1,7 +1,13 @@
 import * as THREE from 'three'
 
 import type { SupportMode } from '../../engine/types'
-import { CAMERA_FOV, CAMERA_POSITION, CAMERA_TARGET } from './constants'
+import {
+  CAMERA_FOV,
+  CAMERA_POSITION,
+  CAMERA_TARGET,
+  CONSOLE_PLACEMENT,
+  ROOM_FLOOR_Y,
+} from './constants'
 import { blenderPlacement, buildCircuitLayout, consolePlacement } from './layout'
 
 // Pure framing math for the bedside scene. No react and no @react-three imports: jest and node
@@ -10,12 +16,20 @@ import { blenderPlacement, buildCircuitLayout, consolePlacement } from './layout
 /**
  * The bed and the patient on it, as one world box.
  *
- * The bed frame and mattress are drawn from these same numbers in `BedsideScene`; the top is the
- * mannequin's chest, a little above the groin anchors (`layout.ts`, y ≈ −0.31).
+ * Measured on `furniture.glb` and `patient.glb`: from the floor to the headboard's handle.
  */
 export const BED_AND_PATIENT_BOUNDS = new THREE.Box3(
-  new THREE.Vector3(-1.96, -0.73, -1.34),
-  new THREE.Vector3(-0.74, -0.18, 0.74),
+  new THREE.Vector3(-1.96, ROOM_FLOOR_Y, -1.36),
+  new THREE.Vector3(-0.74, -0.12, 0.78),
+)
+
+/** The cart's deck at floor level, turned with the console it carries (`build-bedside.py`). */
+const CART_CORNERS = [-0.4, 0.88].flatMap((x) =>
+  [-0.42, 0.44].map((z) =>
+    new THREE.Vector3(x, 0, z)
+      .applyEuler(new THREE.Euler(...CONSOLE_PLACEMENT.rotation))
+      .add(new THREE.Vector3(CONSOLE_PLACEMENT.x, ROOM_FLOOR_Y, CONSOLE_PLACEMENT.z)),
+  ),
 )
 
 /** The integrated HLS module on its holder, around its pump head. */
@@ -45,6 +59,7 @@ export function bedsideContentPoints(supportMode: SupportMode): THREE.Vector3[] 
     ...corners(BED_AND_PATIENT_BOUNDS),
     ...corners(consolePlacement.worldBounds),
     ...corners(blenderPlacement.worldBounds),
+    ...CART_CORNERS,
     ...corners(hls),
     ...layout.drainageLine.getPoints(24),
     ...layout.returnLine.getPoints(24),

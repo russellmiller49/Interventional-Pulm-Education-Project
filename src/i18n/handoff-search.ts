@@ -86,6 +86,9 @@ const searchTranslations: Partial<Record<ActiveLocale, Readonly<Record<string, s
       'Marcos de decisión para reducción de volumen pulmonar, válvulas endobronquiales, coils, terapia de vapor dirigida y opciones quirúrgicas en EPOC/bronquitis crónica avanzadas.',
     'Decision pathways for conventional, navigational, and cryobiopsy approaches to peripheral pulmonary lesions.':
       'Vías de decisión para abordajes convencionales, de navegación y con criobiopsia de lesiones pulmonares periféricas.',
+    'Landmark Trials: Rapid Review': 'Ensayos de referencia: repaso rápido',
+    'The studies an interventional pulmonologist is expected to know, one table per exam domain, with the design, the result and the point each one is tested for.':
+      'Los estudios que un neumólogo intervencionista debe conocer, con una tabla por dominio del examen que recoge el diseño, el resultado y el punto por el que se pregunta cada uno.',
     'Delayed Ablative Therapies: PDT, Cryotherapy, and Endobronchial Brachytherapy':
       'Terapias ablativas diferidas: PDT, crioterapia y braquiterapia endobronquial',
     'Delayed ablation logistics': 'Logística de la ablación diferida',
@@ -468,6 +471,9 @@ const searchTranslations: Partial<Record<ActiveLocale, Readonly<Record<string, s
       '晚期 COPD/慢性支气管炎中肺减容、支气管内活瓣、线圈、靶向蒸汽治疗和外科方案的决策框架。',
     'Decision pathways for conventional, navigational, and cryobiopsy approaches to peripheral pulmonary lesions.':
       '外周肺病灶常规、导航及冷冻活检方法的决策路径。',
+    'Landmark Trials: Rapid Review': '里程碑临床试验：速览',
+    'The studies an interventional pulmonologist is expected to know, one table per exam domain, with the design, the result and the point each one is tested for.':
+      '介入肺脏病医师应当掌握的研究，按考试领域分表列出每项研究的设计、结果及其考点。',
     'Delayed Ablative Therapies: PDT, Cryotherapy, and Endobronchial Brachytherapy':
       '延迟性消融治疗：PDT、冷冻治疗与支气管腔内近距离放疗',
     'Delayed ablation logistics': '延迟消融的流程安排',

@@ -10,6 +10,8 @@ import type { ImpellaSide } from '../../engine'
 import { createImpellaBloodFlowPaths } from './impellaFlowGeometry'
 
 const PARTICLE_FORWARD = new THREE.Vector3(0, 1, 0)
+const REFERENCE_UP = new THREE.Vector3(0, 1, 0)
+const REFERENCE_SIDE = new THREE.Vector3(1, 0, 0)
 
 type StreamMotion = 'suction' | 'transit' | 'jet'
 
@@ -17,6 +19,7 @@ function ParticleStream({
   points,
   count,
   radius,
+  spread,
   color,
   speed,
   flow,
@@ -29,6 +32,8 @@ function ParticleStream({
   points: readonly CardiacPoint3[]
   count: number
   radius: number
+  /** How far cells travel from the center of the stream. */
+  spread: number
   color: string
   speed: number
   flow: number
@@ -48,22 +53,23 @@ function ParticleStream({
       ),
     [points],
   )
-  const geometry = useMemo(() => new THREE.SphereGeometry(1, 8, 8), [])
+  const geometry = useMemo(() => new THREE.SphereGeometry(1, 12, 8), [])
   const material = useMemo(
     () =>
-      new THREE.MeshBasicMaterial({
-        blending: THREE.AdditiveBlending,
+      new THREE.MeshStandardMaterial({
         color,
+        emissive: color,
+        emissiveIntensity: 0.4,
+        roughness: 0.45,
         depthTest: true,
-        depthWrite: false,
-        opacity: 0.9,
-        toneMapped: false,
+        depthWrite: true,
         transparent: true,
       }),
     [color],
   )
   const transform = useMemo(() => new THREE.Object3D(), [])
   const tangent = useMemo(() => new THREE.Vector3(), [])
+  const side = useMemo(() => new THREE.Vector3(), [])
 
   useEffect(
     () => () => {
@@ -87,16 +93,16 @@ function ParticleStream({
       curve.getPointAt(progress, transform.position)
       curve.getTangentAt(progress, tangent).normalize()
       transform.quaternion.setFromUnitVectors(PARTICLE_FORWARD, tangent)
-      const pulse = 0.9 + Math.sin((phase + index / count) * Math.PI * 2) * 0.12
-      const taper =
-        motion === 'suction'
-          ? THREE.MathUtils.lerp(1.12, 0.68, progress)
-          : motion === 'jet'
-            ? THREE.MathUtils.lerp(0.72, 1.08, progress)
-            : 0.82
-      const elongation = motion === 'jet' ? 2.7 : motion === 'transit' ? 1.7 : 1.25
-      const size = radius * pulse * taper
-      transform.scale.set(size, size * elongation, size)
+      // Each cell keeps its own distance and direction from the center line, and turns as it goes.
+      side.crossVectors(tangent, Math.abs(tangent.y) < 0.86 ? REFERENCE_UP : REFERENCE_SIDE)
+      side.normalize().applyAxisAngle(tangent, index * 2.4)
+      const width =
+        motion === 'suction' ? 1.5 - progress : motion === 'jet' ? 0.6 + progress * 1.4 : 1
+      transform.position.addScaledVector(side, spread * width * Math.sqrt(((index * 7) % 11) / 11))
+      transform.quaternion.setFromUnitVectors(PARTICLE_FORWARD, side)
+      transform.rotateX(index * 1.7 + progress * 9)
+      const fade = motion === 'transit' ? 1 : Math.min(1, phase * 6, (1 - phase) * 6)
+      transform.scale.set(radius * fade, radius * 0.42 * fade, radius * fade)
       transform.updateMatrix()
       instances.setMatrixAt(index, transform.matrix)
     }
@@ -149,8 +155,9 @@ export function ImpellaBloodFlow({
         <ParticleStream
           key={`inlet-${index}`}
           points={path}
-          count={6}
-          radius={0.032}
+          count={16}
+          radius={0.017}
+          spread={0.03}
           color={colors.inlet}
           speed={0.13 + flow * 0.025}
           flow={flow}
@@ -163,8 +170,9 @@ export function ImpellaBloodFlow({
       ))}
       <ParticleStream
         points={paths.core}
-        count={16}
-        radius={0.027}
+        count={64}
+        radius={0.016}
+        spread={0.034}
         color={colors.transit}
         speed={0.17 + flow * 0.04}
         flow={flow}
@@ -177,8 +185,9 @@ export function ImpellaBloodFlow({
         <ParticleStream
           key={`outlet-${index}`}
           points={path}
-          count={7}
-          radius={0.034}
+          count={16}
+          radius={0.017}
+          spread={0.03}
           color={colors.outlet}
           speed={0.38 + flow * 0.07}
           flow={flow}

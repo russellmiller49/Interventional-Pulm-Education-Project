@@ -1,54 +1,39 @@
 'use client'
 
-import { Suspense, useEffect, useMemo, useState } from 'react'
+import { Suspense, useMemo, useState } from 'react'
 import { OrbitControls, useGLTF } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import * as THREE from 'three'
-import { SkeletonUtils } from 'three-stdlib'
 
 import { CanvasErrorBoundary } from '@/components/airway-anatomy-lesson/CanvasErrorBoundary'
-import { CARDIAC_DRACO_PATH } from '@/features/cardiac-anatomy/components/CardiacVesselModels'
+import {
+  applyCardiacStudio,
+  CardiacLights,
+} from '@/features/cardiac-anatomy/components/CardiacStudio'
 import { useWebGLSupport } from '@/features/cardiac-anatomy/components/useCardiac3DSupport'
 import { CARDIAC_RIG, cardiacAssetUrl } from '@/features/cardiac-anatomy/content/rig'
 
 import { impellaAnatomyVariants, type ImpellaAnatomyVariant } from '../content'
 import styles from './mechanical-circulatory-support.module.css'
 
-function VariantModel({ variant }: { variant: ImpellaAnatomyVariant }) {
-  const source = useGLTF(cardiacAssetUrl(variant.asset), CARDIAC_DRACO_PATH)
-  const model = useMemo(() => {
-    const clone = SkeletonUtils.clone(source.scene) as THREE.Group
-    clone.traverse((object) => {
-      if (!(object instanceof THREE.Mesh)) return
-      object.castShadow = true
-      object.frustumCulled = false
-      const material = Array.isArray(object.material) ? object.material[0] : object.material
-      const next = material.clone()
-      if (next instanceof THREE.MeshStandardMaterial) {
-        next.emissive.setRGB(0, 0, 0)
-        next.emissiveIntensity = 0
-        next.metalness = Math.min(0.4, Math.max(0.12, next.metalness))
-        next.roughness = Math.max(0.28, next.roughness)
-      }
-      object.material = next
-    })
-    return clone
-  }, [source.scene])
+const PREVIEW_HEIGHT = 2.2
 
-  useEffect(
-    () => () => {
-      model.traverse((object) => {
-        if (!(object instanceof THREE.Mesh)) return
-        const materials = Array.isArray(object.material) ? object.material : [object.material]
-        materials.forEach((material) => material.dispose())
-      })
-    },
-    [model],
-  )
+function VariantModel({ variant }: { variant: ImpellaAnatomyVariant }) {
+  const { scene } = useGLTF(cardiacAssetUrl(variant.asset))
+  // Tip down, as the pump lies in the heart, and sized so the whole pump is in view.
+  const { model, center, scale } = useMemo(() => {
+    const clone = scene.clone()
+    const box = new THREE.Box3().setFromObject(clone)
+    return {
+      model: clone,
+      center: box.getCenter(new THREE.Vector3()).negate(),
+      scale: PREVIEW_HEIGHT / box.getSize(new THREE.Vector3()).y,
+    }
+  }, [scene])
 
   return (
-    <group rotation={[Math.PI, 0, 0]} scale={1.38}>
-      <primitive object={model} dispose={null} />
+    <group rotation={[Math.PI, 0, 0]} scale={scale}>
+      <primitive object={model} position={center} dispose={null} />
     </group>
   )
 }
@@ -124,10 +109,9 @@ export function ImpellaVariantPreview() {
                 dpr={[1, 1.5]}
                 camera={{ position: camera.position, fov: camera.fov, near: 0.1, far: 20 }}
                 gl={{ antialias: true, powerPreference: 'high-performance' }}
+                onCreated={(root) => applyCardiacStudio(root, '#07191f')}
               >
-                <ambientLight intensity={1.7} />
-                <directionalLight position={[3, 4, 5]} intensity={2.5} />
-                <directionalLight position={[-3, 1, 2]} intensity={0.7} color="#9adbd4" />
+                <CardiacLights />
                 <Suspense fallback={null}>
                   <VariantModel variant={selected} />
                 </Suspense>
@@ -140,7 +124,7 @@ export function ImpellaVariantPreview() {
               </Canvas>
             </CanvasErrorBoundary>
           )}
-          <span>{selected.label} · isolated educational model</span>
+          <span>{selected.label}</span>
         </div>
       </div>
     </section>

@@ -307,7 +307,7 @@ reduced-motion snap (`CarmInsetView.tsx:168-171`); the retired procedural table/
    the probe's transverse offset from the nodule: within (concentric) / adjacent (eccentric) / no
    signal; probe-out then tool-in on `TOOL_ROUTE`, which exits on a slightly different trajectory.
    Reuse `thoracic-ultrasound-simulator/engine/simulateBMode.ts` primitives (attenuation, TGC,
-   speckle) if they fit; otherwise a compact analytic model. Authored teaching model, labelled.
+   speckle; removed from `main` on 2026-12-23, last in commit `b4c42739`) if they fit; otherwise a compact analytic model. Authored teaching model, labelled.
 8. **navigation** (section current-anatomy; shift, previous, overlay, showCurrent). Field-generator
    board under the table; a sensor dot at the catheter tip that sits exactly on the gray registered
    map airway while the current lung (coloured, `Anatomy` translated by `[0,0,−displacement]`) and

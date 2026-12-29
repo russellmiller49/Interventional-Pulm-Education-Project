@@ -7,6 +7,7 @@ export type BoardReviewCategory =
   | 'practice-management'
   | 'navigation'
   | 'ablation'
+  | 'evidence'
 
 export interface BoardReviewInteractiveModule {
   href: string
@@ -40,7 +41,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Aligns modern malignant and benign airway obstruction management with stepwise rigid bronchoscopy technique, including ventilation strategies, debulking workflow, stenting pearls, and crisis algorithms.',
     category: 'airway',
-    estimatedMinutes: 32,
+    estimatedMinutes: 55,
     examDomains: ['Rigid bronchoscopy', 'Bleeding control', 'Airway stents'],
     tags: ['central airway obstruction', 'therapeutic bronchoscopy', 'stents'],
     focus: ['Debulking sequence', 'Foreign body extraction', 'Complication mitigation'],
@@ -56,7 +57,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Exam-focused guide to matching anesthetic depth and airway devices to procedure goals while preventing atelectasis, oxygen toxicity during thermal therapies, and hemodynamic collapse in high-risk physiology.',
     category: 'airway',
-    estimatedMinutes: 28,
+    estimatedMinutes: 50,
     examDomains: ['Sedation strategy', 'Ventilation', 'Crisis response'],
     tags: ['EBUS', 'BLVR', 'airway fire prevention'],
     focus: ['Ventilation bundles', 'Airway device matching', 'Hypoxemia algorithms'],
@@ -72,7 +73,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Covers pre-procedural optimization, sedative tailoring, bleeding algorithms, hypoxemia rescue, and special considerations for pregnancy and pulmonary hypertension.',
     category: 'airway',
-    estimatedMinutes: 30,
+    estimatedMinutes: 45,
     examDomains: ['Complications', 'Risk mitigation', 'Bleeding algorithms'],
     tags: ['pregnancy', 'pulmonary hypertension', 'antithrombotics'],
     focus: ['Bleeding control', 'Hypoxemia rescue', 'Scenario algorithms'],
@@ -88,7 +89,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Integrates lesion characterization, tool selection, rEBUS/fluoro targeting, cryobiopsy protocols, complication avoidance, and yield optimization pearls.',
     category: 'oncology',
-    estimatedMinutes: 34,
+    estimatedMinutes: 45,
     examDomains: ['Peripheral lesions', 'Cryobiopsy', 'Yield optimization'],
     tags: ['robotic bronchoscopy', 'radial EBUS', 'cryobiopsy'],
     focus: ['Tool sequencing', 'Complication prevention', 'Quality metrics'],
@@ -105,7 +106,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Emphasizes imaging triage, nodal maps, systematic versus targeted staging, sample adequacy, troubleshooting, and post-test decision making including mediastinoscopy triggers.',
     category: 'oncology',
-    estimatedMinutes: 33,
+    estimatedMinutes: 60,
     examDomains: ['TNM staging', 'EBUS technique', 'Invasive staging'],
     tags: ['mediastinal staging', 'systematic sampling', 'TNM-9'],
     focus: ['Station mapping', 'Sampling order', 'Negative EBUS interpretation'],
@@ -121,7 +122,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Summarizes eligibility requirements, program infrastructure, nodule follow-up algorithms, reimbursement coding, and approach to positive screens and quality metrics.',
     category: 'oncology',
-    estimatedMinutes: 26,
+    estimatedMinutes: 60,
     examDomains: ['Screening guidelines', 'Nodule management', 'Program metrics'],
     tags: ['lung-rads', 'shared decision-making', 'incidental nodules'],
     focus: ['Eligibility pathways', 'Algorithm memorization', 'Quality requirements'],
@@ -137,7 +138,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Highlights ultrasound-first evaluation, manometry use, tube size selection, IPC versus pleurodesis decisions, complication management, and trapped lung considerations.',
     category: 'pleura',
-    estimatedMinutes: 32,
+    estimatedMinutes: 80,
     examDomains: ['Thoracentesis', 'Malignant effusions', 'Pleural ultrasound'],
     tags: ['thoracentesis', 'IPC', 'pleurodesis'],
     focus: ['Safety thresholds', 'Algorithmic management', 'Complication rescue'],
@@ -153,7 +154,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Covers imaging and microbiology, RAPID score risk stratification, tube management, intrapleural tPA/DNase protocols, and team-based management of complex infection.',
     category: 'pleura',
-    estimatedMinutes: 24,
+    estimatedMinutes: 50,
     examDomains: ['Empyema staging', 'Drainage algorithms', 'IET protocols'],
     tags: ['intrapleural therapy', 'empyema', 'small-bore drains'],
     focus: ['RAPID score use', 'Drain troubleshooting', 'Escalation criteria'],
@@ -169,7 +170,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Explores chest tube selection, suction strategies, blood patching, valves/spigots, fistula closure options, and postoperative/ventilated patient nuances.',
     category: 'pleura',
-    estimatedMinutes: 29,
+    estimatedMinutes: 50,
     examDomains: ['Pneumothorax algorithms', 'PAL management', 'Bronchoscopic closure'],
     tags: ['air leak', 'endobronchial valves', 'thoracic surgery interface'],
     focus: ['Chest tube strategy', 'Valve selection', 'Weaning pathways'],
@@ -185,7 +186,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Details IPC insertion technique, autopleurodesis acceleration, infection troubleshooting, talc pleurodesis protocols, and multidisciplinary malignant effusion care.',
     category: 'pleura',
-    estimatedMinutes: 25,
+    estimatedMinutes: 45,
     examDomains: ['Malignant effusion', 'IPC management', 'Pleurodesis'],
     tags: ['IPC', 'talc', 'malignant pleural effusion'],
     focus: ['Autopleurodesis', 'Infection management', 'Program logistics'],
@@ -201,7 +202,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Includes pre-procedure assessment, bronchoscopic guidance, stepwise dilation, troubleshooting, post-procedure care, and when to favor surgical approaches.',
     category: 'procedures',
-    estimatedMinutes: 27,
+    estimatedMinutes: 45,
     examDomains: ['Tracheostomy', 'Emergency airway', 'Complications'],
     tags: ['percutaneous trach', 'cricothyroidotomy', 'critical care'],
     focus: ['Patient selection', 'Bleeding control', 'Emergency rescue'],
@@ -217,7 +218,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Translates bronchoscopy, pleural, and navigation procedure coding into exam-ready tables with modifier guidance, facility vs professional splits, and documentation checklists.',
     category: 'practice-management',
-    estimatedMinutes: 22,
+    estimatedMinutes: 45,
     examDomains: ['CPT coding', 'Modifiers', 'Documentation'],
     tags: ['revenue cycle', 'compliance', 'CPT updates'],
     focus: ['High-yield codes', 'Modifiers', 'Payer language'],
@@ -233,7 +234,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Covers sizing strategies, deployment workflows, complication prevention, emergent rescue tactics, and post-placement surveillance algorithms for airway stents.',
     category: 'airway',
-    estimatedMinutes: 30,
+    estimatedMinutes: 55,
     examDomains: ['Stent selection', 'Deployment technique', 'Complication management'],
     tags: ['silicone stents', 'metallic stents', 'granulation tissue'],
     focus: ['Sizing pearls', 'Deployment pitfalls', 'Rescue algorithms'],
@@ -255,7 +256,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Reviews classification, diagnostic imaging, airway stabilization, dilation/incision techniques, adjuvant therapies, and long-term follow-up pathways for benign CAO.',
     category: 'airway',
-    estimatedMinutes: 28,
+    estimatedMinutes: 50,
     examDomains: ['Benign CAO', 'Dilation techniques', 'Adjuvant therapy'],
     tags: ['benign stenosis', 'dilation', 'spray cryotherapy'],
     focus: ['Etiology-specific algorithms', 'Scar modulation', 'Surveillance planning'],
@@ -271,7 +272,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Highlights modern surgical approaches, stereotactic radiation, bronchoscopic ablative trials, patient selection, and perioperative optimization for early-stage disease.',
     category: 'oncology',
-    estimatedMinutes: 27,
+    estimatedMinutes: 50,
     examDomains: ['Stage I/II therapy', 'SBRT', 'Bronchoscopic ablation'],
     tags: ['SBRT', 'segmentectomy', 'bronchoscopic ablation'],
     focus: ['Shared decision making', 'Ablative pathways', 'Perioperative optimization'],
@@ -287,7 +288,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Covers pre-procedural imaging, airway planning, lesion targeting, navigation platform comparisons, and yield optimization for peripheral pulmonary lesions.',
     category: 'navigation',
-    estimatedMinutes: 36,
+    estimatedMinutes: 50,
     examDomains: ['Radial probe EBUS', 'EM navigation', 'Robotic bronchoscopy'],
     tags: ['peripheral lesions', 'navigation', 'robotics'],
     focus: ['Target planning', 'Navigation workflow', 'Complication mitigation'],
@@ -305,7 +306,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Discusses patient selection, physiologic testing, device selection, staged treatment pathways, and complication management for bronchoscopic lung volume reduction and surgery.',
     category: 'ablation',
-    estimatedMinutes: 32,
+    estimatedMinutes: 50,
     examDomains: ['BLVR', 'COPD interventions', 'Valve therapy'],
     tags: ['COPD', 'lung volume reduction', 'valves'],
     focus: ['Selection criteria', 'Valve deployment', 'Complication rescue'],
@@ -321,7 +322,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Integrates guideline pathways, probability calculators, and multidisciplinary decision making to plan diagnostics and surveillance.',
     category: 'oncology',
-    estimatedMinutes: 24,
+    estimatedMinutes: 50,
     examDomains: ['Pulmonary nodules', 'Risk models', 'Diagnostic algorithms'],
     tags: ['nodule', 'risk assessment', 'imaging follow-up'],
     focus: ['Risk calculators', 'Follow-up intervals', 'Biopsy decisions'],
@@ -337,7 +338,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Highlights multimodality therapy, energy selection, stent decision-making, palliative frameworks, and outcome predictors for malignant airway obstruction.',
     category: 'airway',
-    estimatedMinutes: 34,
+    estimatedMinutes: 50,
     examDomains: ['Malignant CAO', 'Thermal therapy', 'Stenting'],
     tags: ['malignant obstruction', 'stenting', 'debulking'],
     focus: ['Modality selection', 'Team coordination', 'Post-procedure care'],
@@ -353,7 +354,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Discusses instrument selection, setup, procedural sequencing, complication avoidance, and combined modality use for mechanical airway restoration.',
     category: 'airway',
-    estimatedMinutes: 26,
+    estimatedMinutes: 50,
     examDomains: ['Mechanical debulking', 'Balloon dilation', 'Airway restoration'],
     tags: ['mechanical debridement', 'balloon dilation', 'benign stenosis'],
     focus: ['Tool selection', 'Technique steps', 'Complication mitigation'],
@@ -369,7 +370,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Reviews sample preparation, cell block optimization, reflex testing, and communication with pathology to maximize diagnostic yield.',
     category: 'oncology',
-    estimatedMinutes: 28,
+    estimatedMinutes: 50,
     examDomains: ['ROSE', 'Molecular testing', 'Specimen handling'],
     tags: ['pathology', 'ROSE', 'molecular markers'],
     focus: ['Specimen triage', 'Testing pathways', 'Communication with pathology'],
@@ -385,7 +386,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Covers workflow integration, radiation safety, lesion visualization strategies, and troubleshooting for real-time guidance systems.',
     category: 'navigation',
-    estimatedMinutes: 30,
+    estimatedMinutes: 50,
     examDomains: ['Cone-beam CT', 'Augmented fluoroscopy', 'Tomosynthesis'],
     tags: ['imaging guidance', 'peripheral lung', 'cone-beam CT'],
     focus: ['Workflow integration', 'Radiation considerations', 'Target visualization'],
@@ -401,7 +402,7 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Highlights device physics, energy delivery parameters, patient selection, and combination approaches for malignant and benign airway pathology.',
     category: 'ablation',
-    estimatedMinutes: 29,
+    estimatedMinutes: 50,
     examDomains: ['Laser therapy', 'APC', 'Cryotherapy'],
     tags: ['thermal ablation', 'APC', 'laser'],
     focus: ['Energy selection', 'Safety protocols', 'Technique pearls'],
@@ -417,13 +418,29 @@ export const boardReviewChapters: BoardReviewChapterMeta[] = [
     summary:
       'Details pre-procedure evaluation, scheduling logistics, technique sequencing, complication mitigation, evidence tables, and algorithms that guide selection between PDT, cryoablation/cryoadhesion, and HDR brachytherapy.',
     category: 'ablation',
-    estimatedMinutes: 31,
+    estimatedMinutes: 45,
     examDomains: ['Photodynamic therapy', 'Cryotherapy', 'Endobronchial brachytherapy'],
     tags: ['PDT', 'cryotherapy', 'brachytherapy'],
     focus: ['Modality selection', 'Complication prevention', 'Delayed ablation logistics'],
     sourceFile: 'delayed-ablative-therapies.mdx',
     audioFile: 'Delayed Ablative Therapies_complete.mp3',
     order: 24,
+  },
+  {
+    slug: 'landmark-trials-rapid-review',
+    title: 'Landmark Trials: Rapid Review',
+    description:
+      'The studies an interventional pulmonologist is expected to know, one table per exam domain, with the design, the result and the point each one is tested for.',
+    summary:
+      'Last-minute review of the landmark trials, registries and scores across screening, staging, peripheral bronchoscopy, airway obstruction, pleural disease, emphysema and thoracic oncology, with a number sheet for recall.',
+    category: 'evidence',
+    estimatedMinutes: 40,
+    examDomains: ['Landmark trials', 'Evidence review', 'All domains'],
+    tags: ['landmark trials', 'evidence', 'rapid review', 'number sheet'],
+    focus: ['Trial results by domain', 'Negative trials', 'Numbers to recall'],
+    sourceFile: 'landmark-trials-rapid-review.mdx',
+    audioFile: 'Landmark Trials Rapid Review_complete.mp3',
+    order: 25,
   },
 ]
 
@@ -435,6 +452,7 @@ export const boardReviewCategoryLabels: Record<BoardReviewCategory, string> = {
   quality: 'Quality & Safety',
   navigation: 'Navigation & Imaging',
   ablation: 'Therapeutic Ablation',
+  evidence: 'Evidence Review',
   'practice-management': 'Practice Management',
 }
 

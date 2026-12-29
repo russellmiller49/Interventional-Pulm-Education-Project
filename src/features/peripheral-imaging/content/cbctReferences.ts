@@ -97,7 +97,7 @@ export const FIXED_MOBILE_COMPARISON: readonly FixedMobileRow[] = [
   {
     id: 'dose',
     aspect: 'Published dose–area product',
-    fixed: `One fixed-system learning curve: the procedural total fell ${n('verhoeven-total-dap')}, and the fluoroscopy part ${n('verhoeven-fluoroscopy-dap')}, as low-dose protocols and experience were added.`,
+    fixed: `One fixed-system learning curve: the procedural total fell ${n('verhoeven-total-dap')}, and the fluoroscopy part ${n('verhoeven-fluoroscopy-dap')}, as low-dose protocols, a new C-arm and experience were added.`,
     mobile: `One mobile series: ${n('mobile-cbct-total-dap')} in total; the spins gave ${n('mobile-cbct-spin-dap')}. CONFIRM, robotic bronchoscopy with mobile CBCT: ${n('confirm-dap')}, with a median of two spins.`,
     basis: [{ sectionId: 'dose-reporting', block: 'What published procedures have delivered' }],
     sourceIds: ['verhoeven', 'mobile', 'confirm'],
@@ -207,7 +207,7 @@ export const TEAM_READINESS_ROWS: readonly TeamReadinessRow[] = [
  * name from when this line listed what the aid withheld; it now teaches the VESPA protocol and
  * effect. No sourced breath-hold duration exists in the course's sources, and the line says so.
  */
-export const TEAM_READINESS_ABSENT = `Ventilation before the spin: in the VESPA trial an endotracheal tube, a recruitment maneuver after intubation, PEEP of ${n('vespa-peep')} and an inspired oxygen fraction below 1.0 made up the bundle. On CT 20 to 30 minutes after airway placement, any atelectasis was present in ${n('vespa-atelectasis')} (Salahuddin, Chest 2022). The trial gives no breath-hold duration: agree the hold and its stopping criteria with anesthesia for this patient.`
+export const TEAM_READINESS_ABSENT = `Ventilation before the spin: in the randomized VESPA trial an endotracheal tube, a recruitment maneuver after intubation, PEEP of ${n('vespa-peep')} and an inspired oxygen fraction below 1.0 made up the bundle. On the second CT, about 40 to 45 minutes after induction, any atelectasis was present in ${n('vespa-atelectasis')} (Salahuddin, Chest 2022). The bundle was tested whole: the effect cannot be credited to PEEP alone. The trial gives no breath-hold duration: agree the hold and its stopping criteria with anesthesia for this patient.`
 
 /** The copyable text: the status line first, then the rows by role. No value is filled in. */
 export function teamReadinessText(): string {

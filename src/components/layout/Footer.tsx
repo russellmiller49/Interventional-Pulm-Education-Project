@@ -15,12 +15,12 @@ type InternalFooterHref =
   | '/intro-bronchoscopy'
   | '/journal-club-podcasts'
   | '/learn/anatomy'
+  | '/medical-thoracoscopy'
   | '/pleural-procedures'
   | '/resources'
   | '/resources/creative-commons'
   | '/socal-ebus-course'
   | '/tnm-9-staging'
-  | '/coming-soon'
   | '/privacy'
   | '/terms'
   | '/therapeutic-bronchoscopy'
@@ -71,11 +71,6 @@ export async function Footer() {
           href: '/resources',
           route: '/resources',
         },
-        {
-          label: nav('items.comingSoon.title'),
-          href: '/coming-soon',
-          route: '/coming-soon',
-        },
       ],
     },
     {
@@ -117,6 +112,11 @@ export async function Footer() {
           route: '/tracheostomy',
         },
         {
+          label: nav('items.medicalThoracoscopy.title'),
+          href: '/medical-thoracoscopy',
+          route: '/medical-thoracoscopy',
+        },
+        {
           label: nav('items.pleuralProcedures.title'),
           href: '/pleural-procedures',
           route: '/pleural-procedures',
@@ -125,21 +125,6 @@ export async function Footer() {
           label: nav('items.socalEbusCourse.title'),
           href: '/socal-ebus-course',
           route: '/socal-ebus-course',
-        },
-      ],
-    },
-    {
-      title: footer('comingSoon'),
-      links: [
-        {
-          label: footer('introPleuralDisease'),
-          href: '/coming-soon',
-          route: '/coming-soon',
-        },
-        {
-          label: footer('introToBronchoscopy'),
-          href: '/coming-soon',
-          route: '/coming-soon',
         },
       ],
     },

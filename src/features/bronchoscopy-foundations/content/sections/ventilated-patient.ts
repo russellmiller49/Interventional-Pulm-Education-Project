@@ -167,13 +167,13 @@ export const section: BronchSectionDefinition = {
       kind: 'pattern',
       role: 'framing',
       heading: 'The scope and the tube',
-      body: `The scope fills part of the tube, and gas moves through what is left. Resistance climbs steeply as that space narrows. The tube’s inner diameter should be ${num('tube-scope-margin')} larger than the scope’s outer diameter.`,
-      pointsLabel: 'The scopes you will be handed',
+      body: `Gas moves through the space the scope leaves in the tube. Resistance climbs steeply as it narrows. The tube’s inner diameter should be ${num('tube-scope-margin')} larger than the scope at its widest, tip or insertion tube.`,
+      pointsLabel: 'Scopes, by tip diameter',
       points: [
-        `Therapeutic: ${num('scope-therapeutic-od')} outside.`,
-        `Diagnostic: ${num('scope-diagnostic-od')} outside.`,
-        `Thin: ${num('scope-thin-od')} outside.`,
-        `To suction through the tube, the working channel should be ${num('working-channel-minimum')}.`,
+        `Therapeutic: ${num('scope-therapeutic-od')}.`,
+        `Standard diagnostic: ${num('scope-diagnostic-od')}.`,
+        `Thin: ${num('scope-thin-od')}.`,
+        `A working channel of ${num('working-channel-minimum')} is preferable, so forceps and brushes pass.`,
       ],
       claimClass: 'synthesis',
       sourceRefs: [...TUBE, VENTILATOR[1]],
@@ -635,38 +635,40 @@ export const section: BronchSectionDefinition = {
         rows: [
           {
             id: 'therapeutic-in-small',
-            statement: `The therapeutic scope (${num('scope-therapeutic-od')}) in a 7.5 mm tube.`,
+            statement: 'A therapeutic scope (6.2 mm) in a 7.5 mm tube.',
             origin: 'too-tight',
-            rationale: 'The margin is 1.7 mm. Take the diagnostic scope, which leaves 2.6 mm.',
+            rationale:
+              'The margin is 1.3 mm. A diagnostic scope, at 5.5 mm or less, leaves enough.',
           },
           {
             id: 'diagnostic-in-medium',
-            statement: `The diagnostic scope (${num('scope-diagnostic-od')}) in a 7.0 mm tube.`,
+            statement: 'A 4.8 mm diagnostic scope in a 7.0 mm tube.',
             origin: 'margin-met',
-            rationale: 'The margin is 2.1 mm.',
+            rationale: 'The margin is 2.2 mm. The narrow end of this class fits here.',
           },
           {
             id: 'therapeutic-in-large',
-            statement: `The therapeutic scope (${num('scope-therapeutic-od')}) in an 8.0 mm tube.`,
+            statement: 'A therapeutic scope (6.2 mm) in an 8.5 mm tube.',
             origin: 'margin-met',
-            rationale: 'The margin is 2.2 mm, and you have the large channel for thick secretions.',
+            rationale: 'The margin is 2.3 mm, and you have the large channel for thick secretions.',
           },
           {
-            id: 'diagnostic-in-small',
-            statement: `The diagnostic scope (${num('scope-diagnostic-od')}) in a 6.5 mm tube.`,
+            id: 'wide-diagnostic-in-medium',
+            statement: 'A 5.5 mm diagnostic scope in a 7.0 mm tube.',
             origin: 'too-tight',
-            rationale: 'The margin is 1.6 mm. The thin scope leaves 2.3 mm.',
+            rationale:
+              'The margin is 1.5 mm. The class name does not settle it: read the diameter on the scope.',
           },
           {
             id: 'thin-in-smallest',
-            statement: `The thin scope (${num('scope-thin-od')}) in a 6.0 mm tube.`,
+            statement: 'A thin scope (4.2 mm) in a 6.0 mm tube.',
             origin: 'too-tight',
             rationale:
-              'The margin is 1.8 mm, and no slimmer scope has a channel you can suction through.',
+              'The margin is 1.8 mm. A 3.8 mm thin scope would leave it. So would an ultrathin scope, but it suctions poorly.',
           },
           {
             id: 'thin-in-small',
-            statement: `The thin scope (${num('scope-thin-od')}) in a 6.5 mm tube.`,
+            statement: 'A thin scope (4.2 mm) in a 6.5 mm tube.',
             origin: 'margin-met',
             rationale: 'The margin is 2.3 mm.',
           },
@@ -681,7 +683,7 @@ export const section: BronchSectionDefinition = {
     seedId: 'Q26',
     itemType: 'management-decision',
     situation:
-      'A man on a ventilator needs secretions cleared through his 7.5 mm tube. On the bench the 5.8 mm therapeutic scope slides through a spare tube of the same size.',
+      'A man on a ventilator needs secretions cleared through his 7.5 mm tube. On the bench the 6.2 mm therapeutic scope slides through a spare tube of the same size.',
     stem: 'What do you do?',
     choices: [
       {
@@ -712,7 +714,7 @@ export const section: BronchSectionDefinition = {
         plausibility: 'incorrect-mechanism',
       },
     ],
-    explanation: `The margin decides it, not whether the scope passes. The tube should be ${num('tube-scope-margin')} wider than the scope. In this tube the therapeutic scope leaves less than that, and the diagnostic scope leaves more.`,
+    explanation: `The margin decides it, not whether the scope passes. The tube should be ${num('tube-scope-margin')} wider than the scope. In this tube the therapeutic scope leaves less than that. A diagnostic scope (${num('scope-diagnostic-od')}) leaves enough.`,
     objectiveIds: ['M16-O1'],
     outcomeIds: ['pair-and-set'],
     claimClass: 'update',

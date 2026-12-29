@@ -12,12 +12,13 @@ import type { LearnBlock } from '@/features/learning-module/types'
 export const infectionBoardSlug = 'pleural-infections'
 
 export const infectionBoardSectionIds = [
-  'algorithm-1-initial-evaluation-and-drainage-decision',
-  'algorithm-2-escalation-after-tube-placement',
-  'table-1-spectrum-of-pleural-infection-defining-features',
-  'table-2-empiric-antibiotic-approach',
-  'table-3-intrapleural-enzyme-therapy-iet-at-a-glance',
-  'table-4-rapid-score-predicts-90-day-mortality',
+  'definitions-stages-and-why-delay-matters',
+  'the-diagnostic-tap-and-the-drainage-decision',
+  'antibiotics',
+  'reassessment-and-medical-treatment-failure',
+  'intrapleural-enzyme-therapy',
+  'risk-stratification-with-rapid',
+  'diagnostic-therapeutic-algorithms',
 ] as const
 
 export const infectionObjectives = [

@@ -120,6 +120,52 @@ interface ProgressiveSplineTubeProps {
    * line by its colour.
    */
   unlit?: boolean
+  /** Draw the tube as clear polymer wound with a fine wire: turns per scene unit of its length. */
+  coilTurnsPerUnit?: number
+}
+
+/** Clear polymer with a metal wire wound through its wall, drawn in the tube's own surface. */
+function coilCannulaMaterial(color: string, turns: number) {
+  const material = new THREE.MeshPhysicalMaterial({
+    color,
+    roughness: 0.2,
+    metalness: 0,
+    transparent: true,
+    depthWrite: false,
+  })
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uTurns = { value: turns }
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vCoil;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCoil = uv;')
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vCoil;\nuniform float uTurns;')
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+float coilAt = vCoil.x * uTurns + vCoil.y;
+float coilGap = abs( fract( coilAt ) - 0.5 );
+float coilSoft = clamp( fwidth( vCoil.x * uTurns ), 0.02, 0.3 );
+float coilWire = 1.0 - smoothstep( 0.13, 0.13 + coilSoft, coilGap );
+diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.62, 0.67, 0.7 ), coilWire );`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.32, coilWire );',
+      )
+      .replace(
+        '#include <metalnessmap_fragment>',
+        '#include <metalnessmap_fragment>\nmetalnessFactor = mix( metalnessFactor, 0.6, coilWire );',
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `float coilRim = 1.0 - clamp( abs( dot( normalize( vViewPosition ), normal ) ), 0.0, 1.0 );
+diffuseColor.a = mix( mix( 0.3, 0.8, coilRim * coilRim ), 0.95, coilWire );
+#include <opaque_fragment>`,
+      )
+  }
+  material.customProgramCacheKey = () => 'coil-cannula'
+  return material
 }
 
 export function ProgressiveSplineTube({
@@ -134,14 +180,26 @@ export function ProgressiveSplineTube({
   radialSegments = 10,
   renderOrder = 20,
   unlit = false,
+  coilTurnsPerUnit,
 }: ProgressiveSplineTubeProps) {
   const tubularSegments = Math.max(72, points.length * 2)
+  const coil = useMemo(
+    () =>
+      coilTurnsPerUnit === undefined
+        ? null
+        : coilCannulaMaterial(
+            color,
+            Math.round(cardiacCurve(points).getLength() * coilTurnsPerUnit),
+          ),
+    [coilTurnsPerUnit, color, points],
+  )
   const geometry = useMemo(() => {
     const curve = cardiacCurve(points)
     return new THREE.TubeGeometry(curve, tubularSegments, radius, radialSegments, false)
   }, [points, radialSegments, radius, tubularSegments])
 
   useEffect(() => () => geometry.dispose(), [geometry])
+  useEffect(() => () => coil?.dispose(), [coil])
 
   useFrame(() => {
     const indexCount = geometry.index?.count ?? 0
@@ -161,7 +219,9 @@ export function ProgressiveSplineTube({
 
   return (
     <mesh geometry={geometry} castShadow frustumCulled={false} renderOrder={renderOrder}>
-      {unlit ? (
+      {coil ? (
+        <primitive object={coil} attach="material" dispose={null} />
+      ) : unlit ? (
         <meshBasicMaterial
           color={color}
           depthTest={depthTest}

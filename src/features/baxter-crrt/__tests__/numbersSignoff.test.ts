@@ -14,7 +14,8 @@ import { crrtWorkedCaseExamples } from '../content/workedCaseExamples'
  *
  * Russell Miller approved CRRT rows by name in writing: a list to sign after checking each against
  * its source, a list to correct and then sign, and a list to sign only if the source settled a named
- * question. Rows outside those lists were not reviewed and stay unsigned. These tests hold the set of
+ * question. Rows outside those lists
+ * were not reviewed then; he signed them on 2026-12-23, one row at a time. These tests hold the set of
  * signed rows to exactly what was approved, and hold the learner copy to the corrected meaning of the
  * six rows whose wording changed.
  */
@@ -61,7 +62,7 @@ const SIGNED_ON_2026_11_13 = [
  */
 const RESIGNED_ON_2026_11_14 = ['calcium-ratio'] as const
 
-/** Named by the owner for verification; the source did not settle the question. */
+/** Held on 2026-11-13, when the source did not settle the question; corrected and signed 2026-12-23. */
 const HELD = [
   'systemic-ica',
   'citrate-monitoring',
@@ -73,7 +74,9 @@ const row = (id: string) => CRRT_NUMBERS.rows.find((candidate) => candidate.id =
 
 describe('the 2026-11-13 signatures', () => {
   it('sign exactly the rows the owner approved, and no other', () => {
-    const signed = CRRT_NUMBERS.rows.filter(({ signedBy }) => signedBy !== null).map(({ id }) => id)
+    const signed = CRRT_NUMBERS.rows
+      .filter(({ signedOn }) => signedOn !== null && signedOn <= '2026-11-14')
+      .map(({ id }) => id)
     // The two filtration fraction ceilings are signed in their own pull request (#536).
     expect(signed.filter((id) => !id.startsWith('filtration-fraction-ceiling')).sort()).toEqual(
       [...SIGNED_ON_2026_11_13, ...RESIGNED_ON_2026_11_14].sort(),
@@ -114,9 +117,9 @@ describe('the 2026-11-13 signatures', () => {
     }
   })
 
-  it('hold the four rows whose question the source did not settle, and say so', () => {
+  it('left four rows held, which he signed on 2026-12-23 after they were corrected', () => {
     for (const id of HELD) {
-      expect({ id, signedBy: row(id).signedBy }).toEqual({ id, signedBy: null })
+      expect({ id, signedOn: row(id).signedOn }).toEqual({ id, signedOn: '2026-12-23' })
       expect(row(id).note).toMatch(/Held for the owner/)
     }
   })

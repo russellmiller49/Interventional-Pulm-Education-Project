@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Capture one PLUS OpenIGTLink IMAGE frame for the web pleural atlas.
+"""Capture one PLUS OpenIGTLink IMAGE frame as a PNG.
 
 Run this while `run-plus-simulator.sh` is active and PlusServer is streaming on
-port 18944. The script intentionally captures a single cached frame; the web app
-should consume reviewed frame atlases, not depend on native PLUS at runtime.
+port 18944. The website does not read these frames: its simulator computes the
+image in the browser. Use them offline, for example as a reference to compare with.
 """
 
 from __future__ import annotations
@@ -23,13 +23,9 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 from local_data import local_data_path  # noqa: E402
 DEFAULT_POSE_FILE = local_data_path("raw-assets", "pleural-effusion-simulation") / "plus" / "current-probe-pose.json"
 DEFAULT_OUTPUT = (
-    REPO_ROOT
-    / "public"
-    / "module-assets"
-    / "v1"
-    / "pleural-ultrasound-simulator"
-    / "pleural-effusion-001"
-    / "frame-atlas"
+    local_data_path("raw-assets", "pleural-effusion-simulation")
+    / "plus"
+    / "frames"
     / "plus-captured-frame.png"
 )
 
@@ -114,7 +110,7 @@ def _write_png(output: Path, pixels: bytes, width: int, height: int) -> None:
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Capture a single PLUS UsSimulator frame for the pleural web atlas.",
+        description="Capture a single PLUS UsSimulator frame as a PNG.",
     )
     parser.add_argument("--host", default="127.0.0.1", help="PlusServer OpenIGTLink host.")
     parser.add_argument("--port", default=18944, type=int, help="PlusServer OpenIGTLink port.")
@@ -169,7 +165,7 @@ def main(argv: Sequence[str] | None = None) -> None:
                 "pose": _load_pose(args.pose_file),
                 "notes": [
                     "Captured from a running PLUS UsSimulator/OpenIGTLink stream.",
-                    "Review image quality before adding this frame to case.json.",
+                    "Review image quality before using this frame.",
                 ],
             },
             indent=2,

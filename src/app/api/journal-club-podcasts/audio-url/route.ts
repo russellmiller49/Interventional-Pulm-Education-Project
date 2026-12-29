@@ -5,13 +5,21 @@ import {
   resolveJournalClubAudioPath,
   resolveJournalClubAudioTtl,
 } from '@/lib/journal-club-podcasts/audio'
-import { requireJournalClubPodcastApiAuth } from '@/lib/journal-club-podcasts/auth'
+import { createRequestLimiter } from '@/lib/request-limiter'
 import { createSupabaseAdmin } from '@/lib/supabase/admin'
 
+const allowRequest = createRequestLimiter({ perClient: 60, total: 1_200, windowMs: 60_000 })
+
+/**
+ * The podcast library opens without an account, so its audio does too. Only an episode in the
+ * published list resolves to a file. Ratings and listening records still need an account.
+ */
 export async function GET(request: Request) {
-  const auth = await requireJournalClubPodcastApiAuth(request)
-  if (!auth.ok) {
-    return auth.response
+  if (!allowRequest(request.headers)) {
+    return NextResponse.json(
+      { error: 'Too many requests. Try again in a minute.' },
+      { status: 429, headers: { 'Cache-Control': 'no-store' } },
+    )
   }
 
   const { searchParams } = new URL(request.url)

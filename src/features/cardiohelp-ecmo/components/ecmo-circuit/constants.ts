@@ -4,7 +4,10 @@ import * as THREE from 'three'
 // Keep this file free of react/@react-three imports so node scripts can load it.
 
 export const ASSET_ROOT = '/models/cardiohelp-ecmo'
-export const PATIENT_ASSET = `${ASSET_ROOT}/patient-femoral-access.glb`
+export const PATIENT_ASSET = `${ASSET_ROOT}/bedside-v1/patient.glb`
+export const FURNITURE_ASSET = `${ASSET_ROOT}/bedside-v1/furniture.glb`
+/** The site's own Draco decoder, for the two bedside models. */
+export const DRACO_PATH = '/fluoroview/draco/'
 export const CONSOLE_ASSET = `${ASSET_ROOT}/cardiohelp-console.glb`
 export const OXYGENATOR_ASSET = `${ASSET_ROOT}/oxygenator.glb`
 export const CLAMP_ASSET = `${ASSET_ROOT}/circuit-clamp.glb`
@@ -17,7 +20,7 @@ export const PATIENT_SCALE = 0.92
 /**
  * Which way the patient's own left points, in the patient model's frame.
  *
- * `patient-femoral-access.glb` is authored supine in the runtime frame: head toward −z, feet toward
+ * `patient.glb` is authored supine in the runtime frame: head toward −z, feet toward
  * +z, anterior surface up (+y). It is placed with a positive scale and no rotation. A supine
  * patient's left is superior × anterior, which here is (0, 0, −1) × (0, 1, 0) = (+1, 0, 0). So the
  * patient's LEFT is +x and the patient's RIGHT is −x.
@@ -29,7 +32,10 @@ export const PATIENT_SCALE = 0.92
  * axis against the model file.
  */
 export const PATIENT_LEFT_AXIS: [number, number, number] = [1, 0, 0]
+/** The deck of the equipment cart: what the console and the blender stand on. */
 export const FLOOR_Y = -0.72
+/** The floor of the room, under the bed and the cart (`build-bedside.py`, FLOOR and DECK). */
+export const ROOM_FLOOR_Y = -1
 
 /**
  * The console GLB's model-local bounding box, measured from `cardiohelp-console.glb`.
@@ -60,7 +66,7 @@ export const CONSOLE_MODEL_BOUNDS = {
  * offline Blender harness all read this.
  */
 export const CONSOLE_PLACEMENT = {
-  x: 1.52,
+  x: 1.17,
   z: 0.56,
   rotation: [0, -0.35, 0] as [number, number, number],
   scale: 1,
@@ -80,8 +86,8 @@ export const BLENDER_MODEL_BOUNDS = {
 } as const
 
 export const BLENDER_PLACEMENT = {
-  x: 2.2,
-  z: 1.0,
+  x: 1.75,
+  z: 0.96,
   rotation: [0, -0.35, 0] as [number, number, number],
   scale: 1,
 } as const
@@ -97,19 +103,18 @@ export const OXYGENATOR_ROTATION: [number, number, number] = [0, 0.6, 0]
 /** Mixed-gas outlet stub tip in the blender's local frame (three.js axes). */
 export const BLENDER_OUTLET_LOCAL: [number, number, number] = [0.29, 0.93, 0.03]
 
-// Target sits between bed and console but weighted toward the patient: at the
-// old dead-center target the patient rendered ~40% smaller than the console
-// and sat inside the fog band at the default distance.
-export const CAMERA_POSITION: [number, number, number] = [4.15, 2.6, 5.0]
-export const CAMERA_TARGET: [number, number, number] = [-0.25, -0.08, 0.05]
+// Seen from beyond the foot of the bed, a little to the console's side: the patient and the console
+// are then at nearly the same distance, both groins face the viewer, and so does the console's screen.
+export const CAMERA_POSITION: [number, number, number] = [2.0, 2.65, 5.6]
+export const CAMERA_TARGET: [number, number, number] = [-0.35, -0.12, 0.0]
 export const CAMERA_FOV = 36
 
 /** Tube outer-wall and blood-core radii per limb role. */
 export const TUBE_RADII = {
-  circuitWall: 0.04,
-  circuitCore: 0.026,
-  cannulaWall: 0.032,
-  cannulaCore: 0.02,
+  circuitWall: 0.033,
+  circuitCore: 0.024,
+  cannulaWall: 0.018,
+  cannulaCore: 0.0135,
   sweepWall: 0.022,
   sweepCore: 0.013,
   dpc: 0.009,
@@ -120,12 +125,9 @@ export const DRAINAGE_CLAMP_U = 0.18
 export const RETURN_CLAMP_U = 0.88
 
 export const PALETTE = {
-  background: '#061317',
-  floor: '#081b20',
-  bedFrame: '#17353b',
-  mattress: '#afc9c7',
+  background: '#0b1b20',
+  floor: '#5f7a80',
   tubeWall: '#dfeef0',
-  cannulaShaft: '#f2f6f4',
   sweepGas: '#5ed8df',
   dressingFilm: '#dcece8',
   drainageRing: '#5c7897',
@@ -138,18 +140,18 @@ export const PALETTE = {
   holderArm: '#3d5259',
 } as const
 
-const VENOUS_BLOOD = new THREE.Color('#4a0e14')
-const ARTERIAL_BLOOD = new THREE.Color('#c62839')
+const VENOUS_BLOOD = new THREE.Color('#38060f')
+const ARTERIAL_BLOOD = new THREE.Color('#d3202b')
 
 /**
- * Blood tint as a function of oxygen saturation (0-1). Dark venous below ~60%,
+ * Blood tint as a function of oxygen saturation (0-1). Dark venous up to 70%,
  * bright arterial at 100%, smooth in between — so drainage blood lightens
  * automatically during recirculation and return blood darkens with a failing
  * oxygenator, straight from engine state.
  */
 export function bloodColor(saturation: number): THREE.Color {
   const clamped = Math.min(1, Math.max(0, saturation))
-  const t = Math.min(1, Math.max(0, (clamped - 0.6) / 0.4))
+  const t = Math.min(1, Math.max(0, (clamped - 0.7) / 0.3))
   const smooth = t * t * (3 - 2 * t)
   return VENOUS_BLOOD.clone().lerp(ARTERIAL_BLOOD, smooth)
 }

@@ -91,7 +91,7 @@ content lives in the module's `content/*.ts` `…Es` / `…ZhCn` exports.
 | bronch-navigation embedded app        | ⬜         | ⬜         | — (generated static app)           |
 | rapid-onsite-cytology                 | ⬜         | ⬜         | — (workbench shape; bespoke)       |
 | chest-drainage                        | ⬜         | ⬜         | — (large simulator; bespoke)       |
-| pleural-ultrasound-simulator          | ⬜         | ⬜         | — (3D/canvas; little text)         |
+| pleural-ultrasound-simulator          | ⬜         | ⬜         | — (lesson and case text; bespoke)  |
 | intro-pleural-course                  | ⬜         | ⬜         | — (no [locale] route yet)          |
 | pleural-dataset-lab                   | ⬜         | ⬜         | — (no [locale] route yet)          |
 | fluoroview app internals              | ⬜ partial | ⬜ partial | — (large interactive app; bespoke) |
@@ -151,7 +151,7 @@ Files still needing conversion or structured localization:
 - `src/app/[locale]/education/chest-drainage/*`,
   `src/app/[locale]/pleural-procedures/chest-drainage/*`, and
   `src/features/chest-drainage/*`.
-- `src/app/[locale]/pleural-procedures/pleural-ultrasound-simulator/page.tsx` and
+- `src/app/[locale]/(direct-link)/pleural-procedures/pleural-ultrasound-simulator/page.tsx` and
   `src/features/pleural-ultrasound-simulator/*`.
 
 [next-intl]: https://next-intl.dev

@@ -138,6 +138,7 @@ const shortAssetManifestHeaders = [
 
 const moduleAssetPrefixes = [
   '/airway-anatomy',
+  '/anatomy-models',
   '/models',
   '/draco',
   '/socal-ebus-course/app',
@@ -300,7 +301,7 @@ const nextConfig = {
       {
         // Apply security headers to HTML pages only, not static app assets.
         source:
-          '/((?!fluoroview|socal-ebus-course/app|bronch-navigation-trainer/app|thermal-ablation/|peripheral-ablation/|api/literature-atlas).*)',
+          '/((?!fluoroview|socal-ebus-course/app|bronch-navigation-trainer/app|api/literature-atlas).*)',
         headers: securityHeaders,
       },
       {
@@ -310,16 +311,6 @@ const nextConfig = {
       {
         // Allow the bundled SoCal EBUS app to render inside the same-site iframe.
         source: '/socal-ebus-course/app/:path*',
-        headers: embeddedAppSecurityHeaders,
-      },
-      {
-        // Allow the bundled thermal ablation modules to render inside the same-site iframe.
-        source: '/thermal-ablation/:path*',
-        headers: embeddedAppSecurityHeaders,
-      },
-      {
-        // Allow the bundled peripheral ablation module to render inside the same-site iframe.
-        source: '/peripheral-ablation/:path*',
         headers: embeddedAppSecurityHeaders,
       },
       {
@@ -452,6 +443,18 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        // The old roadmap page. Beta modules replaced it, and old links and bookmarks still
+        // arrive here. Temporary, because the beta hub needs a signed-in account.
+        source: '/:locale(en|es|zh-CN)/coming-soon',
+        destination: '/:locale/development-beta',
+        permanent: false,
+      },
+      {
+        source: '/coming-soon',
+        destination: '/development-beta',
+        permanent: false,
+      },
+      {
         source: '/:locale(en|es|zh-CN)/hamilton-c6-ventilation',
         destination: '/:locale/mechanical-ventilation',
         permanent: true,
@@ -460,6 +463,18 @@ const nextConfig = {
         // The dolphin case's first address, before it had its own route.
         source: '/:locale(en|es|zh-CN)/learn/anatomy/airway/dolphin',
         destination: '/:locale/learn/anatomy/dolphin-airway',
+        permanent: true,
+      },
+      {
+        // The single-file simulator that the guided module replaced.
+        source: '/peripheral-ablation/index.html',
+        destination: '/peripheral-ablation',
+        permanent: true,
+      },
+      {
+        // The single-file lab that the guided module replaced.
+        source: '/thermal-ablation/index.html',
+        destination: '/thermal-ablation',
         permanent: true,
       },
       {
@@ -478,6 +493,16 @@ const nextConfig = {
   trailingSlash: false,
   generateEtags: false,
   webpack(config) {
+    // Next leaves the production build cache uncompressed because hosted builders pack it as a
+    // whole. Nothing does that on a developer machine, where every worktree keeps its own copy.
+    const isHostedBuild =
+      process.env.CI ||
+      process.env.VERCEL ||
+      process.env.RAILWAY_ENVIRONMENT_NAME ||
+      process.env.RAILWAY_ENVIRONMENT
+    if (!isHostedBuild && config.cache && typeof config.cache === 'object') {
+      config.cache.compression = 'gzip'
+    }
     config.resolve.alias = {
       ...(config.resolve.alias ?? {}),
       '@fluoroview': path.resolve(process.cwd(), 'fluoro-viewer/src'),

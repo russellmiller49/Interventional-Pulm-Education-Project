@@ -15,6 +15,7 @@ import {
   useVolumeAsset,
 } from '@/lib/3d-utils'
 import type { VolumeAssetState } from '@/lib/3d-utils'
+import { getAuthoredSwatch, setTissueSectioned, setTissueSolidity } from '@/lib/anatomy-materials'
 import {
   AxesHelper,
   Box3,
@@ -36,6 +37,7 @@ import type { WebGLRenderer } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type VolumeSlice from 'three/examples/jsm/misc/VolumeSlice.js'
 import type { ThreeEvent } from '@react-three/fiber'
+import { AnatomyLighting } from './AnatomyLighting'
 import { createAnatomyXRStore } from './xr/xrStore'
 
 const AXIS_LABELS: Record<'x' | 'y' | 'z', string> = {
@@ -578,8 +580,10 @@ function setSegmentHighlight(meshes: Mesh[], active: boolean) {
         return
       }
       if (active) {
-        material.emissive.copy(material.color)
-        material.emissiveIntensity = 0.5
+        const swatch = getAuthoredSwatch(mesh)
+        material.emissive.set(swatch ?? `#${material.color.getHexString()}`)
+        // Authored tissue colors are muted, so they need more light to read as selected.
+        material.emissiveIntensity = swatch ? 1.4 : 0.5
       } else if (material.emissiveIntensity !== 0) {
         material.emissive.set('#000000')
         material.emissiveIntensity = 0
@@ -1774,11 +1778,13 @@ function XRClippingController({
     }
     materials.forEach((material) => {
       material.clippingPlanes = active ? [worldPlaneRef.current] : []
+      setTissueSectioned(material, active)
       material.needsUpdate = true
     })
     return () => {
       materials.forEach((material) => {
         material.clippingPlanes = []
+        setTissueSectioned(material, false)
         material.needsUpdate = true
       })
     }
@@ -1803,6 +1809,8 @@ export interface AnatomyViewerProps {
   ctPlaneVisibility?: Record<AnatomyAxis, boolean>
   ctPlaneSlices?: Record<AnatomyAxis, number>
   ctPlaneOpacity?: number
+  /** 0 shows the lungs as translucent pleura, 1 as solid lung. */
+  lungSolidity?: number
   ctClipMode?: OrthogonalClipMode
   ctClipAxis?: AnatomyAxis
   ctAlignment?: CtAlignmentConfig
@@ -1837,6 +1845,7 @@ export function AnatomyViewer({
   ctPlaneVisibility = DEFAULT_CT_PLANE_VISIBILITY,
   ctPlaneSlices,
   ctPlaneOpacity = 0.3,
+  lungSolidity = 0,
   ctClipMode = 'none',
   ctClipAxis = 'z',
   ctAlignment,
@@ -2291,6 +2300,9 @@ export function AnatomyViewer({
       group: groupClone,
       segmentMeshes: meshesBySegment,
       boundingBox,
+      lungMaterials: Object.entries(meshesBySegment)
+        .filter(([segmentId]) => /-lobe$/.test(segmentId))
+        .flatMap(([, meshes]) => meshes.map((mesh) => mesh.material as MeshStandardMaterial)),
       patientToModelMatrix: getPatientToModelMatrix(groupClone, model),
       segments: hydratedSegments,
     }
@@ -2480,7 +2492,7 @@ export function AnatomyViewer({
   const minDistance = useMemo(() => {
     // For GLB models, allow much closer viewing
     if (model.downloads.some((d) => d.format === 'glb')) {
-      return Math.max(radius * 0.1, 0.1)
+      return Math.min(Math.max(radius * 0.1, 0.02), 0.1)
     }
     return Math.max(Math.min(radius * 0.25, 2.5), 1.2)
   }, [radius, model.downloads])
@@ -2608,7 +2620,10 @@ export function AnatomyViewer({
       const visible = visibleSegments[segmentId] ?? true
       meshes.forEach((mesh) => {
         mesh.visible = visible
-        if (mesh.material && mesh.material instanceof MeshStandardMaterial) {
+        if (
+          mesh.material instanceof MeshStandardMaterial &&
+          !mesh.material.userData.tissueUniforms
+        ) {
           mesh.material.opacity = visible ? 0.9 : 0.15
           mesh.material.transparent = true
           mesh.material.needsUpdate = true
@@ -2616,6 +2631,10 @@ export function AnatomyViewer({
       })
     })
   }, [preparedScene, visibleSegments])
+
+  useEffect(() => {
+    preparedScene?.lungMaterials.forEach((material) => setTissueSolidity(material, lungSolidity))
+  }, [preparedScene, lungSolidity])
 
   // Emissive glow on the picked structure so the name card / XR nameplate visibly maps to a part
   // of the model. Materials are cloned per mesh in applySegmentColors, so this cannot bleed into
@@ -2689,6 +2708,12 @@ export function AnatomyViewer({
   ])
 
   const clippingEnabled = localClipPlane != null
+
+  // Everything that changes which surfaces block the key light.
+  const shadowKey = useMemo(
+    () => [preparedScene, visibleSegments, localClipPlane, lungSolidity],
+    [preparedScene, visibleSegments, localClipPlane, lungSolidity],
+  )
 
   useEffect(() => {
     if (volumeState.status !== 'success') {
@@ -2982,7 +3007,7 @@ export function AnatomyViewer({
             onCreated={({ gl }) => {
               glRef.current = gl
               gl.outputColorSpace = SRGBColorSpace
-              gl.toneMappingExposure = 1.2
+              gl.toneMappingExposure = 1
               gl.setClearColor('#0b172b', 1)
               gl.xr.enabled = true
               gl.domElement.addEventListener('webglcontextlost', (event) => {
@@ -2997,17 +3022,16 @@ export function AnatomyViewer({
             <XR store={xrStore}>
               <color attach="background" args={['#0b172b']} />
               <AdaptiveDpr pixelated />
-              <PerspectiveCamera makeDefault position={cameraPosition} fov={45} />
-              <ambientLight intensity={0.85} />
-              <hemisphereLight color="#f8fafc" groundColor="#111827" intensity={0.85} />
-              <directionalLight position={[6, 7, 6]} intensity={1.0} castShadow />
-              <directionalLight position={[-5, -3, -6]} intensity={0.5} />
-              <spotLight
-                position={[0, 9, 5]}
-                intensity={0.75}
-                angle={0.8}
-                penumbra={0.55}
-                castShadow
+              <PerspectiveCamera
+                makeDefault
+                position={cameraPosition}
+                fov={45}
+                near={Math.min(0.1, radius * 0.02)}
+              />
+              <AnatomyLighting
+                castShadow={!xrSessionActive && !isMobile}
+                radius={radius}
+                shadowKey={shadowKey}
               />
               {showDebugHelpers ? <primitive object={axesHelper} /> : null}
               {xrSessionActive ? (

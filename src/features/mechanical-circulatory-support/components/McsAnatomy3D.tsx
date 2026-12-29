@@ -19,6 +19,10 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 
 import { CanvasErrorBoundary } from '@/components/airway-anatomy-lesson/CanvasErrorBoundary'
 import { CardiacHeartModel } from '@/features/cardiac-anatomy/components/CardiacHeartModel'
+import {
+  applyCardiacStudio,
+  CardiacLights,
+} from '@/features/cardiac-anatomy/components/CardiacStudio'
 import { IabpAortaModel } from '@/features/cardiac-anatomy/components/CardiacVesselModels'
 import {
   useReducedMotionPreference,
@@ -59,7 +63,7 @@ const ORBIT_TOUCHES = {
 } as const
 
 function setupRenderer({ gl, scene }: RootState, onLost: () => void) {
-  scene.background = new THREE.Color('#07171e')
+  applyCardiacStudio({ gl, scene }, '#07171e')
   gl.domElement.addEventListener(
     'webglcontextlost',
     (event) => {
@@ -395,15 +399,11 @@ export function McsAnatomy3D({
             <Canvas
               key={epoch}
               dpr={[1, 1.55]}
-              shadows
               camera={{ position: camera.position, fov: camera.fov, near: 0.1, far: 50 }}
               gl={{ antialias: true, powerPreference: 'high-performance' }}
               onCreated={(root) => setupRenderer(root, () => setContextLost(true))}
             >
-              <ambientLight intensity={1.25} />
-              <directionalLight position={[4, 6, 6]} intensity={2.35} castShadow />
-              <directionalLight position={[-4, 1, 3]} intensity={0.75} color="#8ddbd5" />
-              <pointLight position={[0, -1, 4]} intensity={0.75} color="#ffd8cf" />
+              <CardiacLights />
               <Suspense fallback={null}>
                 {state.deviceKind === 'iabp' ? (
                   <>

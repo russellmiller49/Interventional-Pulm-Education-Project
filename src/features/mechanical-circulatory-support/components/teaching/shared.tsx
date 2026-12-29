@@ -181,6 +181,7 @@ const MCS_NUMBER_SOURCE_NAMES: Readonly<Record<string, string>> = {
   'aha-2025-special-circumstances': 'AHA guidelines',
   'ishlt-durable-mcs-2023': 'ISHLT guidelines',
   'abbott-heartmate3-pump-parameters-card': 'Abbott HeartMate 3 parameter card',
+  'fda-heartmate3-ifu': 'HeartMate 3 instructions for use',
 }
 
 /**

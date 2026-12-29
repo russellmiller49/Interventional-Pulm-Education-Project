@@ -1,5 +1,6 @@
 'use client'
 
+import { ArrowLeft, ArrowRight, RotateCcw, RotateCw, Scan } from 'lucide-react'
 import { Canvas } from '@react-three/fiber'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
@@ -144,6 +145,12 @@ export function StentExplorerViewport(props: StentExplorerViewportProps) {
       ref={containerRef}
       aria-label={`${props.station.title} visualization`}
       className={`relative min-h-[30rem] overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 shadow-2xl ${props.className ?? ''}`}
+      style={{
+        background:
+          props.viewMode === 'endoscopic'
+            ? 'radial-gradient(closest-side, #150f19, #030611)'
+            : 'radial-gradient(ellipse at 48% 42%, #1e4256 0%, #10263a 42%, #061321 78%, #040e1b)',
+      }}
       data-testid="stent-explorer-viewport"
     >
       <p className="sr-only" aria-atomic="true" aria-live="polite" role="status">
@@ -167,31 +174,24 @@ export function StentExplorerViewport(props: StentExplorerViewportProps) {
           <Canvas
             aria-label={`Interactive qualitative 3D model for ${props.station.title}`}
             camera={{ far: 100, fov: 38, near: 0.02, position: [7.2, 3.25, 7.5] }}
-            dpr={[1, 1.65]}
+            dpr={[1, 2]}
             frameloop={shouldAnimate ? 'always' : 'demand'}
-            gl={{ alpha: false, antialias: true, powerPreference: 'high-performance' }}
+            shadows="soft"
+            gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
             onCreated={({ gl }) => {
               gl.localClippingEnabled = true
               gl.outputColorSpace = THREE.SRGBColorSpace
               gl.toneMapping = THREE.ACESFilmicToneMapping
-              gl.toneMappingExposure = 1.08
+              gl.toneMappingExposure = 0.94
             }}
-            shadows
           >
-            <color attach="background" args={['#07111f']} />
-            <fog attach="fog" args={['#07111f', 10, 24]} />
-            <hemisphereLight args={['#e0f2fe', '#07111f', 1.2]} />
-            <directionalLight castShadow intensity={2.25} position={[5, 7, 6]} />
-            <directionalLight color="#67e8f9" intensity={0.9} position={[-5, 1, -4]} />
-            <pointLight color="#fb7185" intensity={0.7} position={[0, -2.5, 4]} />
             <StentExplorerScene
               architectureId={props.architectureId}
               cameraCommand={cameraCommand}
               modifiers={props.modifiers}
               onContextLost={handleContextLost}
-              playing={props.playing}
+              progress={renderedSceneProgress}
               pose={pose}
-              reducedMotion={effectiveReducedMotion}
               showHotspots={props.showHotspots}
               station={props.station}
               viewMode={props.viewMode}
@@ -204,67 +204,59 @@ export function StentExplorerViewport(props: StentExplorerViewportProps) {
         aria-hidden={!crossSectionVisible}
         className={`absolute inset-0 transition-opacity duration-200 ${crossSectionVisible ? 'visible opacity-100' : 'pointer-events-none invisible opacity-0'}`}
       >
-        <StentExplorerCrossSection {...props} />
+        {crossSectionVisible && <StentExplorerCrossSection {...props} />}
       </div>
 
       {!crossSectionVisible ? (
         <>
-          <div className="pointer-events-none absolute left-3 top-3 max-w-[min(22rem,calc(100%-1.5rem))] rounded-xl border border-white/10 bg-slate-950/88 px-3 py-2 text-white shadow-xl backdrop-blur sm:left-4 sm:top-4 sm:px-4 sm:py-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-cyan-300">
-                Qualitative educational model
-              </p>
-              <span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-200">
-                Not to scale
-              </span>
-            </div>
-            <p className="mt-1 text-sm font-bold text-white">
+          <div className="pointer-events-none absolute z-[2] left-3 top-3 max-w-[78%] text-white drop-shadow-lg sm:left-5 sm:top-5">
+            <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-200">
+              <span className="text-amber-200">Not to scale</span>
+              <span className="text-slate-400">/</span>
+              {phaseIndex + 1} of {props.station.phases.length}
+            </p>
+            <p className="mt-1 hidden text-sm font-semibold sm:block">
               {phase?.label ?? props.station.shortLabel}
             </p>
-            <p className="mt-1 hidden text-xs leading-5 text-slate-300 sm:block">
-              {phase?.instruction ?? props.station.summary}
-            </p>
           </div>
-
-          <div className="pointer-events-none absolute bottom-3 right-3 rounded-lg border border-white/10 bg-slate-950/85 px-2.5 py-1.5 text-[10px] font-medium text-slate-300 backdrop-blur sm:bottom-4 sm:right-4">
-            {props.viewMode === 'endoscopic'
-              ? 'Fixed endoscopic-style camera · illustrative view'
-              : 'Drag to orbit or pan · scroll or pinch to zoom'}
-          </div>
-
-          <div
-            className="absolute bottom-12 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1.5 sm:bottom-4 sm:left-4 sm:max-w-[60%]"
-            role="group"
-            aria-label="Keyboard-accessible 3D camera controls"
-          >
-            {(
-              [
-                ['orbit-left', 'Orbit left'],
-                ['orbit-right', 'Orbit right'],
-                ['pan-left', 'Pan left'],
-                ['pan-right', 'Pan right'],
-              ] as const
-            ).map(([action, label]) => (
-              <button
-                key={action}
-                type="button"
-                aria-label={label}
-                disabled={props.viewMode === 'endoscopic'}
-                onClick={() => sendCameraCommand(action)}
-                className="min-h-9 rounded-lg border border-white/15 bg-slate-950/90 px-2.5 text-[10px] font-semibold text-slate-100 shadow-lg backdrop-blur hover:border-cyan-300/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 disabled:cursor-not-allowed disabled:opacity-40"
+          {props.viewMode === 'endoscopic' ? (
+            <div className="pointer-events-none absolute inset-0 flex items-end justify-center bg-[radial-gradient(circle_closest-side,transparent_55%,rgba(0,4,10,.5)_91%,#020711_106%)] p-4 text-xs text-slate-200">
+              Fixed endoscopic-style camera · illustrative view
+            </div>
+          ) : (
+            <>
+              <div className="pointer-events-none absolute bottom-5 right-5 hidden text-[11px] text-slate-300 sm:block">
+                Drag to orbit or pan · scroll or pinch to zoom
+              </div>
+              <div
+                className="absolute bottom-3 left-3 z-10 flex rounded-xl border border-white/15 bg-slate-950/70 p-1 backdrop-blur"
+                role="group"
+                aria-label="Keyboard-accessible 3D camera controls"
               >
-                {label}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => sendCameraCommand('reset')}
-              className="min-h-9 rounded-lg border border-white/15 bg-slate-950/90 px-2.5 text-[10px] font-semibold text-slate-100 shadow-lg backdrop-blur hover:border-cyan-300/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
-            >
-              Reset camera
-            </button>
-          </div>
-
+                {(
+                  [
+                    ['orbit-left', 'Orbit left', RotateCcw],
+                    ['orbit-right', 'Orbit right', RotateCw],
+                    ['pan-left', 'Pan left', ArrowLeft],
+                    ['pan-right', 'Pan right', ArrowRight],
+                    ['reset', 'Reset camera', Scan],
+                  ] as const
+                ).map(([action, label, Icon]) => (
+                  <button
+                    key={action}
+                    type="button"
+                    aria-label={label}
+                    title={label}
+                    onClick={() => sendCameraCommand(action)}
+                    className="inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold text-slate-200 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                  >
+                    <Icon className="h-4 w-4" aria-hidden />
+                    {action === 'reset' && <span className="hidden sm:inline">{label}</span>}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
           {props.showHotspots ? (
             <ol className="sr-only" aria-label="Visible 3D inspection hotspots">
               {hotspots.map((hotspot, index) => (

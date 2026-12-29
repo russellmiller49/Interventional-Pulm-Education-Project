@@ -115,19 +115,19 @@ describe('the Peripheral Imaging numbers register', () => {
   })
 
   it('says so in checkedBy when a row was read from an abstract only', () => {
+    // 2026-12-23: the second source check read CONFIRM and Chen 2014 in full, and VESPA without its
+    // Methods. Each row says what was read; the figures still come from the abstracts.
+    for (const id of ['vespa-atelectasis', 'vespa-peep'] as const)
+      expect(PI_NUMBERS.get(id).checkedBy).toMatch(/PubMed abstract.*Table 1/)
+    for (const id of ['confirm-dap', 'rebus-yield-by-position'] as const)
+      expect(PI_NUMBERS.get(id).checkedBy).toMatch(/PubMed abstract, and full text/)
     for (const id of [
       'confirm-dap',
       'vespa-atelectasis',
       'vespa-peep',
       'rebus-yield-by-position',
-    ] as const) {
-      const row = PI_NUMBERS.get(id)
-      expect({ id, checkedBy: row.checkedBy }).toEqual({
-        id,
-        checkedBy: expect.stringMatching(/abstract only; the full text was not read/),
-      })
-      for (const source of row.sources) expect(source.locator).toMatch(/^Abstract/)
-    }
+    ] as const)
+      for (const source of PI_NUMBERS.get(id).sources) expect(source.locator).toMatch(/^Abstract/)
   })
 
   it('attributes no kerma–area-product level to AAPM MPPG 12.a', () => {

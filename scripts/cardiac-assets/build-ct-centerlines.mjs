@@ -233,6 +233,44 @@ function resampleByArcLength(points, spacing = RESAMPLE_SPACING_WEB_UNITS) {
   return result
 }
 
+/**
+ * Joining separate centerlines leaves corners a catheter could not make. Each pass moves every point
+ * a quarter of the way toward its neighbours, so a corner opens into a curve; landmarks move with
+ * their points.
+ */
+function roundRoute(route, passes) {
+  let points = route.points
+  for (let pass = 0; pass < passes; pass += 1) {
+    points = points.map((point, index) =>
+      index === 0 || index === points.length - 1
+        ? point
+        : point.map(
+            (value, axis) => (points[index - 1][axis] + 2 * value + points[index + 1][axis]) / 4,
+          ),
+    )
+  }
+  const lengths = [0]
+  for (let index = 1; index < points.length; index += 1) {
+    lengths.push(lengths.at(-1) + distance(points[index - 1], points[index]))
+  }
+  const total = lengths.at(-1)
+  const lengthAt = (progress) => {
+    const position = progress * (points.length - 1)
+    const index = Math.min(points.length - 2, Math.floor(position))
+    return lengths[index] + (lengths[index + 1] - lengths[index]) * (position - index)
+  }
+  return {
+    points: resampleByArcLength(points),
+    progress: Object.fromEntries(
+      Object.entries(route.progress).map(([name, progress]) => [
+        name,
+        round(lengthAt(progress) / total),
+      ]),
+    ),
+    lengthWebUnits: round(total),
+  }
+}
+
 class RouteBuilder {
   constructor() {
     this.points = []
@@ -317,7 +355,7 @@ const pulmonarySegments = new Map(
 
 // These reviewed, authored LPS landmarks were placed against the supplied segmentation surfaces in
 // Slicer to bridge independently extracted centerlines. The complete aortic-valve segmentation
-// supplies true valve geometry; the other valve source segments are location proxies used only to
+// supplies the root geometry; the other valve source segments are location proxies used only to
 // establish route gates. They are intentionally explicit here rather than presented as extracted
 // centerline samples.
 const interfaces = {
@@ -352,7 +390,7 @@ pac.add(pulmonarySegments.get(1)).mark('pa').mark('wedge')
 pac.add(pulmonarySegments.get(4))
 pac.add(pulmonarySegments.get(5))
 pac.add(pulmonarySegments.get(9)).mark('distalBranch')
-const pacRoute = pac.finish()
+const pacRoute = roundRoute(pac.finish(), 40)
 
 // The source extraction has an aortic centerline but no LV-cavity centerline. Reviewed authored LPS
 // landmarks placed within the supplied aortic-valve, LVOT, and LV segmentation surfaces supply the
@@ -368,7 +406,7 @@ impella.add([[19.922, -186.328, -219.5]]).mark('deep')
 const impellaRoute = {
   ...impella.finish(),
   deviceRegistration: {
-    modelUrl: '/models/cardiac-devices/impella-cp-v1.glb',
+    modelUrl: '/anatomy-models/heart-v1/impella-cp.glb',
     localForwardAxis: '+Y',
     inletLocal: [0, 0, 0],
     outletLocal: [0, -1.128, 0],
@@ -410,7 +448,7 @@ const impella55Route = {
     surgicalAccessEnd: 0.26895,
   },
   deviceRegistration: {
-    modelUrl: '/models/cardiac-devices/impella-55-v1.glb',
+    modelUrl: '/anatomy-models/heart-v1/impella-55.glb',
     localForwardAxis: '+Y',
     // Replaced from generated named anchors during runtime-asset validation when the facsimile
     // geometry changes.  The inlet is intentionally the registration origin.
@@ -481,7 +519,7 @@ const impellaRpRoute = {
     correct: rpCorrectProgress,
   },
   deviceRegistration: {
-    modelUrl: '/models/cardiac-devices/impella-rp-v1.glb',
+    modelUrl: '/anatomy-models/heart-v1/impella-rp.glb',
     localForwardAxis: '+Y',
     // The generated facsimile is rooted at its PA outlet center; its IVC inlet is proximal.
     inletLocal: [0, -4.92, 0],
@@ -603,7 +641,7 @@ const result = {
     authoredRightAtrialReturnEndpoint:
       'The dual-site VV jugular return endpoint is an authored right-atrial target connected to the CT-derived SVC and RA curves.',
     valveMorphology:
-      'Separate right-coronary, non-coronary, and left-coronary cusp segmentations provide the complete aortic-valve morphology. Mitral, tricuspid, and pulmonic source segments are location proxies and are used only as route gates.',
+      'The right-coronary, non-coronary, and left-coronary cusp segmentations mark the aortic root sinuses; the leaflets drawn in the root are fitted to them. Mitral, tricuspid, and pulmonic source segments are location proxies and are used only as route gates.',
   },
   pac: pacRoute,
   impella: impellaRoute,

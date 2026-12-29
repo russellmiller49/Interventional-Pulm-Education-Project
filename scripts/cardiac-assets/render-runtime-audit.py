@@ -1431,7 +1431,7 @@ def render_iabp(inflated: bool) -> None:
 def validate_runtime_inputs() -> None:
     if CT_RIG.get("schemaVersion") != 3:
         raise RuntimeError("The runtime audit requires cardiac-ct-rig schema version 3")
-    if RIG["assets"]["heart"] != "/models/cardiac/heart-ct-animated-v1.glb":
+    if RIG["assets"]["heart"] != "/anatomy-models/heart-v1/heart-tissue.glb":
         raise RuntimeError("The shared runtime rig is not using the CT heart")
 
     expected_assets = {
