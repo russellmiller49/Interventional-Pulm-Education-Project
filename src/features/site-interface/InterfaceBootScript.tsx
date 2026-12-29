@@ -5,6 +5,7 @@ import {
   SITE_INTERFACE_COOKIE,
   SITE_INTERFACE_COOKIE_ON,
   SITE_INTERFACE_STAGE,
+  interfaceStageFor,
 } from './stage'
 
 /*
@@ -26,8 +27,8 @@ const theme = `if(n){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if
 
 const script = `try{var d=document.documentElement;${mark}${theme}}catch(e){}`
 
-export function InterfaceBootScript() {
-  if (SITE_INTERFACE_STAGE === 'off') return null
+export function InterfaceBootScript({ locale }: { locale: string }) {
+  if (interfaceStageFor(locale) === 'off') return null
   return (
     // Rendered by the root layout (`app/[locale]/layout.tsx`), which is where the App Router
     // allows a `beforeInteractive` script; the rule only recognizes the Pages Router's document.

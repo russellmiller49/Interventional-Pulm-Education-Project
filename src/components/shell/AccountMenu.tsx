@@ -8,6 +8,7 @@ import {
   Monitor,
   Moon,
   ShieldCheck,
+  SlidersHorizontal,
   Sun,
   UserRound,
   Users,
@@ -88,7 +89,8 @@ export function ExitPreviewButton({ className }: { className?: string }) {
   )
 }
 
-export function AccountMenu({ viewer }: { viewer: ViewerState }) {
+/** The learner's account; for a guest, the display settings, beside the sign-up buttons. */
+export function AccountMenu({ viewer, guest }: { viewer: ViewerState; guest: boolean }) {
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -97,7 +99,11 @@ export function AccountMenu({ viewer }: { viewer: ViewerState }) {
   useDismiss(open, [buttonRef, panelRef], close)
 
   const account = viewer.account
-  const label = account ? `Account: ${account.displayName}` : 'Account'
+  const label = account
+    ? `Account: ${account.displayName}`
+    : guest
+      ? 'Display and language'
+      : 'Account'
 
   return (
     <div className="relative">
@@ -108,9 +114,20 @@ export function AccountMenu({ viewer }: { viewer: ViewerState }) {
         aria-expanded={open}
         aria-label={label}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary ring-offset-background transition hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className={cn(
+          'inline-flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold ring-offset-background transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+          guest
+            ? 'text-muted-foreground hover:bg-muted hover:text-foreground'
+            : 'bg-primary/10 text-primary hover:bg-primary/15',
+        )}
       >
-        {account ? account.initials : <UserRound aria-hidden className="h-4 w-4" />}
+        {account ? (
+          account.initials
+        ) : guest ? (
+          <SlidersHorizontal aria-hidden className="h-4 w-4" />
+        ) : (
+          <UserRound aria-hidden className="h-4 w-4" />
+        )}
       </button>
 
       {open ? (
@@ -120,33 +137,52 @@ export function AccountMenu({ viewer }: { viewer: ViewerState }) {
           aria-label={label}
           className="absolute end-0 top-[calc(100%+0.5rem)] z-50 w-72 rounded-2xl border border-border/80 bg-popover p-2 shadow-xl"
         >
-          <div className="px-2.5 pb-2 pt-1.5">
-            <p className="truncate text-sm font-semibold text-foreground">
-              {account ? account.displayName : 'This device'}
-            </p>
-            <p className="truncate text-xs text-muted-foreground">
-              {account
-                ? account.email
-                : 'No account on this server: progress stays in this browser.'}
-            </p>
-          </div>
-          <div className="border-t border-border/70 py-1">
-            <Link href={'/account' as Route} role="menuitem" onClick={close} className={itemClass}>
-              <UserRound aria-hidden className="h-4 w-4 text-muted-foreground" />
-              Account and focus
-            </Link>
-            <Link href={'/programs' as Route} role="menuitem" onClick={close} className={itemClass}>
-              <Users aria-hidden className="h-4 w-4 text-muted-foreground" />
-              Training program
-            </Link>
-            {account?.isAdmin ? (
-              <Link href={'/admin' as Route} role="menuitem" onClick={close} className={itemClass}>
-                <ShieldCheck aria-hidden className="h-4 w-4 text-muted-foreground" />
-                Site administration
-              </Link>
-            ) : null}
-          </div>
-          <div className="space-y-2 border-t border-border/70 px-2.5 py-3">
+          {guest ? null : (
+            <>
+              <div className="px-2.5 pb-2 pt-1.5">
+                <p className="truncate text-sm font-semibold text-foreground">
+                  {account ? account.displayName : 'This device'}
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {account
+                    ? account.email
+                    : 'No account on this server: progress stays in this browser.'}
+                </p>
+              </div>
+              <div className="border-t border-border/70 py-1">
+                <Link
+                  href={'/account' as Route}
+                  role="menuitem"
+                  onClick={close}
+                  className={itemClass}
+                >
+                  <UserRound aria-hidden className="h-4 w-4 text-muted-foreground" />
+                  Account and focus
+                </Link>
+                <Link
+                  href={'/programs' as Route}
+                  role="menuitem"
+                  onClick={close}
+                  className={itemClass}
+                >
+                  <Users aria-hidden className="h-4 w-4 text-muted-foreground" />
+                  Training program
+                </Link>
+                {account?.isAdmin ? (
+                  <Link
+                    href={'/admin' as Route}
+                    role="menuitem"
+                    onClick={close}
+                    className={itemClass}
+                  >
+                    <ShieldCheck aria-hidden className="h-4 w-4 text-muted-foreground" />
+                    Site administration
+                  </Link>
+                ) : null}
+              </div>
+            </>
+          )}
+          <div className={cn('space-y-2 px-2.5 py-3', !guest && 'border-t border-border/70')}>
             <ThemeChoice />
             <LanguageSelector className="w-full [&_select]:w-full" />
           </div>

@@ -5,14 +5,16 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Search, X } from 'lucide-react'
 
-import { usePathname, useRouter } from '@/i18n/navigation'
+import { Link, usePathname, useRouter } from '@/i18n/navigation'
 import { cn } from '@/lib/cn'
 
 import { catalogTracks, focusAreas } from '../catalog/tracks'
 import type { CatalogModule, FocusId, ModuleFormat, ModuleLevel, TrackId } from '../catalog/types'
 import { useProgress } from '../progress/useProgress'
+import { useIsGuest } from '../viewer/useViewer'
+import { FreeAccountNote } from './FreeAccount'
 import { ModuleCard } from './ModuleCard'
-import { EmptyNote, LmsPage, PageHeading } from './primitives'
+import { EmptyNote, LmsPage, PageHeading, linkButton } from './primitives'
 import { formatMeta, formatOrder, levelLabel, levelOrder, trackTone } from './tones'
 
 type StatusFilter = 'any' | 'not-started' | 'in-progress' | 'complete'
@@ -71,6 +73,7 @@ function FilterOption({
 }
 
 export function CatalogView({ modules }: { modules: readonly CatalogModule[] }) {
+  const guest = useIsGuest()
   const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
@@ -87,12 +90,14 @@ export function CatalogView({ modules }: { modules: readonly CatalogModule[] }) 
     : null
   const level = isOneOf<ModuleLevel>(params.get('level'), levelOrder) ? params.get('level') : null
   const focus = isOneOf<FocusId>(params.get('focus'), focusIds) ? params.get('focus') : null
-  const status: StatusFilter = isOneOf<StatusFilter>(
-    params.get('status'),
-    statusOptions.map((option) => option.value),
-  )
-    ? (params.get('status') as StatusFilter)
-    : 'any'
+  const status: StatusFilter =
+    !guest &&
+    isOneOf<StatusFilter>(
+      params.get('status'),
+      statusOptions.map((option) => option.value),
+    )
+      ? (params.get('status') as StatusFilter)
+      : 'any'
 
   function setParam(key: string, value: string | null) {
     const next = new URLSearchParams(params.toString())
@@ -124,9 +129,14 @@ export function CatalogView({ modules }: { modules: readonly CatalogModule[] }) 
   return (
     <LmsPage>
       <PageHeading
-        eyebrow="Catalog"
-        title="Every module, by track"
-        lead={`${modules.length} modules across ${catalogTracks.length} tracks. Open any of them at any time; a learning path only suggests an order.`}
+        eyebrow="Modules"
+        title="Every module, by subject"
+        lead={`${modules.length} modules in ${catalogTracks.length} subjects. Not sure where to begin? A learning path gives you an order to follow.`}
+        actions={
+          <Link href={'/paths' as Route} className={linkButton.secondary}>
+            Learning paths
+          </Link>
+        }
       />
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
@@ -146,9 +156,9 @@ export function CatalogView({ modules }: { modules: readonly CatalogModule[] }) 
             />
           </label>
 
-          <FilterGroup title="Track">
+          <FilterGroup title="Subject">
             <FilterOption selected={!track} onSelect={() => setParam('track', null)}>
-              All tracks
+              All subjects
             </FilterOption>
             {catalogTracks.map((entry) => (
               <FilterOption
@@ -173,7 +183,11 @@ export function CatalogView({ modules }: { modules: readonly CatalogModule[] }) 
             onClick={() => setMoreFilters((value) => !value)}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
           >
-            {moreFilters ? 'Fewer filters' : 'Format, level, focus and progress'}
+            {moreFilters
+              ? 'Fewer filters'
+              : guest
+                ? 'Format, level and focus'
+                : 'Format, level, focus and progress'}
           </button>
           <div
             id="catalog-more-filters"
@@ -219,17 +233,21 @@ export function CatalogView({ modules }: { modules: readonly CatalogModule[] }) 
               ))}
             </FilterGroup>
 
-            <FilterGroup title="My progress">
-              {statusOptions.map((option) => (
-                <FilterOption
-                  key={option.value}
-                  selected={status === option.value}
-                  onSelect={() => setParam('status', option.value === 'any' ? null : option.value)}
-                >
-                  {option.label}
-                </FilterOption>
-              ))}
-            </FilterGroup>
+            {guest ? null : (
+              <FilterGroup title="My progress">
+                {statusOptions.map((option) => (
+                  <FilterOption
+                    key={option.value}
+                    selected={status === option.value}
+                    onSelect={() =>
+                      setParam('status', option.value === 'any' ? null : option.value)
+                    }
+                  >
+                    {option.label}
+                  </FilterOption>
+                ))}
+              </FilterGroup>
+            )}
           </div>
         </aside>
 
@@ -282,7 +300,7 @@ export function CatalogView({ modules }: { modules: readonly CatalogModule[] }) 
                     <li key={entry.id}>
                       <ModuleCard
                         module={entry}
-                        progress={ready ? progress[entry.id] : undefined}
+                        progress={ready && !guest ? progress[entry.id] : undefined}
                         showTrack={false}
                       />
                     </li>
@@ -291,6 +309,12 @@ export function CatalogView({ modules }: { modules: readonly CatalogModule[] }) 
               </section>
             ))
           )}
+          {guest ? (
+            <FreeAccountNote placement="module" next="/plan" title="Keep track as you go">
+              A free account records which sections you have finished and turns the modules you
+              choose into a study plan.
+            </FreeAccountNote>
+          ) : null}
         </div>
       </div>
     </LmsPage>

@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic'
 import type { ReactNode } from 'react'
 
-import { useNewInterface } from '@/features/site-interface/client'
+import { useInterfaceMark, useNewInterface } from '@/features/site-interface/client'
 
 /*
  * During `preview` the server always sends the current header and footer; these switches swap in
@@ -25,7 +25,9 @@ const NextShellServices = dynamic(
 )
 
 export function HeaderSwitch({ legacy }: { legacy: ReactNode }) {
-  return useNewInterface() ? (
+  const active = useNewInterface()
+  useInterfaceMark(active)
+  return active ? (
     <>
       <NextHeader />
       <NextShellServices />

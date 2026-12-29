@@ -4,7 +4,8 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Hero } from '@/components/home/hero'
 import { learningPaths } from '@/features/lms/catalog'
 import { getCatalogModules } from '@/features/lms/catalog/resolve'
-import { LearnerHome } from '@/features/lms/components/LearnerHome'
+import { HomeView } from '@/features/lms/components/HomeView'
+import { getPublicChallenges } from '@/features/module-beta/challenges/public.server'
 import { resolveInterfaceViewer } from '@/features/site-interface/server'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -77,8 +78,14 @@ export default async function HomePage({ params }: HomePageProps) {
   setRequestLocale(locale)
 
   // The rebuilt interface replaces this page with the learner home for a viewer who is shown it.
-  if ((await resolveInterfaceViewer()).active) {
-    return <LearnerHome modules={getCatalogModules()} paths={learningPaths} />
+  if ((await resolveInterfaceViewer({ locale })).active) {
+    return (
+      <HomeView
+        modules={getCatalogModules()}
+        paths={learningPaths}
+        challenges={getPublicChallenges()}
+      />
+    )
   }
 
   const t = await getTranslations('home')

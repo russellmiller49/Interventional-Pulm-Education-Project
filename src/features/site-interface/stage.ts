@@ -23,6 +23,48 @@ function readStage(value: unknown): SiteInterfaceStage {
 
 export const SITE_INTERFACE_STAGE: SiteInterfaceStage = readStage(siteInterface.stage)
 
+/**
+ * The languages the new interface is written in. A reader in any other language keeps the current,
+ * translated site in every stage, so launching in English takes nothing away from them.
+ */
+const interfaceLocales: readonly string[] = siteInterface.locales
+
+export function interfaceServesLocale(locale: string | null | undefined) {
+  // No locale to go by (an API route) is not a reason to refuse.
+  return !locale || interfaceLocales.includes(locale)
+}
+
+/** The stage as a reader in this language meets it. */
+export function interfaceStageFor(locale: string | null | undefined): SiteInterfaceStage {
+  return interfaceServesLocale(locale) ? SITE_INTERFACE_STAGE : 'off'
+}
+
+/**
+ * Who may use the training-program tools (the director view, joining, assigning).
+ *
+ *   coming-soon  Nobody but a site admin, who can look at them. Everyone else sees what is planned.
+ *                Enforced in the API, not only in the page.
+ *   open         Directors who have been approved, and the trainees they invite.
+ *
+ * The tools are planned as a paid subscription. There is no price, checkout or purchase anywhere in
+ * this code, and opening the tools is a separate decision from launching the interface.
+ */
+export type ProgramToolsStage = 'coming-soon' | 'open'
+
+export const PROGRAM_TOOLS_STAGE: ProgramToolsStage =
+  siteInterface.programTools === 'open' ? 'open' : 'coming-soon'
+
+export function canUseProgramTools(
+  viewer: { readonly isAdmin: boolean },
+  stage: ProgramToolsStage = PROGRAM_TOOLS_STAGE,
+) {
+  return stage === 'open' || viewer.isAdmin
+}
+
+/** Robots metadata for an interface page that is worth finding by search once it is live. */
+export const interfaceRobots =
+  SITE_INTERFACE_STAGE === 'live' ? undefined : { index: false, follow: false }
+
 /** Set for one browser by `POST /api/site-interface` while the stage is `preview`. */
 export const SITE_INTERFACE_COOKIE = 'ip_interface'
 export const SITE_INTERFACE_COOKIE_ON = 'next'
@@ -43,10 +85,12 @@ export function isPreviewCookieOn(value: string | undefined | null) {
  */
 export function isNewInterfaceActive(input: {
   stage?: SiteInterfaceStage
+  locale?: string | null
   previewCookie: string | undefined | null
   canPreview: boolean
 }) {
   const stage = input.stage ?? SITE_INTERFACE_STAGE
+  if (!interfaceServesLocale(input.locale)) return false
   if (stage === 'live') return true
   if (stage === 'off') return false
   return input.canPreview && isPreviewCookieOn(input.previewCookie)

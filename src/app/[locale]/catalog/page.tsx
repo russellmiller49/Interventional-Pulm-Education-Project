@@ -5,16 +5,17 @@ import { setRequestLocale } from 'next-intl/server'
 import { getCatalogModules } from '@/features/lms/catalog/resolve'
 import { CatalogView } from '@/features/lms/components/CatalogView'
 import { requireNewInterface } from '@/features/site-interface/server'
+import { interfaceRobots } from '@/features/site-interface/stage'
 
 export const metadata: Metadata = {
-  title: 'Catalog',
-  robots: { index: false, follow: false },
+  title: 'Modules',
+  robots: interfaceRobots,
 }
 
 export default async function CatalogPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   setRequestLocale(locale)
-  await requireNewInterface()
+  await requireNewInterface(locale)
 
   return (
     <Suspense fallback={null}>

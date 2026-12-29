@@ -82,17 +82,24 @@ export const learningPaths: readonly LearningPath[] = [
     id: 'central-airway',
     title: 'Central airway disease',
     summary:
-      'Rigid bronchoscopy, the thermal tools, stents and how they fail, and the tracheostomy patient.',
+      'Rigid bronchoscopy, opening a blocked airway, the thermal tools, stents and how they fail, and the tracheostomy patient.',
     audience: 'Interventional pulmonology fellows and bronchoscopists treating airway obstruction.',
     focus: ['therapeutic-airway'],
     steps: [
       { moduleId: 'rigid-bronchoscopy', why: 'The platform the other tools are used through.' },
+      {
+        moduleId: 'therapeutic-bronchoscopy',
+        why: 'Reading an obstruction and choosing the tool to open it.',
+      },
       { moduleId: 'thermal-ablation', why: 'How laser, electrocautery and APC act on tissue.' },
       {
         moduleId: 'airway-stent-mechanics',
         why: 'Stent choice, fit and the failure modes to anticipate.',
       },
-      { moduleId: 'tracheostomy', why: 'Tube anatomy, care, rescue and decannulation.' },
+      {
+        moduleId: 'tracheostomy',
+        why: 'Placing the tube, the fresh stoma, rescue and decannulation.',
+      },
     ],
   },
   {

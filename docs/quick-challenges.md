@@ -8,6 +8,11 @@ loads the next variant of the same problem. **Learn more** opens the course less
 comes from, in the existing feedback frame. Challenge state lives in React for the current visit.
 It does not mark course steps complete.
 
+This page is about the pilot in the beta hub. The rebuilt interface shows the same challenges at
+`/challenges`, with its own release list and its own ending, which leads to modules: see “Quick
+challenges” in `docs/site-rebuild.md`. A new challenge needs an entry in `followUps.ts`; the type
+check and `followUps.test.ts` say so if it is missing.
+
 ## How a challenge is built
 
 Each challenge lives in `src/features/module-beta/challenges/library/<slug>/`:

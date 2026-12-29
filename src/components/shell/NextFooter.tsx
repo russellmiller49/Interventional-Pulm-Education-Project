@@ -1,16 +1,18 @@
 import type { Route } from 'next'
 
 import { catalogTracks } from '@/features/lms/catalog'
+import { areChallengesListed } from '@/features/module-beta/challenges/release'
 import { Link } from '@/i18n/navigation'
 
 import { BrandMark, BrandWordmark } from './BrandMark'
 
 const learnLinks = [
-  { label: 'Catalog', href: '/catalog' },
+  { label: 'All modules', href: '/catalog' },
   { label: 'Learning paths', href: '/paths' },
-  { label: 'My plan', href: '/plan' },
-  { label: 'Progress', href: '/progress' },
-  { label: 'Training programs', href: '/programs' },
+  ...(areChallengesListed ? [{ label: 'Quick challenges', href: '/challenges' }] : []),
+  { label: 'My study plan', href: '/plan' },
+  { label: 'My progress', href: '/progress' },
+  { label: 'For programs', href: '/programs' },
 ]
 
 const siteLinks = [
@@ -38,9 +40,9 @@ export function NextFooter() {
             local protocol or a device’s instructions for use.
           </p>
         </div>
-        <nav aria-label="Tracks" className="space-y-3">
+        <nav aria-label="Subjects" className="space-y-3">
           <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-foreground">
-            Tracks
+            Subjects
           </h2>
           <ul className="space-y-2">
             {catalogTracks.map((track) => (

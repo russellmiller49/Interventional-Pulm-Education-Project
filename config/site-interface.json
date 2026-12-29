@@ -1,3 +1,5 @@
 {
-  "stage": "preview"
+  "stage": "preview",
+  "locales": ["en"],
+  "programTools": "coming-soon"
 }

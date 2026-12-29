@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
 
 import { supabaseServer } from '@/lib/supabase/server'
@@ -7,6 +7,7 @@ import { supabaseServer } from '@/lib/supabase/server'
 import {
   SITE_INTERFACE_COOKIE,
   SITE_INTERFACE_STAGE,
+  interfaceServesLocale,
   isNewInterfaceActive,
   isPreviewCookieOn,
   type SiteInterfaceStage,
@@ -63,7 +64,7 @@ async function loadAccount(): Promise<{ user: User | null; isAdmin: boolean }> {
  * viewer's own permission, such as the admin switch.
  */
 export async function resolveInterfaceViewer(
-  options: { account?: 'when-needed' | 'always' } = {},
+  options: { account?: 'when-needed' | 'always'; locale?: string } = {},
 ): Promise<InterfaceViewer> {
   const cookieStore = await cookies()
   const previewCookie = cookieStore.get(SITE_INTERFACE_COOKIE)?.value
@@ -73,7 +74,7 @@ export async function resolveInterfaceViewer(
 
   const { user, isAdmin } = needsAccount ? await loadAccount() : { user: null, isAdmin: false }
   const canPreview = previewOpenToAll || isAdmin
-  const active = isNewInterfaceActive({ previewCookie, canPreview })
+  const active = isNewInterfaceActive({ previewCookie, canPreview, locale: options.locale })
 
   return { user, isAdmin, canPreview, active, stage: SITE_INTERFACE_STAGE }
 }
@@ -82,8 +83,10 @@ export async function resolveInterfaceViewer(
  * Gate for every page that exists only in the new interface. Answers 404 to anyone who is not
  * being shown it, so the pages cannot be reached by address before launch.
  */
-export async function requireNewInterface(): Promise<InterfaceViewer> {
-  const viewer = await resolveInterfaceViewer()
+export async function requireNewInterface(locale?: string): Promise<InterfaceViewer> {
+  // A reader who changes language here goes to the site in that language, not to a missing page.
+  if (SITE_INTERFACE_STAGE !== 'off' && !interfaceServesLocale(locale)) redirect(`/${locale}`)
+  const viewer = await resolveInterfaceViewer({ locale })
   if (!viewer.active) notFound()
   return viewer
 }

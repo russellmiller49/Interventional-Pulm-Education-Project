@@ -1,4 +1,4 @@
-import { challengeReturn } from '@/features/module-beta/challenges/catalog'
+import { carriedReturnPath } from '@/lib/site-auth/return-path'
 import { normalizePostAuthNextPath } from '@/lib/site-auth/auth-next-path'
 import type { Metadata, Route } from 'next'
 import Link from 'next/link'
@@ -30,11 +30,11 @@ export default async function VerifyEmailPage({
 }) {
   const { locale } = await params
   const { next } = await searchParams
-  const challenge = challengeReturn(
+  const returnPath = carriedReturnPath(
     normalizePostAuthNextPath(typeof next === 'string' ? next : null, locale),
   )
   const login =
-    '/' + locale + '/login' + (challenge ? '?next=' + encodeURIComponent(challenge) : '')
+    '/' + locale + '/login' + (returnPath ? '?next=' + encodeURIComponent(returnPath) : '')
   return (
     <HandoffContent>
       {

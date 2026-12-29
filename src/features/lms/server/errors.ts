@@ -16,3 +16,5 @@ export const notAllowed = (message = 'You do not have access to this.') =>
   new LmsError(403, 'not-allowed', message)
 export const storageUnavailable = () =>
   new LmsError(503, 'storage-unavailable', 'Program storage is not set up on this server yet.')
+export const programToolsNotOpen = () =>
+  new LmsError(403, 'program-tools-not-open', 'Program tools are not available yet.')

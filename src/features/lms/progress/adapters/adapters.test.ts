@@ -46,6 +46,12 @@ describe('progress adapters', () => {
       'interventionalpulm:mcs-progress:v1',
       'ip-pleural-module-progress-v1',
       'ip-board-review-progress',
+      'course-lessons-rigid-bronchoscopy',
+      'course-lessons-therapeutic-bronchoscopy',
+      'course-lessons-thermal-ablation',
+      'course-lessons-peripheral-ablation',
+      'trach-lessons-v2',
+      'thoracoscopy-lessons-v1',
     ]) {
       window.localStorage.setItem(key, '{"version":"nope","visitedLessonIds":7}')
     }
@@ -77,6 +83,28 @@ describe('progress adapters', () => {
       updatedAt: '2026-11-29T10:00:00.000Z',
     })
     expect(reading!.resumeHref).toContain(second.id)
+  })
+
+  it('reads the lessons, cases and assessment of a procedure module as it records them', async () => {
+    const [{ rigidCourse }, { finishLesson }, { markModuleSection }, trach] = await Promise.all([
+      import('@/features/rigid-bronchoscopy/course/course'),
+      import('@/features/procedure-course/lesson/progress'),
+      import('@/features/learning-module/engine/moduleProgress'),
+      import('@/features/tracheostomy/lessons/progress'),
+    ])
+    const [first, second] = rigidCourse.lessons
+    finishLesson(rigidCourse, first.id)
+    markModuleSection('rigid-bronchoscopy', 'practice', true)
+    const rigid = await readModuleRecord('rigid-bronchoscopy')
+    expect(rigid!.reviewedIds).toEqual([first.id, 'practice'])
+    expect(rigid!.units).toHaveLength(rigidCourse.lessons.length + 2)
+    expect(rigid!.resumeHref).toBe(`/rigid-bronchoscopy/learn/${second.id}`)
+
+    trach.finishLesson('tube')
+    expect((await readModuleRecord('tracheostomy'))!.reviewedIds).toEqual(['tube'])
+    const thoracoscopy = await import('@/features/thoracoscopy/lessons/progress')
+    thoracoscopy.finishLesson('port')
+    expect((await readModuleRecord('medical-thoracoscopy'))!.reviewedIds).toEqual(['port'])
   })
 
   it('keeps the board review chapter count in step with the content', () => {

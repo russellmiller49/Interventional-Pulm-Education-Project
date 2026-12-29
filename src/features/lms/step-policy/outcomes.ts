@@ -1,3 +1,5 @@
+import { recordGuestEvent } from '@/lib/guest-metrics/events'
+
 import { readStepPolicy } from './policy'
 import { announce, isRecord, readJson, writeJson } from './storage'
 
@@ -112,6 +114,8 @@ export function recordUnitFinished(
   now: Date = new Date(),
 ): boolean {
   if (!moduleId || !unitId || unitId.length > 200) return false
+  // Counted for a guest whether or not this browser keeps a record: the module, not the section.
+  recordGuestEvent('lesson_finish', moduleId)
   if (!isLearningRecordOn(moduleId)) return false
   const undoneSteps = Number.isFinite(finish.undoneSteps)
     ? Math.max(0, Math.floor(finish.undoneSteps))

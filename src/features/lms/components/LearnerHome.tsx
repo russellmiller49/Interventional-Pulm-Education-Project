@@ -3,12 +3,13 @@
 import type { Route } from 'next'
 import { useMemo, useSyncExternalStore } from 'react'
 import { useLocale } from 'next-intl'
-import { ArrowRight, CalendarCheck, CheckCircle2, Clock3, Compass, Sparkles } from 'lucide-react'
+import { ArrowRight, CalendarCheck, CheckCircle2, Sparkles } from 'lucide-react'
 
+import type { Challenge } from '@/features/module-beta/challenges/catalog'
 import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/cn'
 
-import { catalogTracks, focusAreas, suggestFocusFromProfile, trackById } from '../catalog/tracks'
+import { focusAreas, suggestFocusFromProfile, trackById } from '../catalog/tracks'
 import type { CatalogModule, FocusId, LearningPath } from '../catalog/types'
 import { formatDate } from '../plan/dates'
 import { nextStudyDay, suggestModuleIds } from '../plan/engine'
@@ -17,8 +18,10 @@ import { formatMinutes, progressLine } from '../progress/compute'
 import type { ModuleProgress } from '../progress/types'
 import { useViewer } from '../viewer/useViewer'
 import { DueChip } from './AssignmentNote'
+import { PathSection, TrackSection } from './HomeSections'
 import { ModuleCard } from './ModuleCard'
-import { EmptyNote, LmsPage, Panel, ProgressBar, SectionHeading, linkButton } from './primitives'
+import { LmsPage, Panel, ProgressBar, SectionHeading, linkButton } from './primitives'
+import { TimePicker } from './TimePicker'
 import { trackTone } from './tones'
 
 function greetingFor(hour: number) {
@@ -37,11 +40,12 @@ function byRecent(a: ModuleProgress, b: ModuleProgress) {
 interface LearnerHomeProps {
   readonly modules: readonly CatalogModule[]
   readonly paths: readonly LearningPath[]
+  readonly challenges: readonly Challenge[]
   /** A notice carried over from a redirect: a closed course, or an area that needs access. */
   readonly notice?: string | null
 }
 
-export function LearnerHome({ modules, paths, notice }: LearnerHomeProps) {
+export function LearnerHome({ modules, paths, challenges, notice }: LearnerHomeProps) {
   const locale = useLocale()
   const viewer = useViewer()
   const { plan, schedule, today, progress, assignments, ready } = usePlanSchedule(modules)
@@ -60,7 +64,6 @@ export function LearnerHome({ modules, paths, notice }: LearnerHomeProps) {
     .sort(byRecent)
   const current = started[0] ? byId.get(started[0].moduleId) : undefined
   const currentProgress = started[0]
-  const doneCount = Object.values(progress).filter((entry) => entry.status === 'complete').length
 
   const profileFocus = useMemo(
     () =>
@@ -86,7 +89,6 @@ export function LearnerHome({ modules, paths, notice }: LearnerHomeProps) {
   const openAssignments = assignments
     .filter((entry) => byId.has(entry.moduleId))
     .sort((a, b) => (a.dueOn ?? '9999').localeCompare(b.dueOn ?? '9999'))
-  const fresh = ready && started.length === 0 && doneCount === 0 && !plan
 
   return (
     <LmsPage>
@@ -346,6 +348,10 @@ export function LearnerHome({ modules, paths, notice }: LearnerHomeProps) {
         </section>
       ) : null}
 
+      <div className="mt-12">
+        <TimePicker modules={modules} challenges={challenges} focus={focus} progress={progress} />
+      </div>
+
       {started.length > 1 ? (
         <section aria-labelledby="home-started" className="mt-12">
           <SectionHeading
@@ -400,109 +406,10 @@ export function LearnerHome({ modules, paths, notice }: LearnerHomeProps) {
         </section>
       ) : null}
 
-      <section aria-labelledby="home-tracks" className="mt-12">
-        <SectionHeading
-          id="home-tracks"
-          title="Browse by track"
-          action={
-            <Link href={'/catalog' as Route} className={linkButton.quiet}>
-              Whole catalog
-              <ArrowRight aria-hidden className="h-3.5 w-3.5" />
-            </Link>
-          }
-        />
-        <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {catalogTracks.map((track) => {
-            const inTrack = modules.filter((entry) => entry.track === track.id)
-            const done = inTrack.filter((entry) => progress[entry.id]?.status === 'complete').length
-            return (
-              <li key={track.id}>
-                <Link
-                  href={`/catalog?track=${track.id}` as Route}
-                  className="group flex h-full flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-sm transition hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span
-                    className={cn(
-                      'inline-flex h-9 w-9 items-center justify-center rounded-xl',
-                      trackTone[track.id].tint,
-                    )}
-                  >
-                    <span
-                      aria-hidden
-                      className={cn('h-2.5 w-2.5 rounded-full', trackTone[track.id].dot)}
-                    />
-                  </span>
-                  <h3 className="mt-3 text-[17px] font-semibold tracking-tight group-hover:text-primary">
-                    {track.title}
-                  </h3>
-                  <p className="mt-1 text-sm leading-6 text-muted-foreground">{track.summary}</p>
-                  <p className="lms-num mt-auto pt-4 text-xs text-muted-foreground">
-                    {inTrack.length} modules{done > 0 ? ` · ${done} done` : ''}
-                  </p>
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      </section>
-
-      <section aria-labelledby="home-paths" className="mt-12">
-        <SectionHeading
-          id="home-paths"
-          title={
-            <span className="inline-flex items-center gap-2">
-              <Compass aria-hidden className="h-5 w-5 text-primary" />
-              Learning paths
-            </span>
-          }
-          detail="A recommended order through modules that belong together."
-          action={
-            <Link href={'/paths' as Route} className={linkButton.quiet}>
-              All paths
-            </Link>
-          }
-        />
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {paths.map((path) => {
-            const minutes = path.steps.reduce(
-              (sum, step) => sum + (byId.get(step.moduleId)?.planMinutes ?? 0),
-              0,
-            )
-            return (
-              <li key={path.id}>
-                <Link
-                  href={`/paths/${path.id}` as Route}
-                  className="group flex items-center justify-between gap-4 rounded-xl border border-border/80 bg-card px-4 py-3.5 transition hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate text-[15px] font-medium text-foreground">
-                      {path.title}
-                    </span>
-                    <span className="lms-num inline-flex items-center gap-1 text-xs text-muted-foreground">
-                      {path.steps.length} modules ·
-                      <Clock3 aria-hidden className="h-3 w-3" />
-                      about {formatMinutes(minutes)}
-                    </span>
-                  </span>
-                  <ArrowRight
-                    aria-hidden
-                    className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary motion-reduce:transition-none"
-                  />
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      </section>
-
-      {fresh ? (
-        <div className="mt-12">
-          <EmptyNote title="Your progress will collect here">
-            Open any module and this page starts keeping your place: what you were last on, what is
-            planned for today, and what your program has assigned.
-          </EmptyNote>
-        </div>
-      ) : null}
+      <div className="mt-12 space-y-12">
+        <TrackSection modules={modules} progress={progress} />
+        <PathSection paths={paths} modules={modules} />
+      </div>
     </LmsPage>
   )
 }

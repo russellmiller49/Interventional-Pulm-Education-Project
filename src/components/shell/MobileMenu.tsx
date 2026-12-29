@@ -13,6 +13,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
+import { SignInLink, SignupLink } from '@/features/lms/components/FreeAccount'
 import { catalogTracks, entriesInTrack } from '@/features/lms/catalog'
 import type { ViewerState } from '@/features/lms/viewer/useViewer'
 import { Link } from '@/i18n/navigation'
@@ -21,19 +22,21 @@ import { cn } from '@/lib/cn'
 import { ExitPreviewButton, ThemeChoice } from './AccountMenu'
 import { BrandMark, BrandWordmark } from './BrandMark'
 import { isNavItemActive, shellNavItems } from './nav'
+import { SoonTag } from './SoonTag'
 import { useSignOut } from './useSignOut'
 
 interface MobileMenuProps {
   readonly pathname: string
   readonly activeModuleId?: string
   readonly viewer: ViewerState
+  readonly guest: boolean
   readonly onSearch: () => void
 }
 
 const rowClass =
   'flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
-export function MobileMenu({ pathname, activeModuleId, viewer, onSearch }: MobileMenuProps) {
+export function MobileMenu({ pathname, activeModuleId, viewer, guest, onSearch }: MobileMenuProps) {
   const [open, setOpen] = useState(false)
   const { signOut, signingOut } = useSignOut()
   const close = () => setOpen(false)
@@ -73,6 +76,17 @@ export function MobileMenu({ pathname, activeModuleId, viewer, onSearch }: Mobil
           </SheetHeader>
 
           <div className="flex-1 overflow-y-auto px-3 py-4">
+            {guest ? (
+              <div className="mb-4 space-y-3 rounded-xl border border-primary/25 bg-primary/5 p-4">
+                <p className="text-sm leading-6 text-foreground">
+                  A free account tracks your progress and builds you a study plan.
+                </p>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <SignupLink placement="menu" onClick={close} />
+                  <SignInLink onClick={close} />
+                </div>
+              </div>
+            ) : null}
             <nav aria-label="Primary" className="space-y-0.5">
               {shellNavItems.map((item) => {
                 const Icon = item.icon
@@ -90,6 +104,7 @@ export function MobileMenu({ pathname, activeModuleId, viewer, onSearch }: Mobil
                   >
                     <Icon aria-hidden className="h-[18px] w-[18px]" />
                     {item.label}
+                    {item.soon ? <SoonTag /> : null}
                   </Link>
                 )
               })}
@@ -125,25 +140,29 @@ export function MobileMenu({ pathname, activeModuleId, viewer, onSearch }: Mobil
           </div>
 
           <div className="space-y-3 border-t border-border/70 px-5 py-4">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">
-                {account ? account.displayName : 'This device'}
-              </p>
-              {account?.email ? (
-                <p className="truncate text-xs text-muted-foreground">{account.email}</p>
-              ) : null}
-            </div>
+            {guest ? null : (
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">
+                  {account ? account.displayName : 'This device'}
+                </p>
+                {account?.email ? (
+                  <p className="truncate text-xs text-muted-foreground">{account.email}</p>
+                ) : null}
+              </div>
+            )}
             <ThemeChoice />
             <LanguageSelector className="w-full [&_select]:w-full" />
             <div className="-mx-2.5">
-              <Link
-                href={'/account' as Route}
-                onClick={close}
-                className={cn(rowClass, 'px-2.5 py-2 text-sm font-normal hover:bg-muted')}
-              >
-                <UserRound aria-hidden className="h-4 w-4 text-muted-foreground" />
-                Account and focus
-              </Link>
+              {guest ? null : (
+                <Link
+                  href={'/account' as Route}
+                  onClick={close}
+                  className={cn(rowClass, 'px-2.5 py-2 text-sm font-normal hover:bg-muted')}
+                >
+                  <UserRound aria-hidden className="h-4 w-4 text-muted-foreground" />
+                  Account and focus
+                </Link>
+              )}
               {account?.isAdmin ? (
                 <Link
                   href={'/admin' as Route}

@@ -18,7 +18,11 @@ const loaders: Readonly<Record<string, () => Promise<{ read: ProgressAdapter }>>
   'baxter-crrt': () => import('./baxter-crrt'),
   'mechanical-circulatory-support': () => import('./mechanical-circulatory-support'),
   'rigid-bronchoscopy': () => import('./rigid-bronchoscopy'),
+  'therapeutic-bronchoscopy': () => import('./therapeutic-bronchoscopy'),
+  'thermal-ablation': () => import('./thermal-ablation'),
+  'peripheral-ablation': () => import('./peripheral-ablation'),
   tracheostomy: () => import('./tracheostomy'),
+  'medical-thoracoscopy': () => import('./medical-thoracoscopy'),
   'board-prep': () => import('./board-prep'),
 }
 

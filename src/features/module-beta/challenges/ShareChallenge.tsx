@@ -4,11 +4,20 @@ import { useState } from 'react'
 import { Link2, MessageCircle } from 'lucide-react'
 import { type Challenge, challengePath } from './catalog'
 
-export function ShareChallenge({ item, locale }: { item: Challenge; locale: string }) {
+export function ShareChallenge({
+  item,
+  locale,
+  path = challengePath(item),
+}: {
+  item: Challenge
+  locale: string
+  /** The address to share, without the locale. The development hub's unless told otherwise. */
+  path?: string
+}) {
   const [fallback, setFallback] = useState('')
   const [notice, setNotice] = useState('')
   async function copy(message: boolean) {
-    const url = window.location.origin + '/' + locale + challengePath(item)
+    const url = window.location.origin + '/' + locale + path
     const value = message
       ? item.question +
         ' Try this ' +

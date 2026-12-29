@@ -14,7 +14,8 @@ import { formatMinutes, progressLine } from '../progress/compute'
 import type { ModuleProgress } from '../progress/types'
 import { useProgress } from '../progress/useProgress'
 import { useLmsMe } from '../sync/me'
-import { useViewer } from '../viewer/useViewer'
+import { useIsGuest, useViewer } from '../viewer/useViewer'
+import { GuestMyLearning, MyLearningTabs } from './MyLearning'
 import { EmptyNote, LmsPage, PageHeading, Panel, ProgressBar, linkButton } from './primitives'
 import { trackTone } from './tones'
 
@@ -46,6 +47,10 @@ const statusWords: Readonly<Record<ModuleProgress['status'], string>> = {
 }
 
 export function ProgressView({ modules }: { modules: readonly CatalogModule[] }) {
+  return useIsGuest() ? <GuestMyLearning view="progress" /> : <LearnerProgress modules={modules} />
+}
+
+function LearnerProgress({ modules }: { modules: readonly CatalogModule[] }) {
   const locale = useLocale()
   const viewer = useViewer()
   const { me } = useLmsMe()
@@ -63,8 +68,8 @@ export function ProgressView({ modules }: { modules: readonly CatalogModule[] })
   return (
     <LmsPage>
       <div className="print:hidden">
+        <MyLearningTabs />
         <PageHeading
-          eyebrow="Progress"
           title="What you have worked through"
           lead="Sections opened and finished, module by module. Nothing here is a score: the modules are for learning, and your answers are not kept."
           actions={
@@ -102,7 +107,7 @@ export function ProgressView({ modules }: { modules: readonly CatalogModule[] })
             title="Nothing started yet"
             action={
               <Link href={'/catalog' as Route} className={linkButton.primary}>
-                Browse the catalog
+                Browse the modules
               </Link>
             }
           >

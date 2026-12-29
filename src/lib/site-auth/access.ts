@@ -198,6 +198,31 @@ function isPublicListedMatch(normalizedPathname: string) {
   )
 }
 
+/*
+ * Pages of the rebuilt interface (`src/features/site-interface`) that open without an account. Each
+ * of them answers "not found" to anyone the new interface is not switched on for, so listing them
+ * here publishes nothing before launch. `/account` and a program's own page need an account.
+ */
+const INTERFACE_EXACT_PATHS = new Set([
+  '/catalog',
+  '/challenges',
+  '/paths',
+  '/plan',
+  '/programs',
+  '/progress',
+])
+const INTERFACE_PATH_PREFIXES = ['/catalog', '/challenges', '/paths'] as const
+/** About the reader rather than about a subject, so never a search result. */
+const INTERFACE_PERSONAL_PATHS = new Set(['/plan', '/programs', '/progress'])
+
+function isInterfaceMatch(normalizedPathname: string) {
+  return (
+    INTERFACE_EXACT_PATHS.has(normalizedPathname) ||
+    (INTERFACE_PATH_PREFIXES.some((prefix) => normalizedPathname.startsWith(`${prefix}/`)) &&
+      !isStaticAssetPath(normalizedPathname))
+  )
+}
+
 const PUBLIC_PREFIXES = [
   '/_next/',
   '/api/auth/callback',
@@ -339,6 +364,7 @@ export function isPublicPath(pathname: string) {
   if (
     PUBLIC_EXACT_PATHS.has(normalizedPathname) ||
     isPublicListedMatch(normalizedPathname) ||
+    isInterfaceMatch(normalizedPathname) ||
     PUBLIC_EMBED_DOCUMENT_PATHS.has(normalizedPathname) ||
     isPublicUnlistedMatch(normalizedPathname)
   ) {
@@ -377,6 +403,17 @@ export function isPublicUnlistedPath(pathname: string) {
 /** A released page that opens without an account and may be indexed. */
 export function isPublicListedPath(pathname: string) {
   return isPublicListedMatch(unlocalizedPathname(pathname))
+}
+
+/** A page of the rebuilt interface that a guest can read once the interface is on. */
+export function isInterfacePath(pathname: string) {
+  return isInterfaceMatch(unlocalizedPathname(pathname))
+}
+
+/** Whether search engines may index an interface page once the interface is live. */
+export function isIndexableInterfacePath(pathname: string) {
+  const normalizedPathname = unlocalizedPathname(pathname)
+  return isInterfaceMatch(normalizedPathname) && !INTERFACE_PERSONAL_PATHS.has(normalizedPathname)
 }
 
 /** An embedded simulator document, which opens with its page but should not be a search result. */
@@ -599,6 +636,8 @@ export function resolveSiteModuleId(pathname: string) {
   if (first === 'eus-b-guided') return 'eus-b-guided'
 
   if (first === 'eus-b-simulator') return 'eus-b-simulator'
+
+  if (first === 'challenges') return segments[1] ? `challenges:${segments[1]}` : 'challenges'
 
   if (first === 'literature-atlas') return 'literature-atlas'
 

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default async function PlanPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   setRequestLocale(locale)
-  await requireNewInterface()
+  await requireNewInterface(locale)
   return (
     <Suspense fallback={null}>
       <PlanView modules={getCatalogModules()} />

@@ -99,7 +99,22 @@ class ChallengeBoundary extends Component<{ children: ReactNode }, { failed: boo
   }
 }
 
-export function ChallengePanel({ item, locale }: { item: Challenge; locale: string }) {
+export function ChallengePanel({
+  item,
+  locale,
+  sharePath,
+  onAction = trackChallenge,
+  inPage = false,
+}: {
+  item: Challenge
+  locale: string
+  /** The address the share buttons copy, where it is not the development hub's. */
+  sharePath?: string
+  /** What to do with "opened", "finished" and the rest. Each arrives once per visit to the challenge. */
+  onAction?: (item: Challenge, action: Action) => void
+  /** Part of a page with its own header, rather than filling a frame. */
+  inPage?: boolean
+}) {
   const search = useSearchParams()
   const [variant, setVariant] = useState<string>(() => challengeVariant(item, search.get('case')))
   const heading = useRef<HTMLHeadingElement>(null)
@@ -108,9 +123,9 @@ export function ChallengePanel({ item, locale }: { item: Challenge; locale: stri
     (action: Action) => {
       if (sent.current.has(action)) return
       sent.current.add(action)
-      trackChallenge(item, action)
+      onAction(item, action)
     },
-    [item],
+    [item, onAction],
   )
   useEffect(() => {
     track('open')
@@ -135,8 +150,15 @@ export function ChallengePanel({ item, locale }: { item: Challenge; locale: stri
   const Run = library[item.slug]
   const ScreenIcon = item.screen === 'phone' ? Smartphone : Monitor
   return (
-    <div className="fixed inset-0 z-50 overflow-auto bg-slate-100 text-slate-950 [color-scheme:light] [overflow-wrap:anywhere]">
-      <div className="mx-auto max-w-[1680px] sm:px-3 sm:py-3">
+    <div
+      className={
+        (inPage
+          ? '[--challenge-top:var(--site-header-height,0px)] '
+          : 'fixed inset-0 z-50 overflow-auto bg-slate-100 ') +
+        'text-slate-950 [color-scheme:light] [overflow-wrap:anywhere]'
+      }
+    >
+      <div className={inPage ? '' : 'mx-auto max-w-[1680px] sm:px-3 sm:py-3'}>
         <section className="space-y-4 border-t-4 border-teal-600 bg-white p-4 shadow-sm sm:rounded-2xl sm:p-5">
           <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 border-b border-slate-200 pb-3">
             <div className="min-w-0">
@@ -144,7 +166,7 @@ export function ChallengePanel({ item, locale }: { item: Challenge; locale: stri
               <h1
                 ref={heading}
                 tabIndex={-1}
-                className="scroll-mt-16 text-2xl font-bold tracking-tight outline-none sm:text-3xl"
+                className="scroll-mt-20 text-2xl font-bold tracking-tight outline-none sm:text-3xl"
               >
                 {item.title}
               </h1>
@@ -172,7 +194,7 @@ export function ChallengePanel({ item, locale }: { item: Challenge; locale: stri
             </ChallengeBoundary>
           </ScreenGate>
           <footer className="border-t border-slate-200 pt-2 text-slate-700">
-            <ShareChallenge item={item} locale={locale} />
+            <ShareChallenge item={item} locale={locale} path={sharePath} />
             <p className="mt-2 text-sm">For supervised learning only.</p>
           </footer>
         </section>

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { readBody, withLms } from '@/features/lms/server/context'
+import { readBody, withProgramTools } from '@/features/lms/server/context'
 import { archiveAssignment, updateAssignment } from '@/features/lms/server/service'
 import { updateAssignmentSchema } from '@/features/lms/shared'
 
@@ -13,7 +13,7 @@ interface RouteContext {
 const idSchema = z.string().uuid()
 
 export async function PATCH(request: Request, { params }: RouteContext) {
-  return withLms(async ({ repo, viewer }) => {
+  return withProgramTools(async ({ repo, viewer }) => {
     const { programId, assignmentId } = await params
     const patch = updateAssignmentSchema.parse(await readBody(request))
     await updateAssignment(
@@ -28,7 +28,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 }
 
 export async function DELETE(_request: Request, { params }: RouteContext) {
-  return withLms(async ({ repo, viewer }) => {
+  return withProgramTools(async ({ repo, viewer }) => {
     const { programId, assignmentId } = await params
     await archiveAssignment(repo, viewer, idSchema.parse(programId), idSchema.parse(assignmentId))
     return { removed: true }

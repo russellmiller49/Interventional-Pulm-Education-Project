@@ -6,7 +6,8 @@ import { ChevronDown, Search } from 'lucide-react'
 
 import { catalogEntryForPath } from '@/features/lms/catalog'
 import { SITE_INTERFACE_STAGE } from '@/features/site-interface/stage'
-import { useViewer } from '@/features/lms/viewer/useViewer'
+import { SignInLink, SignupLink } from '@/features/lms/components/FreeAccount'
+import { useIsGuest, useViewer } from '@/features/lms/viewer/useViewer'
 import { Link, usePathname } from '@/i18n/navigation'
 import { cn } from '@/lib/cn'
 
@@ -16,14 +17,15 @@ import { CatalogMenu } from './CatalogMenu'
 import { CommandPalette } from './CommandPalette'
 import { MobileMenu } from './MobileMenu'
 import { isNavItemActive, normalizePath, shellNavItems } from './nav'
+import { SoonTag } from './SoonTag'
 import { useDismiss } from './useDismiss'
 
 const linkClass =
-  'relative inline-flex h-14 items-center gap-1 px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring'
+  'relative inline-flex h-14 items-center gap-1 whitespace-nowrap px-2.5 text-sm xl:px-3 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring'
 
 function activeBar(active: boolean) {
   return cn(
-    'after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:transition-colors',
+    'after:absolute after:inset-x-2.5 xl:after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:transition-colors',
     active
       ? 'text-foreground after:bg-primary'
       : 'text-muted-foreground after:bg-transparent hover:text-foreground',
@@ -34,6 +36,7 @@ function activeBar(active: boolean) {
 export function NextHeader() {
   const pathname = normalizePath(usePathname())
   const viewer = useViewer()
+  const guest = useIsGuest()
   const activeModule = catalogEntryForPath(pathname)
   // The menu belongs to the page it was opened on, so any navigation closes it.
   const [catalogOpenOn, setCatalogOpenOn] = useState<string | null>(null)
@@ -61,7 +64,7 @@ export function NextHeader() {
         <Link
           href={'/' as Route}
           aria-label="interventionalpulm home"
-          className="me-3 flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="me-1 flex shrink-0 xl:me-3 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <BrandMark />
           <BrandWordmark className="hidden sm:inline" />
@@ -100,6 +103,7 @@ export function NextHeader() {
                 className={cn(linkClass, activeBar(active))}
               >
                 {item.label}
+                {item.soon ? <SoonTag /> : null}
               </Link>
             )
           })}
@@ -109,7 +113,7 @@ export function NextHeader() {
           {SITE_INTERFACE_STAGE === 'preview' ? (
             <span
               title="You are previewing the rebuilt interface. Other visitors still see the current site."
-              className="hidden rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-amber-700 dark:text-amber-300 xl:inline-block"
+              className="hidden rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-amber-700 dark:text-amber-300 2xl:inline-block"
             >
               Preview
             </span>
@@ -117,21 +121,35 @@ export function NextHeader() {
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="inline-flex h-9 w-56 items-center gap-2 rounded-full border border-border/80 bg-muted/50 px-3 text-sm text-muted-foreground transition-colors hover:border-border hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:w-64"
+            aria-label="Search"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-2 rounded-full border border-border/80 bg-muted/50 text-sm text-muted-foreground transition-colors hover:border-border hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring 2xl:w-52 2xl:justify-start 2xl:px-3"
           >
             <Search aria-hidden className="h-4 w-4" />
-            <span className="flex-1 text-left">Search</span>
-            <kbd className="rounded border border-border bg-background px-1.5 py-0.5 text-[11px] font-medium">
+            <span className="hidden flex-1 text-left 2xl:block">Search</span>
+            <kbd className="hidden rounded border border-border bg-background px-1.5 py-0.5 text-[11px] font-medium 2xl:block">
               ⌘K
             </kbd>
           </button>
-          <AccountMenu viewer={viewer} />
+          {guest ? (
+            <>
+              <SignInLink className="inline-flex shrink-0 whitespace-nowrap h-9 items-center rounded-full px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+              <SignupLink
+                placement="header"
+                className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/25 transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                <span className="xl:hidden">Sign up free</span>
+                <span className="hidden xl:inline">Create a free account</span>
+              </SignupLink>
+            </>
+          ) : null}
+          <AccountMenu viewer={viewer} guest={guest} />
         </div>
 
         <MobileMenu
           pathname={pathname}
           activeModuleId={activeModule?.id}
           viewer={viewer}
+          guest={guest}
           onSearch={() => setSearchOpen(true)}
         />
       </div>

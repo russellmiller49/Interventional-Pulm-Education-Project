@@ -14,6 +14,7 @@ import {
   MonitorSmartphone,
 } from 'lucide-react'
 
+import type { Challenge } from '@/features/module-beta/challenges/catalog'
 import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/cn'
 
@@ -27,7 +28,10 @@ import { formatMinutes, progressLine } from '../progress/compute'
 import type { UnitProgress } from '../progress/types'
 import { useModuleProgress } from '../progress/useProgress'
 import { useLmsMe } from '../sync/me'
+import { useIsGuest } from '../viewer/useViewer'
 import { AssignmentNote } from './AssignmentNote'
+import { ChallengeCard } from './ChallengeCard'
+import { FreeAccountNote } from './FreeAccount'
 import { ModuleCard, moduleTimeLabel } from './ModuleCard'
 import { Chip, LmsPage, Panel, ProgressBar, ProgressRing, linkButton } from './primitives'
 import { formatMeta, levelLabel, trackTone } from './tones'
@@ -58,10 +62,12 @@ interface ModuleOverviewProps {
   readonly module: CatalogModule
   readonly related: readonly CatalogModule[]
   readonly paths: readonly LearningPath[]
+  readonly challenges: readonly Challenge[]
 }
 
-export function ModuleOverview({ module, related, paths }: ModuleOverviewProps) {
+export function ModuleOverview({ module, related, paths, challenges }: ModuleOverviewProps) {
   const locale = useLocale()
+  const guest = useIsGuest()
   const { progress, ready, refresh } = useModuleProgress(module.id)
   const { me } = useLmsMe()
   const { plan, save } = useStudyPlan()
@@ -97,7 +103,7 @@ export function ModuleOverview({ module, related, paths }: ModuleOverviewProps) 
           href={'/catalog' as Route}
           className="rounded hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          Catalog
+          Modules
         </Link>
         <ChevronRight aria-hidden className="h-3.5 w-3.5" />
         <Link
@@ -142,20 +148,22 @@ export function ModuleOverview({ module, related, paths }: ModuleOverviewProps) 
               {startLabel}
               <ArrowRight aria-hidden className="h-4 w-4" />
             </Link>
-            <button
-              type="button"
-              onClick={togglePlan}
-              aria-pressed={inPlan}
-              className={cn(linkButton.secondary, 'h-11')}
-            >
-              {inPlan ? (
-                <Check aria-hidden className="h-4 w-4 text-primary" />
-              ) : (
-                <CalendarPlus aria-hidden className="h-4 w-4" />
-              )}
-              {inPlan ? 'In my plan' : 'Add to my plan'}
-            </button>
-            {ready && progress?.kind === 'visit' ? (
+            {guest ? null : (
+              <button
+                type="button"
+                onClick={togglePlan}
+                aria-pressed={inPlan}
+                className={cn(linkButton.secondary, 'h-11')}
+              >
+                {inPlan ? (
+                  <Check aria-hidden className="h-4 w-4 text-primary" />
+                ) : (
+                  <CalendarPlus aria-hidden className="h-4 w-4" />
+                )}
+                {inPlan ? 'In my plan' : 'Add to my plan'}
+              </button>
+            )}
+            {!guest && ready && progress?.kind === 'visit' ? (
               <button
                 type="button"
                 aria-pressed={progress.markedDone}
@@ -176,54 +184,63 @@ export function ModuleOverview({ module, related, paths }: ModuleOverviewProps) 
           </div>
         </div>
 
-        <Panel as="aside" aria-label="Your progress" className="space-y-4">
-          <div className="flex items-center gap-4">
-            <ProgressRing percent={ready ? (progress?.percent ?? 0) : 0} size={64} stroke={6}>
-              {ready ? `${progress?.percent ?? 0}%` : '–'}
-            </ProgressRing>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-foreground">Your progress</p>
-              <p className="lms-num text-sm text-muted-foreground">
-                {ready && progress ? progressLine(progress) : 'Reading this browser’s record'}
-              </p>
+        {guest ? (
+          <FreeAccountNote placement="module" title="Track this module">
+            You can start now without signing up. A free account keeps your place, shows what you
+            have finished and adds the module to a study plan.
+          </FreeAccountNote>
+        ) : (
+          <Panel as="aside" aria-label="Your progress" className="space-y-4">
+            <div className="flex items-center gap-4">
+              <ProgressRing percent={ready ? (progress?.percent ?? 0) : 0} size={64} stroke={6}>
+                {ready ? `${progress?.percent ?? 0}%` : '–'}
+              </ProgressRing>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-foreground">Your progress</p>
+                <p className="lms-num text-sm text-muted-foreground">
+                  {ready && progress ? progressLine(progress) : 'Reading this browser’s record'}
+                </p>
+              </div>
             </div>
-          </div>
-          {ready && progress?.kind === 'tracked' && progress.status !== 'not-started' ? (
-            <dl className="lms-num grid grid-cols-3 gap-2 border-t border-border/70 pt-4 text-center">
-              <div>
-                <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                  Opened
-                </dt>
-                <dd className="text-base font-semibold">{progress.opened}</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Done</dt>
-                <dd className="text-base font-semibold">{progress.done}</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                  Every step
-                </dt>
-                <dd className="text-base font-semibold">{progress.complete}</dd>
-              </div>
-            </dl>
-          ) : null}
-          <p className="border-t border-border/70 pt-3 text-xs leading-5 text-muted-foreground">
-            Kept for you: which {progress?.noun || 'parts'} you opened and finished, and whether
-            every step was done. Never your answers.{' '}
-            <Link
-              href={'/progress' as Route}
-              className="font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              What is recorded
-            </Link>
-          </p>
-          {ready && progress && progress.seconds >= 60 ? (
-            <p className="lms-num text-xs text-muted-foreground">
-              About {formatMinutes(Math.round(progress.seconds / 60))} on screen in this browser.
+            {ready && progress?.kind === 'tracked' && progress.status !== 'not-started' ? (
+              <dl className="lms-num grid grid-cols-3 gap-2 border-t border-border/70 pt-4 text-center">
+                <div>
+                  <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                    Opened
+                  </dt>
+                  <dd className="text-base font-semibold">{progress.opened}</dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                    Done
+                  </dt>
+                  <dd className="text-base font-semibold">{progress.done}</dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                    Every step
+                  </dt>
+                  <dd className="text-base font-semibold">{progress.complete}</dd>
+                </div>
+              </dl>
+            ) : null}
+            <p className="border-t border-border/70 pt-3 text-xs leading-5 text-muted-foreground">
+              Kept for you: which {progress?.noun || 'parts'} you opened and finished, and whether
+              every step was done. Never your answers.{' '}
+              <Link
+                href={'/progress' as Route}
+                className="font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                What is recorded
+              </Link>
             </p>
-          ) : null}
-        </Panel>
+            {ready && progress && progress.seconds >= 60 ? (
+              <p className="lms-num text-xs text-muted-foreground">
+                About {formatMinutes(Math.round(progress.seconds / 60))} on screen in this browser.
+              </p>
+            ) : null}
+          </Panel>
+        )}
       </header>
 
       {assignments.length > 0 ? (
@@ -247,15 +264,19 @@ export function ModuleOverview({ module, related, paths }: ModuleOverviewProps) 
                 <h2 id="module-outline" className="text-xl font-semibold tracking-tight">
                   Outline
                 </h2>
-                <p className="lms-num text-sm text-muted-foreground">{progressLine(progress)}</p>
+                <p className="lms-num text-sm text-muted-foreground">
+                  {guest ? `${progress.total} ${progress.noun}` : progressLine(progress)}
+                </p>
               </div>
-              <ProgressBar
-                className="mt-3"
-                done={progress.done}
-                opened={progress.opened}
-                total={progress.total}
-                label={progressLine(progress)}
-              />
+              {guest ? null : (
+                <ProgressBar
+                  className="mt-3"
+                  done={progress.done}
+                  opened={progress.opened}
+                  total={progress.total}
+                  label={progressLine(progress)}
+                />
+              )}
               <ol className="mt-4 divide-y divide-border/70 overflow-hidden rounded-2xl border border-border/80 bg-card">
                 {progress.units.map((unit, index) => {
                   const row = (
@@ -263,17 +284,19 @@ export function ModuleOverview({ module, related, paths }: ModuleOverviewProps) 
                       <span className="lms-num w-6 shrink-0 text-right text-sm text-muted-foreground">
                         {index + 1}
                       </span>
-                      <UnitMark state={unit.state} />
+                      {guest ? null : <UnitMark state={unit.state} />}
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[15px] font-medium text-foreground">
                           {unit.title}
                         </span>
-                        <span className="block text-xs text-muted-foreground">
-                          {unitStateWords[unit.state]}
-                          {unit.undoneSteps
-                            ? ` · ${unit.undoneSteps} ${unit.undoneSteps === 1 ? 'step' : 'steps'} left undone`
-                            : ''}
-                        </span>
+                        {guest ? null : (
+                          <span className="block text-xs text-muted-foreground">
+                            {unitStateWords[unit.state]}
+                            {unit.undoneSteps
+                              ? ` · ${unit.undoneSteps} ${unit.undoneSteps === 1 ? 'step' : 'steps'} left undone`
+                              : ''}
+                          </span>
+                        )}
                       </span>
                       {unit.minutes ? (
                         <span className="lms-num shrink-0 text-xs text-muted-foreground">
@@ -302,7 +325,7 @@ export function ModuleOverview({ module, related, paths }: ModuleOverviewProps) 
                   )
                 })}
               </ol>
-              {progress.total > progress.units.length ? (
+              {!guest && progress.total > progress.units.length ? (
                 <p className="mt-2 text-sm text-muted-foreground">
                   {progress.total} {progress.noun} in all; the ones you have marked are listed.
                 </p>
@@ -328,6 +351,21 @@ export function ModuleOverview({ module, related, paths }: ModuleOverviewProps) 
                         className="h-4 w-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary motion-reduce:transition-none"
                       />
                     </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {challenges.length > 0 ? (
+            <section aria-labelledby="module-challenges">
+              <h2 id="module-challenges" className="text-xl font-semibold tracking-tight">
+                Five minutes? Try a quick challenge from this module
+              </h2>
+              <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+                {challenges.map((item) => (
+                  <li key={item.slug}>
+                    <ChallengeCard item={item} />
                   </li>
                 ))}
               </ul>

@@ -6,7 +6,9 @@ import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { ArrowRight, CornerDownLeft, Search } from 'lucide-react'
 
 import { catalogEntries, learningPaths, trackById } from '@/features/lms/catalog'
+import { listedChallenges, publicChallengePath } from '@/features/module-beta/challenges/release'
 import { useRouter } from '@/i18n/navigation'
+import { recordGuestEvent } from '@/lib/guest-metrics/events'
 import { cn } from '@/lib/cn'
 
 import { shellNavItems } from './nav'
@@ -15,7 +17,9 @@ interface PaletteItem {
   readonly id: string
   readonly title: string
   readonly detail: string
-  readonly group: 'Modules' | 'Paths' | 'Pages' | 'Search'
+  readonly group: 'Modules' | 'Quick challenges' | 'Paths' | 'Pages' | 'Search'
+  /** The module or challenge, for counting which results guests choose. */
+  readonly subject?: string
   readonly href: string
   readonly haystack: string
 }
@@ -23,11 +27,23 @@ interface PaletteItem {
 const staticItems: readonly PaletteItem[] = [
   ...catalogEntries.map((entry) => ({
     id: `module:${entry.id}`,
+    subject: entry.id,
     title: entry.title,
     detail: trackById(entry.track).shortTitle,
     group: 'Modules' as const,
     href: `/catalog/${entry.id}`,
     haystack: [entry.title, entry.shortTitle, entry.summary, ...entry.keywords]
+      .join(' ')
+      .toLowerCase(),
+  })),
+  ...listedChallenges.map((item) => ({
+    id: `challenge:${item.slug}`,
+    subject: item.slug,
+    title: item.title,
+    detail: `Quick challenge · ${item.topic} · ${item.minutes}`,
+    group: 'Quick challenges' as const,
+    href: publicChallengePath(item),
+    haystack: ['challenge', item.title, item.question, item.topic, ...item.skills]
       .join(' ')
       .toLowerCase(),
   })),
@@ -110,6 +126,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
   function go(item: PaletteItem | undefined) {
     if (!item) return
+    if (item.subject) recordGuestEvent('search_select', item.subject)
     onOpenChange(false)
     router.push(item.href as Route)
   }
@@ -148,8 +165,8 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                 setQuery(event.target.value)
                 setCursor(0)
               }}
-              placeholder="Search modules, paths and pages"
-              aria-label="Search modules, paths and pages"
+              placeholder="Search modules, challenges and pages"
+              aria-label="Search modules, challenges and pages"
               role="combobox"
               aria-expanded
               aria-controls="command-palette-results"

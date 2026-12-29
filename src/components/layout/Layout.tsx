@@ -4,7 +4,7 @@ import { NextFooter } from '@/components/shell/NextFooter'
 import { NextHeader } from '@/components/shell/NextHeader'
 import { NextShellServices } from '@/components/shell/NextShellServices'
 import { FooterSwitch, HeaderSwitch } from '@/components/shell/ShellSwitch'
-import { SITE_INTERFACE_STAGE } from '@/features/site-interface/stage'
+import type { SiteInterfaceStage } from '@/features/site-interface/stage'
 
 import { Footer } from './Footer'
 import { Navigation } from './Navigation'
@@ -12,6 +12,8 @@ import { SiteHeaderHeight } from './SiteHeaderHeight'
 
 interface LayoutProps {
   children: ReactNode
+  /** The release stage of the rebuilt interface for this page's language. */
+  stage: SiteInterfaceStage
 }
 
 /*
@@ -21,7 +23,7 @@ interface LayoutProps {
  * preview on. The frame itself — `#site-header`, `#main-content`, the footer as the next sibling —
  * is the same in every stage, because the module shells and `globals.css` are written against it.
  */
-export function Layout({ children }: LayoutProps) {
+export function Layout({ children, stage }: LayoutProps) {
   const legacyHeader = (
     <div
       data-shell="legacy"
@@ -37,12 +39,12 @@ export function Layout({ children }: LayoutProps) {
         id="site-header"
         className="site-header sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75"
       >
-        {SITE_INTERFACE_STAGE === 'live' ? (
+        {stage === 'live' ? (
           <>
             <NextHeader />
             <NextShellServices />
           </>
-        ) : SITE_INTERFACE_STAGE === 'preview' ? (
+        ) : stage === 'preview' ? (
           <HeaderSwitch legacy={legacyHeader} />
         ) : (
           legacyHeader
@@ -52,9 +54,9 @@ export function Layout({ children }: LayoutProps) {
       <main id="main-content" className="flex-1">
         {children}
       </main>
-      {SITE_INTERFACE_STAGE === 'live' ? (
+      {stage === 'live' ? (
         <NextFooter />
-      ) : SITE_INTERFACE_STAGE === 'preview' ? (
+      ) : stage === 'preview' ? (
         <FooterSwitch legacy={<Footer />} />
       ) : (
         <Footer />

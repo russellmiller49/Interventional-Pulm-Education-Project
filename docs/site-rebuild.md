@@ -6,6 +6,12 @@ plans, and training programs whose directors assign modules, follow their traine
 choose whether a trainee may skip a step. **It is not live.** Everyone gets the current site until
 the release stage below is changed and deployed.
 
+**January round (2026-12-29, `claude/january-interface`).** The owner asked for the conversion to be
+easier to use, with quick challenges that lead to modules, a clear free-account message for guests,
+program tools held back as “coming soon” for a paid subscription, and better counting of guests. It
+builds on this branch's own work and merges `main` and the quick-challenge drafts. What changed is
+in [January round](#january-round) below; the counting is in `docs/guest-metrics.md`.
+
 ## Seeing it
 
 | Stage     | Who gets the new interface                                                              |
@@ -37,7 +43,7 @@ unchanged in every stage.
 | ------------------- | --------------------------------------------------------------------------------------------- |
 | Release stage       | `src/features/site-interface/`, `config/site-interface.json`, `/api/site-interface`           |
 | Shell               | `src/components/shell/` (header, catalog menu, ⌘K search, account menu, mobile menu, footer)  |
-| Catalog             | `src/features/lms/catalog/` (27 modules, 6 tracks, 6 learning paths, 7 focus areas)           |
+| Catalog             | `src/features/lms/catalog/` (29 modules, 6 tracks, 6 learning paths, 7 focus areas)           |
 | Progress            | `src/features/lms/progress/` (one adapter per module, activity tracker, account merge)        |
 | Study plans         | `src/features/lms/plan/` (scheduling engine, calendar export)                                 |
 | Step policy         | `src/features/lms/step-policy/` (policy per module, unit outcomes)                            |
@@ -101,6 +107,54 @@ finished and how many steps were left undone. The policy is cached per browser f
 own assignments. It is a teaching setting, not a security control: what a director reads is the
 recorded outcome, whatever the browser showed.
 
+## January round
+
+**Finding your way.** Five places in the header, the same everywhere: Home, Modules, Quick
+challenges, My learning (study plan and progress, as two tabs), Programs. The home page asks “How
+much time do you have?” and answers with a quick challenge, a simulator or a course; for a learner
+with a focus, from that focus first; on a phone, challenges that run on a phone first.
+
+**Without an account.** Every interface page except `/account` and a program's own page opens for a
+guest, following the 2026-12-22 decision to open the site. A guest is not shown a plan, a progress
+bar or “Mark as done”: those places say what a free account adds, and every sign-up link returns to
+the page it was on. Sign-up is offered in the header, the menu, the home page, My learning, each
+module and path, and at the end of a challenge, always beside something that works without it.
+
+### What an account keeps
+
+`FreeAccount.tsx` promises three things: a study plan, progress in each module, and both on every
+device. The first two work now. **The third is true only once
+`20261129120000_lms_programs_and_progress.sql` is applied**: until then a plan and progress stay in
+the browser that made them. Apply it before launch, or change that sentence.
+
+**Quick challenges.** `/challenges` lists them; `/challenges/<slug>` runs one. The debrief ends with
+the lesson it came from, one or two other modules with the reason, and the next challenge
+(`src/features/module-beta/challenges/followUps.ts`). Which are public is
+`config/public-challenges.json`, **empty today**: in the preview all are shown, marked “Not
+released”; at launch only the listed ones exist, and with none listed the menu item and the pages'
+links disappear. `QUICK_CHALLENGES_WITHDRAWN` still takes one down without a deployment. The pilot
+in the beta hub is unchanged and separate.
+
+### Program tools
+
+`"programTools": "coming-soon"` in `config/site-interface.json`. `/programs` says what is planned,
+that it will come with a paid program subscription and that it is not available yet. A site admin can
+still open the tools from there. The API refuses everyone else (`withProgramTools`), so the gate is
+not only the page; leaving a program is always allowed.
+
+There is no price, checkout, waiting list or request form, on purpose: the owner's 2026-12-22 plan
+allows no payment, pricing or upgrade prompt before written approval from the Navy. Do not add one,
+and do not set the switch to `open`, without that. Opening the tools will also need the paid
+entitlement itself: `open` today means any approved director.
+
+**Languages.** The new interface is English only, and `"locales": ["en"]` keeps the current,
+translated site for Spanish and Chinese readers in every stage. A reader who changes language on a
+new page goes to that language's home page.
+
+**Catalog.** Therapeutic Bronchoscopy and Medical Thoracoscopy added; Rigid Bronchoscopy, Thermal
+Ablation, Peripheral Ablation and Tracheostomy described as the courses they now are, with progress
+lesson by lesson; Board Prep counts its 25 chapters.
+
 ## Decisions this changes
 
 The self-paced contract of 2026-09-14 (`docs/gap-remediation/self-paced/README.md`) stays in force
@@ -127,8 +181,9 @@ except where the 2026-11-29 request says otherwise:
    only hides, and a place in `src/lib/draft-modules.ts`. Launch listing is this catalog; whether
    each module is _published_ is still the per-module decision it was, and a module whose layout
    calls `assertDraftModulesEnabled` unconditionally would answer 404 to learners if listed.
-3. **Sitemap, search and robots** still describe the current site (`src/app/sitemap.ts`,
-   `src/lib/site-search.ts`). The new pages are all `noindex` and sign-in only.
+3. **Sitemap and robots** follow the stage: at `live` the module, path and challenge pages lose
+   `noindex` and join the sitemap in English. Site search (`src/lib/site-search.ts`, the `/search`
+   page) still describes the current site; the new interface has its own.
 4. **Module copy about storage and skipping.** Hubs and finish cards say things like "your progress
    stays on this device", "only your location and topics visited are saved", "answers and skipped
    steps are not recorded" and "you can skip any question". Those stay true on the current site,
@@ -141,8 +196,8 @@ except where the 2026-11-29 request says otherwise:
    director are new uses. `PROGRAM_CONSENT_TEXT` covers the sharing at the moment of joining; the
    site privacy page and user agreement should say the same, and whether trainees are research
    subjects is a question for institutional review, not for this code.
-6. **Localization.** The new shell and pages are English in every locale. The current shell is
-   localized in `es` and `zh-CN`; launching as it is would be a regression for those readers.
+6. **Localization.** Settled for launch: Spanish and Chinese readers keep the current site.
+   Translating the new pages and adding their locales to the setting is a later step.
 7. **Old pages.** `/coming-soon`, the current home page, `Footer`, `Navigation`, `DesktopNav` and
    `MobileNav` are still what the current site uses. They can be removed after launch, not before.
 8. **Browser suites.** The module Playwright suites run against the current interface. Run the
@@ -150,6 +205,13 @@ except where the 2026-11-29 request says otherwise:
    is 65–81 px, and every shell sized to `--site-header-height` grows by the difference.
 9. **Owner walk-through** of each module with "every step required" switched on (see the limits
    below), and of the six learning paths, whose order is an editor's proposal.
+
+10. **Choose the public challenges** in `config/public-challenges.json`, after reviewing each one's
+    clinical text and the follow-up reasons in `followUps.ts`, none of which is signed.
+11. **Guest counting**: apply its migration and read the changed privacy text
+    (`docs/guest-metrics.md`).
+12. **The site build of the EBUS course** must be present for Find the left paratracheal node and
+    Landmarks from the esophagus, which run inside it.
 
 ## Known limits
 

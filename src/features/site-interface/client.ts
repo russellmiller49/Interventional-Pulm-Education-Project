@@ -1,12 +1,14 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
+import { useLayoutEffect, useSyncExternalStore } from 'react'
+import { useLocale } from 'next-intl'
 
 import {
   SITE_INTERFACE_ATTRIBUTE,
   SITE_INTERFACE_COOKIE,
   SITE_INTERFACE_COOKIE_ON,
   SITE_INTERFACE_STAGE,
+  interfaceServesLocale,
 } from './stage'
 
 /*
@@ -70,7 +72,8 @@ function confirmWithServer() {
       } catch {
         // storage refused: the answer holds for this page only
       }
-      markDocument(confirmation === 'yes')
+      // A yes is marked by the shell, which knows whether this page's language has the interface.
+      if (confirmation === 'no') markDocument(false)
       notify()
     })
 }
@@ -96,7 +99,22 @@ function subscribe(onChange: () => void) {
 
 /** True when this browser is showing the new interface. False on the server until `live`. */
 export function useNewInterface() {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+  const served = interfaceServesLocale(useLocale())
+  const switchedOn = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+  return served && switchedOn
+}
+
+/**
+ * Keep the mark on the document true to what is on screen. The boot script sets it once, before
+ * paint; changing language inside the site can move a reader between the two interfaces.
+ */
+export function useInterfaceMark(active: boolean) {
+  const served = interfaceServesLocale(useLocale())
+  useLayoutEffect(() => {
+    // Served but not yet active is a preview still being confirmed: leave the boot script's mark.
+    if (!served) markDocument(false)
+    else if (active) markDocument(true)
+  }, [active, served])
 }
 
 /** Switch the preview for this browser, then reload so every page agrees. */

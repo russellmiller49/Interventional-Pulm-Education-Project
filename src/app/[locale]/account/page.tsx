@@ -12,6 +12,6 @@ export const metadata: Metadata = {
 export default async function AccountPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   setRequestLocale(locale)
-  await requireNewInterface()
+  await requireNewInterface(locale)
   return <AccountView />
 }

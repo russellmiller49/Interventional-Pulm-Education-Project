@@ -13,7 +13,7 @@ import { CriticalCareAccountSync } from '@/features/critical-care/components/Cri
 import { buildCriticalCarePublicClientCatalog } from '@/features/critical-care/content/publicCatalog.server'
 import { Toaster } from '@/components/ui/toaster'
 import { InterfaceBootScript } from '@/features/site-interface/InterfaceBootScript'
-import { SITE_INTERFACE_STAGE } from '@/features/site-interface/stage'
+import { interfaceStageFor } from '@/features/site-interface/stage'
 import { getLocaleDirection } from '@/i18n/locale'
 import { localeStaticParams } from '@/i18n/path'
 import { routing } from '@/i18n/routing'
@@ -72,17 +72,17 @@ export default async function RootLayout({ children, params }: LocaleLayoutProps
       lang={locale}
       dir={getLocaleDirection(locale)}
       data-scroll-behavior="smooth"
-      data-interface={SITE_INTERFACE_STAGE === 'live' ? 'next' : undefined}
+      data-interface={interfaceStageFor(locale) === 'live' ? 'next' : undefined}
       suppressHydrationWarning
     >
       <body className={cn('min-h-screen bg-background font-sans antialiased', inter.variable)}>
-        <InterfaceBootScript />
+        <InterfaceBootScript locale={locale} />
         <a href="#main-content" className="skip-link">
           {common('skipToContent')}
         </a>
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <AppLayout>{children}</AppLayout>
+            <AppLayout stage={interfaceStageFor(locale)}>{children}</AppLayout>
             <SiteUsageTracker />
             <GuestVisitTracker />
             <CriticalCareAccountSync

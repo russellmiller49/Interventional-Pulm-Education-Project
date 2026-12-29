@@ -6,6 +6,7 @@ import { learningPathById } from '@/features/lms/catalog'
 import { getCatalogModules } from '@/features/lms/catalog/resolve'
 import { PathDetail } from '@/features/lms/components/PathViews'
 import { requireNewInterface } from '@/features/site-interface/server'
+import { interfaceRobots } from '@/features/site-interface/stage'
 
 interface PathPageProps {
   params: Promise<{ locale: string; pathId: string }>
@@ -15,14 +16,14 @@ export async function generateMetadata({ params }: PathPageProps): Promise<Metad
   const { pathId } = await params
   return {
     title: learningPathById(pathId)?.title ?? 'Learning path',
-    robots: { index: false, follow: false },
+    robots: interfaceRobots,
   }
 }
 
 export default async function PathPage({ params }: PathPageProps) {
   const { locale, pathId } = await params
   setRequestLocale(locale)
-  await requireNewInterface()
+  await requireNewInterface(locale)
   const path = learningPathById(pathId)
   if (!path) notFound()
   return <PathDetail path={path} modules={getCatalogModules()} />

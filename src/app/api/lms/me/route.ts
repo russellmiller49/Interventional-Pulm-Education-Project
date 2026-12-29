@@ -1,4 +1,4 @@
-import { getLmsContext, lmsJson } from '@/features/lms/server/context'
+import { getLmsContext, hasProgramTools, lmsJson } from '@/features/lms/server/context'
 import { getMe } from '@/features/lms/server/service'
 import type { LmsMe } from '@/features/lms/shared'
 
@@ -29,7 +29,18 @@ export async function GET() {
     if (context.mode === 'none') {
       return lmsJson(local(context.reason === 'storage-unavailable' ? 'unavailable' : 'ready'))
     }
-    return lmsJson(await getMe(context.repo, context.viewer, context.mode))
+    const me = await getMe(context.repo, context.viewer, context.mode)
+    // While the program tools are closed an assignment has nobody behind it, so none is shown.
+    return lmsJson(
+      hasProgramTools(context)
+        ? me
+        : {
+            ...me,
+            programs: [],
+            assignments: [],
+            director: { granted: false, request: null },
+          },
+    )
   } catch (error) {
     console.warn('LMS account read failed', error instanceof Error ? error.message : error)
     return lmsJson(local('unavailable'))

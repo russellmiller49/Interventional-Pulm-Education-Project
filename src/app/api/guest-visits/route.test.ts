@@ -7,11 +7,18 @@ jest.mock('@/lib/supabase/admin', () => ({ createSupabaseAdmin: jest.fn() }))
 
 const rpc = jest.fn()
 const report = {
-  visitId: 'eed88a84-f45c-4bc9-af7a-35a5092ecde8',
-  path: '/en/tnm-9-staging',
-  activeSeconds: 12,
+  visit: 'eed88a84-f45c-4bc9-af7a-35a5092ecde8',
+  view: '0d1f3f2c-6d53-4a0c-8f5c-2b7f3e1f7a10',
+  position: 1,
+  page: 'tnm-9-staging',
+  lesson: null,
+  landing: 'tnm-9-staging',
+  locale: 'en',
+  interface: 'current',
+  seconds: 12,
   interacted: true,
-  referrer: 'www.linkedin.com',
+  origin: { source: 'linkedin', medium: null, campaign: null, referrer: 'linkedin' },
+  events: [],
 }
 
 let client = 0
@@ -40,15 +47,8 @@ beforeEach(() => {
 it('stores the visit without the address it came from', async () => {
   expect((await post()).status).toBe(204)
   expect(rpc).toHaveBeenCalledTimes(1)
-  expect(rpc).toHaveBeenCalledWith('record_guest_page_visit', {
-    p_visit_id: report.visitId,
-    p_page: 'tnm-9-staging',
-    p_locale: 'en',
-    p_active_seconds: 12,
-    p_interacted: true,
-    p_referrer_host: 'www.linkedin.com',
-    p_campaign_source: null,
-    p_campaign_name: null,
+  expect(rpc).toHaveBeenCalledWith('record_guest_activity', {
+    p_report: { ...report, kind: 'learning', group: 'public', malformed: 0, over_limit: 0 },
   })
   expect(JSON.stringify(rpc.mock.calls)).not.toContain('192.0.2.')
 })
@@ -71,20 +71,54 @@ it('counts a guest who only started to sign in', async () => {
 it('refuses other sites, other content and malformed reports', async () => {
   expect((await post(report, { 'Sec-Fetch-Site': 'cross-site' })).status).toBe(403)
   expect((await post(report, { 'Content-Type': 'text/plain' })).status).toBe(415)
-  expect((await post({ ...report, path: '/en/admin' })).status).toBe(400)
-  expect((await post({ ...report, padding: 'x'.repeat(2_000) })).status).toBe(400)
+  expect((await post({ ...report, page: 'admin' })).status).toBe(400)
+  expect((await post({ ...report, padding: 'x'.repeat(4_000) })).status).toBe(400)
   expect(rpc).not.toHaveBeenCalled()
+})
+
+it('passes on how many reports were refused with the next one stored, once', async () => {
+  await post()
+  rpc.mockClear()
+  await post({ ...report, page: 'admin' })
+  // Not stored, so the number is kept for the next.
+  rpc.mockResolvedValueOnce({ error: { code: '57014' } })
+  jest.spyOn(console, 'error').mockImplementationOnce(() => undefined)
+  await post()
+  await post()
+  await post()
+  expect(rpc.mock.calls.map(([, { p_report }]) => p_report.malformed)).toEqual([1, 1, 0])
+})
+
+it('does not count a refused report from a browser that asks not to be tracked', async () => {
+  expect((await post({ page: 'x' }, { 'Sec-GPC': '1' })).status).toBe(204)
+  await post()
+  expect(rpc.mock.calls.at(-1)?.[1].p_report.malformed).toBe(0)
+})
+
+it('carries on with the first version of the count until the new table exists', async () => {
+  rpc.mockResolvedValueOnce({ error: { code: 'PGRST202' } })
+  expect((await post()).status).toBe(204)
+  expect(rpc).toHaveBeenLastCalledWith('record_guest_page_visit', {
+    p_visit_id: report.visit,
+    p_page: 'tnm-9-staging',
+    p_locale: 'en',
+    p_active_seconds: 12,
+    p_interacted: true,
+    p_referrer_host: null,
+    p_campaign_source: 'linkedin',
+    p_campaign_name: null,
+  })
 })
 
 it('limits one address', async () => {
   const headers = { 'X-Forwarded-For': '198.51.100.7' }
   const statuses = []
-  for (let index = 0; index < 61; index += 1) statuses.push((await post(report, headers)).status)
-  expect(statuses.slice(0, 60).every((status) => status === 204)).toBe(true)
-  expect(statuses[60]).toBe(429)
+  for (let index = 0; index < 241; index += 1) statuses.push((await post(report, headers)).status)
+  expect(statuses.slice(0, 240).every((status) => status === 204)).toBe(true)
+  expect(statuses[240]).toBe(429)
 })
 
-it('answers unavailable, and logs once, until the table exists', async () => {
+it('answers unavailable, and logs once, until a table exists', async () => {
   const log = jest.spyOn(console, 'error').mockImplementation(() => undefined)
   rpc.mockResolvedValue({ error: { code: 'PGRST202' } })
   expect((await post()).status).toBe(503)

@@ -9,3 +9,11 @@ export function hasSessionCookie(cookieNames: Iterable<string>) {
   }
   return false
 }
+
+/** The same question about this browser. Reads the cookies' names, never their values. */
+export function browserHasSession() {
+  return (
+    typeof document !== 'undefined' &&
+    hasSessionCookie(document.cookie.split(';').map((cookie) => cookie.split('=')[0].trim()))
+  )
+}

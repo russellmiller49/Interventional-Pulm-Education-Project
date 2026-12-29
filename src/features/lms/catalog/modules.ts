@@ -14,7 +14,7 @@ import type { CatalogEntry, FocusId, ModuleFormat, ModuleLevel, TrackId } from '
  */
 
 /** Scheduling allowances for modules that state no duration of their own. */
-const SESSION = { simulator: 30, reference: 20, lab: 45 } as const
+const SESSION = { simulator: 30, reference: 20, lab: 45, course: 60 } as const
 
 interface ModuleInput {
   id: string
@@ -63,6 +63,15 @@ function entry(input: ModuleInput): CatalogEntry {
     requirement: input.requirement,
     keywords: input.keywords ?? [],
   }
+}
+
+/** The parts every procedure module has after its lessons, with anything it has before them. */
+function procedureParts(base: string, ...own: readonly { label: string; href: string }[]) {
+  return [
+    ...own,
+    { label: 'Cases', href: `${base}/practice` },
+    { label: 'Assessment', href: `${base}/assessment` },
+  ]
 }
 
 function learnPracticeCases(base: string, casesLabel: string) {
@@ -319,12 +328,17 @@ export const catalogEntries: readonly CatalogEntry[] = [
     title: 'Peripheral Ablation',
     path: '/peripheral-ablation',
     track: 'peripheral',
-    format: 'simulator',
+    format: 'course',
     level: 'advanced',
     summary:
-      'Radiofrequency, microwave, cryo and pulsed-field ablation of peripheral lung tumors, as interactive models.',
-    planMinutes: SESSION.simulator,
+      'Treat a small peripheral lung tumor through the airway: who should have it, which energy, proving the margin on a scan, and following the zone afterward.',
+    planMinutes: SESSION.course,
+    parts: procedureParts('/peripheral-ablation', {
+      label: 'Compare energies',
+      href: '/peripheral-ablation/compare',
+    }),
     focus: ['peripheral-navigation', 'therapeutic-airway'],
+    progress: 'tracked',
     keywords: ['ablation', 'RFA', 'microwave', 'cryoablation', 'pulsed field'],
   }),
 
@@ -336,29 +350,59 @@ export const catalogEntries: readonly CatalogEntry[] = [
     track: 'therapeutic-airway',
     format: 'course',
     level: 'core',
-    summary: 'Rigid airway procedures: coring, stents, hemostasis and fire safety.',
-    planMinutes: 60,
-    parts: [
-      { label: 'Learn', href: '/rigid-bronchoscopy/learn' },
-      { label: 'Techniques', href: '/rigid-bronchoscopy/techniques' },
-      { label: 'Practice', href: '/rigid-bronchoscopy/practice' },
-      { label: 'Assessment', href: '/rigid-bronchoscopy/assessment' },
-    ],
+    summary:
+      'Pass a rigid bronchoscope from the teeth to the trachea, ventilate through it and work beyond it, seen in a cutaway and through the telescope at once.',
+    planMinutes: SESSION.course,
+    parts: procedureParts('/rigid-bronchoscopy'),
     focus: ['therapeutic-airway'],
     progress: 'tracked',
-    keywords: ['rigid bronchoscopy', 'coring', 'hemostasis', 'airway fire', 'jet ventilation'],
+    keywords: ['rigid bronchoscopy', 'intubation', 'jet ventilation', 'barrel', 'telescope'],
+  }),
+  entry({
+    id: 'therapeutic-bronchoscopy',
+    title: 'Therapeutic Bronchoscopy',
+    path: '/therapeutic-bronchoscopy',
+    track: 'therapeutic-airway',
+    format: 'course',
+    level: 'core',
+    summary:
+      'Open a blocked central airway: read the obstruction, choose the tool, use heat and cold safely, decide on a stent, and act first when the airway bleeds or burns.',
+    planMinutes: SESSION.course,
+    parts: procedureParts('/therapeutic-bronchoscopy', {
+      label: 'Simulator',
+      href: '/therapeutic-bronchoscopy/simulator',
+    }),
+    focus: ['therapeutic-airway'],
+    progress: 'tracked',
+    keywords: [
+      'central airway obstruction',
+      'debulking',
+      'coring',
+      'cryotherapy',
+      'balloon dilation',
+      'airway stent',
+      'hemoptysis',
+      'airway fire',
+    ],
   }),
   entry({
     id: 'thermal-ablation',
     title: 'Thermal Ablation',
     path: '/thermal-ablation',
     track: 'therapeutic-airway',
-    format: 'simulator',
+    format: 'course',
     level: 'core',
-    summary: 'Laser, electrocautery and argon plasma coagulation as interactive physics models.',
-    planMinutes: SESSION.simulator,
+    summary:
+      'Laser, electrosurgery and argon plasma in the central airway: what each does to tissue, two labs to run them in, and how to prevent an airway fire.',
+    planMinutes: SESSION.course,
+    parts: procedureParts(
+      '/thermal-ablation',
+      { label: 'Laser lab', href: '/thermal-ablation/laser-lab' },
+      { label: 'Electrosurgery lab', href: '/thermal-ablation/electrosurgery-lab' },
+    ),
     focus: ['therapeutic-airway'],
-    keywords: ['laser', 'electrocautery', 'APC', 'argon plasma', 'thermal'],
+    progress: 'tracked',
+    keywords: ['laser', 'electrocautery', 'electrosurgery', 'APC', 'argon plasma', 'airway fire'],
   }),
   entry({
     id: 'airway-stent-mechanics',
@@ -376,23 +420,36 @@ export const catalogEntries: readonly CatalogEntry[] = [
   }),
   entry({
     id: 'tracheostomy',
-    title: 'Tracheostomy Knowledge Lab',
-    shortTitle: 'Tracheostomy',
+    title: 'Tracheostomy',
     path: '/tracheostomy',
     track: 'therapeutic-airway',
     format: 'course',
     level: 'foundation',
     summary:
-      'Adult tracheostomy anatomy, care, rescue and decannulation, with a 3D tube and animated cuff and speaking-valve airflow.',
-    planMinutes: 60,
-    parts: [
-      { label: 'Learn', href: '/tracheostomy/learn' },
-      { label: 'Practice', href: '/tracheostomy/practice' },
-      { label: 'Assessment', href: '/tracheostomy/assessment' },
-    ],
+      'Percutaneous tracheostomy step by step on a 3D neck with the bronchoscope view beside it, then the fresh stoma, emergencies and decannulation.',
+    planMinutes: SESSION.course,
+    parts: procedureParts('/tracheostomy'),
     focus: ['therapeutic-airway', 'critical-care-support'],
     progress: 'tracked',
-    keywords: ['tracheostomy', 'decannulation', 'cuff', 'speaking valve', 'emergency'],
+    keywords: ['percutaneous tracheostomy', 'decannulation', 'cuff', 'speaking valve', 'emergency'],
+  }),
+  entry({
+    id: 'medical-thoracoscopy',
+    title: 'Medical Thoracoscopy',
+    path: '/medical-thoracoscopy',
+    track: 'therapeutic-airway',
+    format: 'course',
+    level: 'core',
+    summary:
+      'Choose the port, enter the pleural space, survey every region, biopsy the parietal pleura and give talc, on simulated patients.',
+    planMinutes: SESSION.course,
+    parts: procedureParts('/medical-thoracoscopy', {
+      label: 'Simulator',
+      href: '/medical-thoracoscopy/simulator',
+    }),
+    focus: ['therapeutic-airway'],
+    progress: 'tracked',
+    keywords: ['pleuroscopy', 'thoracoscopy', 'pleural biopsy', 'talc', 'pleurodesis', 'effusion'],
   }),
 
   // ── Critical care ──────────────────────────────────────────────────────────────────────────
@@ -500,7 +557,7 @@ export const catalogEntries: readonly CatalogEntry[] = [
     summary:
       'Case-based board review chapters across the malignant, benign and procedural domains of interventional pulmonology.',
     planMinutes: 30,
-    units: { noun: 'chapters', count: 24 },
+    units: { noun: 'chapters', count: 25 },
     focus: ['board-review'],
     progress: 'tracked',
     keywords: ['board review', 'AABIP', 'chapters', 'questions'],
@@ -510,6 +567,7 @@ export const catalogEntries: readonly CatalogEntry[] = [
     title: 'Journal Club Podcasts',
     shortTitle: 'Podcasts',
     path: '/journal-club-podcasts',
+    requirement: 'Free account to listen',
     track: 'boards-evidence',
     format: 'audio',
     level: 'core',

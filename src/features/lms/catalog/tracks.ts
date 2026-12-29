@@ -24,10 +24,10 @@ export const catalogTracks: readonly CatalogTrack[] = [
   },
   {
     id: 'therapeutic-airway',
-    title: 'Therapeutic and rigid bronchoscopy',
-    shortTitle: 'Therapeutic airway',
+    title: 'Therapeutic airway and pleura',
+    shortTitle: 'Airway and pleura',
     summary:
-      'Rigid bronchoscopy, thermal ablation, airway stents and tracheostomy for central airway disease.',
+      'Rigid and therapeutic bronchoscopy, thermal ablation, airway stents, tracheostomy and medical thoracoscopy.',
   },
   {
     id: 'critical-care',
@@ -74,8 +74,8 @@ export const focusAreas: readonly FocusArea[] = [
   },
   {
     id: 'therapeutic-airway',
-    title: 'Therapeutic airway',
-    summary: 'Rigid bronchoscopy, ablation, stents and tracheostomy.',
+    title: 'Therapeutic airway and pleura',
+    summary: 'Rigid bronchoscopy, ablation, stents, tracheostomy and thoracoscopy.',
   },
   {
     id: 'critical-care-support',

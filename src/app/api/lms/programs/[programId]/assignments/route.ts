@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { readBody, withLms } from '@/features/lms/server/context'
+import { readBody, withProgramTools } from '@/features/lms/server/context'
 import { createAssignments } from '@/features/lms/server/service'
 import { createAssignmentSchema } from '@/features/lms/shared'
 
@@ -11,7 +11,7 @@ interface RouteContext {
 }
 
 export async function POST(request: Request, { params }: RouteContext) {
-  return withLms(async ({ repo, viewer }) => {
+  return withProgramTools(async ({ repo, viewer }) => {
     const programId = z
       .string()
       .uuid()

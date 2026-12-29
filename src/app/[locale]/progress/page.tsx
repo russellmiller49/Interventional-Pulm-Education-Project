@@ -13,6 +13,6 @@ export const metadata: Metadata = {
 export default async function ProgressPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   setRequestLocale(locale)
-  await requireNewInterface()
+  await requireNewInterface(locale)
   return <ProgressView modules={getCatalogModules()} />
 }

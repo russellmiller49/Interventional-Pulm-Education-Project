@@ -35,8 +35,9 @@ import type { StudyPlan } from '../plan/types'
 import { MAX_MINUTES_PER_DAY, MIN_MINUTES_PER_DAY } from '../plan/types'
 import { planWork, usePlanSchedule } from '../plan/usePlanSchedule'
 import { formatMinutes } from '../progress/compute'
-import { useViewer } from '../viewer/useViewer'
+import { useIsGuest, useViewer } from '../viewer/useViewer'
 import { DueChip } from './AssignmentNote'
+import { GuestMyLearning, MyLearningTabs } from './MyLearning'
 import { LmsPage, PageHeading, Panel, linkButton } from './primitives'
 import { trackTone } from './tones'
 
@@ -70,6 +71,10 @@ const fieldClass =
   'h-10 rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none transition focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/40'
 
 export function PlanView({ modules }: { modules: readonly CatalogModule[] }) {
+  return useIsGuest() ? <GuestMyLearning view="plan" /> : <StudyPlanEditor modules={modules} />
+}
+
+function StudyPlanEditor({ modules }: { modules: readonly CatalogModule[] }) {
   const locale = useLocale()
   const params = useSearchParams()
   const viewer = useViewer()
@@ -132,7 +137,8 @@ export function PlanView({ modules }: { modules: readonly CatalogModule[] }) {
   if (!draft || !schedule) {
     return (
       <LmsPage>
-        <PageHeading eyebrow="My plan" title="Your study plan" />
+        <MyLearningTabs />
+        <PageHeading title="Your study plan" />
         <p className="mt-8 text-sm text-muted-foreground">Reading your plan.</p>
       </LmsPage>
     )
@@ -200,8 +206,8 @@ export function PlanView({ modules }: { modules: readonly CatalogModule[] }) {
 
   return (
     <LmsPage>
+      <MyLearningTabs />
       <PageHeading
-        eyebrow="My plan"
         title="Your study plan"
         lead="Choose what to work through and how much time you have. The schedule is laid out from today and re-laid whenever you open it, so a missed day only moves the finish date."
       />

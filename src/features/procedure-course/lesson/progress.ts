@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react'
 
 import { markModuleSection } from '@/features/learning-module/engine/moduleProgress'
+import { recordGuestEvent } from '@/lib/guest-metrics/events'
 
 import type { Course } from '../course'
 
@@ -53,6 +54,7 @@ function storeOf(course: Course): Store {
     finish(id) {
       const done = read()
       if (done.includes(id)) return
+      recordGuestEvent('lesson_finish', course.id)
       const next = [...done, id]
       try {
         window.localStorage.setItem(key, JSON.stringify(next))

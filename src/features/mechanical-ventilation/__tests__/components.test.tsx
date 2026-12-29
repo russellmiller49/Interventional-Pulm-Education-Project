@@ -11,6 +11,8 @@ import MechanicalVentilationLab from '../components/MechanicalVentilationLab'
 describe('multi-device mechanical ventilation learner interface', () => {
   beforeEach(() => {
     window.localStorage.clear()
+    // Module activity is reported for signed-in learners only.
+    document.cookie = 'sb-test-auth-token=x'
     Object.defineProperty(global, 'fetch', {
       configurable: true,
       writable: true,

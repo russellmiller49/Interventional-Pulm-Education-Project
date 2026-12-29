@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 import { markModuleSection } from '@/features/learning-module/engine/moduleProgress'
+import { recordGuestEvent } from '@/lib/guest-metrics/events'
 
 import { lessons, type LessonId } from '../content/lessons'
 
@@ -45,6 +46,7 @@ export function useFinishedLessons() {
 export function finishLesson(id: LessonId) {
   const done = read()
   if (!done.includes(id)) {
+    recordGuestEvent('lesson_finish', 'tracheostomy')
     const next = [...done, id]
     try {
       window.localStorage.setItem(KEY, JSON.stringify(next))

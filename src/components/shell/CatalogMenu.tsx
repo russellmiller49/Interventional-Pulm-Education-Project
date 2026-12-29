@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react'
 
 import { catalogTracks, entriesInTrack, learningPaths } from '@/features/lms/catalog'
 import { Link } from '@/i18n/navigation'
+import { recordGuestEvent } from '@/lib/guest-metrics/events'
 import { cn } from '@/lib/cn'
 
 interface CatalogMenuProps {
@@ -36,7 +37,10 @@ export function CatalogMenu({ activeModuleId, onNavigate }: CatalogMenuProps) {
                 <li key={entry.id}>
                   <Link
                     href={`/catalog/${entry.id}` as Route}
-                    onClick={onNavigate}
+                    onClick={() => {
+                      recordGuestEvent('card_select', entry.id)
+                      onNavigate()
+                    }}
                     aria-current={entry.id === activeModuleId ? 'page' : undefined}
                     className={cn(
                       '-mx-2 block rounded-md px-2 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -79,7 +83,7 @@ export function CatalogMenu({ activeModuleId, onNavigate }: CatalogMenuProps) {
           onClick={onNavigate}
           className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          Browse the whole catalog
+          See and filter all modules
           <ArrowRight aria-hidden className="h-3.5 w-3.5" />
         </Link>
       </aside>

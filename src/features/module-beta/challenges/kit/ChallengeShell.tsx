@@ -14,6 +14,7 @@ import {
   Timer,
 } from 'lucide-react'
 import { challengeLesson, type ScreenNeed } from '../catalog'
+import { useFollowUp } from './followUp'
 import { screenMinimumPx, screenWords } from './screen'
 import type { ChallengeProps, ChallengeTask, DebriefRow } from './types'
 
@@ -121,7 +122,10 @@ export function ChallengeLayout({
       <div className="min-w-0 space-y-4" data-challenge-text>
         {text}
       </div>
-      <div className="min-w-0 lg:sticky lg:top-3" data-challenge-visual>
+      <div
+        className="min-w-0 lg:sticky lg:top-[calc(var(--challenge-top,0px)+0.75rem)]"
+        data-challenge-visual
+      >
         {visual}
       </div>
     </div>
@@ -260,6 +264,7 @@ export function Debrief({
   restart?: () => void
 }) {
   const { item, locale, variant, track, nextVariant } = props
+  const renderFollowUp = useFollowUp()
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     track('explanation')
@@ -333,14 +338,17 @@ export function Debrief({
             Start over
           </button>
         )}
-        <a
-          href={'/' + locale + challengeLesson(item, variant)}
-          onClick={() => track('lesson')}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-4 font-semibold hover:bg-slate-100"
-        >
-          Learn more <ArrowRight aria-hidden size={17} />
-        </a>
+        {renderFollowUp ? null : (
+          <a
+            href={'/' + locale + challengeLesson(item, variant)}
+            onClick={() => track('lesson')}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-4 font-semibold hover:bg-slate-100"
+          >
+            Learn more <ArrowRight aria-hidden size={17} />
+          </a>
+        )}
       </div>
+      {renderFollowUp?.({ challenge: props, rows })}
     </section>
   )
 }

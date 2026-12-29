@@ -14,10 +14,14 @@ import { todayIso } from '../plan/dates'
 import { useStudyPlan } from '../plan/store'
 import { formatMinutes, progressLine } from '../progress/compute'
 import type { ProgressMap } from '../progress/types'
+import { useIsGuest } from '../viewer/useViewer'
 import { useProgress } from '../progress/useProgress'
 import { moduleTimeLabel } from './ModuleCard'
+import { SignupLink } from './FreeAccount'
 import { Chip, LmsPage, PageHeading, ProgressBar, linkButton } from './primitives'
 import { formatMeta, trackTone } from './tones'
+
+const NO_PROGRESS: ProgressMap = {}
 
 function pathNumbers(path: LearningPath, byId: Map<string, CatalogModule>, progress: ProgressMap) {
   const modules = path.steps.flatMap((step) => {
@@ -42,7 +46,10 @@ export function PathsIndex({
   modules: readonly CatalogModule[]
 }) {
   const byId = useMemo(() => new Map(modules.map((entry) => [entry.id, entry])), [modules])
-  const { progress, ready } = useProgress(useMemo(() => modules.map((m) => m.id), [modules]))
+  const guest = useIsGuest()
+  const { progress: held, ready } = useProgress(useMemo(() => modules.map((m) => m.id), [modules]))
+  // A guest's page shows the path itself; what they have finished comes with an account.
+  const progress = guest ? NO_PROGRESS : held
 
   return (
     <LmsPage>
@@ -135,7 +142,10 @@ export function PathDetail({
 }) {
   const byId = useMemo(() => new Map(modules.map((entry) => [entry.id, entry])), [modules])
   const ids = useMemo(() => path.steps.map((step) => step.moduleId), [path])
-  const { progress, ready } = useProgress(ids)
+  const guest = useIsGuest()
+  const { progress: held, ready } = useProgress(ids)
+  // A guest's page shows the path itself; what they have finished comes with an account.
+  const progress = guest ? NO_PROGRESS : held
   const { plan, save } = useStudyPlan()
   const numbers = pathNumbers(path, byId, ready ? progress : {})
   const next = numbers.modules.find((entry) => progress[entry.id]?.status !== 'complete')
@@ -181,21 +191,31 @@ export function PathDetail({
                   <ArrowRight aria-hidden className="h-4 w-4" />
                 </Link>
               ) : null}
-              <button
-                type="button"
-                onClick={addToPlan}
-                disabled={allInPlan}
-                className={linkButton.secondary}
-              >
-                {allInPlan ? (
-                  <>
-                    <Check aria-hidden className="h-4 w-4 text-primary" />
-                    In my plan
-                  </>
-                ) : (
-                  'Add the path to my plan'
-                )}
-              </button>
+              {guest ? (
+                <SignupLink
+                  placement="path"
+                  next={`/paths/${path.id}`}
+                  className={linkButton.secondary}
+                >
+                  Track this path with a free account
+                </SignupLink>
+              ) : (
+                <button
+                  type="button"
+                  onClick={addToPlan}
+                  disabled={allInPlan}
+                  className={linkButton.secondary}
+                >
+                  {allInPlan ? (
+                    <>
+                      <Check aria-hidden className="h-4 w-4 text-primary" />
+                      In my plan
+                    </>
+                  ) : (
+                    'Add the path to my plan'
+                  )}
+                </button>
+              )}
             </>
           }
         />

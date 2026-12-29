@@ -2,13 +2,17 @@
 
 import { useSyncExternalStore } from 'react'
 
+import { browserHasSession } from '@/lib/site-auth/session-cookie'
 import { hasSupabaseBrowserConfig, supabaseCookieBrowser } from '@/lib/supabase/browser'
 
 /*
  * The signed-in account, for the new shell and the learner pages: one fetch shared by every
- * component that asks. `local` means there is no account behind this browser — a development
- * server opened with the local unlock, or a server with no Supabase project — and everything
- * personal then lives on this device only.
+ * component that asks.
+ *
+ * `guest` is a visitor without an account on a site that has accounts: every module is open to
+ * them, and a study plan and saved progress come with a free account. `local` means the server has
+ * no account system at all (a development server with no Supabase project), and everything personal
+ * then lives on this device.
  */
 
 export interface ViewerProfile {
@@ -32,9 +36,11 @@ export interface ViewerAccount {
 export type ViewerState =
   | { readonly status: 'loading'; readonly account: null }
   | { readonly status: 'signed-in'; readonly account: ViewerAccount }
+  | { readonly status: 'guest'; readonly account: null }
   | { readonly status: 'local'; readonly account: null }
 
 const LOADING: ViewerState = { status: 'loading', account: null }
+const GUEST: ViewerState = { status: 'guest', account: null }
 const LOCAL: ViewerState = { status: 'local', account: null }
 
 let state: ViewerState = LOADING
@@ -72,7 +78,7 @@ async function load() {
       data: { user },
       error,
     } = await supabase.auth.getUser()
-    if (error || !user) return publish(LOCAL)
+    if (error || !user) return publish(GUEST)
 
     const [{ data: profile }, { data: admin }] = await Promise.all([
       supabase
@@ -117,7 +123,7 @@ async function load() {
       },
     })
   } catch {
-    publish(LOCAL)
+    publish(GUEST)
   }
 }
 
@@ -144,6 +150,23 @@ const getServerSnapshot = () => LOADING
 
 export function useViewer(): ViewerState {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+}
+
+function mayHaveSession() {
+  return browserHasSession()
+}
+
+const subscribeNever = () => () => undefined
+
+/**
+ * Whether to show the page a visitor without an account gets. True on the server and until the
+ * account is known, unless this browser carries a session, so a guest sees one page and a signed-in
+ * learner is not first told to sign up.
+ */
+export function useIsGuest(): boolean {
+  const { status } = useViewer()
+  const sessionLikely = useSyncExternalStore(subscribeNever, mayHaveSession, () => false)
+  return status === 'guest' || (status === 'loading' && !sessionLikely)
 }
 
 /** For tests. */

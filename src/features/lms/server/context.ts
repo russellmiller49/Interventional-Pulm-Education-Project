@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server'
 import { ZodError } from 'zod'
 
+import { canUseProgramTools } from '@/features/site-interface/stage'
 import { createSupabaseAdmin } from '@/lib/supabase/admin'
 import { supabaseServer } from '@/lib/supabase/server'
 
 import type { LmsApiError } from '../shared'
 import { demoViewer, getDemoRepository } from './demo'
-import { LmsError, notSignedIn, storageUnavailable } from './errors'
+import { LmsError, notSignedIn, programToolsNotOpen, storageUnavailable } from './errors'
 import type { LmsRepository } from './repository'
 import type { LmsViewer } from './service'
 import { createSupabaseRepository } from './supabase-repository'
@@ -99,6 +100,19 @@ export async function withLms(
     console.warn('LMS request failed', error instanceof Error ? error.message : error)
     return refusal(storageUnavailable())
   }
+}
+
+/** Whether this viewer may use the program tools: anyone once they are open, an admin before. */
+export function hasProgramTools(context: Extract<LmsContext, { mode: 'account' | 'demo' }>) {
+  return context.mode === 'demo' || canUseProgramTools(context.viewer)
+}
+
+/** `withLms` for an action of the training-program tools, which are not open to everyone yet. */
+export function withProgramTools(action: Parameters<typeof withLms>[0]) {
+  return withLms((context) => {
+    if (!hasProgramTools(context)) throw programToolsNotOpen()
+    return action(context)
+  })
 }
 
 export async function readBody(request: Request): Promise<unknown> {

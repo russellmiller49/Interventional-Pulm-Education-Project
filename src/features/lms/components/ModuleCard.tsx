@@ -1,7 +1,10 @@
+'use client'
+
 import type { Route } from 'next'
 import { CheckCircle2, Clock3 } from 'lucide-react'
 
 import { Link } from '@/i18n/navigation'
+import { recordGuestEvent } from '@/lib/guest-metrics/events'
 import { cn } from '@/lib/cn'
 
 import { trackById } from '../catalog/tracks'
@@ -43,6 +46,7 @@ export function ModuleCard({
   return (
     <Link
       href={`/catalog/${module.id}` as Route}
+      onClick={() => recordGuestEvent('card_select', module.id)}
       className={cn(
         'group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none motion-reduce:hover:translate-y-0',
         className,
